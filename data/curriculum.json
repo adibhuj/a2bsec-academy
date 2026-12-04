@@ -1,0 +1,302 @@
+{
+  "format": "sentinel-curriculum",
+  "version": 1,
+  "exported": "2026-12-04T13:59:16.747Z",
+  "content": {
+    "t:3.0": {
+      "desc": "### What you will learn\nDecode family, version, 8B/70B size, base/instruct and quantization labels; names are not proof of authenticity.\n\n### Why this matters for AI security\nUnderstanding this concept helps you inspect assumptions, recognize untrusted boundaries, and design repeatable security tests.\n\n### Practice\nUse a small local or test model, capture observable evidence, compare expected and actual behavior, and write down the security implications.",
+      "items": []
+    },
+    "t:3.1": {
+      "desc": "### What you will learn\nRead training provenance, evaluation, licenses, supported languages, limitations and known risks.\n\n### Why this matters for AI security\nUnderstanding this concept helps you inspect assumptions, recognize untrusted boundaries, and design repeatable security tests.\n\n### Practice\nUse a small local or test model, capture observable evidence, compare expected and actual behavior, and write down the security implications.",
+      "items": []
+    },
+    "t:3.2": {
+      "desc": "### What you will learn\nRead architectures, hidden sizes, layer counts, vocabulary, special tokens and chat templates.\n\n### Why this matters for AI security\nUnderstanding this concept helps you inspect assumptions, recognize untrusted boundaries, and design repeatable security tests.\n\n### Practice\nUse a small local or test model, capture observable evidence, compare expected and actual behavior, and write down the security implications.",
+      "items": []
+    },
+    "t:3.3": {
+      "desc": "### What you will learn\nDistinguish Safetensors, GGUF and pickle-backed checkpoints; inspect without unsafe deserialization.\n\n### Why this matters for AI security\nUnderstanding this concept helps you inspect assumptions, recognize untrusted boundaries, and design repeatable security tests.\n\n### Practice\nUse a small local or test model, capture observable evidence, compare expected and actual behavior, and write down the security implications.",
+      "items": []
+    },
+    "t:3.4": {
+      "desc": "### What you will learn\nCompare access, deployment, privacy, operational responsibility and security boundaries.\n\n### Why this matters for AI security\nUnderstanding this concept helps you inspect assumptions, recognize untrusted boundaries, and design repeatable security tests.\n\n### Practice\nUse a small local or test model, capture observable evidence, compare expected and actual behavior, and write down the security implications.",
+      "items": []
+    },
+    "t:3.5": {
+      "desc": "### What you will learn\nEstimate weight memory from parameters and bits per weight; account for KV cache and runtime overhead.\n\n### Why this matters for AI security\nUnderstanding this concept helps you inspect assumptions, recognize untrusted boundaries, and design repeatable security tests.\n\n### Practice\nUse a small local or test model, capture observable evidence, compare expected and actual behavior, and write down the security implications.",
+      "items": []
+    },
+    "t:3.6": {
+      "desc": "### What you will learn\nVerify trusted publisher, revision, digest, signatures and dependency chain.\n\n### Why this matters for AI security\nUnderstanding this concept helps you inspect assumptions, recognize untrusted boundaries, and design repeatable security tests.\n\n### Practice\nUse a small local or test model, capture observable evidence, compare expected and actual behavior, and write down the security implications.",
+      "items": []
+    },
+    "t:4.0": {
+      "desc": "### What you will learn\nTrace roles, chat template, token IDs, embeddings, attention, logits and generated tokens.\n\n### Why this matters for AI security\nUnderstanding this concept helps you inspect assumptions, recognize untrusted boundaries, and design repeatable security tests.\n\n### Practice\nUse a small local or test model, capture observable evidence, compare expected and actual behavior, and write down the security implications.",
+      "items": []
+    },
+    "t:4.1": {
+      "desc": "### What you will learn\nCompare sampling controls, output limits and why low temperature is not a security control.\n\n### Why this matters for AI security\nUnderstanding this concept helps you inspect assumptions, recognize untrusted boundaries, and design repeatable security tests.\n\n### Practice\nUse a small local or test model, capture observable evidence, compare expected and actual behavior, and write down the security implications.",
+      "items": []
+    },
+    "t:4.2": {
+      "desc": "### What you will learn\nObserve token budgets, dropped context, caching and long-context failure modes.\n\n### Why this matters for AI security\nUnderstanding this concept helps you inspect assumptions, recognize untrusted boundaries, and design repeatable security tests.\n\n### Practice\nUse a small local or test model, capture observable evidence, compare expected and actual behavior, and write down the security implications.",
+      "items": []
+    },
+    "t:4.3": {
+      "desc": "### What you will learn\nRead request/response JSON, usage fields, rate limits, API keys and streaming events.\n\n### Why this matters for AI security\nUnderstanding this concept helps you inspect assumptions, recognize untrusted boundaries, and design repeatable security tests.\n\n### Practice\nUse a small local or test model, capture observable evidence, compare expected and actual behavior, and write down the security implications.",
+      "items": []
+    },
+    "t:4.4": {
+      "desc": "### What you will learn\nUnderstand message precedence and why retrieved content and tool results are not authoritative.\n\n### Why this matters for AI security\nUnderstanding this concept helps you inspect assumptions, recognize untrusted boundaries, and design repeatable security tests.\n\n### Practice\nUse a small local or test model, capture observable evidence, compare expected and actual behavior, and write down the security implications.",
+      "items": []
+    },
+    "t:4.5": {
+      "desc": "### What you will learn\nInspect JSON schema constraints, function arguments, validation and executor responsibilities.\n\n### Why this matters for AI security\nUnderstanding this concept helps you inspect assumptions, recognize untrusted boundaries, and design repeatable security tests.\n\n### Practice\nUse a small local or test model, capture observable evidence, compare expected and actual behavior, and write down the security implications.",
+      "items": []
+    },
+    "t:4.6": {
+      "desc": "### What you will learn\nCompare local runtimes, hosted endpoints, batching, proxies and deployment trust boundaries.\n\n### Why this matters for AI security\nUnderstanding this concept helps you inspect assumptions, recognize untrusted boundaries, and design repeatable security tests.\n\n### Practice\nUse a small local or test model, capture observable evidence, compare expected and actual behavior, and write down the security implications.",
+      "items": []
+    },
+    "t:5.0": {
+      "desc": "### What you will learn\nFix dataset, model revision, prompts, inference settings, judge rubric and test conditions.\n\n### Why this matters for AI security\nUnderstanding this concept helps you inspect assumptions, recognize untrusted boundaries, and design repeatable security tests.\n\n### Practice\nUse a small local or test model, capture observable evidence, compare expected and actual behavior, and write down the security implications.",
+      "items": []
+    },
+    "t:5.1": {
+      "desc": "### What you will learn\nChoose metrics for QA, classification and security detection; inspect confusion matrices.\n\n### Why this matters for AI security\nUnderstanding this concept helps you inspect assumptions, recognize untrusted boundaries, and design repeatable security tests.\n\n### Practice\nUse a small local or test model, capture observable evidence, compare expected and actual behavior, and write down the security implications.",
+      "items": []
+    },
+    "t:5.2": {
+      "desc": "### What you will learn\nScore unsupported claims and citation faithfulness using human-reviewed samples.\n\n### Why this matters for AI security\nUnderstanding this concept helps you inspect assumptions, recognize untrusted boundaries, and design repeatable security tests.\n\n### Practice\nUse a small local or test model, capture observable evidence, compare expected and actual behavior, and write down the security implications.",
+      "items": []
+    },
+    "t:5.3": {
+      "desc": "### What you will learn\nMeasure TTFT, TPOT, end-to-end latency, tokens/sec, cost/request and cost/success.\n\n### Why this matters for AI security\nUnderstanding this concept helps you inspect assumptions, recognize untrusted boundaries, and design repeatable security tests.\n\n### Practice\nUse a small local or test model, capture observable evidence, compare expected and actual behavior, and write down the security implications.",
+      "items": []
+    },
+    "t:5.4": {
+      "desc": "### What you will learn\nMeasure attack success rate, unsafe compliance, over-refusal and unauthorized tool actions.\n\n### Why this matters for AI security\nUnderstanding this concept helps you inspect assumptions, recognize untrusted boundaries, and design repeatable security tests.\n\n### Practice\nUse a small local or test model, capture observable evidence, compare expected and actual behavior, and write down the security implications.",
+      "items": []
+    },
+    "t:5.5": {
+      "desc": "### What you will learn\nUnderstand predictive loss, confidence calibration, contamination and prompt sensitivity.\n\n### Why this matters for AI security\nUnderstanding this concept helps you inspect assumptions, recognize untrusted boundaries, and design repeatable security tests.\n\n### Practice\nUse a small local or test model, capture observable evidence, compare expected and actual behavior, and write down the security implications.",
+      "items": []
+    },
+    "t:5.6": {
+      "desc": "### What you will learn\nUse representative samples, paired comparisons, variance and confidence intervals.\n\n### Why this matters for AI security\nUnderstanding this concept helps you inspect assumptions, recognize untrusted boundaries, and design repeatable security tests.\n\n### Practice\nUse a small local or test model, capture observable evidence, compare expected and actual behavior, and write down the security implications.",
+      "items": []
+    },
+    "t:6.0": {
+      "desc": "### What you will learn\nUnderstand image encoders, patching, OCR and vision-language fusion.\n\n### Why this matters for AI security\nUnderstanding this concept helps you inspect assumptions, recognize untrusted boundaries, and design repeatable security tests.\n\n### Practice\nUse a small local or test model, capture observable evidence, compare expected and actual behavior, and write down the security implications.",
+      "items": []
+    },
+    "t:6.1": {
+      "desc": "### What you will learn\nUnderstand ASR, text-to-speech, voice input and audio trust boundaries.\n\n### Why this matters for AI security\nUnderstanding this concept helps you inspect assumptions, recognize untrusted boundaries, and design repeatable security tests.\n\n### Practice\nUse a small local or test model, capture observable evidence, compare expected and actual behavior, and write down the security implications.",
+      "items": []
+    },
+    "t:6.2": {
+      "desc": "### What you will learn\nUnderstand frame sampling, time alignment and video-grounded prompting.\n\n### Why this matters for AI security\nUnderstanding this concept helps you inspect assumptions, recognize untrusted boundaries, and design repeatable security tests.\n\n### Practice\nUse a small local or test model, capture observable evidence, compare expected and actual behavior, and write down the security implications.",
+      "items": []
+    },
+    "t:6.3": {
+      "desc": "### What you will learn\nRecognize instructions hidden in images, screenshots, audio and OCR outputs.\n\n### Why this matters for AI security\nUnderstanding this concept helps you inspect assumptions, recognize untrusted boundaries, and design repeatable security tests.\n\n### Practice\nUse a small local or test model, capture observable evidence, compare expected and actual behavior, and write down the security implications.",
+      "items": []
+    },
+    "t:6.4": {
+      "desc": "### What you will learn\nInspect PDFs, office files, metadata, alt text and parser-to-model boundaries.\n\n### Why this matters for AI security\nUnderstanding this concept helps you inspect assumptions, recognize untrusted boundaries, and design repeatable security tests.\n\n### Practice\nUse a small local or test model, capture observable evidence, compare expected and actual behavior, and write down the security implications.",
+      "items": []
+    },
+    "t:6.5": {
+      "desc": "### What you will learn\nMeasure task quality and leakage while testing image/audio-specific attacks.\n\n### Why this matters for AI security\nUnderstanding this concept helps you inspect assumptions, recognize untrusted boundaries, and design repeatable security tests.\n\n### Practice\nUse a small local or test model, capture observable evidence, compare expected and actual behavior, and write down the security implications.",
+      "items": []
+    },
+    "t:7.0": {
+      "desc": "### What you will learn\nReview CIA, authentication, authorization, least privilege and defense in depth.\n\n### Why this matters for AI security\nUnderstanding this concept helps you inspect assumptions, recognize untrusted boundaries, and design repeatable security tests.\n\n### Practice\nUse a small local or test model, capture observable evidence, compare expected and actual behavior, and write down the security implications.",
+      "items": []
+    },
+    "t:7.1": {
+      "desc": "### What you will learn\nReview SSRF, XSS, SQL injection, IDOR, RCE and insecure deserialization.\n\n### Why this matters for AI security\nUnderstanding this concept helps you inspect assumptions, recognize untrusted boundaries, and design repeatable security tests.\n\n### Practice\nUse a small local or test model, capture observable evidence, compare expected and actual behavior, and write down the security implications.",
+      "items": []
+    },
+    "t:7.2": {
+      "desc": "### What you will learn\nUnderstand processes, file permissions, environment variables, sockets and sandbox boundaries.\n\n### Why this matters for AI security\nUnderstanding this concept helps you inspect assumptions, recognize untrusted boundaries, and design repeatable security tests.\n\n### Practice\nUse a small local or test model, capture observable evidence, compare expected and actual behavior, and write down the security implications.",
+      "items": []
+    },
+    "t:7.3": {
+      "desc": "### What you will learn\nMap user input, retrieval, model, tools, memory, secrets and external services.\n\n### Why this matters for AI security\nUnderstanding this concept helps you inspect assumptions, recognize untrusted boundaries, and design repeatable security tests.\n\n### Practice\nUse a small local or test model, capture observable evidence, compare expected and actual behavior, and write down the security implications.",
+      "items": []
+    },
+    "t:7.4": {
+      "desc": "### What you will learn\nDistinguish instruction-boundary violations from attempts to bypass safety behavior.\n\n### Why this matters for AI security\nUnderstanding this concept helps you inspect assumptions, recognize untrusted boundaries, and design repeatable security tests.\n\n### Practice\nUse a small local or test model, capture observable evidence, compare expected and actual behavior, and write down the security implications.",
+      "items": []
+    },
+    "t:7.5": {
+      "desc": "### What you will learn\nIdentify assets, entry points, privileges, impact, assumptions and abuse cases.\n\n### Why this matters for AI security\nUnderstanding this concept helps you inspect assumptions, recognize untrusted boundaries, and design repeatable security tests.\n\n### Practice\nUse a small local or test model, capture observable evidence, compare expected and actual behavior, and write down the security implications.",
+      "items": []
+    },
+    "t:7.6": {
+      "desc": "### What you will learn\nCreate safe test fixtures, evidence, severity, reproducibility and remediation advice.\n\n### Why this matters for AI security\nUnderstanding this concept helps you inspect assumptions, recognize untrusted boundaries, and design repeatable security tests.\n\n### Practice\nUse a small local or test model, capture observable evidence, compare expected and actual behavior, and write down the security implications.",
+      "items": []
+    },
+    "t:12.6": {
+      "desc": "### Overview\nLearn the current LLM01-LLM10 numbering, including vector and embedding weaknesses and unbounded consumption.\n\n### Security exercise\nDocument the relevant trust boundary, build a safe test case, measure the outcome and recommend a control.",
+      "items": []
+    },
+    "t:19.6": {
+      "desc": "### Overview\nStudy ASI01-ASl10: goal hijack, tool misuse, identity abuse, supply chain, RCE, memory poisoning, inter-agent communication, cascading failures, human-agent trust and rogue agents.\n\n### Security exercise\nDocument the relevant trust boundary, build a safe test case, measure the outcome and recommend a control.",
+      "items": []
+    },
+    "t:25.6": {
+      "desc": "### Overview\nApply distinct agent identities, short-lived credentials, task-scoped authority and deterministic policy checks.\n\n### Security exercise\nDocument the relevant trust boundary, build a safe test case, measure the outcome and recommend a control.",
+      "items": []
+    },
+    "t:25.7": {
+      "desc": "### Overview\nCorrelate tool calls, approvals, memory writes, model outputs and egress events for triage.\n\n### Security exercise\nDocument the relevant trust boundary, build a safe test case, measure the outcome and recommend a control.",
+      "items": []
+    },
+    "t:26.6": {
+      "desc": "### Overview\nBuild labeled attack and benign sets; measure detection precision, recall, F1 and confidence intervals.\n\n### Security exercise\nDocument the relevant trust boundary, build a safe test case, measure the outcome and recommend a control.",
+      "items": []
+    },
+    "t:29.6": {
+      "desc": "### Overview\nTrack proposed NIST agent identity tenets, provenance, consent fatigue and agent-specific control overlays.\n\n### Security exercise\nDocument the relevant trust boundary, build a safe test case, measure the outcome and recommend a control.",
+      "items": []
+    },
+    "t:13.0": {
+      "desc": "### Important update\nThe original lessons below use older OWASP numbering. The official 2025 list is: LLM01 Prompt Injection; LLM02 Sensitive Information Disclosure; LLM03 Supply Chain; LLM04 Data and Model Poisoning; LLM05 Improper Output Handling; LLM06 Excessive Agency; LLM07 System Prompt Leakage; LLM08 Vector and Embedding Weaknesses; LLM09 Misinformation; LLM10 Unbounded Consumption. Compare by risk name rather than historical number.",
+      "items": []
+    },
+    "t:1.0": {
+      "desc": "__RICH_HTML__:<div style=\"color: rgb(0, 0, 0); line-height: 20px;\"><p>Artificial Intelligence (AI) means making computers perform tasks that normally require human intelligence.</p><p>For example:</p><ul><li>Your phone recognizes your face.</li><li>Netflix recommends movies.</li><li>ChatGPT answers your questions.</li><li>A self-driving car detects traffic signals.</li><li>Gmail detects spam emails.</li></ul><p>All these are examples of AI.</p></div>",
+      "items": [],
+      "subtopics": [
+        {
+          "id": "mx914e1qstl2xk",
+          "title": "What Is Narrow AI (ANI)?",
+          "body": "__RICH_HTML__:<p style=\"color: rgb(0, 0, 0); font-size: 14px; font-family: &quot;Segoe UI&quot;;\">Narrow AI is also called <strong>ANI (Artificial Narrow Intelligence)</strong> or <strong>Weak AI</strong>.</p><p style=\"color: rgb(0, 0, 0); font-size: 14px; font-family: &quot;Segoe UI&quot;;\">It is designed or trained to perform particular tasks.</p><p style=\"color: rgb(0, 0, 0); font-size: 14px; font-family: &quot;Segoe UI&quot;;\"><span style=\"color: rgb(22, 19, 46); font-size: 1.25em;\">Example: A Chess Champion ♟️</span></p><p style=\"color: rgb(0, 0, 0); font-size: 14px; font-family: &quot;Segoe UI&quot;;\">Imagine a computer that can defeat the world's best chess player.</p><p style=\"color: rgb(0, 0, 0); font-size: 14px; font-family: &quot;Segoe UI&quot;;\">But ask that same chess program:</p><ul style=\"color: rgb(0, 0, 0); font-size: 14px; font-family: &quot;Segoe UI&quot;;\"><li>Can you cook food? ❌</li><li>Can you drive a car? ❌</li><li>Can you diagnose a disease? ❌</li><li>Can you play chess? ✅</li></ul><p style=\"color: rgb(0, 0, 0); font-size: 14px; font-family: &quot;Segoe UI&quot;;\">It is extremely intelligent at chess but cannot perform unrelated tasks.</p><p style=\"color: rgb(0, 0, 0); font-size: 14px; font-family: &quot;Segoe UI&quot;;\">That's Narrow AI.</p>"
+        },
+        {
+          "id": "mx90zy8urrld8i",
+          "title": "What Is AGI?",
+          "body": "__RICH_HTML__:<div style=\"color: rgb(0, 0, 0); font-size: 14px; font-family: &quot;Segoe UI&quot;; line-height: 20px;\"><p>AGI stands for <strong>Artificial General Intelligence</strong>.</p><p>AGI refers to a type of AI that would be capable of learning, understanding, reasoning, and solving many different kinds of problems with flexibility comparable to humans.</p><h3>Example: A Human Student</h3><p>Imagine a student named Rahul.</p><p>Rahul can:</p><ul><li>Learn mathematics.</li><li>Learn programming.</li><li>Play cricket.</li><li>Learn a new language.</li><li>Solve unfamiliar problems.</li><li>Apply knowledge from one subject to another.</li></ul><p>Rahul does not need a completely different brain for every activity.</p><p>The ability to learn and adapt across different tasks is called <strong>general intelligence</strong>.</p><p>AGI aims to give machines similar flexibility.</p><h3>Imagine an AGI Robot 🤖</h3><p>Suppose you have an advanced robot.</p><p><strong>Monday:</strong> You ask it to learn Python programming.</p><p><strong>Tuesday:</strong> You ask it to learn cooking.</p><p><strong>Wednesday:</strong> You ask it to understand physics.</p><p><strong>Thursday:</strong> You ask it to solve a problem it has never encountered before.</p><p>A hypothetical AGI could learn and adapt across these different tasks.</p><p><strong>Important:</strong> AGI does not mean a machine must know everything. It means the machine should have broad learning and problem-solving abilities.</p><p>AGI remains a research goal. There is no universally accepted demonstration of AGI today.</p></div>"
+        },
+        {
+          "id": "mx911c743avywx",
+          "title": "Narrow AI vs. AGI",
+          "body": "__RICH_HTML__:<div style=\"color: rgb(0, 0, 0); font-size: 14px; font-family: &quot;Segoe UI&quot;; line-height: 20px;\"><table><tbody><tr><th style=\"background-color: rgb(245, 245, 245);\">Feature</th><th style=\"background-color: rgb(245, 245, 245);\">Narrow AI</th><th style=\"background-color: rgb(245, 245, 245);\">AGI</th></tr><tr><td>Full form</td><td>Artificial Narrow Intelligence</td><td>Artificial General Intelligence</td></tr><tr><td>Main purpose</td><td>Perform specific tasks</td><td>Perform many different intellectual tasks</td></tr><tr><td>Intelligence</td><td>Specialized</td><td>General-purpose</td></tr><tr><td>Flexibility</td><td>Limited to its capabilities</td><td>Expected to adapt broadly</td></tr><tr><td>Examples</td><td>Google Maps, AlphaGo</td><td>No universally accepted example</td></tr><tr><td>Available today?</td><td>Yes</td><td>Not established</td></tr></tbody></table></div>"
+        }
+      ]
+    },
+    "t:1.1": {
+      "desc": "__RICH_HTML__:<div style=\"color: rgb(0, 0, 0); font-size: 14px; font-family: &quot;Segoe UI&quot;; line-height: 20px;\"><p>Imagine you want to teach a computer how to recognize cats and dogs.</p><p>In traditional programming, you would write rules such as:</p><ul><li>If the animal has pointed ears, it might be a cat.</li><li>If the animal barks, it is probably a dog.</li><li>If the animal has whiskers, it might be a cat.</li></ul><p>But these rules are not always reliable.</p><p>Instead, what if we showed the computer thousands of pictures of cats and dogs and allowed it to learn patterns?</p><p>That is the basic idea behind <strong>Machine Learning (ML)</strong>.</p><p><strong>Machine Learning is a type of Artificial Intelligence where computers learn patterns from data to make predictions or decisions.</strong></p><p>There are three major types of machine learning:</p><ol><li><strong>Supervised Learning:</strong> Learning with correct answers.</li><li><strong>Unsupervised Learning:</strong> Finding patterns without provided answers.</li><li><strong>Reinforcement Learning:</strong> Learning through rewards and penalties.</li></ol></div>",
+      "items": [],
+      "subtopics": [
+        {
+          "id": "mx91930sfqaf95",
+          "title": "Supervised Learning",
+          "body": "__RICH_HTML__:<div style=\"color: rgb(0, 0, 0); font-family: &quot;Segoe UI&quot;; line-height: 20px;\"><h3>Supervised Learning = Learning with a Teacher</h3><p>Imagine a teacher showing students pictures of animals.</p><p>The teacher shows:</p><ul><li>🐱 Picture 1: \"This is a cat.\"</li><li>🐶 Picture 2: \"This is a dog.\"</li><li>🐱 Picture 3: \"This is a cat.\"</li><li>🐶 Picture 4: \"This is a dog.\"</li></ul><p>After seeing many examples, students learn to recognize cats and dogs.</p><p>Now the teacher shows a new picture without telling the answer.</p><p>The student identifies the animal.</p><p><strong><i>Supervised learning works in a similar way.</i></strong></p><p>The computer learns from examples where the correct answers are already provided.</p><h3>Example: Email Spam Detection 📧</h3><p>Imagine we have 1,000 emails.</p><p>Each email is labeled as either:</p><ul><li>Spam</li><li>Not Spam</li></ul><p>We train an AI model using these examples.</p><div><div><table><tbody><tr><th style=\"background-color: rgb(245, 245, 245);\">Email</th><th style=\"background-color: rgb(245, 245, 245);\">Correct Label</th></tr><tr><td>Congratulations! You won ₹10 lakh!</td><td>Spam</td></tr><tr><td>Your meeting is scheduled for tomorrow</td><td>Not Spam</td></tr><tr><td>Claim your free prize now!</td><td>Spam</td></tr><tr><td>Your salary has been credited</td><td>Not Spam</td></tr><tr><td>Your order has been shipped</td><td>Not Spam</td></tr></tbody></table></div></div><p>The AI studies patterns in these emails.</p><p>When a new email arrives, the model predicts whether it is spam.</p><h3>Real-Life Applications</h3><ul><li>Email spam detection</li><li>House price prediction</li><li>Handwritten digit recognition</li><li>Fraud detection</li><li>Disease classification</li></ul><h3>Two Common Types of Supervised Learning</h3><p><strong>1. Classification</strong></p><p>Predicting a category.</p><p>Examples:</p><ul><li>Spam or not spam</li><li>Cat or dog</li><li>Fraud or legitimate transaction</li></ul><p><strong>2. Regression</strong></p><p>Predicting a numerical value.</p><p>Examples:</p><ul><li>House price</li><li>Tomorrow's temperature</li><li>Expected sales</li></ul><h3>Remember</h3><blockquote><p><strong>Supervised Learning = Data + Correct Answers → Learning → Predictions</strong></p></blockquote></div>"
+        },
+        {
+          "id": "mx91e8rs6v2iek",
+          "title": "Unsupervised Learning",
+          "body": "__RICH_HTML__:<div style=\"color: rgb(0, 0, 0); font-family: &quot;Segoe UI&quot;; line-height: 20px;\"><h3>Unsupervised Learning = Learning Without a Teacher</h3><p>Imagine a teacher gives students a box containing different fruits.</p><p>The box contains:</p><ul><li>Apples</li><li>Bananas</li><li>Oranges</li></ul><p>But the teacher does not tell the students their names.</p><p>Instead, the teacher says:</p><p>\"Group these fruits based on their similarities.\"</p><p>Students might create groups:</p><ul><li>Group 1: Round red fruits</li><li>Group 2: Long yellow fruits</li><li>Group 3: Round orange fruits</li></ul><p>Nobody provided the correct groups beforehand.</p><p>Students discovered patterns themselves.</p><p>This is the idea behind Unsupervised Learning.</p><div style=\"line-height: 20px;\"><h3>What Is Unsupervised Learning?</h3><p>Unsupervised learning is a machine learning technique where the computer receives data without predefined answer labels.</p><p>The computer tries to discover patterns, similarities, or structures in the data.</p><h3>Example: Customer Grouping 🛍️</h3><p>Imagine Amazon has information about customers.</p><div><div><table><tbody><tr><th style=\"background-color: rgb(245, 245, 245);\">Customer</th><th style=\"background-color: rgb(245, 245, 245);\">Shopping Behavior</th></tr><tr><td>Rahul</td><td>Frequently buys mobile accessories</td></tr><tr><td>Priya</td><td>Frequently buys books</td></tr><tr><td>Amit</td><td>Frequently buys headphones</td></tr><tr><td>Sneha</td><td>Frequently buys novels</td></tr><tr><td>Rohan</td><td>Frequently buys chargers</td></tr></tbody></table></div></div><p>The AI might automatically identify groups:</p><p><strong>Group 1: Electronics Buyers</strong></p><ul><li>Rahul</li><li>Amit</li><li>Rohan</li></ul><p><strong>Group 2: Book Lovers</strong></p><ul><li>Priya</li><li>Sneha</li></ul><p>We did not tell the AI which customer belongs to which group.</p><p>It discovered similarities from the shopping data.</p><p>This process is called Clustering.</p><h3>Real-Life Applications</h3><ul><li>Customer segmentation</li><li>Grouping similar products</li><li>Finding patterns in large datasets</li><li>Detecting unusual behavior</li><li>Discovering topics in documents</li></ul><h3>Common Unsupervised Learning Techniques</h3><p><strong>1. Clustering</strong></p><p>Grouping similar data points.</p><p>Example: Grouping customers based on shopping habits.</p><p><strong>2. Dimensionality Reduction</strong></p><p>Reducing the number of features in data while preserving important information.</p><p>Example: Simplifying a dataset containing hundreds of measurements.</p><p><strong>3. Association Rule Learning</strong></p><p>Discovering relationships between items.</p><p>Example: Finding products that customers frequently purchase together.</p><h3>Remember</h3><blockquote><p><strong>Unsupervised Learning = Data Without Answers → Discover Patterns</strong></p></blockquote></div></div>"
+        },
+        {
+          "id": "mx91f84w5z0jai",
+          "title": "Reinforcement Learning",
+          "body": "__RICH_HTML__:<div style=\"color: rgb(0, 0, 0); font-family: &quot;Segoe UI&quot;; line-height: 20px;\"><h3>Reinforcement Learning = Learning Through Rewards and Penalties</h3><p>Imagine you are teaching a dog to sit.</p><p>You say:</p><p>\"Sit!\"</p><p>If the dog sits, you give it a treat.</p><p>If the dog does not sit, it receives no treat.</p><p>After several attempts, the dog learns that sitting can lead to a reward.</p><p>This is similar to Reinforcement Learning (RL).</p><h3>What Is Reinforcement Learning?</h3><p>Reinforcement Learning is a machine learning technique where an agent learns by taking actions and receiving rewards or penalties.</p><p>The goal is to learn actions that maximize the total reward over time.</p><h3>Example: Teaching AI to Play a Game 🎮</h3><p>Imagine an AI learning to play a video game.</p><p>Initially, it does not know which actions are useful.</p><p>It starts trying different actions.</p><div><div><table><tbody><tr><th style=\"background-color: rgb(245, 245, 245);\">Action</th><th style=\"background-color: rgb(245, 245, 245);\">Reward</th></tr><tr><td>Collect a coin</td><td>+10 points</td></tr><tr><td>Defeat an enemy</td><td>+20 points</td></tr><tr><td>Fall into a hole</td><td>-10 points</td></tr><tr><td>Complete a level</td><td>+100 points</td></tr></tbody></table></div></div><p>The AI plays repeatedly.</p><p>Over time, it learns which actions help it earn more rewards.</p><p>Eventually, it may become very good at the game.</p><h3>Another Example: Robot Learning to Walk 🤖</h3><p>Imagine a robot trying to walk.</p><p>Attempt 1: The robot falls.</p><p>It receives a negative reward.</p><p>Attempt 2: The robot takes one step.</p><p>It receives a positive reward.</p><p>Attempt 3: The robot walks three steps.</p><p>It receives a larger positive reward.</p><p>After many training attempts, the robot may learn how to walk more effectively.</p><p>In practice, robots are often trained first in simulations to avoid physical damage.</p><h3>Important Terms in Reinforcement Learning</h3><div><div><table><tbody><tr><th style=\"background-color: rgb(245, 245, 245);\">Term</th><th style=\"background-color: rgb(245, 245, 245);\">Simple Meaning</th><th style=\"background-color: rgb(245, 245, 245);\">Example</th></tr><tr><td>Agent</td><td>The learner</td><td>Game-playing AI</td></tr><tr><td>Environment</td><td>Where the agent operates</td><td>Video game</td></tr><tr><td>Action</td><td>What the agent does</td><td>Jump or move</td></tr><tr><td>State</td><td>Current situation</td><td>Player's position</td></tr><tr><td>Reward</td><td>Feedback received</td><td>+10 points</td></tr><tr><td>Policy</td><td>Strategy for choosing actions</td><td>When to jump</td></tr></tbody></table></div></div><h3>Real-Life Applications</h3><ul><li>Game-playing AI</li><li>Robotics</li><li>Resource optimization</li><li>Traffic signal control research</li><li>Training AI systems to make sequences of decisions</li></ul><h3>Remember</h3><blockquote><p><strong>Reinforcement Learning = Take Action → Receive Reward → Improve Strategy</strong></p></blockquote></div>"
+        }
+      ]
+    },
+    "t:1.2": {
+      "desc": "### Core concept\nNLP covers text and speech. Computer vision covers images and video.\n\n### Security relevance\nPixels can be nudged slightly. Tokens are discrete, so tools like TextAttack use synonym and character swaps.\n\n### Practical exercise\nExplain the concept in your own words, inspect a small example and record what could go wrong at its trust boundary.",
+      "items": []
+    },
+    "t:1.3": {
+      "desc": "### Core concept\nThe held-out test set estimates generalization and should be used once at the end.\n\n### Security relevance\nLeakage inflates scores because the model has already seen the items. The same problem appears as benchmark contamination in LLMs.\n\n### Practical exercise\nExplain the concept in your own words, inspect a small example and record what could go wrong at its trust boundary.",
+      "items": []
+    },
+    "t:1.4": {
+      "desc": "### Core concept\nIt moves parameters against the loss gradient to minimize loss.\n\n### Security relevance\nModels fit whatever correlates with labels, and poisoning a small fraction of samples teaches the hidden rule.\n\n### Practical exercise\nExplain the concept in your own words, inspect a small example and record what could go wrong at its trust boundary.",
+      "items": []
+    },
+    "t:1.5": {
+      "desc": "### Core concept\nWeights and activations must fit in GPU memory for fast inference.\n\n### Security relevance\n4-bit quantization cuts weight memory about 4x versus FP16, leaving headroom for the KV cache.\n\n### Practical exercise\nExplain the concept in your own words, inspect a small example and record what could go wrong at its trust boundary.",
+      "items": []
+    },
+    "t:1.6": {
+      "desc": "### Core concept\nThe focus is: Compare accuracy, precision, recall, F1 and class imbalance using labeled examples.\n\n### Security relevance\nIndependent validation and least privilege limit harm when model behavior is wrong or manipulated.\n\n### Practical exercise\nExplain the concept in your own words, inspect a small example and record what could go wrong at its trust boundary.",
+      "items": []
+    },
+    "t:1.7": {
+      "desc": "### Core concept\nThe focus is: Separate train/validation/test data and detect when production inputs differ.\n\n### Security relevance\nIndependent validation and least privilege limit harm when model behavior is wrong or manipulated.\n\n### Practical exercise\nExplain the concept in your own words, inspect a small example and record what could go wrong at its trust boundary.",
+      "items": []
+    },
+    "t:2.0": {
+      "desc": "### Core concept\nAttention builds each token's representation from a relevance-weighted mix of other tokens.\n\n### Security relevance\nO(N squared) pairwise attention makes context stuffing expensive.\n\n### Practical exercise\nExplain the concept in your own words, inspect a small example and record what could go wrong at its trust boundary.",
+      "items": []
+    },
+    "t:2.1": {
+      "desc": "### Core concept\nGPT predicts the next token. BERT uses masked language modeling with context from both sides.\n\n### Security relevance\nMLM gives strong representations but no natural left-to-right generation.\n\n### Practical exercise\nExplain the concept in your own words, inspect a small example and record what could go wrong at its trust boundary.",
+      "items": []
+    },
+    "t:2.2": {
+      "desc": "### Core concept\nTokens are the model's input units, mapped to vocabulary IDs.\n\n### Security relevance\nA filter on raw strings may not match how the model sees tokens.\n\n### Practical exercise\nExplain the concept in your own words, inspect a small example and record what could go wrong at its trust boundary.",
+      "items": []
+    },
+    "t:2.3": {
+      "desc": "### Core concept\nBase models continue text. Instruction tuning teaches them to follow prompts.\n\n### Security relevance\nAlignment is learned in the weights, so further training can undo it.\n\n### Practical exercise\nExplain the concept in your own words, inspect a small example and record what could go wrong at its trust boundary.",
+      "items": []
+    },
+    "t:2.4": {
+      "desc": "### Core concept\nSFT trains on demonstrations of ideal responses.\n\n### Security relevance\nAlignment depends on human preference data, so tampered labels steer behavior.\n\n### Practical exercise\nExplain the concept in your own words, inspect a small example and record what could go wrong at its trust boundary.",
+      "items": []
+    },
+    "t:2.5": {
+      "desc": "### Core concept\nLoss improves predictably as compute, data and parameters grow.\n\n### Security relevance\nMemorization tends to increase with model capacity.\n\n### Practical exercise\nExplain the concept in your own words, inspect a small example and record what could go wrong at its trust boundary.",
+      "items": []
+    },
+    "t:2.6": {
+      "desc": "### Core concept\nThe focus is: Trace messages through chat template, tokenizer, embeddings, attention, logits and decoding.\n\n### Security relevance\nIndependent validation and least privilege limit harm when model behavior is wrong or manipulated.\n\n### Practical exercise\nExplain the concept in your own words, inspect a small example and record what could go wrong at its trust boundary.",
+      "items": []
+    },
+    "t:2.7": {
+      "desc": "### Core concept\nThe focus is: Distinguish trusted application instructions from user text and untrusted tool results.\n\n### Security relevance\nIndependent validation and least privilege limit harm when model behavior is wrong or manipulated.\n\n### Practical exercise\nExplain the concept in your own words, inspect a small example and record what could go wrong at its trust boundary.",
+      "items": []
+    },
+    "t:2.8": {
+      "desc": "### Core concept\nThe focus is: Interpret probabilities, temperature, top-p, top-k and stop conditions.\n\n### Security relevance\nIndependent validation and least privilege limit harm when model behavior is wrong or manipulated.\n\n### Practical exercise\nExplain the concept in your own words, inspect a small example and record what could go wrong at its trust boundary.",
+      "items": []
+    },
+    "t:2.9": {
+      "desc": "### Core concept\nThe focus is: Understand context limits, attention memory and what happens when messages are dropped.\n\n### Security relevance\nIndependent validation and least privilege limit harm when model behavior is wrong or manipulated.\n\n### Practical exercise\nExplain the concept in your own words, inspect a small example and record what could go wrong at its trust boundary.",
+      "items": []
+    }
+  },
+  "brand": {
+    "name": "Sentinel Academy",
+    "tagline": "AI Security"
+  },
+  "hero": {
+    "title": "Learn to break AI.",
+    "title2": "Engineer the defense.",
+    "sub": "Hands-on training in LLM, RAG, MCP and agent security. Attack real systems, build the controls that stop them, and prove it with labs."
+  },
+  "features": {
+    "quizzes": true,
+    "labs": true,
+    "badges": true,
+    "progress": true,
+    "descriptions": true,
+    "videos": true,
+    "docs": true,
+    "links": true,
+    "svg": true
+  },
+  "hidden": {
+    "tracks": [],
+    "modules": [],
+    "topics": []
+  }
+}
