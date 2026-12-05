@@ -1,0 +1,10 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:1.5",
+  "title": "Compute and VRAM sizing",
+  "content": {
+    "desc": "### Core concept\nWeights and activations must fit in GPU memory for fast inference.\n\n### Security relevance\n4-bit quantization cuts weight memory about 4x versus FP16, leaving headroom for the KV cache.\n\n### Practical exercise\nExplain the concept in your own words, inspect a small example and record what could go wrong at its trust boundary.",
+    "items": []
+  }
+}

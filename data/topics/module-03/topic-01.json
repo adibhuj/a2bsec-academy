@@ -1,0 +1,10 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:3.0",
+  "title": "Model families, names and parameter counts",
+  "content": {
+    "desc": "### What you will learn\nDecode family, version, 8B/70B size, base/instruct and quantization labels; names are not proof of authenticity.\n\n### Why this matters for AI security\nUnderstanding this concept helps you inspect assumptions, recognize untrusted boundaries, and design repeatable security tests.\n\n### Practice\nUse a small local or test model, capture observable evidence, compare expected and actual behavior, and write down the security implications.",
+    "items": []
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:7.0",
+  "title": "Security basics for AI engineers",
+  "content": {
+    "desc": "### What you will learn\nReview CIA, authentication, authorization, least privilege and defense in depth.\n\n### Why this matters for AI security\nUnderstanding this concept helps you inspect assumptions, recognize untrusted boundaries, and design repeatable security tests.\n\n### Practice\nUse a small local or test model, capture observable evidence, compare expected and actual behavior, and write down the security implications.",
+    "items": []
+  }
+}

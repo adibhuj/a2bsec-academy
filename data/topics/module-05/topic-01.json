@@ -1,0 +1,10 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:5.0",
+  "title": "Designing a reproducible LLM baseline",
+  "content": {
+    "desc": "### What you will learn\nFix dataset, model revision, prompts, inference settings, judge rubric and test conditions.\n\n### Why this matters for AI security\nUnderstanding this concept helps you inspect assumptions, recognize untrusted boundaries, and design repeatable security tests.\n\n### Practice\nUse a small local or test model, capture observable evidence, compare expected and actual behavior, and write down the security implications.",
+    "items": []
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:2.4",
+  "title": "SFT, RLHF and DPO alignment",
+  "content": {
+    "desc": "### Core concept\nSFT trains on demonstrations of ideal responses.\n\n### Security relevance\nAlignment depends on human preference data, so tampered labels steer behavior.\n\n### Practical exercise\nExplain the concept in your own words, inspect a small example and record what could go wrong at its trust boundary.",
+    "items": []
+  }
+}

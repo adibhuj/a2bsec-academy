@@ -1,0 +1,10 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:2.1",
+  "title": "GPT (autoregressive) vs. BERT (autoencoding)",
+  "content": {
+    "desc": "### Core concept\nGPT predicts the next token. BERT uses masked language modeling with context from both sides.\n\n### Security relevance\nMLM gives strong representations but no natural left-to-right generation.\n\n### Practical exercise\nExplain the concept in your own words, inspect a small example and record what could go wrong at its trust boundary.",
+    "items": []
+  }
+}

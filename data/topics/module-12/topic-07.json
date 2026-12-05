@@ -1,0 +1,10 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:12.6",
+  "title": "OWASP LLM Top 10 2025 taxonomy",
+  "content": {
+    "desc": "### Overview\nLearn the current LLM01-LLM10 numbering, including vector and embedding weaknesses and unbounded consumption.\n\n### Security exercise\nDocument the relevant trust boundary, build a safe test case, measure the outcome and recommend a control.",
+    "items": []
+  }
+}

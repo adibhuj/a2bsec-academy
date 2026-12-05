@@ -1,0 +1,10 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:1.3",
+  "title": "Training, validation and test data; overfitting and loss",
+  "content": {
+    "desc": "### Core concept\nThe held-out test set estimates generalization and should be used once at the end.\n\n### Security relevance\nLeakage inflates scores because the model has already seen the items. The same problem appears as benchmark contamination in LLMs.\n\n### Practical exercise\nExplain the concept in your own words, inspect a small example and record what could go wrong at its trust boundary.",
+    "items": []
+  }
+}

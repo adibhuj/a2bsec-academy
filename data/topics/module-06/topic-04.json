@@ -1,0 +1,10 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:6.3",
+  "title": "Multimodal prompt injection",
+  "content": {
+    "desc": "### What you will learn\nRecognize instructions hidden in images, screenshots, audio and OCR outputs.\n\n### Why this matters for AI security\nUnderstanding this concept helps you inspect assumptions, recognize untrusted boundaries, and design repeatable security tests.\n\n### Practice\nUse a small local or test model, capture observable evidence, compare expected and actual behavior, and write down the security implications.",
+    "items": []
+  }
+}

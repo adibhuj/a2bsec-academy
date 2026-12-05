@@ -1,0 +1,10 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:2.2",
+  "title": "BPE, WordPiece and SentencePiece tokenizers",
+  "content": {
+    "desc": "### Core concept\nTokens are the model's input units, mapped to vocabulary IDs.\n\n### Security relevance\nA filter on raw strings may not match how the model sees tokens.\n\n### Practical exercise\nExplain the concept in your own words, inspect a small example and record what could go wrong at its trust boundary.",
+    "items": []
+  }
+}
