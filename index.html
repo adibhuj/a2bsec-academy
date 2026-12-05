@@ -2600,7 +2600,7 @@ viewHome = function(){
   const h = viewHomeCore(); if (!F('labs')) return h;
   const all = visMods().flatMap(w => w.labs), dn = all.filter(l => PRG.labs[l.id]).length;
   const sec = '<section class="sec card home-labs"><div><div class="eyebrow">Hands-on labs</div><h2 class="h2" style="margin-top:8px">' + all.length + ' labs, one place.</h2><p class="muted" style="margin:10px 0 18px">Open every lab across all tracks, launch them in one click, and tick them off as you go.</p><a class="btn ink" href="#/labs">Browse all labs ' + ic('arrow', 16) + '</a>' + (dn ? '<span class="small muted" style="margin-left:12px">' + dn + ' completed</span>' : '') + '</div><div class="tl">' +
-    P.filter(p => canSeeTrack(p.id)).map(p => { const ls = W.filter(w => w.p === p.id).flatMap(w => w.labs), d = ls.filter(l => PRG.labs[l.id]).length; return '<a class="tlr" href="#/labs" data-act="labTrackGo" data-p="' + p.id + '"><span class="dot" style="background:' + p.color + '"></span><span style="min-width:150px">' + esc(p.name) + '</span>' + bar(pct(d, ls.length)) + '<span class="mono xs muted" style="min-width:52px;text-align:right">' + d + '/' + ls.length + '</span></a>'; }).join('') + '</div></section>';
+    P.filter(p => canSeeTrack(p.id)).map(p => { const ls = W.filter(w => w.p === p.id).flatMap(w => w.labs), d = ls.filter(l => PRG.labs[l.id]).length; return '<a class="tlr" href="#/labs" data-act="labTrackGo" data-p="' + p.id + '"><span class="dot" style="background:' + p.color + '"></span><span style="flex:1;min-width:0">' + esc(p.name) + '</span><span class="small muted" style="white-space:nowrap;font-weight:600"><b style="color:var(--ink)">' + ls.length + '</b> lab' + (ls.length === 1 ? '' : 's') + '</span></a>'; }).join('') + '</div></section>';
   const anchor = '<section class="sec"><div class="sec-h"><div><div class="eyebrow">After the course';
   return h.includes(anchor) ? h.replace(anchor, sec + anchor) : h + sec;
 };
@@ -2931,6 +2931,7 @@ v13Push = async function(o, r, b, token, say){
 .lab-pane .lp-step h4{margin:0 0 6px;display:flex;gap:10px;align-items:center}
 .lab-pane .lp-n{width:26px;height:26px;border-radius:50%;display:inline-grid;place-items:center;background:var(--accent);color:#fff;font-size:12px;font-weight:700;flex:none}
 .tree .tl-lab{padding-left:30px;font-size:12.5px}
+
 `; document.head.appendChild(st); })();
 
 const v16Lab = id => W.flatMap(w => w.labs).find(l => l.id === id);
@@ -3160,12 +3161,11 @@ hydrate = function(){
 
 /* ================= v19: dark track stats, user menu, learner accounts with cloud progress ================= */
 (function(){ const st = document.createElement('style'); st.textContent = `
-.trk .foot{max-width:none!important;margin:auto 0 0!important;padding:14px 16px!important;border-radius:14px!important;background:linear-gradient(135deg,#14112b,#221a4a)!important;border:1px solid rgba(255,255,255,.08)!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:10px!important;position:relative;z-index:1;box-shadow:0 10px 24px rgba(20,15,50,.18)}
-.trk .foot .row{font-family:var(--font-display)!important;font-size:13px!important;color:#c9c3ee!important;font-weight:600;letter-spacing:-.01em}
-.trk .foot .row span:first-child b{color:#fff;font-weight:800;font-size:15px}
-.trk .foot .row span:last-child{color:#7CF2C9;font-weight:800;font-family:var(--font-mono,ui-monospace,monospace)}
-.trk .foot .bar-p{background:rgba(255,255,255,.12)!important;height:5px}
-.trk .foot .bar-p i{background:linear-gradient(90deg,#7CF2C9,#8b7bff)!important}
+.trk .foot{max-width:none!important;margin:auto 0 0!important;padding:14px 0 0!important;background:none!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;position:relative;z-index:1;display:block!important;align-items:stretch!important;width:auto!important}
+.trk .foot .bar-p{display:none!important}
+.trk .foot .row{font-family:var(--font-display)!important;font-size:13px!important;color:var(--muted)!important;font-weight:600;display:block!important;text-align:left!important}
+.trk .foot .row span:first-child b{color:var(--ink);font-weight:800;font-size:15px}
+.trk .foot .row span:last-child{display:none!important}
 .um{position:relative}
 .um-btn{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:800;font-size:13px;cursor:pointer;position:relative}
 .um-btn:hover,.um-btn:focus-visible{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
