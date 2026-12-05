@@ -985,9 +985,10 @@ const isAdmin = () => PREF.role === 'admin' && adminUnlocked;
 const asLearner = () => !isAdmin() || PREF.preview;
 const F = k => !asLearner() || !!CFG.features[k];
 const trackHidden = p => CFG.hidden.tracks.includes(p);
-const modHidden = n => CFG.hidden.modules.includes(n) || trackHidden(W[n - 1].p);
+const modRawHidden = n => CFG.hidden.modules.includes(n) || trackHidden(W[n - 1].p);
+const modHidden = n => modRawHidden(n) && !v20ModOpen(n);
 const tk = (n, t) => n + '.' + t;
-const topicHidden = (n, t) => CFG.hidden.topics.includes(tk(n, t)) || modHidden(n);
+const topicHidden = (n, t) => (CFG.hidden.topics.includes(tk(n, t)) || modRawHidden(n)) && !v20TopicOpen(n, t);
 const canSeeTrack = p => true;
 const canSeeMod = n => true;
 const canSeeTopic = (n, t) => true;
@@ -3349,6 +3350,254 @@ hydrate = function(){
 document.addEventListener('click', e => { if (!e.target.closest('.um')) v19Close(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { const m = document.getElementById('v19Menu'); if (m && m.classList.contains('on')) { v19Close(); document.getElementById('v19Btn').focus(); } } });
 if (V19) setTimeout(v19Pull, 400);
+
+/* ================= v20: per-user access (full course / custom modules, topics, labs) ================= */
+(function(){ const st = document.createElement('style'); st.textContent = `
+.ax{display:grid;grid-template-columns:minmax(260px,360px) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:900px){.ax{grid-template-columns:minmax(0,1fr)}}
+.ax-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px}
+.ax-users{max-height:68vh;overflow:auto;margin:10px -6px 0;padding:0 6px}
+.ax-u{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:12px;cursor:pointer;border:1px solid transparent}
+.ax-u:hover{background:var(--bg2)}.ax-u.on{background:color-mix(in srgb,var(--accent) 10%,transparent);border-color:color-mix(in srgb,var(--accent) 35%,transparent)}
+.ax-u .av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff;background:linear-gradient(135deg,#6246EA,#F0609E);flex:none}
+.ax-u .nm{flex:1;min-width:0}.ax-u .nm b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ax-u .nm span{font-size:11.5px;color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ax-b{font-size:10.5px;font-weight:700;border-radius:999px;padding:3px 8px;white-space:nowrap}
+.ax-b.full{background:#dcfce7;color:#166534}.ax-b.custom{background:#ede9fe;color:#5b21b6}.ax-b.none{background:var(--bg2);color:var(--muted)}
+.ax-cb{width:17px;height:17px;accent-color:var(--accent);flex:none;cursor:pointer}
+.ax-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+@media(max-width:600px){.ax-modes{grid-template-columns:minmax(0,1fr)}}
+.ax-mode{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;text-align:left;background:var(--surface);color:var(--ink);font:inherit}
+.ax-mode b{display:block;font-size:14px;margin-bottom:3px}.ax-mode span{font-size:12px;color:var(--muted)}
+.ax-mode.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--surface));box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+.ax-tree{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.ax-tr{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#14112b;color:#fff;font-weight:700;font-size:13.5px}
+.ax-tr small{margin-left:auto;font-weight:600;color:#c9c3ee}
+.ax-m{display:flex;align-items:center;gap:10px;padding:9px 14px;border-top:1px solid var(--line);font-size:13.5px;font-weight:650}
+.ax-m .tx{flex:1;min-width:0}.ax-m small{color:var(--muted);font-weight:500;font-size:11.5px}
+.ax-exp{background:none;border:1px solid var(--line);border-radius:8px;padding:3px 9px;font-size:11.5px;color:var(--muted);cursor:pointer;white-space:nowrap}
+.ax-kids{background:var(--bg2);padding:6px 14px 10px 44px;border-top:1px solid var(--line)}
+.ax-kids h5{font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:8px 0 4px}
+.ax-l{display:flex;align-items:center;gap:10px;padding:5px 0;font-size:13px;cursor:pointer}
+.ax-l .tx{flex:1;min-width:0}
+.ax-lock{font-size:10.5px;color:#9a3412;background:#ffedd5;border-radius:6px;padding:1px 6px;white-space:nowrap}
+.ax-free{font-size:10.5px;color:var(--muted);white-space:nowrap}
+.ax-save{position:sticky;bottom:12px;margin-top:14px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#14112b;color:#e9e6ff;border-radius:14px;padding:12px 16px;box-shadow:0 14px 34px rgba(10,10,40,.25)}
+.ax-save .btn.pri{box-shadow:none}
+`; document.head.appendChild(st); })();
+
+/* ---- learner side: which premium items are unlocked for the signed-in user ---- */
+function v20G(){ try { if (!asLearner()) return null; return (V19 && V19.access) || null; } catch (e) { return null; } }
+function v20ModOpen(n){ const g = v20G(); if (!g) return false; if (g.full) return true; const w = W[n - 1]; return (g.modules || []).includes(n) || (g.topics || []).some(k => +k.split('.')[0] === n) || (g.labs || []).some(id => w.labs.some(l => l.id === id)); }
+function v20TopicOpen(n, t){ const g = v20G(); if (!g) return false; return !!(g.full || (g.modules || []).includes(n) || (g.topics || []).includes(tk(n, t))); }
+isPremiumLab = function(id){ const w = W.find(x => x.labs.some(l => l.id === id)); if (!w || !modRawHidden(w.n)) return false; const g = v20G(); return !(g && (g.full || (g.modules || []).includes(w.n) || (g.labs || []).includes(id))); };
+
+async function v20Rest(path, method, body, prefer){
+  const c = v19Cfg(), t = await v19Token(); if (!c || !t) throw Error('Not signed in');
+  const h = {apikey: c.key, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json'}; if (prefer) h.Prefer = prefer;
+  const r = await fetch(c.url + '/rest/v1/' + path, {method: method || 'GET', headers: h, body: body ? JSON.stringify(body) : undefined, cache: 'no-store'});
+  if (!r.ok) { const e = Error((await r.text()).slice(0, 200) || ('Request failed (' + r.status + ')')); e.status = r.status; throw e; }
+  const tx = await r.text(); return tx ? JSON.parse(tx) : null;
+}
+async function v20MyAccess(){
+  if (!V19) return;
+  try { const rows = await v20Rest('access?select=grants&user_id=eq.' + encodeURIComponent(V19.user.id)); const g = rows && rows[0] ? rows[0].grants : null; const changed = JSON.stringify(g) !== JSON.stringify(V19.access || null); V19.access = g; v19SaveSes(); if (changed) render(); } catch (e) { /* table not set up yet or offline: keep last known access */ }
+}
+const v20PullPrev = v19Pull;
+v19Pull = async function(){ await v20PullPrev(); await v20MyAccess(); };
+
+/* ---- grants <-> selected items ---- */
+const v20Leaves = n => W[n - 1].topics.map((_, t) => 't:' + tk(n, t)).concat(W[n - 1].labs.map(l => 'l:' + l.id));
+function v20ToDraft(g){
+  const set = new Set(); g = g || {};
+  if (g.full) return {mode: 'full', set};
+  (g.modules || []).forEach(n => { if (W[n - 1]) v20Leaves(n).forEach(k => set.add(k)); });
+  (g.topics || []).forEach(k => set.add('t:' + k)); (g.labs || []).forEach(id => set.add('l:' + id));
+  return {mode: set.size ? 'custom' : 'none', set};
+}
+function v20FromDraft(d){
+  if (d.mode === 'full') return {full: true};
+  if (d.mode === 'none') return {};
+  const g = {modules: [], topics: [], labs: []};
+  W.forEach(w => { const leaves = v20Leaves(w.n); if (leaves.length && leaves.every(k => d.set.has(k))) g.modules.push(w.n); else leaves.forEach(k => { if (d.set.has(k)) (k[0] === 't' ? g.topics : g.labs).push(k.slice(2)); }); });
+  return g;
+}
+function v20Badge(g){
+  g = g || {}; if (g.full) return '<span class="ax-b full">Full access</span>';
+  const m = (g.modules || []).length, t = (g.topics || []).length, l = (g.labs || []).length;
+  if (!m && !t && !l) return '<span class="ax-b none">Free only</span>';
+  return '<span class="ax-b custom">' + [m && m + ' mod', t && t + ' topic' + (t > 1 ? 's' : ''), l && l + ' lab' + (l > 1 ? 's' : '')].filter(Boolean).join(' · ') + '</span>';
+}
+
+/* ---- admin page ---- */
+UI.v20 = {state: 'idle', users: [], access: {}, sel: new Set(), q: '', draft: null, open: new Set(), err: ''};
+const V20_SQL = `-- Run once in Supabase → SQL Editor (after the progress table SQL)
+create table if not exists public.profiles (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  email text, name text, created_at timestamptz not null default now());
+create table if not exists public.admins (
+  user_id uuid primary key references auth.users(id) on delete cascade);
+create table if not exists public.access (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  grants jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now());
+
+create or replace function public.is_admin() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.admins where user_id = auth.uid()) $$;
+
+create or replace function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.profiles (user_id, email, name)
+  values (new.id, new.email, coalesce(new.raw_user_meta_data->>'name', ''))
+  on conflict (user_id) do nothing;
+  return new;
+end $$;
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created after insert on auth.users
+  for each row execute function public.handle_new_user();
+insert into public.profiles (user_id, email, name)
+  select id, email, coalesce(raw_user_meta_data->>'name', '') from auth.users
+  on conflict (user_id) do nothing;
+
+alter table public.profiles enable row level security;
+alter table public.admins   enable row level security;
+alter table public.access   enable row level security;
+drop policy if exists "profiles read" on public.profiles;
+create policy "profiles read" on public.profiles for select using (auth.uid() = user_id or public.is_admin());
+drop policy if exists "admins read" on public.admins;
+create policy "admins read" on public.admins for select using (auth.uid() = user_id);
+drop policy if exists "access read" on public.access;
+create policy "access read" on public.access for select using (auth.uid() = user_id or public.is_admin());
+drop policy if exists "access insert" on public.access;
+create policy "access insert" on public.access for insert with check (public.is_admin());
+drop policy if exists "access update" on public.access;
+create policy "access update" on public.access for update using (public.is_admin()) with check (public.is_admin());
+drop policy if exists "access delete" on public.access;
+create policy "access delete" on public.access for delete using (public.is_admin());
+drop policy if exists "admin reads progress" on public.progress;
+create policy "admin reads progress" on public.progress for select using (public.is_admin());
+
+-- Make YOUR learner account the admin (change the email):
+insert into public.admins (user_id)
+  select id from auth.users where email = 'you@example.com'
+  on conflict do nothing;`;
+async function v20Load(){
+  const S = UI.v20; S.state = 'loading'; S.err = ''; rerenderKeep();
+  try {
+    const ok = await v20Rest('rpc/is_admin', 'POST', {});
+    if (!ok) { S.state = 'notadmin'; rerenderKeep(); return; }
+    const [users, acc] = await Promise.all([v20Rest('profiles?select=user_id,email,name,created_at&order=created_at.desc'), v20Rest('access?select=user_id,grants')]);
+    S.users = users || []; S.access = {}; (acc || []).forEach(r => { S.access[r.user_id] = r.grants || {}; });
+    S.sel = new Set([...S.sel].filter(id => S.users.some(u => u.user_id === id))); v20Reset(); S.state = 'ready';
+  } catch (e) { S.state = e.status === 404 ? 'nosql' : 'error'; S.err = e.message; }
+  rerenderKeep();
+}
+function v20Reset(){
+  const S = UI.v20, ids = [...S.sel];
+  if (!ids.length) { S.draft = null; return; }
+  const gs = ids.map(id => JSON.stringify(v20FromDraft(v20ToDraft(S.access[id])))), same = gs.every(x => x === gs[0]);
+  S.draft = same ? v20ToDraft(S.access[ids[0]]) : {mode: 'none', set: new Set()}; S.mixed = !same;
+}
+function v20State(keys, set){ const n = keys.filter(k => set.has(k)).length; return n === 0 ? 'none' : n === keys.length ? 'all' : 'some'; }
+const v20Cb = (st, attrs, label) => '<input type="checkbox" class="ax-cb" ' + attrs + (st === 'all' ? ' checked' : '') + (st === 'some' ? ' data-ind="1"' : '') + ' aria-label="' + esc(label) + '">';
+function v20Tree(d){
+  const S = UI.v20; let h = '<div class="row wrap" style="gap:8px;margin-bottom:10px"><button type="button" class="btn sm" data-act="v20All">Select everything</button><button type="button" class="btn sm" data-act="v20None">Clear all</button><button type="button" class="btn sm" data-act="v20Prem">Select all premium</button><button type="button" class="btn ghost sm" data-act="v20ExpAll" style="margin-left:auto">' + (S.open.size ? 'Collapse all' : 'Expand all') + '</button></div><div class="ax-tree">';
+  P.forEach(p => {
+    const mods = W.filter(w => w.p === p.id), keys = mods.flatMap(w => v20Leaves(w.n)), sel = keys.filter(k => d.set.has(k)).length;
+    h += '<label class="ax-tr">' + v20Cb(v20State(keys, d.set), 'data-v20="p" data-k="' + p.id + '"', 'Select track ' + p.name) + esc(p.name) + '<small>' + sel + ' / ' + keys.length + ' selected</small></label>';
+    mods.forEach(w => {
+      const lv = v20Leaves(w.n), st = v20State(lv, d.set), open = S.open.has(w.n), prem = modRawHidden(w.n);
+      h += '<div class="ax-m">' + v20Cb(st, 'data-v20="m" data-k="' + w.n + '"', 'Select module ' + w.title) + '<span class="tx"><span class="mono xs muted">' + pad2(w.n) + '</span> ' + esc(w.title) + ' <small>· ' + lv.filter(k => d.set.has(k)).length + '/' + lv.length + '</small></span>' + (prem ? '<span class="ax-lock">🔒 Premium</span>' : '<span class="ax-free">Free</span>') + '<button type="button" class="ax-exp" data-act="v20Exp" data-n="' + w.n + '" aria-expanded="' + open + '">' + (open ? '▾' : '▸') + ' ' + w.topics.length + ' topics · ' + w.labs.length + ' labs</button></div>';
+      if (open) {
+        h += '<div class="ax-kids"><h5>Topics</h5>' + w.topics.map((tp, t) => { const k = 't:' + tk(w.n, t), pr = CFG.hidden.topics.includes(tk(w.n, t)) || prem; return '<label class="ax-l">' + v20Cb(d.set.has(k) ? 'all' : 'none', 'data-v20="x" data-k="' + k + '"', tp.t) + '<span class="tx">' + w.n + '.' + (t + 1) + ' ' + esc(tp.t) + '</span>' + (pr ? '<span class="ax-lock">🔒</span>' : '<span class="ax-free">Free</span>') + '</label>'; }).join('');
+        if (w.labs.length) h += '<h5>Labs</h5>' + w.labs.map(l => { const k = 'l:' + l.id; return '<label class="ax-l">' + v20Cb(d.set.has(k) ? 'all' : 'none', 'data-v20="x" data-k="' + k + '"', l.t) + '<span class="tx"><span class="mono xs muted">' + esc(l.id) + '</span> ' + esc(l.t) + '</span>' + (prem ? '<span class="ax-lock">🔒</span>' : '<span class="ax-free">Free</span>') + '</label>'; }).join('');
+        h += '</div>';
+      }
+    });
+  });
+  return h + '</div>';
+}
+function v20View(){
+  const S = UI.v20, hd = '<div class="sec-h"><div><div class="eyebrow">Learners</div><h1 class="h1" style="margin-top:10px">Users and access</h1><p class="lead" style="margin-top:10px">Choose what each learner can open: the full course, or only the modules, topics and labs you pick. Free content is always open to everyone.</p></div></div>';
+  const box = inner => hd + '<div class="ax-card" style="max-width:760px">' + inner + '</div>';
+  if (!v19Cfg()) return box('<h3 class="h3">Learner accounts are not switched on</h3><p class="small muted" style="margin:8px 0 14px">Set up Supabase in Settings first.</p><a class="btn pri sm" href="#/admin/settings">Open Settings</a>');
+  if (!V19) return box('<h3 class="h3">Sign in with your admin learner account</h3><p class="small muted" style="margin:8px 0 14px">Your GitHub token unlocks editing. Managing learners also needs your <b>learner account</b> (email and password), marked as admin in Supabase.</p><button type="button" class="btn pri sm" data-act="v19Open">Sign in</button>');
+  if (S.state === 'idle') { setTimeout(v20Load, 0); return box('<p class="small muted">Loading users…</p>'); }
+  if (S.state === 'loading') return box('<p class="small muted">Loading users…</p>');
+  const sqlBox = '<div class="row wrap" style="gap:8px;margin:12px 0"><button type="button" class="btn sm" data-act="v20CopySql">Copy SQL</button><button type="button" class="btn pri sm" data-act="v20Reload">Check again</button></div><pre class="sql">' + esc(V20_SQL) + '</pre>';
+  if (S.state === 'nosql') return box('<h3 class="h3">One-time setup needed</h3><p class="small muted" style="margin:8px 0">Run this SQL in Supabase → <b>SQL Editor</b>. Change the email on the last line to <b>' + esc(V19.user.email) + '</b> so your account becomes admin.</p>' + sqlBox);
+  if (S.state === 'notadmin') return box('<h3 class="h3">This account is not an admin yet</h3><p class="small muted" style="margin:8px 0">You are signed in as <b>' + esc(V19.user.email) + '</b>. If you have not run the setup SQL, run all of it. Otherwise run only the last statement with this email.</p>' + sqlBox);
+  if (S.state === 'error') return box('<h3 class="h3">Could not load users</h3><p class="small" style="color:var(--danger);margin:8px 0 14px">' + esc(S.err) + '</p><button type="button" class="btn sm" data-act="v20Reload">Try again</button>');
+  const q = S.q.toLowerCase(), list = S.users.filter(u => !q || (u.email + ' ' + (u.name || '')).toLowerCase().includes(q));
+  const allSel = list.length && list.every(u => S.sel.has(u.user_id)), someSel = list.some(u => S.sel.has(u.user_id));
+  let L = '<div class="ax-card"><div class="row between"><h3 class="h3">Learners <span class="chip">' + S.users.length + '</span></h3><button type="button" class="btn ghost xs" data-act="v20Reload" title="Refresh">↻ Refresh</button></div>' +
+    '<input class="inp" id="v20Q" placeholder="Search name or email" value="' + esc(S.q) + '" style="margin-top:10px" aria-label="Search learners">' +
+    '<label class="row" style="gap:10px;margin-top:10px;font-size:13px;font-weight:650;cursor:pointer;padding:0 10px">' + v20Cb(allSel ? 'all' : someSel ? 'some' : 'none', 'data-v20="ua"', 'Select all learners') + 'Select all' + (q ? ' matching' : '') + ' (' + list.length + ')</label>' +
+    '<div class="ax-users">' + (list.length ? list.map(u => { const nm = u.name || u.email.split('@')[0]; return '<div class="ax-u ' + (S.sel.has(u.user_id) ? 'on' : '') + '" data-act="v20One" data-id="' + esc(u.user_id) + '">' + '<input type="checkbox" class="ax-cb" data-v20="u" data-k="' + esc(u.user_id) + '"' + (S.sel.has(u.user_id) ? ' checked' : '') + ' aria-label="Select ' + esc(nm) + '"><span class="av">' + esc(nm.slice(0, 2).toUpperCase()) + '</span><span class="nm"><b>' + esc(nm) + '</b><span>' + esc(u.email) + '</span></span>' + v20Badge(S.access[u.user_id]) + '</div>'; }).join('') : '<p class="small muted" style="padding:10px">' + (S.users.length ? 'No matches.' : 'No learners have signed up yet.') + '</p>') + '</div>' +
+    '<p class="xs muted" style="margin-top:10px">Click a learner to edit just them. Tick boxes to edit several at once.</p></div>';
+  let R;
+  if (!S.draft) R = '<div class="ax-card" style="text-align:center;padding:40px 20px"><h3 class="h3">Select a learner</h3><p class="small muted" style="margin-top:6px">Choose one learner, or tick several to give them the same access.</p></div>';
+  else {
+    const d = S.draft, ids = [...S.sel], one = ids.length === 1 ? S.users.find(u => u.user_id === ids[0]) : null;
+    R = '<div class="ax-card"><div class="xs muted mono">EDITING ACCESS FOR</div><h3 class="h3" style="margin-top:4px">' + (one ? esc(one.name || one.email) + ' <span class="small muted" style="font-weight:500">' + esc(one.email) + '</span>' : ids.length + ' learners') + '</h3>' +
+      (S.mixed ? '<p class="small" style="margin-top:8px;padding:8px 12px;border-radius:10px;background:#fff7ed;color:#9a3412">These learners currently have different access. Saving gives all ' + ids.length + ' the access chosen below.</p>' : '') +
+      '<div class="ax-modes" role="radiogroup" aria-label="Access level">' + [['none', 'Free only', 'Only free content. Premium stays locked.'], ['full', 'Full course', 'Every module, topic and lab, including ones added later.'], ['custom', 'Custom', 'Pick modules, topics and labs.']].map(m => '<button type="button" role="radio" aria-checked="' + (d.mode === m[0]) + '" class="ax-mode ' + (d.mode === m[0] ? 'on' : '') + '" data-act="v20Mode" data-m="' + m[0] + '"><b>' + m[1] + '</b><span>' + m[2] + '</span></button>').join('') + '</div>' +
+      (d.mode === 'custom' ? v20Tree(d) : '') +
+      '<div class="ax-save"><span class="small">' + (d.mode === 'full' ? 'Full course access' : d.mode === 'none' ? 'Free content only' : d.set.size + ' item' + (d.set.size === 1 ? '' : 's') + ' selected') + ' → ' + (one ? '1 learner' : ids.length + ' learners') + '</span><span class="row" style="gap:8px"><button type="button" class="btn sm" data-act="v20Undo" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.3)">Undo changes</button><button type="button" class="btn pri sm" data-act="v20Save">Save access</button></span></div></div>';
+  }
+  return hd + '<div class="ax">' + L + R + '</div>';
+}
+const V20 = () => UI.v20;
+A.v20Reload = () => { UI.v20.state = 'idle'; v20Load(); };
+A.v20CopySql = () => navigator.clipboard.writeText(V20_SQL).then(() => toast('SQL copied'), () => toast('Select the SQL and copy it'));
+A.v20One = (el, e) => { if (e && e.target.closest('input')) return; const S = V20(); S.sel = new Set([el.dataset.id]); v20Reset(); rerenderKeep(); };
+A.v20Mode = el => { const d = V20().draft; d.mode = el.dataset.m; if (d.mode === 'custom' && !d.set.size) {} rerenderKeep(); };
+A.v20All = () => { const d = V20().draft; W.forEach(w => v20Leaves(w.n).forEach(k => d.set.add(k))); rerenderKeep(); };
+A.v20None = () => { V20().draft.set.clear(); rerenderKeep(); };
+A.v20Prem = () => { const d = V20().draft; W.forEach(w => { const pm = modRawHidden(w.n); w.topics.forEach((_, t) => { if (pm || CFG.hidden.topics.includes(tk(w.n, t))) d.set.add('t:' + tk(w.n, t)); }); if (pm) w.labs.forEach(l => d.set.add('l:' + l.id)); }); rerenderKeep(); };
+A.v20Exp = el => { const o = V20().open, n = +el.dataset.n; o.has(n) ? o.delete(n) : o.add(n); rerenderKeep(); };
+A.v20ExpAll = () => { const o = V20().open; if (o.size) o.clear(); else W.forEach(w => o.add(w.n)); rerenderKeep(); };
+A.v20Undo = () => { v20Reset(); rerenderKeep(); toast('Changes undone'); };
+A.v20Save = async el => {
+  const S = V20(), ids = [...S.sel], g = v20FromDraft(S.draft); if (!ids.length) return;
+  if (ids.length > 1 && !confirm('Give these ' + ids.length + ' learners the same access?')) return;
+  el.disabled = true; el.textContent = 'Saving…';
+  try { const now = new Date().toISOString(); await v20Rest('access?on_conflict=user_id', 'POST', ids.map(id => ({user_id: id, grants: g, updated_at: now})), 'resolution=merge-duplicates,return=minimal'); ids.forEach(id => { S.access[id] = g; }); S.mixed = false; toast('Access saved for ' + ids.length + ' learner' + (ids.length > 1 ? 's' : '')); rerenderKeep(); }
+  catch (e) { el.disabled = false; el.textContent = 'Save access'; alert('Could not save: ' + (e.status === 403 || e.status === 401 ? 'your account is not an admin.' : e.message)); }
+};
+document.addEventListener('change', e => {
+  const el = e.target.closest('[data-v20]'); if (!el || route()[1] !== 'access') return;
+  const S = V20(), kind = el.dataset.v20, k = el.dataset.k;
+  if (kind === 'u') { el.checked ? S.sel.add(k) : S.sel.delete(k); v20Reset(); }
+  else if (kind === 'ua') { const q = S.q.toLowerCase(), list = S.users.filter(u => !q || (u.email + ' ' + (u.name || '')).toLowerCase().includes(q)); const all = list.every(u => S.sel.has(u.user_id)); list.forEach(u => all ? S.sel.delete(u.user_id) : S.sel.add(u.user_id)); v20Reset(); }
+  else {
+    const d = S.draft; if (!d) return;
+    const keys = kind === 'x' ? [k] : kind === 'm' ? v20Leaves(+k) : W.filter(w => w.p === +k).flatMap(w => v20Leaves(w.n));
+    const all = keys.every(x => d.set.has(x)); keys.forEach(x => all ? d.set.delete(x) : d.set.add(x));
+  }
+  rerenderKeep();
+});
+const v20AdminPrev = viewAdmin;
+viewAdmin = function(){ return route()[1] === 'access' ? v20View() : v20AdminPrev(); };
+const v20ShellPrev = shell;
+shell = function(active, body){
+  const h = v20ShellPrev(active, body);
+  return h.replace(/(<a href="#\/admin\/labs" class="[^"]*">Labs<\/a>)/, '$1<a href="#/admin/access" class="' + (active === 'admin/access' ? 'on' : '') + '">Users &amp; access</a>');
+};
+const v20Hydrate = hydrate;
+hydrate = function(){
+  v20Hydrate();
+  document.querySelectorAll('input[data-ind="1"]').forEach(x => { x.indeterminate = true; });
+  const q = document.getElementById('v20Q');
+  if (q) { q.addEventListener('input', () => { UI.v20.q = q.value; const pos = q.selectionStart; rerenderKeep(() => { const n = document.getElementById('v20Q'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }); }); }
+  const gate = document.querySelector('.premium-gate');
+  if (gate && !gate.querySelector('[data-v20gate]') && v19Cfg()) {
+    const row = gate.querySelector('.row');
+    if (row) row.insertAdjacentHTML('afterend', V19 ? '<p class="small muted" data-v20gate style="margin-top:14px">Signed in as ' + esc(V19.user.email) + '. Access is granted by the a2bsec team.</p>' : '<p class="small" data-v20gate style="margin-top:16px">Already have access? <button type="button" class="btn sm" data-act="v19Open" style="margin-left:6px">Sign in</button></p>');
+  }
+};
+if (V19) setTimeout(v20MyAccess, 600);
 
 /* v14: brand rename migration */
 const v14Brand = () => { if (CFG.brand && /^(a2bsec Learning|Sentinel Academy)$/i.test(CFG.brand.name || '')) { CFG.brand.name = 'a2bsec Academy'; saveCfg(); } };
