@@ -1,0 +1,25 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "__curriculum",
+  "title": "Topics and labs added in the curriculum manager",
+  "content": {
+    "desc": "",
+    "items": [],
+    "topics": {},
+    "labs": {
+      "1": [
+        {
+          "id": "L188",
+          "t": "abcccssss",
+          "isNew": true,
+          "cap": false,
+          "custom": true
+        }
+      ]
+    },
+    "titles": {
+      "1.3": "Training, validation , overfitting & loss"
+    }
+  }
+}

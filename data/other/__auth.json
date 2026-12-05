@@ -1,0 +1,10 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "__auth",
+  "title": "__auth",
+  "content": {
+    "url": "https://ckffnzelxofxwijuxnhq.supabase.co",
+    "key": "sb_publishable_fhdDHrzKNIEzWkcDUfDd4Q_j26D4U7J"
+  }
+}
