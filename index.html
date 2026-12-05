@@ -940,7 +940,77 @@ body:has(.adm-layout) .wrap-main,body:has(.adm-layout) main,body:has(.adm-layout
 #v13Bulk{width:100%;max-width:none!important}
 @media(max-width:1050px){.adm-layout{grid-template-columns:minmax(0,1fr)!important}.adm-layout>.tree{max-height:290px}}
 @media(max-width:600px){.adm-layout .admin-resource-grid>.card{padding:18px!important}.adm-layout .admin-resource-grid .tabs button{flex:1 1 125px}.adm-layout .grid.g2{grid-template-columns:minmax(0,1fr)!important}}
-</style></head>
+</style><style>
+/* v5 lab editor + rich content */
+.lab-item{grid-template-columns:20px minmax(0,1fr) auto!important}.lab-item .lid,.ml-row .ml-id:empty{display:none!important}
+.topic-row .meta span:has(svg + :empty){display:none}
+.lab-edit-workspace.lx{max-width:1180px;margin:28px auto 100px;padding:0 24px;display:grid;gap:20px}
+.lx .card{padding:0;border-radius:18px;overflow:visible}
+.lx-head{display:flex!important;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;padding:28px 32px!important}
+.lx-head>div:first-child{flex:1;min-width:260px}.lx-head p{margin:8px 0 0;color:var(--muted);font-size:13.5px;max-width:640px}
+.lx-title{display:block;width:100%;border:0;background:transparent;font:inherit;font-family:Outfit,inherit;font-size:clamp(26px,3vw,36px);font-weight:750;color:var(--ink);padding:6px 0;margin-top:6px;outline:none;border-bottom:2px solid transparent}
+.lx-title:not([readonly]):focus{border-bottom-color:var(--accent)}
+.lx-head-a{display:flex;gap:10px;align-items:center}
+.lx-card-h{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:22px 28px;border-bottom:1px solid var(--line)}
+.lx-card-h h2{margin:0;font-size:18px}.lx-card-h p{margin:4px 0 0;font-size:12.5px;color:var(--muted)}
+.lx-card-b{padding:20px 28px 26px}
+.lx-off .lx-card-b{opacity:.45}.lx-off .lx-card-h h2:after{content:" \00B7 hidden";font-size:12px;font-weight:600;color:var(--muted)}
+.lx-switch{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-size:12.5px;font-weight:650;color:var(--ink2);user-select:none}
+.lx-switch input{position:absolute;opacity:0;width:1px;height:1px}
+.lx-slider{width:38px;height:22px;border-radius:20px;background:var(--line);position:relative;transition:background .2s;flex:none}
+.lx-slider:after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.lx-switch input:checked+.lx-slider{background:var(--accent)}.lx-switch input:checked+.lx-slider:after{transform:translateX(16px)}
+.lx-switch input:focus-visible+.lx-slider{outline:2px solid var(--accent);outline-offset:2px}
+.lx-toolbar{position:sticky;top:72px;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:8px;border:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;background:var(--surface2)}
+.lx-toolbar button,.lx-toolbar select{height:32px;min-width:32px;padding:0 10px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--ink2);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.lx-toolbar select{border-color:var(--line);background:var(--surface)}
+.lx-toolbar button:hover{background:var(--surface);border-color:var(--line)}
+.lx-sep{width:1px;height:20px;background:var(--line);margin:0 4px}
+.lx-editor{min-height:170px;max-height:none;padding:20px 22px;border:1px solid var(--line);border-radius:0 0 12px 12px;background:var(--surface);outline:none;line-height:1.75;font-size:14.5px;overflow-wrap:anywhere}
+.lx-card[data-sec="solve"] .lx-editor{min-height:420px}
+.lx-editor:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 14%,transparent)}
+.lx-editor:empty:before{content:attr(data-ph);color:var(--muted)}
+/* Shared rich content typography (editor + learner page) */
+.lx-rich{color:var(--ink2);font-size:14.5px;line-height:1.75}
+.lx-rich>*:first-child{margin-top:0!important}.lx-rich>*:last-child{margin-bottom:0!important}
+.lx-rich p{margin:0 0 12px}
+.lx-rich h2{font-size:20px;margin:26px 0 10px;color:var(--ink);line-height:1.3}
+.lx-rich h3{font-size:17px;margin:22px 0 8px;color:var(--ink);line-height:1.35}
+.lx-rich h4{font-size:15px;margin:18px 0 6px;color:var(--ink)}
+.lx-rich ul,.lx-rich ol{margin:0 0 14px;padding-left:24px}.lx-rich li{margin:4px 0;padding-left:2px}.lx-rich li::marker{color:var(--accent)}
+.lx-rich blockquote{margin:14px 0;padding:12px 16px;border-left:4px solid var(--accent);border-radius:0 10px 10px 0;background:color-mix(in srgb,var(--accent) 7%,var(--surface))}
+.lx-rich blockquote p:last-child{margin:0}
+.lx-rich code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;padding:2px 6px;border-radius:6px;background:color-mix(in srgb,var(--accent) 9%,var(--surface2));color:var(--ink)}
+.lx-rich pre,.lx-code pre{margin:0;padding:16px 18px;background:#0f1623;color:#e6edf3;border-radius:0 0 12px 12px;overflow:auto;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.6;white-space:pre;tab-size:2}
+.lx-editor pre{border-radius:12px;margin:12px 0}
+.lx-rich pre code,.lx-code pre code{background:none;padding:0;color:inherit;font-size:inherit;border-radius:0}
+.lx-code{margin:14px 0;border-radius:12px;overflow:hidden;border:1px solid #1f2a3a;background:#0f1623}
+.lx-code-h{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 6px 14px;background:#172033;color:#93a4bd;font:600 11.5px/1 ui-monospace,Menlo,Consolas,monospace;text-transform:lowercase}
+.lx-copy{border:1px solid #2b3a52;background:#1d2940;color:#dbe6f5;border-radius:7px;padding:6px 10px;font:600 11.5px/1 inherit;cursor:pointer}
+.lx-copy:hover{background:#26344f}.lx-copy.ok{color:#7ee2a8;border-color:#2f6b4c}
+.lx-rich table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13.5px;display:block;overflow-x:auto}
+.lx-rich th,.lx-rich td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+.lx-rich th{background:var(--surface2);color:var(--ink);font-weight:700}
+.lx-rich hr{border:0;border-top:1px solid var(--line);margin:22px 0}
+.lx-rich img{max-width:100%;border-radius:10px}
+.lx-rich a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+.lx-items{display:grid;gap:8px;margin-bottom:14px}
+.lx-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface2)}
+.lx-item-type{font:700 10.5px/1 ui-monospace,monospace;padding:5px 7px;border-radius:6px;background:var(--accent-soft);color:var(--accent)}
+.lx-item-t{flex:1;min-width:0}.lx-item-t b{display:block;font-size:13.5px}.lx-item-t small{display:block;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lx-add{display:grid;grid-template-columns:140px minmax(0,1fr) minmax(0,1.4fr) auto;gap:8px}
+.lx-savebar{position:sticky;bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(8px);box-shadow:0 10px 30px color-mix(in srgb,var(--ink) 10%,transparent)}
+.um-themes{display:grid;gap:2px}.um-th i{display:inline-block;width:16px;height:16px;border-radius:50%;margin-right:4px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);flex:none}
+.adm-layout .grid.g2[style*="gap:16px;align-items:start"]{grid-template-columns:minmax(0,1fr)!important}
+@media(max-width:760px){.lab-edit-workspace.lx{padding:0 12px}.lx-head,.lx-card-h,.lx-card-b{padding-left:16px!important;padding-right:16px!important}.lx-add{grid-template-columns:1fr}.lx-toolbar{top:60px}.lx-savebar{flex-direction:column;align-items:stretch}}
+
+.lx .lx-switch{display:inline-flex!important;margin:0!important;font-weight:650!important}
+.lx .lx-switch-t{white-space:nowrap}
+.lx-editor,.lx-editor.prose,.lab-clean .lx-rich,.lab-clean .prose{max-width:none!important;width:100%}
+.lx-card-b>.lx-toolbar+.lx-editor{margin-top:0}
+
+</style>
+</head>
 <body>
 <div id="app"></div>
 <div id="modal" role="dialog" aria-modal="true"></div>
@@ -1163,7 +1233,7 @@ function shell(active, body){
   const top = '<header class="bar"><div class="bar-in">' +
     '<a class="brand" href="#/home"><span class="brand-mark">' + ic('shield', 18) + '</span><span>' + esc(CFG.brand.name) + '<small>' + esc(CFG.brand.tagline) + '</small></span></a>' +
     '<nav class="nav" aria-label="Main">' + learnerNav.map(n => '<a href="#/' + n[0] + '" class="' + (active === n[0] ? 'on' : '') + '">' + n[1] + '</a>').join('') + '</nav>' +
-    '<div class="bar-r"><button type="button" class="kbtn" data-act="cmdk" aria-label="Search (Ctrl+K)">' + ic('search', 16) + '<span>Search lessons…</span><kbd>Ctrl K</kbd></button><button type="button" class="icon-btn" data-act="themes" aria-label="Change theme" title="Change theme">' + ic('palette', 18) + '</button>' +
+    '<div class="bar-r"><button type="button" class="kbtn" data-act="cmdk" aria-label="Search (Ctrl+K)">' + ic('search', 16) + '<span>Search lessons…</span><kbd>Ctrl K</kbd></button>' +
     '<div class="role" role="group" aria-label="Mode"><button type="button" data-act="role" data-r="learner" class="' + (!adm ? 'on' : '') + '">Learner</button><button type="button" data-act="role" data-r="admin" class="adm ' + (adm ? 'on' : '') + '">' + (adm ? '' : ic('lock', 12) + ' ') + 'Admin</button></div></div>' +
     '</div></header>';
   const sub = adm ? '<div class="subbar"><div class="subbar-in"><span class="tag mono">ADMIN</span>' +
@@ -1513,7 +1583,7 @@ function viewModule(n){
   h += '<div class="two"><div><div class="sec-h" style="margin-bottom:14px"><h2 class="h3">Topics</h2></div>' +
     vt.map(o => { const k = tk(n, o.t); const its = visItems('t:' + k); const cnt = ty => its.filter(i => i.type === ty).length; const dn = F('progress') && PRG.done[k];
       return '<a class="topic-card" href="#/t/' + n + '/' + o.t + '"><span class="tnum mono ' + (dn ? 'done' : '') + '">' + (dn ? ic('check', 18) : pad2(o.t + 1)) + '</span><div><h4>' + esc(o.x.t) + (!asLearner() && topicHidden(n, o.t) ? ' <span class="hidden-flag">HIDDEN</span>' : '') + '</h4><div class="rc">' +
-        (cnt('video') ? '<span>' + ic('play', 13) + cnt('video') + ' video' + (cnt('video') > 1 ? 's' : '') + '</span>' : '') + (cnt('doc') ? '<span>' + ic('doc', 13) + cnt('doc') + ' doc' + (cnt('doc') > 1 ? 's' : '') + '</span>' : '') + (cnt('link') ? '<span>' + ic('link', 13) + cnt('link') + ' link' + (cnt('link') > 1 ? 's' : '') + '</span>' : '') + (cnt('svg') ? '<span>' + ic('image', 13) + cnt('svg') + ' diagram' + (cnt('svg') > 1 ? 's' : '') + '</span>' : '') + (F('quizzes') ? '<span>' + ic('target', 13) + 'Quiz' + (PRG.quiz[k] ? ' ' + PRG.quiz[k].best + '/' + (PRG.quiz[k].total || 3) : '') + '</span>' : '') +
+        (cnt('video') ? '<span>' + ic('play', 13) + cnt('video') + ' video' + (cnt('video') > 1 ? 's' : '') + '</span>' : '') + (cnt('doc') ? '<span>' + ic('doc', 13) + cnt('doc') + ' doc' + (cnt('doc') > 1 ? 's' : '') + '</span>' : '') + (cnt('link') ? '<span>' + ic('link', 13) + cnt('link') + ' link' + (cnt('link') > 1 ? 's' : '') + '</span>' : '') + (cnt('svg') ? '<span>' + ic('image', 13) + cnt('svg') + ' diagram' + (cnt('svg') > 1 ? 's' : '') + '</span>' : '') + 
         '</div></div><span class="muted">' + ic('arrow', 18) + '</span></a>'; }).join('') + '</div>';
   h += '<aside class="side-sticky">';
   if (F('labs')) h += '<div class="card pad"><div class="row between"><h3 class="h3">Hands-on labs</h3><span class="row" style="gap:6px"><span class="chip">' + w.labs.filter(l => PRG.labs[l.id]).length + '/' + w.labs.length + '</span><a class="btn xs" href="#/labs">All labs</a></span></div><div style="margin-top:8px">' + w.labs.map(l => '<label class="lab"><input type="checkbox" class="cb" data-act="lab" data-id="' + l.id + '" ' + (PRG.labs[l.id] ? 'checked' : '') + '><span><span class="id mono">' + l.id + (l.cap ? ' · CAPSTONE' : '') + '</span><br>' + esc(l.t) + '</span></label>').join('') + '</div></div>';
@@ -1599,7 +1669,7 @@ function labList(){
     const body = mods.map(w => {
       const ls = w.labs.filter(l => labPass(l, w, q)); if (!ls.length) return '';
       return '<div class="lab-mod"><div class="lab-mod-h"><a href="#/m/' + w.n + '"><span class="mono xs muted">MODULE ' + pad2(w.n) + '</span> &nbsp;' + esc(w.title) + '</a><span class="chip">' + w.labs.filter(l => PRG.labs[l.id]).length + '/' + w.labs.length + ' done</span></div>' +
-        ls.map(l => '<div class="lab-item ' + (PRG.labs[l.id] ? 'dn' : '') + '"><span class="v23-st ' + (PRG.labs[l.id] ? 'on' : '') + '" role="img" aria-label="' + (PRG.labs[l.id] ? 'Completed' : 'Not completed') + '" title="' + (PRG.labs[l.id] ? 'Completed' : 'Not completed yet') + '">' + (PRG.labs[l.id] ? ic('check', 13) : '') + '</span><span class="lid mono">' + l.id + '</span><a class="lt" href="#/lab/' + encodeURIComponent(l.id) + '" target="_blank" rel="noopener">' + esc(l.t) + '</a><span class="tags">' + (l.cap ? '<span class="chip hi">Capstone</span>' : '') + '' + '</span></div>').join('') + '</div>';
+        ls.map(l => '<div class="lab-item ' + (PRG.labs[l.id] ? 'dn' : '') + '"><span class="v23-st ' + (PRG.labs[l.id] ? 'on' : '') + '" role="img" aria-label="' + (PRG.labs[l.id] ? 'Completed' : 'Not completed') + '" title="' + (PRG.labs[l.id] ? 'Completed' : 'Not completed yet') + '">' + (PRG.labs[l.id] ? ic('check', 13) : '') + '</span><a class="lt" href="#/lab/' + encodeURIComponent(l.id) + '" target="_blank" rel="noopener">' + esc(l.t) + '</a><span class="tags">' + (l.cap ? '<span class="chip hi">Capstone</span>' : '') + '' + '</span></div>').join('') + '</div>';
     }).join('');
     if (!body) return; any = true;
     h += '<section class="lab-sec"><div class="lab-sec-h"><span class="dot" style="background:' + p.color + '">' + ic(TRACK_IC[p.id], 18) + '</span><div><div class="xs muted mono">SECTION ' + pad2(p.id) + ' · ' + esc(p.weeks) + '</div><div class="h3">' + esc(p.name) + '</div></div><span class="chip">' + all.length + ' labs</span><div class="pb">' + bar(pct(dn, all.length)) + '<div class="xs muted" style="margin-top:4px">' + dn + ' of ' + all.length + ' complete</div></div></div>' + body + '</section>';
@@ -1614,7 +1684,7 @@ function viewLabs(){
   let h = '<div class="sec-h"><div><div class="eyebrow">Hands-on</div><h1 class="h1" style="margin-top:10px">All labs</h1><p class="lead" style="margin-top:10px">Every lab in the course, grouped by section and module. Tick a lab when you finish it.</p></div><a class="btn sm" href="#/outcomes">What you will get ' + ic('arrow', 15) + '</a></div>';
   h += '<div class="lab-sum">' + kp(all.length, 'Total labs') + kp(dn + '<small class="muted" style="font-size:16px"> (' + pct(dn, all.length) + '%)</small>', 'Completed') + kp(all.length - dn, 'Remaining labs') + kp(all.filter(l => l.cap).length, 'Capstones') + '</div>';
   h += '<div class="filters"><button type="button" class="fchip ' + (!UI.labTrack ? 'on' : '') + '" data-act="labTrack" data-p="0">All sections</button>' + P.filter(p => canSeeTrack(p.id)).map(p => '<button type="button" class="fchip ' + (UI.labTrack === p.id ? 'on' : '') + '" data-act="labTrack" data-p="' + p.id + '">' + esc(p.name) + '</button>').join('') + '</div>';
-  h += '<div class="filters">' + st.map(x => '<button type="button" class="fchip ' + (UI.labStatus === x[0] ? 'on' : '') + '" data-act="labStatus" data-s="' + x[0] + '">' + x[1] + '</button>').join('') + '<div class="search">' + ic('search', 16) + '<input class="inp" id="lq" placeholder="Search labs (e.g. MCP, L042)" value="' + esc(UI.labQ) + '" aria-label="Search labs"></div></div>';
+  h += '<div class="filters">' + st.map(x => '<button type="button" class="fchip ' + (UI.labStatus === x[0] ? 'on' : '') + '" data-act="labStatus" data-s="' + x[0] + '">' + x[1] + '</button>').join('') + '<div class="search">' + ic('search', 16) + '<input class="inp" id="lq" placeholder="Search labs (e.g. MCP, RAG, agents)" value="' + esc(UI.labQ) + '" aria-label="Search labs"></div></div>';
   return h + '<div id="labList">' + labList() + '</div>';
 }
 const OUTCOMES = [
@@ -1698,7 +1768,7 @@ function viewContent(){
   let h = '<div class="sec-h"><div><div class="eyebrow">Content manager</div><h1 class="h1" style="margin-top:10px">Add learning content</h1></div></div><div class="adm-layout">' + tree + '<div class="grid" style="gap:16px">';
   h += '<div class="card pad"><div class="row between wrap" style="gap:12px"><div><div class="xs muted mono">' + esc(sub) + '</div><h2 class="h2" style="margin-top:4px">' + esc(title) + '</h2></div><div class="row"><span class="chip ' + (hidden ? 'off' : 'ok') + '">' + ic(hidden ? 'eyeoff' : 'eye', 13) + (hidden ? ' Premium · locked' : ' Visible to learners') + '</span><a class="btn sm" href="#/' + (kind === 'm' ? 'm/' + n : 't/' + n + '/' + t) + '">' + ic('eye', 15) + ' View page</a></div></div>';
   h += '<div class="field" style="margin-top:18px"><label for="desc">Description</label><textarea class="inp" id="desc" data-k="' + sel + '" placeholder="Explain what learners will understand after this ' + (kind === 'm' ? 'module' : 'topic') + '. Supports **bold**, `code`, - bullet lists, ### headings and [links](https://…)">' + esc(c.desc || '') + '</textarea><div class="row between"><span class="hint">Saved automatically</span><span class="hint" id="descSaved"></span></div></div></div>';
-  h += '<div class="grid admin-resource-grid" style="gap:16px;align-items:start"><div class="card pad"><h3 class="h3" style="margin-bottom:14px">Add a resource</h3><div class="tabs" role="tablist">' + tabs.map(x => '<button type="button" role="tab" aria-selected="' + (tab === x[0]) + '" class="' + (tab === x[0] ? 'on' : '') + '" data-act="admTab" data-t="' + x[0] + '">' + ic(x[2], 15) + x[1] + '</button>').join('') + '</div>' + form + '</div>';
+  h += '<div class="grid g2" style="gap:16px;align-items:start"><div class="card pad"><h3 class="h3" style="margin-bottom:14px">Add a resource</h3><div class="tabs" role="tablist">' + tabs.map(x => '<button type="button" role="tab" aria-selected="' + (tab === x[0]) + '" class="' + (tab === x[0] ? 'on' : '') + '" data-act="admTab" data-t="' + x[0] + '">' + ic(x[2], 15) + x[1] + '</button>').join('') + '</div>' + form + '</div>';
   h += '<div class="card pad"><div class="row between" style="margin-bottom:14px"><h3 class="h3">Attached resources</h3><span class="chip">' + items.length + '</span></div>' + list + '</div></div></div></div>';
   return h;
   function dropZone(accept, label){ return '<label class="drop" id="drop">' + ic('upload', 22) + '<div style="margin-top:6px;font-weight:600" id="dropLbl">' + label + '</div><div class="xs" style="margin-top:2px">Max 50 MB per file</div><input type="file" id="f-file" accept="' + accept + '" hidden></label>'; }
@@ -2324,7 +2394,7 @@ const originalLabList=labList;
 labList=function(){let html=originalLabList();return html.replace(/<div class="lab-item ([\s\S]*?)<\/div>/g,whole=>{const id=(whole.match(/data-id="(L\d+)"/)||[])[1];if(!id)return whole;const lab=W.flatMap(w=>w.labs).find(l=>l.id===id);if(!lab)return whole;if(isPremiumLab(id)&&asLearner())whole=whole.replace(/<input type="checkbox"[^>]*>/,'<span aria-label="Premium lab">🔒</span>');return whole.replace('<span class="tags">','<span class="tags">'+labLinkButton(lab));});};
 const originalModuleLabs=viewModule;
 viewModule=function(n){let html=originalModuleLabs(n);const w=W[n-1];if(!w)return html;for(const l of w.labs){const label=html.indexOf('data-id="'+l.id+'"');if(label<0)continue;const close=html.indexOf('</label>',label);if(close<0)continue;html=html.slice(0,close)+labLinkButton(l)+html.slice(close);}return html;};
-function labAdminPanel(){return '<section class="card pad" id="labLinksAdmin" style="margin-top:18px"><div class="row between wrap"><div><h2 class="h3">Lab links</h2><p class="small muted">Add or change the website each lab opens. Leave empty to remove a link.</p></div><span class="chip">'+W.reduce((a,w)=>a+w.labs.length,0)+' labs</span></div><div class="grid" style="margin-top:18px;gap:18px">'+W.map(w=>'<details class="lab-admin-module"><summary>Module '+w.n+': '+esc(w.title)+' <span class="muted xs">('+w.labs.length+' labs)</span></summary><div class="grid" style="gap:12px;padding:14px 0">'+w.labs.map(l=>'<label class="field"><span><b>'+esc(l.id)+'</b> · '+esc(l.t)+'</span><input class="inp" type="url" data-lab-url="'+esc(l.id)+'" placeholder="https://example.com/lab" value="'+esc(labDestination(l.id))+'"><span class="hint">Opens in a new tab. Saved on change.</span></label>').join('')+'</div></details>').join('')+'</div></section>';}
+function labAdminPanel(){return '<section class="card pad" id="labLinksAdmin" style="margin-top:18px"><div class="row between wrap"><div><h2 class="h3">Lab links</h2><p class="small muted">Add or change the website each lab opens. Leave empty to remove a link.</p></div><span class="chip">'+W.reduce((a,w)=>a+w.labs.length,0)+' labs</span></div><div class="grid" style="margin-top:18px;gap:18px">'+W.map(w=>'<details class="lab-admin-module"><summary>Module '+w.n+': '+esc(w.title)+' <span class="muted xs">('+w.labs.length+' labs)</span></summary><div class="grid" style="gap:12px;padding:14px 0">'+w.labs.map(l=>'<label class="field"><span><b>'+esc(l.t)+'</b></span><input class="inp" type="url" data-lab-url="'+esc(l.id)+'" placeholder="https://example.com/lab" value="'+esc(labDestination(l.id))+'"><span class="hint">Opens in a new tab. Saved on change.</span></label>').join('')+'</div></details>').join('')+'</div></section>';}
 const previousAdminContent=viewContent;
 viewContent=function(){return previousAdminContent()+labAdminPanel();};
 document.addEventListener('change',e=>{const el=e.target.closest('[data-lab-url]');if(!el||!isAdmin())return;const raw=el.value.trim(),url=raw?normUrl(raw):'';if(raw&&!url){toast('Enter a valid http(s) lab URL');el.value=labDestination(el.dataset.labUrl);return;}CFG.labLinks=CFG.labLinks||{};if(url)CFG.labLinks[el.dataset.labUrl]=url;else delete CFG.labLinks[el.dataset.labUrl];saveCfg();el.value=url;toast(url?'Lab link saved':'Lab link removed');});
@@ -2555,7 +2625,7 @@ function viewLabAdmin(){
     const p = trackOf(w.n), lk = w.labs.filter(l => linksOf(l.id).some(x => x.url)).length;
     h += '<details class="card lam" data-open-set="l" data-n="' + w.n + '" ' + (UI.lAOpen.has(w.n) ? 'open' : '') + '><summary><span class="dot" style="background:' + p.color + '"></span><span class="mono xs muted">MODULE ' + pad2(w.n) + '</span><span>' + esc(w.title) + '</span><span class="chip">' + w.labs.length + ' labs · ' + lk + ' linked</span>' + chev + '</summary><div class="lam-body">' +
       w.labs.map(l => { const ls = linksOf(l.id);
-        return '<div class="lar" data-search="' + esc((l.id + ' ' + l.t + ' ' + w.title).toLowerCase()) + '"><div class="lar-h"><span class="chip mono">' + esc(l.id) + '</span>' +
+        return '<div class="lar" data-search="' + esc((l.id + ' ' + l.t + ' ' + w.title).toLowerCase()) + '"><div class="lar-h">' +
           (l.custom ? '<input class="inp" data-lab-title="' + esc(l.id) + '" value="' + esc(l.t) + '" aria-label="Lab title">' : '<b>' + esc(l.t) + '</b>') +
           (l.cap ? '<span class="chip hi">Capstone</span>' : '') + (l.custom ? '<span class="chip acc">Added</span>' : '') +
           '<button type="button" class="btn sm" data-act="llAdd" data-id="' + esc(l.id) + '">' + ic('plus', 14) + ' Add link</button>' +
@@ -3017,7 +3087,7 @@ const v16Links = id => linksOf(id).filter(x => x.url);
 /* ---- module page: labs below topics, no checkbox, no "no link" text ---- */
 function v16LabRow(l){
   const done = PRG.labs[l.id] ? '<span class="ml-done">✓ Done</span>' : '';
-  const inner = '<span class="ml-ic">' + ic('flask', 19) + '</span><span class="ml-t"><span class="ml-id mono">' + esc(l.id) + (l.cap ? ' · CAPSTONE' : '') + '</span>' + done + '<b>' + esc(l.t) + '</b></span>';
+  const inner = '<span class="ml-ic">' + ic('flask', 19) + '</span><span class="ml-t">' + (l.cap ? '<span class="ml-id mono">CAPSTONE</span>' : '') + '' + done + '<b>' + esc(l.t) + '</b></span>';
   if (isPremiumLab(l.id) && asLearner()) return '<a class="ml-row" href="#/contact">' + inner + '<span class="chip acc">🔒 Premium</span></a>';
   return '<a class="ml-row" href="#/lab/' + encodeURIComponent(l.id) + '" target="_blank" rel="noopener" data-act="v25LabLink" data-id="' + esc(l.id) + '">' + inner + '<span class="ml-go">' + ic('ext', 17) + '</span></a>';
 }
@@ -3047,7 +3117,7 @@ function v16Pane(id){
   let b = '';
   if (ls.length) b += '<div class="lp-sec"><h3>Lab environment</h3><div class="row wrap" style="gap:8px">' + ls.map((x, i) => '<a class="btn ' + (i ? '' : 'pri') + '" href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer">' + esc(x.label || (ls.length > 1 ? 'Open lab ' + (i + 1) : 'Open lab')) + ' ' + ic('ext', 14) + '</a>').join('') + '</div></div>';
   if (desc) b += '<div class="lp-sec"><h3>Overview</h3><div class="prose">' + md(desc) + '</div></div>';
-  if (subs.length) b += '<div class="lp-sec"><h3>Steps to follow</h3>' + subs.map((s, i) => { const r = items.filter(x => x.pos === s.id); return '<div class="lp-step"><h4><span class="lp-n">' + (i + 1) + '</span>' + esc(s.title || 'Step ' + (i + 1)) + '</h4><div class="prose">' + md(s.body || '') + '</div>' + (r.length ? resourceList(r, true) : '') + '</div>'; }).join('') + '</div>';
+  if (subs.length) b += '<div class="lp-sec"><h3>Steps to Solve</h3>' + subs.map((s, i) => { const r = items.filter(x => x.pos === s.id); return '<div class="lp-step"><h4><span class="lp-n">' + (i + 1) + '</span>' + esc(s.title || 'Step ' + (i + 1)) + '</h4><div class="prose">' + md(s.body || '') + '</div>' + (r.length ? resourceList(r, true) : '') + '</div>'; }).join('') + '</div>';
   if (top.length) b += '<div class="lp-sec"><h3>Resources and files</h3>' + resourceList(top, true) + '</div>';
   if (!b) b = '<div class="empty">Instructions for this lab are coming soon.</div>';
   const done = !!PRG.labs[id];
@@ -3088,13 +3158,13 @@ viewContent = function(){
   if (mb && W[openN - 1]) {
     let last = mb; while (last.nextElementSibling && last.nextElementSibling.classList.contains('tt')) last = last.nextElementSibling;
     const frag = document.createElement('div');
-    frag.innerHTML = W[openN - 1].labs.map(l => { const k = 'lab:' + l.id, on = sel === k; return '<button type="button" class="tt tl-lab ' + (on ? 'on' : '') + '" data-act="admSel" data-k="' + k + '"><span>🧪 ' + esc(l.id) + ' · ' + esc(l.t) + '</span>' + (v16Has(l.id) ? '<span class="cnt">●</span>' : '') + '</button>'; }).join('');
+    frag.innerHTML = W[openN - 1].labs.map(l => { const k = 'lab:' + l.id, on = sel === k; return '<button type="button" class="tt tl-lab ' + (on ? 'on' : '') + '" data-act="admSel" data-k="' + k + '"><span>🧪 ' + esc(l.t) + '</span>' + (v16Has(l.id) ? '<span class="cnt">●</span>' : '') + '</button>'; }).join('');
     last.after(...frag.children);
   }
   if (labId) {
     const l = v16Lab(labId), w = labModule(labId);
     const mcq = R.getElementById('mcqAdmin'); if (mcq) mcq.remove();
-    const sub = R.querySelector('.card.pad .xs.muted.mono'); if (sub) sub.textContent = 'Lab ' + labId + ' · Module ' + w.n + ': ' + w.title;
+    const sub = R.querySelector('.card.pad .xs.muted.mono'); if (sub) sub.textContent = 'Lab · Module ' + w.n + ': ' + w.title;
     const view = [...R.querySelectorAll('a.btn.sm')].find(a => /View page/.test(a.textContent)); if (view) view.setAttribute('href', '#/m/' + w.n);
     const eb = R.querySelector('.sec-h .h1'); if (eb) eb.textContent = 'Lab content';
     const lab = R.querySelector('label[for="desc"]') || [...R.querySelectorAll('label')].find(x => x.textContent.trim() === 'Description'); if (lab) lab.textContent = 'Lab overview and instructions';
@@ -3585,7 +3655,7 @@ function v20Tree(d){
       h += '<div class="ax-m">' + v20Cb(st, 'data-v20="m" data-k="' + w.n + '"', 'Select module ' + w.title) + '<span class="tx"><span class="mono xs muted">' + pad2(w.n) + '</span> ' + esc(w.title) + ' <small>· ' + lv.filter(k => d.set.has(k)).length + '/' + lv.length + '</small></span>' + (prem ? '<span class="ax-lock">🔒 Premium</span>' : '<span class="ax-free">Free</span>') + '<button type="button" class="ax-exp" data-act="v20Exp" data-n="' + w.n + '" aria-expanded="' + open + '">' + (open ? '▾' : '▸') + ' ' + w.topics.length + ' topics · ' + w.labs.length + ' labs</button></div>';
       if (open) {
         h += '<div class="ax-kids"><h5>Topics</h5>' + w.topics.map((tp, t) => { const k = 't:' + tk(w.n, t), pr = CFG.hidden.topics.includes(tk(w.n, t)) || prem; return '<label class="ax-l">' + v20Cb(d.set.has(k) ? 'all' : 'none', 'data-v20="x" data-k="' + k + '"', tp.t) + '<span class="tx">' + w.n + '.' + (t + 1) + ' ' + esc(tp.t) + '</span>' + (pr ? '<span class="ax-lock">🔒</span>' : '<span class="ax-free">Free</span>') + '</label>'; }).join('');
-        if (w.labs.length) h += '<h5>Labs</h5>' + w.labs.map(l => { const k = 'l:' + l.id; return '<label class="ax-l">' + v20Cb(d.set.has(k) ? 'all' : 'none', 'data-v20="x" data-k="' + k + '"', l.t) + '<span class="tx"><span class="mono xs muted">' + esc(l.id) + '</span> ' + esc(l.t) + '</span>' + (prem ? '<span class="ax-lock">🔒</span>' : '<span class="ax-free">Free</span>') + '</label>'; }).join('');
+        if (w.labs.length) h += '<h5>Labs</h5>' + w.labs.map(l => { const k = 'l:' + l.id; return '<label class="ax-l">' + v20Cb(d.set.has(k) ? 'all' : 'none', 'data-v20="x" data-k="' + k + '"', l.t) + '<span class="tx">' + esc(l.t) + '</span>' + (prem ? '<span class="ax-lock">🔒</span>' : '<span class="ax-free">Free</span>') + '</label>'; }).join('');
         h += '</div>';
       }
     });
@@ -3668,7 +3738,7 @@ hydrate = function(){
   const gate = document.querySelector('.premium-gate');
   if (gate && !gate.querySelector('[data-v20gate]') && v19Cfg()) {
     const row = gate.querySelector('.row');
-    if (row) row.insertAdjacentHTML('afterend', V19 ? '<p class="small muted" data-v20gate style="margin-top:14px">Signed in as ' + esc(V19.user.email) + '. Access is granted by the a2bsec team.</p>' : '<p class="small" data-v20gate style="margin-top:16px">Already have access? <button type="button" class="btn sm" data-act="v19Open" style="margin-left:6px">Sign in</button></p>');
+    if (row) row.insertAdjacentHTML('afterend', V19 ? '' : '<p class="small" data-v20gate style="margin-top:16px">Already have access? <button type="button" class="btn sm" data-act="v19Open" style="margin-left:6px">Sign in</button></p>');
   }
 };
 if (V19) setTimeout(v20MyAccess, 600);
@@ -3908,7 +3978,7 @@ function labStructuredEditor(){
   obj.desc=obj.overview;saveCfg();panel.querySelector('#labSaveStatus').textContent='✓ Saved. Open Preview lab to see the changes.';toast('Lab sections saved');
  });
  const old=layout.querySelector('#desc');if(old){const block=old.closest('.field')||old.parentElement;if(block)block.classList.add('lab-legacy-desc')}
- const steps=layout.querySelector('#subtopicsAdmin');if(steps){steps.classList.add('lab-steps-editor');const title=steps.querySelector('h3');if(title)title.textContent='Lab walkthrough';}
+ const steps=layout.querySelector('#subtopicsAdmin');if(steps){steps.classList.add('lab-steps-editor');const title=steps.querySelector('h3');if(title)title.textContent='Steps to Solve';}
  layout.classList.add('lab-author-layout');
 }
 const labAuthorPrevRender=render;
@@ -3934,6 +4004,249 @@ A.labEditSave=()=>{const id=document.querySelector('[data-edit-id]')?.dataset.ed
 document.addEventListener('click',e=>{const b=e.target.closest('[data-md]');if(!b)return;const area=b.closest('.toolbar')?.nextElementSibling;if(!area||area.tagName!=='TEXTAREA')return;const a=area.selectionStart,z=area.selectionEnd,text=area.value.slice(a,z)||'text';const wrap={bold:'**'+text+'**',italic:'*'+text+'*',heading:'## '+text,list:'- '+text,link:'['+text+'](https://)',code:'`'+text+'`'}[b.dataset.md];area.setRangeText(wrap,a,z,'select');area.focus();});
 // Admin lab tree opens dedicated editing tab, preserving the current admin page.
 document.addEventListener('click',e=>{const lab=e.target.closest('[data-act="admSel"][data-k^="lab:"]');if(!lab)return;e.preventDefault();e.stopImmediatePropagation();window.open('#/lab-edit/'+encodeURIComponent(lab.dataset.k.slice(4)),'_blank','noopener');},true);
+
+/* ===== v5: unified lab authoring, clean paste, copyable commands ===== */
+const LX_SECTIONS=[['overview','Overview','What is this lab about? Set the scene for learners.'],['objectives','Learning objectives','What learners will be able to do after this lab.'],['prerequisites','Prerequisites','Skills, tools or accounts learners need before starting.'],['solve','Steps to Solve','Paste or write the full solution walkthrough. Commands become copyable code blocks.']];
+function lxEscText(t){return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function lxInline(t){
+  let s=lxEscText(t);const codes=[];
+  s=s.replace(/`([^`]+)`/g,(m,c)=>{codes.push(c);return '\u0000'+(codes.length-1)+'\u0000';});
+  s=s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  s=s.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/__([^_]+)__/g,'<strong>$1</strong>');
+  s=s.replace(/(^|[^*])\*([^*\s][^*]*)\*/g,'$1<em>$2</em>').replace(/(^|\W)_([^_\s][^_]*)_(?=\W|$)/g,'$1<em>$2</em>');
+  s=s.replace(/~~([^~]+)~~/g,'<s>$1</s>');
+  return s.replace(/\u0000(\d+)\u0000/g,(m,i)=>'<code>'+codes[+i]+'</code>');
+}
+/* Markdown (ChatGPT / Copilot plain text) to clean HTML */
+function lxMarkdown(text){
+  const lines=String(text||'').replace(/\r\n?/g,'\n').split('\n');let out='',i=0,para=[];
+  const flush=()=>{if(para.length){out+='<p>'+para.map(lxInline).join('<br>')+'</p>';para=[];}};
+  while(i<lines.length){
+    const l=lines[i];
+    let m=l.match(/^\s*(```|~~~)\s*([\w+#.-]*)/);
+    if(m){flush();const fence=m[1],lang=m[2]||'';const buf=[];i++;while(i<lines.length&&!lines[i].trim().startsWith(fence)){buf.push(lines[i]);i++;}i++;out+='<pre data-lang="'+lxEscText(lang)+'"><code>'+lxEscText(buf.join('\n'))+'</code></pre>';continue;}
+    if(!l.trim()){flush();i++;continue;}
+    if((m=l.match(/^\s*(#{1,6})\s+(.*)$/))){flush();const n=Math.min(4,Math.max(2,m[1].length));out+='<h'+n+'>'+lxInline(m[2].replace(/\s*#+\s*$/,''))+'</h'+n+'>';i++;continue;}
+    if(/^\s*([-*_])(\s*\1){2,}\s*$/.test(l)){flush();out+='<hr>';i++;continue;}
+    if(/^\s*\|.*\|\s*$/.test(l)&&i+1<lines.length&&/^\s*\|?\s*:?-{2,}/.test(lines[i+1])){
+      flush();const cells=r=>r.trim().replace(/^\||\|$/g,'').split('|').map(c=>lxInline(c.trim()));
+      let t='<table><thead><tr>'+cells(l).map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>';i+=2;
+      while(i<lines.length&&/^\s*\|.*\|\s*$/.test(lines[i])){t+='<tr>'+cells(lines[i]).map(c=>'<td>'+c+'</td>').join('')+'</tr>';i++;}
+      out+=t+'</tbody></table>';continue;}
+    if(/^\s*>/.test(l)){flush();const buf=[];while(i<lines.length&&/^\s*>/.test(lines[i])){buf.push(lines[i].replace(/^\s*>\s?/,''));i++;}out+='<blockquote>'+lxMarkdown(buf.join('\n'))+'</blockquote>';continue;}
+    if(/^\s*([-*+]|\d+[.)])\s+/.test(l)){
+      flush();const ordered=/^\s*\d+[.)]\s+/.test(l);const tag=ordered?'ol':'ul';let items=[];
+      while(i<lines.length){const x=lines[i];
+        if(/^\s*([-*+]|\d+[.)])\s+/.test(x)){if(/^\s*\d+[.)]\s+/.test(x)!==ordered&&!/^\s{2,}/.test(x))break;items.push(x.replace(/^\s*([-*+]|\d+[.)])\s+/,''));i++;}
+        else if(x.trim()&&/^\s{2,}/.test(x)&&items.length&&!/^\s*```/.test(x)){items[items.length-1]+=' '+x.trim();i++;}
+        else break;}
+      const startNum=ordered?parseInt(l.trim(),10):1;
+      out+='<'+tag+(ordered&&startNum>1?' start="'+startNum+'"':'')+'>'+items.map(x=>'<li>'+lxInline(x.replace(/^\[( |x)\]\s*/i,(a,b)=>b.toLowerCase()==='x'?'\u2611 ':'\u2610 '))+'</li>').join('')+'</'+tag+'>';continue;}
+    para.push(l.trim());i++;
+  }
+  flush();return out;
+}
+/* Clean any HTML (pasted from ChatGPT, Copilot, Word, web pages, or stored content) */
+function lxClean(html){
+  const doc=new DOMParser().parseFromString('<div id="lxroot">'+String(html||'')+'</div>','text/html');
+  const root=doc.getElementById('lxroot');if(!root)return '';
+  root.querySelectorAll('script,style,meta,link,title,button,svg,noscript,iframe,object,form,input,textarea,select').forEach(n=>n.remove());
+  root.querySelectorAll('pre').forEach(pre=>{
+    const code=pre.querySelector('code');const src=code||pre;
+    let lang=pre.getAttribute('data-lang')||'';const cls=(code&&code.className)||'';const m=cls.match(/(?:language|lang)-([\w+#.-]+)/);if(m)lang=m[1];
+    src.querySelectorAll('br').forEach(b=>b.replaceWith('\n'));
+    const np=doc.createElement('pre');np.setAttribute('data-lang',lang);const nc=doc.createElement('code');nc.textContent=(src.textContent||'').replace(/\u00a0/g,' ').replace(/\n+$/,'');np.appendChild(nc);pre.replaceWith(np);
+  });
+  const BLOCK=new Set(['P','H1','H2','H3','H4','H5','H6','UL','OL','LI','PRE','BLOCKQUOTE','TABLE','THEAD','TBODY','TR','TH','TD','HR','IMG']);
+  const MAP={B:'STRONG',STRONG:'STRONG',I:'EM',EM:'EM',U:'U',S:'S',DEL:'S',STRIKE:'S',CODE:'CODE',A:'A',BR:'BR',P:'P',H1:'H2',H2:'H2',H3:'H3',H4:'H4',H5:'H4',H6:'H4',UL:'UL',OL:'OL',LI:'LI',BLOCKQUOTE:'BLOCKQUOTE',TABLE:'TABLE',THEAD:'THEAD',TBODY:'TBODY',TR:'TR',TH:'TH',TD:'TD',HR:'HR',IMG:'IMG',MARK:'MARK'};
+  const out=doc.createElement('div');
+  const copy=(node,target)=>{
+    for(const ch of [...node.childNodes]){
+      if(ch.nodeType===3){let t=ch.textContent.replace(/\u00a0/g,' ');if(!/\S/.test(t)&&/^\s*$/.test(t)&&t.includes('\n'))continue;target.appendChild(doc.createTextNode(t.replace(/[ \t\r\n]+/g,' ')));continue;}
+      if(ch.nodeType!==1)continue;
+      const tag=ch.tagName;
+      if(tag==='PRE'){target.appendChild(ch.cloneNode(true));continue;}
+      let nt=MAP[tag];
+      if(tag==='B'&&/font-weight:\s*(normal|400)/i.test(ch.getAttribute('style')||''))nt=null;
+      if(tag==='SPAN'||tag==='FONT'){const st=ch.getAttribute('style')||'';if(/font-weight:\s*(bold|[6-9]00)/i.test(st))nt='STRONG';else if(/font-style:\s*italic/i.test(st))nt='EM';}
+      if(tag==='DIV'||tag==='SECTION'||tag==='ARTICLE'||tag==='HEADER'||tag==='FOOTER'||tag==='MAIN'){
+        const hasBlock=[...ch.children].some(c=>BLOCK.has(c.tagName)||['DIV','SECTION','ARTICLE'].includes(c.tagName));
+        if(hasBlock){copy(ch,target);continue;}
+        if(!ch.textContent.trim()){if(ch.querySelector('br'))target.appendChild(doc.createElement('br'));continue;}
+        nt='P';
+      }
+      if(!nt){copy(ch,target);continue;}
+      const el=doc.createElement(nt);
+      if(nt==='A'){const h=ch.getAttribute('href')||'';if(!/^(https?:|mailto:|#)/i.test(h)){copy(ch,target);continue;}el.setAttribute('href',h);el.setAttribute('target','_blank');el.setAttribute('rel','noopener noreferrer');}
+      if(nt==='IMG'){const s=ch.getAttribute('src')||'';if(!/^(https:|data:image\/(png|jpe?g|gif|webp);base64,|data\/assets\/)/i.test(s))continue;el.setAttribute('src',s);el.setAttribute('alt',ch.getAttribute('alt')||'');}
+      if(nt==='OL'&&ch.getAttribute('start'))el.setAttribute('start',ch.getAttribute('start'));
+      if((nt==='TD'||nt==='TH')){['colspan','rowspan'].forEach(a=>{if(ch.getAttribute(a))el.setAttribute(a,ch.getAttribute(a));});}
+      if(nt==='CODE'&&ch.closest('pre'))continue;
+      copy(ch,el);target.appendChild(el);
+    }
+  };
+  copy(root,out);
+  /* wrap stray inline runs at the top level in paragraphs */
+  const fin=doc.createElement('div');let run=null;
+  for(const ch of [...out.childNodes]){
+    const block=ch.nodeType===1&&BLOCK.has(ch.tagName);
+    if(block){run=null;fin.appendChild(ch);}
+    else{if(ch.nodeType===3&&!ch.textContent.trim()&&!run)continue;if(!run){run=doc.createElement('p');fin.appendChild(run);}run.appendChild(ch);}
+  }
+  fin.querySelectorAll('p,li,h2,h3,h4,td,th').forEach(el=>{
+    while(el.firstChild&&((el.firstChild.nodeType===3&&!el.firstChild.textContent.trim())||el.firstChild.nodeName==='BR'))el.firstChild.remove();
+    while(el.lastChild&&((el.lastChild.nodeType===3&&!el.lastChild.textContent.trim())||el.lastChild.nodeName==='BR'))el.lastChild.remove();
+    if(el.firstChild&&el.firstChild.nodeType===3)el.firstChild.textContent=el.firstChild.textContent.replace(/^\s+/,'');
+  });
+  fin.querySelectorAll('li > p').forEach(p=>{if(p.parentNode.children.length===1){while(p.firstChild)p.parentNode.insertBefore(p.firstChild,p);p.remove();}});
+  fin.querySelectorAll('p,h2,h3,h4,li,blockquote').forEach(el=>{if(!el.textContent.trim()&&!el.querySelector('img'))el.remove();});
+  return fin.innerHTML;
+}
+/* Content stored either as RICH html or markdown/plain text -> clean html */
+function lxToHtml(v){
+  const s=String(v||'');if(!s.trim())return '';
+  if(s.startsWith(RICH_PREFIX))return lxClean(s.slice(RICH_PREFIX.length));
+  if(/<\/?(p|div|h[1-6]|ul|ol|li|pre|code|br|strong|b|em|table)\b/i.test(s))return lxClean(s);
+  return lxMarkdown(s);
+}
+const lxStepTitle=t=>{t=String(t||'').trim();return t&&!/^(steps to follow|untitled subtopic|lab walkthrough|steps to solve)$/i.test(t)?t:'';};
+function lxLegacySolve(c){return (c.subtopics||[]).map(st=>{const t=lxStepTitle(st.title);return (t?'<h3>'+lxEscText(t)+'</h3>':'')+lxToHtml(st.body);}).join('');}
+function lxValue(c,key){
+  if(key==='overview')return lxToHtml(c.overview!==undefined?c.overview:c.desc);
+  if(key==='solve')return c.solve!==undefined?lxToHtml(c.solve):lxLegacySolve(c);
+  return lxToHtml(c[key]);
+}
+function lxItems(c){return (c.items||[]).filter(i=>F(typeFeat[i.type]));}
+function lxShown(c,key){
+  if(c.show&&typeof c.show[key]==='boolean')return c.show[key];
+  if(key==='files')return lxItems(c).some(x=>x.type==='zip'||x.type==='doc');
+  if(key==='resources')return lxItems(c).some(x=>x.type!=='zip'&&x.type!=='doc');
+  if(key==='prerequisites')return !!lxValue(c,key).trim();
+  return true;
+}
+/* ---------- learner lab page ---------- */
+v25LabPage=function(id){
+  const l=v16Lab(id);if(!l)return '<div class="empty">Lab not found.</div>';
+  if(isPremiumLab(id)&&asLearner())return '<div class="card pad"><h2>Premium lab</h2><p>Access is required to view this lab.</p><a class="btn pri" href="#/contact">Request access</a></div>';
+  const w=labModule(id),c=cont('lab:'+id),all=lxItems(c),links=v16Links(id);
+  const files=all.filter(x=>x.type==='zip'||x.type==='doc'),res=all.filter(x=>x.type!=='zip'&&x.type!=='doc');
+  const sec=(key,title,body)=>'<section class="card pad lab-content-panel" id="lab-'+key+'"><h2 class="h3">'+title+'</h2>'+body+'</section>';
+  let h='';
+  LX_SECTIONS.forEach(([k,t])=>{if(!lxShown(c,k))return;const v=lxValue(c,k);if(!v.trim())return;h+=sec(k,t,'<div class="prose lx-rich">'+v+'</div>');});
+  if(links.length)h=h.replace(/(<section[^>]*id="lab-solve")/,'<section class="card pad lab-content-panel"><h2 class="h3">Lab environment</h2><div class="row wrap">'+links.map(x=>'<a class="btn pri" href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer">'+esc(x.label||'Open lab environment')+' \u2197</a>').join('')+'</div></section>$1');
+  if(lxShown(c,'files')&&files.length)h+=sec('files','Necessary files to download',resourceList(files,true));
+  if(lxShown(c,'resources')&&res.length)h+=sec('resources','Resources',resourceList(res,true));
+  if(!h)h='<section class="card pad lab-content-panel"><p class="muted">Content for this lab is coming soon.</p></section>';
+  return '<div class="lab-scene" aria-hidden="true"><span class="lab-network net-a"></span><span class="lab-network net-b"></span><span class="lab-network net-c"></span></div><main class="wrap-main v25-lab lab-clean">'+
+   '<header class="lab-clean-hero"><a href="#/labs" class="lab-back">\u2190 All labs</a>'+(w?'<div class="lab-kicker">MODULE '+w.n+' \u00b7 '+esc(w.title)+'</div>':'')+'<h1 class="h1">'+esc(l.t)+'</h1><p>Explore the concept, work through the challenge, and test what you learn.</p></header>'+h+
+   '<div class="card pad row between wrap lab-finish"><span class="muted">'+(PRG.labs[id]?'\u2713 Lab completed':'Finished the lab?')+'</span><button type="button" class="btn pri" data-act="v25Done" data-id="'+esc(id)+'">'+(PRG.labs[id]?'Mark as not done':'Mark lab as done')+'</button></div></main>';
+};
+/* ---------- full-page lab editor (opens in its own tab) ---------- */
+const LX_TOOLBAR='<div class="lx-toolbar" role="toolbar" aria-label="Formatting">'+
+ '<select data-lx-block aria-label="Text style"><option value="p">Paragraph</option><option value="h2">Heading</option><option value="h3">Subheading</option><option value="h4">Small heading</option></select>'+
+ '<span class="lx-sep"></span><button type="button" data-lx="bold" title="Bold (Ctrl+B)"><b>B</b></button><button type="button" data-lx="italic" title="Italic (Ctrl+I)"><i>I</i></button><button type="button" data-lx="underline" title="Underline"><u>U</u></button><button type="button" data-lx="strikeThrough" title="Strikethrough"><s>S</s></button>'+
+ '<span class="lx-sep"></span><button type="button" data-lx="insertUnorderedList" title="Bulleted list">\u2022 List</button><button type="button" data-lx="insertOrderedList" title="Numbered list">1. List</button><button type="button" data-lx="quote" title="Callout / quote">Quote</button>'+
+ '<span class="lx-sep"></span><button type="button" data-lx="code" title="Inline code">`code`</button><button type="button" data-lx="codeblock" title="Command / code block (copyable)">&lt;/&gt; Command</button><button type="button" data-lx="link" title="Add link">Link</button><button type="button" data-lx="table" title="Insert table">Table</button><button type="button" data-lx="hr" title="Divider">\u2015</button>'+
+ '<span class="lx-sep"></span><button type="button" data-lx="removeFormat" title="Clear formatting">Clear</button><button type="button" data-lx="tidy" title="Tidy up pasted content">Tidy</button><button type="button" data-lx="undo" title="Undo">\u21B6</button><button type="button" data-lx="redo" title="Redo">\u21B7</button></div>';
+function lxSwitch(key,on){return '<label class="lx-switch"><input type="checkbox" data-lx-show="'+key+'" '+(on?'checked':'')+'><span class="lx-slider" aria-hidden="true"></span><span class="lx-switch-t">Show on lab page</span></label>';}
+function lxItemRows(items){return items.length?items.map(i=>'<div class="lx-item" data-item="'+esc(i.id)+'"><span class="lx-item-type">'+esc(i.type.toUpperCase())+'</span><span class="lx-item-t"><b>'+esc(i.title||'Untitled')+'</b><small>'+esc(i.url||i.name||'Uploaded file')+'</small></span><button type="button" class="btn sm danger" data-act="lxDelItem" data-id="'+esc(i.id)+'">Delete</button></div>').join(''):'<p class="muted small">Nothing added yet.</p>';}
+function lxItemForm(group){
+  const opts=group==='files'?[['zip','ZIP file'],['doc','Document']]:[['link','Link'],['video','Video'],['svg','Image']];
+  return '<div class="lx-add" data-group="'+group+'"><select class="inp" data-f="type" aria-label="Type">'+opts.map(o=>'<option value="'+o[0]+'">'+o[1]+'</option>').join('')+'</select><input class="inp" data-f="title" placeholder="Title" aria-label="Title"><input class="inp" data-f="url" placeholder="https://" aria-label="URL"><button type="button" class="btn pri sm" data-act="lxAddItem">+ Add</button></div>';
+}
+function labEditorPage(id){
+  const lab=v16Lab(id);if(!lab)return '<div class="empty">Lab not found</div>';
+  if(!isAdmin())return '<div class="wrap-main"><div class="card pad"><h2>Admin access required</h2><p class="muted">Sign in as Admin to edit labs.</p></div></div>';
+  const c=cont('lab:'+id),w=labModule(id),all=lxItems(c);
+  const files=all.filter(x=>x.type==='zip'||x.type==='doc'),res=all.filter(x=>x.type!=='zip'&&x.type!=='doc');
+  const card=(key,title,help,inner)=>'<section class="card lx-card '+(lxShown(c,key)?'':'lx-off')+'" data-sec="'+key+'"><div class="lx-card-h"><div><h2>'+title+'</h2><p>'+help+'</p></div>'+lxSwitch(key,lxShown(c,key))+'</div><div class="lx-card-b">'+inner+'</div></section>';
+  return '<div class="lab-edit-workspace lx" data-edit-id="'+esc(id)+'">'+
+   '<header class="card lx-head"><div><div class="lab-kicker">LAB EDITOR'+(w?' \u00b7 MODULE '+w.n+' \u00b7 '+esc(w.title):'')+'</div><input class="lx-title" id="lxTitle" value="'+esc(lab.t)+'" aria-label="Lab title"'+(lab.custom?'':' readonly title="Built-in lab title"')+'><p>Paste content straight from ChatGPT, Copilot, Word or the web \u2014 it is cleaned automatically. Code blocks get a Copy button for learners.</p></div><div class="lx-head-a"><a class="btn" href="#/lab/'+encodeURIComponent(id)+'" target="_blank" rel="noopener">Preview \u2197</a><button type="button" class="btn pri" data-act="labEditSave">Save changes</button></div></header>'+
+   LX_SECTIONS.map(([k,t,help])=>card(k,t,help,LX_TOOLBAR+'<div class="lx-editor prose lx-rich" contenteditable="true" data-lx-field="'+k+'" role="textbox" aria-multiline="true" aria-label="'+t+'" data-ph="Start typing or paste here\u2026">'+lxValue(c,k)+'</div>')).join('')+
+   card('files','Necessary files to download','ZIP files and documents learners must download.','<div class="lx-items">'+lxItemRows(files)+'</div>'+lxItemForm('files')+'<p class="small muted" style="margin-top:10px">To upload a file from your computer, use <a href="#/admin/content" target="_blank" rel="noopener">Content manager</a> \u2197.</p>')+
+   card('resources','Resources','Extra links, videos and images that support the lab.','<div class="lx-items">'+lxItemRows(res)+'</div>'+lxItemForm('resources'))+
+   '<div class="lx-savebar"><span id="labEditMessage" role="status" class="muted small">Unsaved changes are kept on this page until you save.</span><button type="button" class="btn pri" data-act="labEditSave">Save changes</button></div></div>';
+}
+labEditorStep=function(){return '';};
+A.labEditSave=()=>{
+  const root=document.querySelector('.lx[data-edit-id]');if(!root)return;const id=root.dataset.editId;
+  const c=CFG.content['lab:'+id]||(CFG.content['lab:'+id]={desc:'',items:[]});
+  root.querySelectorAll('[data-lx-field]').forEach(ed=>{const html=lxClean(ed.innerHTML);c[ed.dataset.lxField]=html.trim()?RICH_PREFIX+html:'';});
+  c.desc=c.overview||'';c.show=c.show||{};root.querySelectorAll('[data-lx-show]').forEach(x=>{c.show[x.dataset.lxShow]=x.checked;});
+  const t=document.getElementById('lxTitle');const lab=v16Lab(id);if(t&&lab&&lab.custom&&t.value.trim()){lab.t=t.value.trim();}
+  if(saveCfg()===false)return;const m=document.getElementById('labEditMessage');if(m)m.textContent='\u2713 Saved '+new Date().toLocaleTimeString();toast('Lab saved');
+};
+A.lxAddItem=el=>{
+  const box=el.closest('.lx-add'),id=document.querySelector('.lx[data-edit-id]').dataset.editId;
+  const type=box.querySelector('[data-f=type]').value,title=box.querySelector('[data-f=title]').value.trim(),u=normUrl(box.querySelector('[data-f=url]').value.trim());
+  if(!u){toast('Please enter a valid https:// URL');return;}
+  A.labEditSave();const c=CFG.content['lab:'+id];c.items=c.items||[];c.items.push({id:uid(),type,title:title||u,note:'',url:u});
+  c.show=c.show||{};c.show[box.dataset.group]=true;saveCfg();render();
+};
+A.lxDelItem=el=>{
+  if(!confirm('Delete this item?'))return;const id=document.querySelector('.lx[data-edit-id]').dataset.editId;
+  A.labEditSave();const c=CFG.content['lab:'+id];c.items=(c.items||[]).filter(x=>x.id!==el.dataset.id);saveCfg();render();
+};
+document.addEventListener('change',e=>{const s=e.target.closest('[data-lx-show]');if(s){s.closest('.lx-card').classList.toggle('lx-off',!s.checked);}
+  const b=e.target.closest('[data-lx-block]');if(b){const ed=b.closest('.lx-card').querySelector('.lx-editor');ed.focus();document.execCommand('formatBlock',false,b.value);b.value='p';}});
+function lxSelEditor(btn){return btn.closest('.lx-card').querySelector('.lx-editor');}
+function lxInsert(html){document.execCommand('insertHTML',false,html);}
+document.addEventListener('mousedown',e=>{if(e.target.closest('[data-lx]'))e.preventDefault();});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-lx]');if(!b)return;const ed=lxSelEditor(b);const sel=window.getSelection();
+  if(!sel.rangeCount||!ed.contains(sel.anchorNode)){ed.focus();const r=document.createRange();r.selectNodeContents(ed);r.collapse(false);sel.removeAllRanges();sel.addRange(r);}
+  const txt=sel.toString(),cmd=b.dataset.lx;
+  if(cmd==='code')lxInsert('<code>'+lxEscText(txt||'code')+'</code>&nbsp;');
+  else if(cmd==='codeblock')lxInsert('<pre data-lang=""><code>'+lxEscText(txt||'your command here')+'</code></pre><p><br></p>');
+  else if(cmd==='quote')document.execCommand('formatBlock',false,'blockquote');
+  else if(cmd==='link'){const u=prompt('Link URL','https://');if(u&&/^https?:\/\//i.test(u)){if(txt)document.execCommand('createLink',false,u);else lxInsert('<a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">'+esc(u)+'</a>');}}
+  else if(cmd==='table')lxInsert('<table><thead><tr><th>Column 1</th><th>Column 2</th></tr></thead><tbody><tr><td>\u2026</td><td>\u2026</td></tr><tr><td>\u2026</td><td>\u2026</td></tr></tbody></table><p><br></p>');
+  else if(cmd==='hr')lxInsert('<hr><p><br></p>');
+  else if(cmd==='tidy'){ed.innerHTML=lxClean(ed.innerHTML);toast('Content tidied');}
+  else document.execCommand(cmd,false,null);
+});
+document.addEventListener('paste',e=>{
+  const ed=e.target.closest&&e.target.closest('.lx-editor');if(!ed)return;e.preventDefault();
+  const cd=e.clipboardData,html=cd.getData('text/html'),text=cd.getData('text/plain');
+  const inPre=window.getSelection().anchorNode&&window.getSelection().anchorNode.parentElement&&window.getSelection().anchorNode.parentElement.closest('pre');
+  if(inPre){document.execCommand('insertText',false,text);return;}
+  /* Prefer markdown when the plain text clearly is markdown (ChatGPT/Copilot "copy" button) */
+  const looksMd=/(^|\n)\s*(```|#{1,4}\s|[-*]\s|\d+\.\s|\|.*\|)/.test(text);
+  let out=(html&&!(looksMd&&!/<(pre|h[1-4]|ul|ol|table)\b/i.test(html)))?lxClean(html):lxMarkdown(text);
+  lxInsert(out||lxEscText(text));
+});
+document.addEventListener('keydown',e=>{
+  const ed=e.target.closest&&e.target.closest('.lx-editor');if(!ed)return;
+  if(e.key==='Tab'&&window.getSelection().anchorNode&&window.getSelection().anchorNode.parentElement.closest('pre')){e.preventDefault();document.execCommand('insertText',false,'  ');}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();A.labEditSave();}
+});
+/* ---------- copy buttons for every code block across the site ---------- */
+function lxDecorateCode(scope){
+  (scope||document).querySelectorAll('#app pre').forEach(pre=>{
+    if(pre.closest('[contenteditable="true"]')||pre.parentElement.classList.contains('lx-code'))return;
+    const lang=pre.getAttribute('data-lang')||((pre.querySelector('code')||{}).className||'').replace(/^.*language-/,'')||'';
+    const wrap=document.createElement('div');wrap.className='lx-code';
+    wrap.innerHTML='<div class="lx-code-h"><span>'+lxEscText(lang||'command')+'</span><button type="button" class="lx-copy" aria-label="Copy code">Copy</button></div>';
+    pre.parentNode.insertBefore(wrap,pre);wrap.appendChild(pre);
+  });
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('.lx-copy');if(!b)return;const pre=b.closest('.lx-code').querySelector('pre');const t=(pre.querySelector('code')||pre).textContent;
+  const done=()=>{b.textContent='Copied \u2713';b.classList.add('ok');setTimeout(()=>{b.textContent='Copy';b.classList.remove('ok');},1600);};
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(done,()=>fallback());else fallback();
+  function fallback(){const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(x){toast('Copy failed');}ta.remove();}
+});
+/* ---------- theme picker inside the account menu ---------- */
+const lxMenuPrev=v19MenuHtml;
+v19MenuHtml=function(){
+  return lxMenuPrev()+'<div class="um-sep"></div><div class="um-lbl">Theme</div><div class="um-themes">'+THEMES.map(t=>'<button type="button" class="um-i um-th '+(PREF.theme===t[0]?'on':'')+'" data-act="setTheme" data-id="'+t[0]+'"><i style="background:linear-gradient(135deg,'+t[2]+' 0 50%,'+t[3]+' 50% 78%,'+t[4]+' 78%)"></i>'+esc(t[1])+'</button>').join('')+'</div>';
+};
+/* ---------- final render hook ---------- */
+const lxRenderPrev=render;
+render=function(){
+  if(route()[0]==='lab-edit'){applyTheme();closePop();$app.innerHTML=shell('labs',labEditorPage(decodeURIComponent(route()[1]||'')));hydrate();return;}
+  lxRenderPrev();lxDecorateCode();
+};
 
 /* boot */
 applyTheme();
