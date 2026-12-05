@@ -871,6 +871,35 @@ html,body,button,input,select,textarea,.foot,.ck,.mbox{font-family:var(--font-re
 /* refined fallback SVG typography */
 .module-art text{font-family:"JetBrains Mono",ui-monospace,monospace!important;letter-spacing:.02em}
 </style>
+<style>
+
+/* Immersive labs, theme-aware and shared by all lab screens */
+body:has(.v25-lab),body:has(.lab-sum){background:var(--bg)}
+body:has(.v25-lab) #app,body:has(.lab-sum) #app{isolation:isolate;position:relative}
+body:has(.v25-lab) #app:before,body:has(.lab-sum) #app:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse 42% 48% at 6% 30%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 75%),radial-gradient(ellipse 44% 40% at 96% 68%,color-mix(in srgb,var(--accent2,var(--accent)) 13%,transparent),transparent 76%),linear-gradient(135deg,var(--bg),var(--bg2,var(--bg)))}
+.lab-ambient{position:fixed;inset:80px 0 0;z-index:0;pointer-events:none;overflow:hidden;opacity:.8}
+.lab-orbit{position:absolute;display:block;width:280px;height:280px;border:1px solid color-mix(in srgb,var(--accent) 22%,transparent);border-radius:50%;box-shadow:0 0 65px color-mix(in srgb,var(--accent) 8%,transparent),inset 0 0 50px color-mix(in srgb,var(--accent) 5%,transparent);animation:labFloat 22s ease-in-out infinite alternate}
+.lab-orbit:before,.lab-orbit:after{content:"";position:absolute;border-radius:50%;border:1px dashed color-mix(in srgb,var(--accent) 30%,transparent);inset:35px;animation:labSpin 55s linear infinite}
+.lab-orbit:after{inset:90px;border-style:solid;background:color-mix(in srgb,var(--accent) 9%,transparent);animation-direction:reverse}
+.orbit-a{left:-135px;top:9%;width:360px;height:360px}.orbit-b{right:-155px;top:28%;width:410px;height:410px;animation-delay:-8s}.orbit-c{left:4%;bottom:-200px;width:310px;height:310px;animation-delay:-13s}
+.lab-glow{position:absolute;right:4%;top:7%;width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 12px color-mix(in srgb,var(--accent) 7%,transparent),0 0 45px var(--accent);animation:labPulse 4s ease-in-out infinite}
+@keyframes labFloat{to{transform:translate(35px,-45px) rotate(24deg)}}@keyframes labSpin{to{transform:rotate(360deg)}}@keyframes labPulse{50%{opacity:.35;transform:scale(.65)}}
+.v25-lab{max-width:1280px!important;width:100%;padding:26px 28px 80px!important;gap:22px!important;position:relative;z-index:1;margin:0 auto!important}
+.v25-lab>.card{box-shadow:0 12px 42px color-mix(in srgb,var(--ink) 5%,transparent);border-color:color-mix(in srgb,var(--accent) 12%,var(--line))}
+.v25-lab>.card.pad{padding:clamp(22px,3vw,38px)}
+.v25-hero{position:relative;overflow:hidden;background:linear-gradient(115deg,var(--surface) 65%,color-mix(in srgb,var(--accent) 12%,var(--surface)))}
+.v25-hero:after{content:"⌬";position:absolute;right:5%;top:0;font-size:150px;line-height:1;color:color-mix(in srgb,var(--accent) 13%,transparent);pointer-events:none}
+.lab-back{display:inline-flex;margin-bottom:18px;color:var(--accent);font-size:13px;font-weight:750;text-decoration:none}.lab-back:hover{text-decoration:underline}
+.lab-meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:-4px}.lab-meta span{padding:9px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink2);font-size:12px;font-weight:700;box-shadow:0 4px 16px color-mix(in srgb,var(--ink) 4%,transparent)}
+.lab-section-head{display:flex;align-items:start;justify-content:space-between;gap:16px;flex-wrap:wrap}.lab-section-head h2{margin:6px 0 8px}.lab-section-head p{margin:0;max-width:690px}.lab-kicker{font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--accent)}.lab-ready-count{background:var(--accent-soft);color:var(--accent);border-radius:30px;padding:9px 14px;font-weight:800;font-size:12px;white-space:nowrap}
+.lab-checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:24px 0}.lab-check{display:flex;align-items:center;gap:12px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--surface2);cursor:pointer;line-height:1.5;font-size:13px;color:var(--ink2);transition:border-color .2s,background .2s,transform .2s}.lab-check:hover{border-color:var(--accent);transform:translateY(-2px)}.lab-check:has(input:checked){background:color-mix(in srgb,var(--accent) 8%,var(--surface));border-color:color-mix(in srgb,var(--accent) 38%,var(--line))}.lab-check input{position:absolute;opacity:0;width:1px;height:1px}.lab-check:focus-within{outline:2px solid var(--accent);outline-offset:2px}.lab-check-mark{display:grid;place-items:center;flex:none;width:23px;height:23px;border-radius:7px;border:1px solid var(--line);color:transparent;background:var(--surface);font-size:13px;font-weight:900}.lab-check input:checked+.lab-check-mark{background:var(--accent);color:white;border-color:var(--accent)}
+.lab-ready-foot{display:flex;align-items:center;justify-content:space-between;gap:15px;color:var(--muted);font-size:12px;flex-wrap:wrap}.lab-ready-track{width:160px;max-width:100%;height:7px;border-radius:8px;background:var(--line);overflow:hidden}.lab-ready-track span{display:block;height:100%;background:var(--accent);border-radius:8px;transition:width .3s}
+.lab-tip{display:flex;align-items:center;gap:18px;padding:22px 26px;border:1px solid color-mix(in srgb,var(--accent) 24%,var(--line));border-radius:18px;background:color-mix(in srgb,var(--accent) 8%,var(--surface));color:var(--ink2)}.lab-tip-icon{font-size:30px;color:var(--accent)}.lab-tip strong{color:var(--ink)}.lab-tip p{margin:5px 0 0;font-size:13px;line-height:1.6}
+body:has(.lab-sum) .wrap-main{position:relative;z-index:1}body:has(.lab-sum) .lab-sec,body:has(.lab-sum) .kpi{box-shadow:0 10px 35px color-mix(in srgb,var(--ink) 5%,transparent)}
+@media(max-width:720px){.v25-lab{padding:18px 14px 60px!important}.lab-checks{grid-template-columns:1fr}.lab-orbit{opacity:.35}.v25-hero:after{font-size:85px}.lab-meta{gap:7px}.lab-meta span{font-size:11px;padding:7px 10px}}
+@media(prefers-reduced-motion:reduce){.lab-orbit,.lab-orbit:before,.lab-orbit:after,.lab-glow{animation:none!important}.lab-check,.lab-ready-track span{transition:none!important}}
+
+</style>
 </head>
 <body>
 <div id="app"></div>
@@ -3759,6 +3788,31 @@ hydrate = function(){
 const v14Brand = () => { if (CFG.brand && /^(a2bsec Learning|Sentinel Academy)$/i.test(CFG.brand.name || '')) { CFG.brand.name = 'a2bsec Academy'; saveCfg(); } };
 const v14Render = render; render = function(){ v14Brand(); v14Render(); };
 
+/* Lab experience: shared across all individual lab routes. */
+function labReadiness(id,links,downloads){
+  const checks=[
+    ['browser','A modern browser and a stable internet connection'],
+    ['concepts','Review the lab objectives and any unfamiliar concepts'],
+    ['workspace','Have a safe practice workspace ready; use test data, not real secrets']
+  ];
+  if(links.length)checks.push(['environment','Open the linked lab environment and confirm you can access it']);
+  if(downloads.length)checks.push(['files','Download the provided lab files before starting']);
+  const key='a2b-lab-ready-'+id;
+  let saved={};try{saved=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch(e){}
+  const count=checks.filter(x=>saved[x[0]]).length;
+  return '<section class="card pad lab-ready" aria-label="Lab prerequisites"><div class="lab-section-head"><div><span class="lab-kicker">BEFORE YOU BEGIN</span><h2 class="h3">Prerequisites & setup</h2><p class="muted">A quick readiness check. No extra software is assumed unless the lab instructions specify it.</p></div><span class="lab-ready-count" data-ready-count="'+esc(id)+'">'+count+' / '+checks.length+' ready</span></div><div class="lab-checks">'+checks.map(x=>'<label class="lab-check"><input type="checkbox" data-lab-ready="'+esc(id)+'" data-check="'+x[0]+'" '+(saved[x[0]]?'checked':'')+'><span class="lab-check-mark" aria-hidden="true">✓</span><span>'+esc(x[1])+'</span></label>').join('')+'</div><div class="lab-ready-foot"><span>Tip: your checklist is saved in this browser for this lab.</span><div class="lab-ready-track" aria-hidden="true"><span style="width:'+(count/checks.length*100)+'%"></span></div></div></section>';
+}
+document.addEventListener('change',function(e){
+ const el=e.target;if(!el.matches('[data-lab-ready]'))return;
+ const id=el.dataset.labReady,key='a2b-lab-ready-'+id;
+ let saved={};try{saved=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch(err){}
+ saved[el.dataset.check]=el.checked;
+ try{localStorage.setItem(key,JSON.stringify(saved))}catch(err){}
+ const section=el.closest('.lab-ready');if(!section)return;
+ const inputs=[...section.querySelectorAll('[data-lab-ready]')],done=inputs.filter(x=>x.checked).length;
+ const count=section.querySelector('[data-ready-count]');if(count)count.textContent=done+' / '+inputs.length+' ready';
+ const bar=section.querySelector('.lab-ready-track span');if(bar)bar.style.width=(done/inputs.length*100)+'%';
+});
 /* v25: Dedicated lab pages with objectives, ordered steps, and downloadable assets. */
 function v25LabPage(id){
   const l=v16Lab(id); if(!l) return '<div class="empty">Lab not found.</div>';
@@ -3767,13 +3821,16 @@ function v25LabPage(id){
   const steps=c.subtopics||[], stepIds=new Set(steps.map(x=>x.id));
   const top=all.filter(i=>!stepIds.has(i.pos)), links=v16Links(id), desc=(c.desc||'').trim();
   const downloads=all.filter(i=>i.type==='zip'||i.type==='doc');
-  return '<div class="wrap-main v25-lab">'+
-    '<header class="card pad v25-hero"><div class="xs muted mono">'+esc(id)+(w?' · Module '+w.n+' · '+esc(w.title):'')+'</div><h1 class="h1">'+esc(l.t)+'</h1><p class="muted">Follow the objectives, complete the steps and download any required files.</p></header>'+
+  return '<div class="lab-ambient" aria-hidden="true"><span class="lab-orbit orbit-a"></span><span class="lab-orbit orbit-b"></span><span class="lab-orbit orbit-c"></span><span class="lab-glow"></span></div><div class="wrap-main v25-lab">'+
+    '<header class="card pad v25-hero"><a class="lab-back" href="#/labs">← All labs</a><div class="xs muted mono">'+esc(id)+(w?' · Module '+w.n+' · '+esc(w.title):'')+'</div><h1 class="h1">'+esc(l.t)+'</h1><p class="muted">Follow the objectives, complete the steps and download any required files.</p></header>'+
+    '<div class="lab-meta"><span>◈ Guided hands-on lab</span><span>◎ '+steps.length+' '+(steps.length===1?'step':'steps')+'</span><span>◷ Self-paced</span><span>◇ '+(PRG.labs[id]?'Completed':'Ready to explore')+'</span></div>'+
+    labReadiness(id,links,downloads)+
     '<section class="card pad"><h2 class="h3">Lab objectives</h2><div class="prose">'+(desc?md(desc):'<p>Complete the hands-on activities and verify your results using the steps below.</p>')+'</div></section>'+
     (links.length?'<section class="card pad"><h2 class="h3">Lab environment</h2><div class="row wrap">'+links.map(x=>'<a class="btn pri" href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer">'+esc(x.label||'Open lab environment')+' ↗</a>').join('')+'</div></section>':'')+
     '<section class="card pad"><h2 class="h3">Steps to follow</h2>'+(steps.length?steps.map((step,i)=>'<article class="v25-step"><h3><span class="v25-num">'+(i+1)+'</span> '+esc(step.title||'Step '+(i+1))+'</h3><div class="prose">'+md(step.body||'')+'</div>'+resourceList(all.filter(x=>x.pos===step.id),true)+'</article>').join(''):'<p class="muted">Step-by-step instructions have not been added yet.</p>')+'</section>'+
     '<section class="card pad"><h2 class="h3">Necessary files to download</h2>'+(downloads.length?resourceList(downloads,true):'<p class="muted">No files are required or attached yet.</p>')+'</section>'+
     (top.some(x=>x.type!=='doc'&&x.type!=='zip')?'<section class="card pad"><h2 class="h3">Additional resources</h2>'+resourceList(top.filter(x=>x.type!=='doc'&&x.type!=='zip'),true)+'</section>':'')+
+    '<aside class="lab-tip"><span class="lab-tip-icon">✦</span><div><strong>Experiment, observe, reflect.</strong><p>Try the expected input first, change one thing at a time, and note what surprised you. Use only authorized practice environments.</p></div></aside>'+
     '<div class="card pad row between wrap"><span class="muted">'+(PRG.labs[id]?'✓ Lab completed':'Finished the lab?')+'</span><button type="button" class="btn pri" data-act="v25Done" data-id="'+esc(id)+'">'+(PRG.labs[id]?'Mark as not done':'Mark lab as done')+'</button></div></div>';
 }
 const v25RenderPrev=render;
