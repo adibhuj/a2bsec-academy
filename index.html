@@ -1167,7 +1167,7 @@ function viewHome(){
     '<div class="hero-ctas">' + (next && s.done ? '<a class="btn ink" href="#/t/' + next.n + '/' + next.t + '">Continue learning ' + ic('arrow', 18) + '</a>' : '<a class="btn ink" href="#/learn">Start learning ' + ic('arrow', 18) + '</a>') + '<a class="btn" href="#/learn">Browse curriculum</a></div>' +
     '<div class="proof"><div><b>' + vm.length + '</b><span>Modules</span></div><div><b>' + s.total + '</b><span>Topics</span></div>' + (F('labs') ? '<div><b>' + labs + '</b><span>Hands-on labs</span></div>' : '') + '<div><b>' + tracks.length + '</b><span>Tracks</span></div></div>' +
     '</div>' + heroConsole() + '</section>';
-  if (F('progress') && s.done) h += '<section class="sec card pad"><div class="row between wrap" style="gap:20px"><div><div class="eyebrow">Your progress</div><div class="h3" style="margin-top:6px">' + s.done + ' of ' + s.total + ' topics complete · ' + s.mods + ' modules cleared</div></div><div style="flex:1;min-width:200px;max-width:420px">' + bar(pct(s.done, s.total)) + '</div>' + (next ? '<a class="btn pri sm" href="#/t/' + next.n + '/' + next.t + '">Next: ' + esc(W[next.n - 1].topics[next.t].t.slice(0, 38)) + '… ' + ic('arrow', 15) + '</a>' : '') + '</div></section>';
+  if (F('progress') && s.done && V19) h += '<section class="sec card pad"><div class="row between wrap" style="gap:20px"><div><div class="eyebrow">Your progress</div><div class="h3" style="margin-top:6px">' + s.done + ' of ' + s.total + ' topics complete · ' + s.mods + ' modules cleared</div></div><div style="flex:1;min-width:200px;max-width:420px">' + bar(pct(s.done, s.total)) + '</div>' + (next ? '<a class="btn pri sm" href="#/t/' + next.n + '/' + next.t + '">Next: ' + esc(W[next.n - 1].topics[next.t].t.slice(0, 38)) + '… ' + ic('arrow', 15) + '</a>' : '') + '</div></section>';
   h += '<section class="sec"><div class="sec-h"><div><div class="eyebrow">Learning tracks</div><h2 class="h2" style="margin-top:8px">From fundamentals to governance.</h2><p>Each track builds on the last: understand it, build it, break it, defend it, govern it.</p></div><a class="btn sm" href="#/learn">All modules ' + ic('arrow', 15) + '</a></div><div class="tracks">' +
     tracks.map((p, i) => { const ts = trackStats(p.id); return '<a class="trk" href="#/learn" data-act="openTrack" data-p="' + p.id + '"><div class="num mono"><span>TRACK ' + pad2(i + 1) + '</span><span class="dot" style="background:' + p.color + '">' + ic(TRACK_IC[p.id], 18) + '</span></div><h3>' + esc(p.name) + '</h3><p>' + esc(p.tag) + '</p><div class="foot"><div class="row between"><span><b>' + ts.mods.length + '</b> modules · <b>' + ts.total + '</b> topics</span>' + (F('progress') ? '<span>' + pct(ts.done, ts.total) + '%</span>' : '') + '</div>' + (F('progress') ? bar(pct(ts.done, ts.total)) : '') + '</div><span class="glyph">' + pad2(i + 1) + '</span></a>'; }).join('') + '</div></section>';
   h += '<section class="sec"><div class="sec-h"><div><div class="eyebrow">Featured modules</div><h2 class="h2" style="margin-top:8px">Start where the action is.</h2></div></div><div class="mods">' + featured.map(modCard).join('') + '</div></section>';
@@ -2599,7 +2599,7 @@ const viewHomeCore = viewHome;
 viewHome = function(){
   const h = viewHomeCore(); if (!F('labs')) return h;
   const all = visMods().flatMap(w => w.labs), dn = all.filter(l => PRG.labs[l.id]).length;
-  const sec = '<section class="sec card home-labs"><div><div class="eyebrow">Hands-on labs</div><h2 class="h2" style="margin-top:8px">' + all.length + ' labs, one place.</h2><p class="muted" style="margin:10px 0 18px">Open every lab across all tracks, launch them in one click, and tick them off as you go.</p><a class="btn ink" href="#/labs">Browse all labs ' + ic('arrow', 16) + '</a>' + (dn ? '<span class="small muted" style="margin-left:12px">' + dn + ' completed</span>' : '') + '</div><div class="tl">' +
+  const sec = '<section class="sec card home-labs"><div><div class="eyebrow">Hands-on labs</div><h2 class="h2" style="margin-top:8px">' + all.length + ' labs, one place.</h2><p class="muted" style="margin:10px 0 18px">Open every lab across all tracks, launch them in one click, and tick them off as you go.</p><a class="btn ink" href="#/labs">Browse all labs ' + ic('arrow', 16) + '</a>' + (dn && V19 ? '<span class="small muted" style="margin-left:12px">' + dn + ' completed</span>' : '') + '</div><div class="tl">' +
     P.filter(p => canSeeTrack(p.id)).map(p => { const ls = W.filter(w => w.p === p.id).flatMap(w => w.labs), d = ls.filter(l => PRG.labs[l.id]).length; return '<a class="tlr" href="#/labs" data-act="labTrackGo" data-p="' + p.id + '"><span class="dot" style="background:' + p.color + '"></span><span style="flex:1;min-width:0">' + esc(p.name) + '</span><span class="small muted" style="white-space:nowrap;font-weight:600"><b style="color:var(--ink)">' + ls.length + '</b> lab' + (ls.length === 1 ? '' : 's') + '</span></a>'; }).join('') + '</div></section>';
   const anchor = '<section class="sec"><div class="sec-h"><div><div class="eyebrow">After the course';
   return h.includes(anchor) ? h.replace(anchor, sec + anchor) : h + sec;
@@ -3598,6 +3598,119 @@ hydrate = function(){
   }
 };
 if (V19) setTimeout(v20MyAccess, 600);
+
+/* ================= v22: progress only for signed-in learners + certificate ================= */
+function v22Data(){
+  const mods = [], tracks = new Set(); let topics = 0, labs = 0;
+  W.forEach(w => {
+    const done = w.topics.filter((_, t) => PRG.done[tk(w.n, t)]).length, ld = w.labs.filter(l => PRG.labs[l.id]).length;
+    topics += done; labs += ld;
+    if (done || ld) { mods.push({n: w.n, title: w.title, done, total: w.topics.length, labs: ld}); tracks.add(trackOf(w.n).name); }
+  });
+  const total = W.reduce((a, w) => a + w.topics.length, 0);
+  return {mods, tracks: [...tracks], topics, labs, total, full: topics === total};
+}
+const v22Hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36).toUpperCase().padStart(7, '0'); };
+const v22Name = () => localStorage.getItem('sa_cert_name') || v19Name();
+function v22Id(d){ return 'A2B-' + v22Hash((V19 ? V19.user.id : '') + '|' + d.topics + '|' + d.labs).slice(0, 4) + '-' + v22Hash(todayKey() + (V19 ? V19.user.email : '')).slice(0, 4); }
+function v22Wrap(ctx, text, maxW){ const out = []; let line = ''; text.split(' ').forEach(w => { const t = line ? line + ' ' + w : w; if (ctx.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t; }); if (line) out.push(line); return out; }
+function v22Draw(){
+  const d = v22Data(), name = v22Name(), W2 = 2400, H2 = 1700, c = document.createElement('canvas'); c.width = W2; c.height = H2;
+  const x = c.getContext('2d'), sans = '"Segoe UI", Inter, Helvetica, Arial, sans-serif', serif = 'Georgia, "Times New Roman", serif';
+  x.fillStyle = '#fbfaff'; x.fillRect(0, 0, W2, H2);
+  const g = x.createLinearGradient(0, 0, W2, 0); g.addColorStop(0, '#6246EA'); g.addColorStop(1, '#F0609E');
+  x.fillStyle = g; x.fillRect(0, 0, W2, 22); x.fillRect(0, H2 - 22, W2, 22);
+  x.strokeStyle = '#d9d3f5'; x.lineWidth = 3; x.strokeRect(70, 80, W2 - 140, H2 - 160);
+  x.strokeStyle = '#ece8fb'; x.lineWidth = 1.5; x.strokeRect(90, 100, W2 - 180, H2 - 200);
+  /* corner accents */
+  x.fillStyle = '#14112b'; [[70, 80], [W2 - 70, 80], [70, H2 - 80], [W2 - 70, H2 - 80]].forEach(([a, b]) => { x.beginPath(); x.arc(a, b, 9, 0, 7); x.fill(); });
+  /* logo */
+  x.save(); x.translate(W2 / 2, 230); const lg = x.createLinearGradient(-45, -50, 45, 50); lg.addColorStop(0, '#6246EA'); lg.addColorStop(1, '#F0609E');
+  x.fillStyle = lg; x.beginPath(); x.roundRect(-52, -52, 104, 104, 24); x.fill();
+  x.strokeStyle = '#fff'; x.lineWidth = 7; x.lineJoin = 'round'; x.beginPath(); x.moveTo(0, -28); x.lineTo(26, -17); x.lineTo(26, 4); x.quadraticCurveTo(22, 24, 0, 33); x.quadraticCurveTo(-22, 24, -26, 4); x.lineTo(-26, -17); x.closePath(); x.stroke();
+  x.beginPath(); x.moveTo(-10, 2); x.lineTo(-2, 10); x.lineTo(12, -6); x.stroke(); x.restore();
+  x.textAlign = 'center'; x.fillStyle = '#14112b'; x.font = '700 34px ' + sans; x.fillText((CFG.brand.name || 'a2bsec Academy').toUpperCase().split('').join(' '), W2 / 2, 340);
+  x.fillStyle = '#6246EA'; x.font = '600 30px ' + sans; x.fillText(d.full ? 'C E R T I F I C A T E   O F   C O M P L E T I O N' : 'C E R T I F I C A T E   O F   A C H I E V E M E N T', W2 / 2, 420);
+  x.fillStyle = '#6b6585'; x.font = 'italic 40px ' + serif; x.fillText('This is to certify that', W2 / 2, 520);
+  let fs = 118; x.font = '700 ' + fs + 'px ' + serif; while (x.measureText(name).width > 1800 && fs > 60) { fs -= 4; x.font = '700 ' + fs + 'px ' + serif; }
+  x.fillStyle = '#14112b'; x.fillText(name, W2 / 2, 650);
+  x.strokeStyle = g; x.lineWidth = 4; x.beginPath(); x.moveTo(W2 / 2 - 420, 690); x.lineTo(W2 / 2 + 420, 690); x.stroke();
+  x.fillStyle = '#3d3757'; x.font = '400 40px ' + sans;
+  const line = d.full ? 'has completed all ' + d.total + ' topics of the AI Security curriculum' + (d.labs ? ' and ' + d.labs + ' hands-on lab' + (d.labs > 1 ? 's' : '') : '') + ', passing each topic\u2019s knowledge check.'
+    : 'has completed ' + d.topics + ' topic' + (d.topics > 1 ? 's' : '') + ' across ' + d.mods.length + ' module' + (d.mods.length > 1 ? 's' : '') + (d.labs ? ' and ' + d.labs + ' hands-on lab' + (d.labs > 1 ? 's' : '') : '') + ' of the AI Security curriculum, passing each topic\u2019s knowledge check.';
+  v22Wrap(x, line, 1750).forEach((l, i) => x.fillText(l, W2 / 2, 770 + i * 54));
+  /* what they learnt */
+  x.fillStyle = '#6246EA'; x.font = '700 26px ' + sans; x.fillText('A R E A S   S T U D I E D', W2 / 2, 945);
+  const list = d.mods.slice().sort((a, b) => b.done - a.done || a.n - b.n), max = 10, shown = list.slice(0, max), cols = shown.length > 5 ? 2 : 1, perCol = Math.ceil(shown.length / cols);
+  const colW = cols === 2 ? 900 : 1300, startX = cols === 2 ? W2 / 2 - 930 : W2 / 2 - 650;
+  x.textAlign = 'left';
+  shown.forEach((m, i) => {
+    const cx = startX + Math.floor(i / perCol) * (colW + 60), cy = 1010 + (i % perCol) * 62;
+    x.fillStyle = m.done === m.total ? '#16a34a' : '#8b7bff'; x.beginPath(); x.arc(cx + 10, cy - 11, 9, 0, 7); x.fill();
+    x.fillStyle = '#14112b'; x.font = '600 32px ' + sans; let t = m.title; while (x.measureText(t).width > colW - 210 && t.length > 10) t = t.slice(0, -2); if (t !== m.title) t = t.trim() + '…';
+    x.fillText(t, cx + 36, cy);
+    x.textAlign = 'right'; x.fillStyle = '#6b6585'; x.font = '500 26px ' + sans; x.fillText(m.done === m.total ? 'Completed' : m.done + '/' + m.total + ' topics', cx + colW, cy); x.textAlign = 'left';
+  });
+  if (list.length > max) { x.textAlign = 'center'; x.fillStyle = '#6b6585'; x.font = 'italic 28px ' + sans; x.fillText('+ ' + (list.length - max) + ' more module' + (list.length - max > 1 ? 's' : ''), W2 / 2, 1010 + perCol * 62 + 6); }
+  /* footer */
+  x.textAlign = 'center'; const fy = 1470, date = new Date().toLocaleDateString('en-GB', {day: 'numeric', month: 'long', year: 'numeric'}), id = v22Id(d);
+  [[520, date, 'Date of issue'], [W2 / 2, Math.round(d.topics / d.total * 100) + '%', 'Curriculum completed'], [W2 - 520, id, 'Certificate ID']].forEach(([fx, v, l]) => {
+    x.fillStyle = '#14112b'; x.font = '700 36px ' + sans; x.fillText(v, fx, fy);
+    x.strokeStyle = '#d9d3f5'; x.lineWidth = 2; x.beginPath(); x.moveTo(fx - 190, fy + 24); x.lineTo(fx + 190, fy + 24); x.stroke();
+    x.fillStyle = '#6b6585'; x.font = '500 24px ' + sans; x.fillText(l, fx, fy + 62);
+  });
+  return {canvas: c, d, id, date};
+}
+function v22Pdf(canvas){
+  const jpg = atob(canvas.toDataURL('image/jpeg', 0.92).split(',')[1]), enc = new TextEncoder();
+  const pw = 842, ph = 595, parts = [], offs = []; let len = 0;
+  const add = s => { const b = typeof s === 'string' ? enc.encode(s) : s; parts.push(b); len += b.length; };
+  const bin = new Uint8Array(jpg.length); for (let i = 0; i < jpg.length; i++) bin[i] = jpg.charCodeAt(i);
+  const content = 'q ' + pw + ' 0 0 ' + ph + ' 0 0 cm /Im0 Do Q';
+  add('%PDF-1.4\n');
+  const obj = (n, body) => { offs[n] = len; add(n + ' 0 obj\n'); body(); add('\nendobj\n'); };
+  obj(1, () => add('<< /Type /Catalog /Pages 2 0 R >>'));
+  obj(2, () => add('<< /Type /Pages /Kids [3 0 R] /Count 1 >>'));
+  obj(3, () => add('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pw + ' ' + ph + '] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>'));
+  obj(4, () => { add('<< /Type /XObject /Subtype /Image /Width ' + canvas.width + ' /Height ' + canvas.height + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + bin.length + ' >>\nstream\n'); add(bin); add('\nendstream'); });
+  obj(5, () => add('<< /Length ' + content.length + ' >>\nstream\n' + content + '\nendstream'));
+  const xref = len; add('xref\n0 6\n0000000000 65535 f \n' + [1, 2, 3, 4, 5].map(n => String(offs[n]).padStart(10, '0') + ' 00000 n \n').join('') + 'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF');
+  return new Blob(parts, {type: 'application/pdf'});
+}
+const v22Save = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800); };
+const v22File = () => 'a2bsec-certificate-' + v22Name().replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').toLowerCase();
+A.v22Open = () => {
+  if (!V19) { v19Modal('in'); return; }
+  const d = v22Data();
+  if (!d.topics) { modal('<h2 class="h3">No certificate yet</h2><p class="small muted" style="margin:12px 0 16px">Complete at least one topic (pass its quiz and mark it complete) to get your certificate.</p><button type="button" class="btn" data-act="close">OK</button>'); return; }
+  const r = v22Draw();
+  modal('<div class="row between" style="margin-bottom:12px"><h2 class="h3">Your certificate</h2><button type="button" class="icon-btn" data-act="close" aria-label="Close">' + ic('x', 16) + '</button></div>' +
+    '<img id="v22Img" class="full" alt="Certificate preview for ' + esc(v22Name()) + '" src="' + r.canvas.toDataURL('image/png') + '" style="border-radius:10px;border:1px solid var(--line);background:#fff">' +
+    '<label class="field" style="margin-top:14px"><span class="small" style="font-weight:650">Name on certificate</span><input class="inp" id="v22Name" maxlength="60" value="' + esc(v22Name()) + '"></label>' +
+    '<div class="row wrap" style="gap:8px;margin-top:14px"><button type="button" class="btn pri sm" data-act="v22Pdf">' + ic('doc', 15) + ' Download PDF</button><button type="button" class="btn sm" data-act="v22Png">' + ic('image', 15) + ' Download image (PNG)</button><button type="button" class="btn sm" data-act="v22Li" style="background:#0A66C2;color:#fff;border-color:#0A66C2">in&nbsp; Add to LinkedIn</button></div>' +
+    '<p class="xs muted" style="margin-top:10px">' + (r.d.full ? 'You have completed the full curriculum.' : 'This certificate shows the topics you have completed so far. Download a new one as you progress.') + ' Certificate ID: <b>' + esc(r.id) + '</b></p>', 'wide');
+  const inp = document.getElementById('v22Name'); let tm;
+  inp.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(() => { const v = inp.value.trim(); if (v) localStorage.setItem('sa_cert_name', v); else localStorage.removeItem('sa_cert_name'); document.getElementById('v22Img').src = v22Draw().canvas.toDataURL('image/png'); }, 250); });
+};
+A.v22Pdf = () => { v22Save(v22Pdf(v22Draw().canvas), v22File() + '.pdf'); toast('Certificate downloaded'); };
+A.v22Png = () => v22Draw().canvas.toBlob(b => { v22Save(b, v22File() + '.png'); toast('Certificate downloaded'); }, 'image/png');
+A.v22Li = () => {
+  const r = v22Draw(), now = new Date(), url = location.protocol.startsWith('http') ? location.origin + location.pathname : '';
+  const q = new URLSearchParams({startTask: 'CERTIFICATION_NAME', name: r.d.full ? 'AI Security Curriculum' : 'AI Security: ' + r.d.topics + ' topics completed', organizationName: CFG.brand.name || 'a2bsec Academy', issueYear: now.getFullYear(), issueMonth: now.getMonth() + 1, certId: r.id});
+  if (url) q.set('certUrl', url);
+  window.open('https://www.linkedin.com/profile/add?' + q.toString(), '_blank', 'noopener');
+  toast('Tip: download the PDF too and attach it as media on LinkedIn');
+};
+const v22Hydrate = hydrate;
+hydrate = function(){
+  v22Hydrate();
+  if (route()[0] === 'me' && V19 && !document.getElementById('v22Card')) {
+    const acc = document.getElementById('v19Acc'), d = v22Data();
+    if (acc) acc.insertAdjacentHTML('afterend', '<section class="card pad" id="v22Card" style="margin-bottom:18px;display:flex;gap:18px;align-items:center;flex-wrap:wrap;border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line))"><div style="width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(135deg,#6246EA,#F0609E);color:#fff;font-size:26px;flex:none">🎓</div><div style="flex:1;min-width:220px"><div class="eyebrow">Certificate</div><h3 class="h3" style="margin-top:4px">' + (d.topics ? 'Download your certificate' : 'Earn your certificate') + '</h3><p class="small muted" style="margin-top:4px">' + (d.topics ? d.topics + ' of ' + d.total + ' topics and ' + d.labs + ' lab' + (d.labs === 1 ? '' : 's') + ' completed across ' + d.mods.length + ' module' + (d.mods.length === 1 ? '' : 's') + '. Share it on LinkedIn or with your employer.' : 'Complete your first topic to unlock a certificate listing everything you have learnt.') + '</p></div>' + (d.topics ? '<button type="button" class="btn pri" data-act="v22Open">' + ic('award', 16) + ' View certificate</button>' : '') + '</section>');
+  }
+  const menu = document.getElementById('v19Menu');
+  if (menu && V19 && !menu.querySelector('[data-act="v22Open"]')) { const dl = menu.querySelector('[data-act="v19Download"]'); if (dl) dl.insertAdjacentHTML('beforebegin', '<button type="button" class="um-i" data-act="v22Open">' + ic('award', 16) + ' My certificate</button>'); }
+};
 
 /* v14: brand rename migration */
 const v14Brand = () => { if (CFG.brand && /^(a2bsec Learning|Sentinel Academy)$/i.test(CFG.brand.name || '')) { CFG.brand.name = 'a2bsec Academy'; saveCfg(); } };
