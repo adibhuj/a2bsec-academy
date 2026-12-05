@@ -1528,7 +1528,7 @@ function labList(){
     const body = mods.map(w => {
       const ls = w.labs.filter(l => labPass(l, w, q)); if (!ls.length) return '';
       return '<div class="lab-mod"><div class="lab-mod-h"><a href="#/m/' + w.n + '"><span class="mono xs muted">MODULE ' + pad2(w.n) + '</span> &nbsp;' + esc(w.title) + '</a><span class="chip">' + w.labs.filter(l => PRG.labs[l.id]).length + '/' + w.labs.length + ' done</span></div>' +
-        ls.map(l => '<div class="lab-item ' + (PRG.labs[l.id] ? 'dn' : '') + '"><input type="checkbox" class="cb" data-act="lab" data-id="' + l.id + '" ' + (PRG.labs[l.id] ? 'checked' : '') + ' aria-label="Mark ' + l.id + ' complete"><span class="lid mono">' + l.id + '</span><span class="lt">' + esc(l.t) + '</span><span class="tags">' + (l.cap ? '<span class="chip hi">Capstone</span>' : '') + '' + '</span></div>').join('') + '</div>';
+        ls.map(l => '<div class="lab-item ' + (PRG.labs[l.id] ? 'dn' : '') + '"><span class="v23-st ' + (PRG.labs[l.id] ? 'on' : '') + '" role="img" aria-label="' + (PRG.labs[l.id] ? 'Completed' : 'Not completed') + '" title="' + (PRG.labs[l.id] ? 'Completed' : 'Not completed yet') + '">' + (PRG.labs[l.id] ? ic('check', 13) : '') + '</span><span class="lid mono">' + l.id + '</span><span class="lt">' + esc(l.t) + '</span><span class="tags">' + (l.cap ? '<span class="chip hi">Capstone</span>' : '') + '' + '</span></div>').join('') + '</div>';
     }).join('');
     if (!body) return; any = true;
     h += '<section class="lab-sec"><div class="lab-sec-h"><span class="dot" style="background:' + p.color + '">' + ic(TRACK_IC[p.id], 18) + '</span><div><div class="xs muted mono">SECTION ' + pad2(p.id) + ' · ' + esc(p.weeks) + '</div><div class="h3">' + esc(p.name) + '</div></div><span class="chip">' + all.length + ' labs</span><div class="pb">' + bar(pct(dn, all.length)) + '<div class="xs muted" style="margin-top:4px">' + dn + ' of ' + all.length + ' complete</div></div></div>' + body + '</section>';
@@ -2931,6 +2931,9 @@ v13Push = async function(o, r, b, token, say){
 .lab-pane .lp-step h4{margin:0 0 6px;display:flex;gap:10px;align-items:center}
 .lab-pane .lp-n{width:26px;height:26px;border-radius:50%;display:inline-grid;place-items:center;background:var(--accent);color:#fff;font-size:12px;font-weight:700;flex:none}
 .tree .tl-lab{padding-left:30px;font-size:12.5px}
+
+.v23-st{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);display:inline-grid;place-items:center;flex:none;color:#fff}
+.v23-st.on{background:#16a34a;border-color:#16a34a}
 
 `; document.head.appendChild(st); })();
 
