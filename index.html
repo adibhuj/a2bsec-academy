@@ -602,6 +602,7 @@ footer{border-top:0;padding:40px 28px 34px}
 @keyframes hhdFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @media (max-width:720px){.hhd-chip{font-size:8.5px;padding:3px 7px}.asm .hero-hd{min-height:240px}}
 @media (prefers-reduced-motion:reduce){.hhd-chip,.hhd-chip i{animation:none}}
+.v25-lab{max-width:1050px;margin:32px auto;padding:0 20px 60px;display:grid;gap:20px}.v25-lab>.card{min-width:0}.v25-hero h1{margin:12px 0}.v25-step{padding:22px 0;border-bottom:1px solid var(--line)}.v25-step:last-child{border-bottom:0}.v25-step h3{display:flex;align-items:center;gap:10px;margin-bottom:12px}.v25-num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--accent);color:white;font-size:14px}.v25-lab .res-sec{margin-top:18px}
 </style>
 <style>
 .rich-toolbar{display:flex;flex-wrap:wrap;gap:6px;padding:10px;border:1px solid var(--line2);border-radius:12px 12px 0 0;background:var(--surface2);margin-top:4px;align-items:center}
@@ -996,7 +997,7 @@ const visMods = () => W.filter(w => canSeeMod(w.n));
 const visTopics = n => W[n - 1].topics.map((x, t) => ({x, t})).filter(o => canSeeTopic(n, o.t));
 const allVisTopics = () => visMods().flatMap(w => visTopics(w.n).map(o => ({n: w.n, t: o.t})));
 const cont = key => CFG.content[key] || {desc: '', items: []};
-const typeFeat = {link: 'links', video: 'videos', doc: 'docs', svg: 'svg'};
+const typeFeat = {link: 'links', video: 'videos', doc: 'docs', zip: 'docs', svg: 'svg'};
 const visItems = key => (cont(key).items || []).filter(i => F(typeFeat[i.type]));
 
 /* ---------------- progress & badges ---------------- */
@@ -1456,9 +1457,10 @@ function viewModule(n){
 function resourceList(items, compact){
   const by = t => items.filter(i => i.type === t);
   let h = '';
-  const vids = by('video'), docs = by('doc'), links = by('link'), svgs = by('svg');
+  const vids = by('video'), docs = by('doc'), zips = by('zip'), links = by('link'), svgs = by('svg');
   if (vids.length) h += sec('Videos', vids.length, '<div class="grid ' + (compact ? '' : 'g2') + '">' + vids.map(videoBlock).join('') + '</div>');
   if (docs.length) h += sec('Documents', docs.length, '<div class="grid ' + (compact ? '' : 'g2') + '">' + docs.map(i => '<button type="button" class="rcard" data-act="openRes" data-id="' + i.id + '" style="text-align:left;width:100%"><span class="ricon doc">' + ic('doc', 20) + '</span><span class="grow"><span class="t">' + esc(i.title) + '</span><br><span class="s">' + esc((i.name || '').split('.').pop().toUpperCase() + (i.size ? ' · ' + fmtSize(i.size) : '') + (i.url ? domainOf(i.url) : '')) + '</span></span>' + ic('ext', 16) + '</button>' + note(i)).join('') + '</div>');
+  if (zips.length) h += sec('ZIP downloads', zips.length, '<div class="grid ' + (compact ? '' : 'g2') + '">' + zips.map(i => '<button type="button" class="rcard" data-act="openRes" data-id="' + esc(i.id) + '" style="text-align:left;width:100%"><span class="ricon doc">' + ic('doc', 20) + '</span><span class="grow"><span class="t">' + esc(i.title) + '</span><br><span class="s">ZIP archive · ' + (i.size ? fmtSize(i.size) : 'Download') + '</span></span>' + ic('download', 16) + '</button>' + note(i)).join('') + '</div>');
   if (links.length) h += sec('Links', links.length, '<div class="grid ' + (compact ? '' : 'g2') + '">' + links.map(i => '<a class="rcard" href="' + esc(i.url) + '" target="_blank" rel="noopener noreferrer" data-act="track" data-id="' + i.id + '"><span class="ricon link">' + ic('link', 20) + '</span><span class="grow"><span class="t">' + esc(i.title) + '</span><br><span class="s">' + esc(domainOf(i.url)) + '</span></span>' + ic('ext', 16) + '</a>' + note(i)).join('') + '</div>');
   if (svgs.length) h += sec('Diagrams', svgs.length, '<div class="svgs">' + svgs.map(i => '<button type="button" class="svgc" data-act="openRes" data-id="' + i.id + '"><div class="im"><img data-file="' + esc(i.fileId || '') + '" ' + (i.url ? 'src="' + esc(i.url) + '"' : '') + ' alt="' + esc(i.title) + '"></div><div class="cap">' + esc(i.title) + '</div></button>').join('') + '</div>');
   return h;
@@ -1528,7 +1530,7 @@ function labList(){
     const body = mods.map(w => {
       const ls = w.labs.filter(l => labPass(l, w, q)); if (!ls.length) return '';
       return '<div class="lab-mod"><div class="lab-mod-h"><a href="#/m/' + w.n + '"><span class="mono xs muted">MODULE ' + pad2(w.n) + '</span> &nbsp;' + esc(w.title) + '</a><span class="chip">' + w.labs.filter(l => PRG.labs[l.id]).length + '/' + w.labs.length + ' done</span></div>' +
-        ls.map(l => '<div class="lab-item ' + (PRG.labs[l.id] ? 'dn' : '') + '"><span class="v23-st ' + (PRG.labs[l.id] ? 'on' : '') + '" role="img" aria-label="' + (PRG.labs[l.id] ? 'Completed' : 'Not completed') + '" title="' + (PRG.labs[l.id] ? 'Completed' : 'Not completed yet') + '">' + (PRG.labs[l.id] ? ic('check', 13) : '') + '</span><span class="lid mono">' + l.id + '</span><span class="lt">' + esc(l.t) + '</span><span class="tags">' + (l.cap ? '<span class="chip hi">Capstone</span>' : '') + '' + '</span></div>').join('') + '</div>';
+        ls.map(l => '<div class="lab-item ' + (PRG.labs[l.id] ? 'dn' : '') + '"><span class="v23-st ' + (PRG.labs[l.id] ? 'on' : '') + '" role="img" aria-label="' + (PRG.labs[l.id] ? 'Completed' : 'Not completed') + '" title="' + (PRG.labs[l.id] ? 'Completed' : 'Not completed yet') + '">' + (PRG.labs[l.id] ? ic('check', 13) : '') + '</span><span class="lid mono">' + l.id + '</span><a class="lt" href="#/lab/' + encodeURIComponent(l.id) + '" target="_blank" rel="noopener">' + esc(l.t) + '</a><span class="tags">' + (l.cap ? '<span class="chip hi">Capstone</span>' : '') + '' + '</span></div>').join('') + '</div>';
     }).join('');
     if (!body) return; any = true;
     h += '<section class="lab-sec"><div class="lab-sec-h"><span class="dot" style="background:' + p.color + '">' + ic(TRACK_IC[p.id], 18) + '</span><div><div class="xs muted mono">SECTION ' + pad2(p.id) + ' · ' + esc(p.weeks) + '</div><div class="h3">' + esc(p.name) + '</div></div><span class="chip">' + all.length + ' labs</span><div class="pb">' + bar(pct(dn, all.length)) + '<div class="xs muted" style="margin-top:4px">' + dn + ' of ' + all.length + ' complete</div></div></div>' + body + '</section>';
@@ -1611,13 +1613,14 @@ function viewContent(){
     return '<button type="button" class="tm ' + (sel === mk ? 'on' : '') + '" data-act="admSel" data-k="' + mk + '"><span class="mono xs muted">' + pad2(w.n) + '</span><span>' + esc(w.short) + '</span>' + (modHidden(w.n) ? ic('eyeoff', 13) : '') + (mcnt ? '<span class="cnt">' + mcnt + '</span>' : '') + '</button>' +
       (open ? w.topics.map((tp, ti) => { const kk = 't:' + tk(w.n, ti); const cc = CFG.content[kk]; const cn = cc ? (cc.items || []).length + (cc.desc ? 1 : 0) : 0; return '<button type="button" class="tt ' + (sel === kk ? 'on' : '') + '" data-act="admSel" data-k="' + kk + '"><span>' + esc(tp.t) + '</span>' + (cn ? '<span class="cnt">●</span>' : '') + '</button>'; }).join('') : '');
   }).join('')).join('') + '</div>';
-  const tabs = [['link', 'URL / Link', 'link'], ['video', 'Video', 'play'], ['doc', 'Document', 'doc'], ['svg', 'SVG / Image', 'image']];
+  const tabs = [['link', 'URL / Link', 'link'], ['video', 'Video', 'play'], ['doc', 'Document', 'doc'], ['zip', 'ZIP file', 'doc'], ['svg', 'SVG / Image', 'image']];
   const tab = UI.admTab;
   let form = '<form id="addForm" class="grid" style="gap:12px" novalidate><input type="hidden" name="type" value="' + tab + '">';
-  form += '<div class="field"><label for="f-title">Title</label><input class="inp" id="f-title" name="title" placeholder="' + ({link: 'e.g. OWASP Top 10 for LLM Applications', video: 'e.g. Prompt injection explained', doc: 'e.g. Lab handout (PDF)', svg: 'e.g. RAG attack surface diagram'}[tab]) + '"></div>';
+  form += '<div class="field"><label for="f-title">Title</label><input class="inp" id="f-title" name="title" placeholder="' + ({link: 'e.g. OWASP Top 10 for LLM Applications', video: 'e.g. Prompt injection explained', doc: 'e.g. Lab handout (PDF)', zip: 'e.g. Starter project ZIP', svg: 'e.g. RAG attack surface diagram'}[tab]) + '"></div>';
   if (tab === 'link') form += '<div class="field"><label for="f-url">URL</label><input class="inp" id="f-url" name="url" placeholder="https://"></div>';
   if (tab === 'video') form += '<div class="field"><label for="f-url">Video URL</label><input class="inp" id="f-url" name="url" placeholder="YouTube, Vimeo, Loom or direct .mp4 link"><span class="hint">Or upload a video file below (stored in this browser).</span></div>' + dropZone('video/*', 'Drop a video file or click to browse');
   if (tab === 'doc') form += dropZone('.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.md,.csv,.zip', 'Drop a PDF, Word, PowerPoint, Excel or text file') + '<div class="field"><label for="f-url">Or document URL</label><input class="inp" id="f-url" name="url" placeholder="https://… (SharePoint, Google Drive, etc.)"></div>';
+  if (tab === 'zip') form += dropZone('.zip,application/zip,application/x-zip-compressed', 'Drop a ZIP archive or click to browse') + '<div class="field"><label for="f-url">Or ZIP download URL</label><input class="inp" id="f-url" name="url" placeholder="https://example.com/starter.zip"></div>';
   if (tab === 'svg') form += dropZone('.svg,image/svg+xml,image/png,image/jpeg,image/webp,image/gif', 'Drop an SVG, PNG, JPG or WebP diagram') + '<div class="field"><label for="f-url">Or image URL</label><input class="inp" id="f-url" name="url" placeholder="https://…/diagram.svg"></div>';
   form += '<div class="field"><label for="f-note">Short note <span class="muted">(optional)</span></label><input class="inp" id="f-note" name="note" placeholder="Why this resource matters"></div><div id="formErr" class="err" role="alert"></div><div class="row"><button type="submit" class="btn pri">' + ic('plus', 16) + ' Add to ' + (kind === 'm' ? 'module' : 'topic') + '</button></div></form>';
   const items = c.items || [];
@@ -1729,6 +1732,7 @@ async function addResource(e){
   const item = {id: uid(), type, title, note};
   if (file) {
     if (file.size > 50 * 1048576) { err.textContent = 'File is larger than 50 MB.'; return; }
+    if (type === 'zip' && !/\.zip$/i.test(file.name)) { err.textContent = 'Please choose a .zip file.'; return; }
     if (type === 'svg' && !/^image\//.test(file.type) && !/\.svg$/i.test(file.name)) { err.textContent = 'Please choose an SVG or image file.'; return; }
     if (type === 'video' && !/^video\//.test(file.type)) { err.textContent = 'Please choose a video file.'; return; }
     item.fileId = 'f_' + uid(); item.name = file.name; item.size = file.size; item.mime = file.type || (/\.svg$/i.test(file.name) ? 'image/svg+xml' : '');
@@ -2946,9 +2950,7 @@ function v16LabRow(l){
   const done = PRG.labs[l.id] ? '<span class="ml-done">✓ Done</span>' : '';
   const inner = '<span class="ml-ic">' + ic('flask', 19) + '</span><span class="ml-t"><span class="ml-id mono">' + esc(l.id) + (l.cap ? ' · CAPSTONE' : '') + '</span>' + done + '<b>' + esc(l.t) + '</b></span>';
   if (isPremiumLab(l.id) && asLearner()) return '<a class="ml-row" href="#/contact">' + inner + '<span class="chip acc">🔒 Premium</span></a>';
-  const ls = v16Links(l.id);
-  if (ls.length === 1 && !v16Has(l.id)) return '<a class="ml-row" href="' + esc(ls[0].url) + '" target="_blank" rel="noopener noreferrer" data-act="v16LabVisit" data-id="' + esc(l.id) + '">' + inner + '<span class="ml-go">' + ic('ext', 17) + '</span></a>';
-  return '<button type="button" class="ml-row" data-act="v16LabOpen" data-id="' + esc(l.id) + '">' + inner + '<span class="ml-go">' + ic('arrow', 17) + '</span></button>';
+  return '<a class="ml-row" href="#/lab/' + encodeURIComponent(l.id) + '" target="_blank" rel="noopener" data-act="v25LabLink" data-id="' + esc(l.id) + '">' + inner + '<span class="ml-go">' + ic('ext', 17) + '</span></a>';
 }
 const v16ModPrev = viewModule;
 viewModule = function(n){
@@ -3756,6 +3758,34 @@ hydrate = function(){
 /* v14: brand rename migration */
 const v14Brand = () => { if (CFG.brand && /^(a2bsec Learning|Sentinel Academy)$/i.test(CFG.brand.name || '')) { CFG.brand.name = 'a2bsec Academy'; saveCfg(); } };
 const v14Render = render; render = function(){ v14Brand(); v14Render(); };
+
+/* v25: Dedicated lab pages with objectives, ordered steps, and downloadable assets. */
+function v25LabPage(id){
+  const l=v16Lab(id); if(!l) return '<div class="empty">Lab not found.</div>';
+  if(isPremiumLab(id)&&asLearner()) return '<div class="card pad"><h2>Premium lab</h2><p>Access is required to view this lab.</p><a class="btn pri" href="#/contact">Request access</a></div>';
+  const w=labModule(id), c=cont('lab:'+id), all=(c.items||[]).filter(i=>F(typeFeat[i.type]));
+  const steps=c.subtopics||[], stepIds=new Set(steps.map(x=>x.id));
+  const top=all.filter(i=>!stepIds.has(i.pos)), links=v16Links(id), desc=(c.desc||'').trim();
+  const downloads=all.filter(i=>i.type==='zip'||i.type==='doc');
+  return '<div class="wrap-main v25-lab"><a class="btn sm" href="#/labs">← All labs</a>'+
+    '<header class="card pad v25-hero"><div class="xs muted mono">'+esc(id)+(w?' · Module '+w.n+' · '+esc(w.title):'')+'</div><h1 class="h1">'+esc(l.t)+'</h1><p class="muted">Follow the objectives, complete the steps and download any required files.</p></header>'+
+    '<section class="card pad"><h2 class="h3">Lab objectives</h2><div class="prose">'+(desc?md(desc):'<p>Complete the hands-on activities and verify your results using the steps below.</p>')+'</div></section>'+
+    (links.length?'<section class="card pad"><h2 class="h3">Lab environment</h2><div class="row wrap">'+links.map(x=>'<a class="btn pri" href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer">'+esc(x.label||'Open lab environment')+' ↗</a>').join('')+'</div></section>':'')+
+    '<section class="card pad"><h2 class="h3">Steps to follow</h2>'+(steps.length?steps.map((step,i)=>'<article class="v25-step"><h3><span class="v25-num">'+(i+1)+'</span> '+esc(step.title||'Step '+(i+1))+'</h3><div class="prose">'+md(step.body||'')+'</div>'+resourceList(all.filter(x=>x.pos===step.id),true)+'</article>').join(''):'<p class="muted">Step-by-step instructions have not been added yet.</p>')+'</section>'+
+    '<section class="card pad"><h2 class="h3">Necessary files to download</h2>'+(downloads.length?resourceList(downloads,true):'<p class="muted">No files are required or attached yet.</p>')+'</section>'+
+    (top.some(x=>x.type!=='doc'&&x.type!=='zip')?'<section class="card pad"><h2 class="h3">Additional resources</h2>'+resourceList(top.filter(x=>x.type!=='doc'&&x.type!=='zip'),true)+'</section>':'')+
+    '<div class="card pad row between wrap"><span class="muted">'+(PRG.labs[id]?'✓ Lab completed':'Finished the lab?')+'</span><button type="button" class="btn pri" data-act="v25Done" data-id="'+esc(id)+'">'+(PRG.labs[id]?'Mark as not done':'Mark lab as done')+'</button></div></div>';
+}
+const v25RenderPrev=render;
+render=function(){
+  if(route()[0]!=='lab'){v25RenderPrev();return;}
+  applyTheme();closePop();
+  $app.innerHTML=shell('labs',v25LabPage(decodeURIComponent(route()[1]||'')));
+  hydrate();
+};
+A.v25LabLink=(el)=>{markDay();savePrg();};
+A.v25Done=el=>{const id=el.dataset.id;if(PRG.labs[id])delete PRG.labs[id];else{PRG.labs[id]=true;markDay();}savePrg();checkBadges();render();};
+
 /* boot */
 applyTheme();
 if (PREF.role === 'admin' && !adminUnlocked) { PREF.role = 'learner'; savePref(); }
