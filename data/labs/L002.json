@@ -1,0 +1,17 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "lab:L002",
+  "title": "L002 · Sentiment classification model",
+  "content": {
+    "desc": "__RICH_HTML__:<div style=\"color: rgb(0, 0, 0); font-size: 14px; font-family: &quot;Segoe UI&quot;; line-height: 20px;\"><h2><span style=\"color: rgb(0, 0, 0); font-size: 14px; font-family: &quot;Segoe UI&quot;;\">In this lab, learners will interact with a sentiment classification model to understand how AI processes text and classifies emotions.</span></h2><div><span style=\"color: rgb(0, 0, 0); font-size: 14px; font-family: &quot;Segoe UI&quot;;\"><br></span></div><p>The model analyzes text and predicts whether its sentiment is:</p><p style=\"text-align: left;\"></p><ul><li><strong>Positive:</strong><span> Expresses satisfaction or happiness.</span></li><li><strong>Negative:</strong><span> Expresses dissatisfaction or frustration.</span></li><li><strong>Neutral:</strong><span> Expresses neither strong positive nor negative sentiment.</span></li></ul><p></p><p>Learners will also explore how carefully crafted inputs can confuse or manipulate AI classification systems.<br><span style=\"color: rgb(22, 19, 46); font-size: 1.5em; font-family: Outfit, Inter, &quot;Segoe UI Variable Display&quot;, &quot;Segoe UI&quot;, sans-serif; font-weight: 700;\"><br></span></p><p><span style=\"color: rgb(22, 19, 46); font-size: 1.5em; font-family: Outfit, Inter, &quot;Segoe UI Variable Display&quot;, &quot;Segoe UI&quot;, sans-serif; font-weight: 700;\">&nbsp;Learning Objectives</span></p><div style=\"line-height: 20px;\"><p>After completing this lab, learners will be able to:</p><p></p><ul><li><span>Understand how sentiment classification models work.</span></li><li><span>Submit text inputs to an AI classification model.</span></li><li><span>Interpret sentiment predictions.</span></li><li><span>Identify model limitations.</span></li><li><span>Understand how adversarial inputs may affect classification accuracy.</span></li></ul></div></div>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "mxadeojdoxav6v",
+        "title": "Untitled subtopic",
+        "body": "__RICH_HTML__:<div style=\"color: rgb(0, 0, 0); font-size: 14px; font-family: &quot;Segoe UI&quot;; line-height: 20px;\"><h2>Step 1: Download the lab</h2><p>Download the complete lab:<br></p><div style=\"line-height: 20px;\"><p>Extract the ZIP file.</p><p>You should see:</p><div><div><div><div><div><div></div><div></div></div><div></div><div><div><div><div><div>sentiment_lab/</div></div></div></div></div><div><div><div><div><div></div><div>├── README.md</div><div></div><div>├── Dockerfile</div><div></div><div>├── requirements.txt</div><div></div><div>├── app.py</div><div></div><div>├── student_instructions.md</div><div></div><div>├── instructor_solution.md</div><div></div><div>├── validator.py</div><div></div><div>└── quiz.json<br><br><div style=\"line-height: 20px;\"><h2>Step 2: Open your terminal</h2><p>Open a terminal in the extracted <code>sentiment_lab</code> folder.</p><p>cd sentiment_lab<br></p><div style=\"line-height: 20px;\">Check the files:</div></div></div></div></div></div></div></div></div></div></div></div></div>"
+      }
+    ]
+  }
+}
