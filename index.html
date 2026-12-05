@@ -2003,7 +2003,7 @@ function safeRich(raw){
           ['color','background-color','font-size','font-family','text-align','line-height','margin-top','margin-bottom','font-weight'].forEach(k=>{const v=st.getPropertyValue(k);if(v&& !/[<>;{}]/.test(v))keep[k]=v;});
           child.removeAttribute('style');for(const [k,v] of Object.entries(keep))child.style.setProperty(k,v);
         }else if(attr.name==='src'&&child.tagName==='IMG'){
-          if(!/^(data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+|https:\/\/[^\s<>\"']+)$/i.test(attr.value))child.removeAttribute('src');
+          if(!/^(data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+|https:\/\/[^\s<>\"']+|data\/assets\/[\w\/.-]+)$/i.test(attr.value))child.removeAttribute('src');
         }else if(attr.name==='alt'&&child.tagName==='IMG'){ /* keep alt text */
         }else if(attr.name==='href'&&child.tagName==='A'){
           if(!/^https?:\/\//i.test(attr.value))child.removeAttribute('href');
@@ -2803,7 +2803,7 @@ const v13Relative = async p => { const r = await fetch(p, {cache: 'no-store'}); 
 if ((location.protocol === 'https:' || location.protocol === 'http:') && !localStorage.getItem(KEY_CFG)) {
   v13Load(async p => p === 'data/curriculum.json' ? null : v13Relative(p)).then(d => { if (d && !localStorage.getItem('sentinel_v13_loaded')) { applyCurriculum(d); } }).catch(() => {});
 }
-const v13Panel = '<p class="small muted" style="margin-top:8px">Storage: each topic is saved as its own file in <code>data/topics/module-XX/topic-YY.json</code>, module content in <code>data/modules/</code>, and settings plus the file list in <code>data/index.json</code>. Pushing creates a single commit with only the files that changed. Files for deleted content are removed automatically.</p>';
+const v13Panel = '<p class="small muted" style="margin-top:8px">Storage: each topic is saved as its own file in <code>data/topics/module-XX/topic-YY.json</code>; images and uploaded files go to <code>data/assets/topics/module-XX/topic-YY/</code>, module content in <code>data/modules/</code>, and settings plus the file list in <code>data/index.json</code>. Pushing creates a single commit with only the files that changed. Files for deleted content are removed automatically.</p>';
 const v13HydratePrev = hydrate;
 hydrate = function(){
   v13HydratePrev();
@@ -2833,6 +2833,78 @@ hydrate = function(){
       np.addEventListener('click', async () => { try { const {o, r, b} = cfg(); const tok = document.getElementById('ghToken').value.trim() || githubToken; if (!tok) throw Error('A GitHub token is required to push'); if (!confirm('Publish changed topics to ' + o + '/' + r + ' (' + b + ')?')) return; np.disabled = true; const res = await v13Push(o, r, b, tok, say); say(res.changed || res.removed ? 'Saved: ' + res.changed + ' file(s) updated, ' + res.removed + ' removed, in one commit.' : 'Already up to date. Nothing to push.'); } catch (e) { say(e.message); } finally { np.disabled = false; } });
       nl.addEventListener('click', async () => { try { const {o, r, b} = cfg(); if (!confirm('Replace local lesson content with the GitHub version? Export a backup first.')) return; say('Loading from GitHub…'); const tok = document.getElementById('ghToken').value.trim() || githubToken; const api = v13Api(o, r, tok); const read = async p => { try { const j = await api('/contents/' + p.split('/').map(encodeURIComponent).join('/') + '?ref=' + encodeURIComponent(b)); return j.content ? decodeUtf8Base64(j.content) : (j.download_url ? (await fetch(j.download_url, {cache: 'no-store'})).text() : null); } catch (e) { if (e.status === 404) return null; throw e; } }; const d = await v13Load(read); if (!d) throw Error('No curriculum found in data/'); applyCurriculum(d); say('Restored from GitHub.'); } catch (e) { say(e.message); } });
     }
+  }
+};
+
+/* ================= v15: images & uploaded files are published to GitHub as real files ================= */
+const V15_EXT = {'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif', 'image/svg+xml': 'svg', 'video/mp4': 'mp4', 'video/webm': 'webm', 'application/pdf': 'pdf'};
+const v15Folder = key => v13Path(key).replace(/^data\//, 'data/assets/').replace(/\.json$/, '');
+const v15B64ToBytes = b64 => { const bin = atob(b64); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; };
+const v15BytesToB64 = u => { let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s); };
+async function v15Sha(bytes){
+  const head = new TextEncoder().encode('blob ' + bytes.length + '\0'), all = new Uint8Array(head.length + bytes.length); all.set(head); all.set(bytes, head.length);
+  return [...new Uint8Array(await crypto.subtle.digest('SHA-1', all))].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+async function v15Inline(str, folder, files){
+  if (typeof str !== 'string' || !str.includes('data:image/')) return str;
+  const re = /data:image\/(png|jpeg|webp|gif);base64,([A-Za-z0-9+/=]+)/g; let out = '', last = 0, m;
+  while ((m = re.exec(str))) {
+    const bytes = v15B64ToBytes(m[2]), sha = await v15Sha(bytes), p = folder + '/img-' + sha.slice(0, 12) + '.' + (m[1] === 'jpeg' ? 'jpg' : m[1]);
+    files[p] = {b64: m[2], sha}; out += str.slice(last, m.index) + p; last = re.lastIndex;
+  }
+  return out + str.slice(last);
+}
+/* Builds every file to publish: per-topic JSON (images replaced by file paths) + the image/upload files themselves. */
+v13Files = async function(say){
+  const files = {}, map = {}, missing = [];
+  for (const k of Object.keys(CFG.content || {})) {
+    const c = JSON.parse(JSON.stringify(CFG.content[k])), folder = v15Folder(k);
+    c.desc = await v15Inline(c.desc, folder, files);
+    for (const s of (c.subtopics || [])) for (const f of Object.keys(s)) s[f] = await v15Inline(s[f], folder, files);
+    for (const it of (c.items || [])) {
+      if (!it.fileId) continue;
+      const blob = await FS.get(it.fileId);
+      if (!blob) { missing.push(it.title); continue; }
+      const bytes = new Uint8Array(await blob.arrayBuffer()), sha = await v15Sha(bytes);
+      const ext = ((it.name || '').match(/\.([a-z0-9]{1,5})$/i) || [])[1] || V15_EXT[blob.type] || 'bin';
+      const p = folder + '/' + it.id + '.' + ext.toLowerCase();
+      if (say) say('Preparing file: ' + (it.name || it.title));
+      files[p] = {bytes, sha}; it.url = p; delete it.fileId;
+    }
+    const p = v13Path(k); map[k] = p;
+    files[p] = {text: JSON.stringify({format: 'sentinel-topic', version: 2, key: k, title: v13Title(k), content: c}, null, 2)};
+  }
+  files['data/index.json'] = {text: JSON.stringify({format: 'sentinel-curriculum', version: 2, storage: 'per-topic', exported: new Date().toISOString(), brand: CFG.brand, hero: CFG.hero, features: CFG.features, hidden: CFG.hidden, labLinks: CFG.labLinks || {}, files: map}, null, 2)};
+  for (const p of Object.keys(files)) if (files[p].text != null && !files[p].sha) files[p].sha = await v15Sha(new TextEncoder().encode(files[p].text));
+  return {files, missing};
+};
+const v15Managed = p => /^data\/(topics|modules|custom|other|assets)\//.test(p) || p === 'data/curriculum.json';
+v13Push = async function(o, r, b, token, say){
+  const api = v13Api(o, r, token);
+  say('Preparing curriculum and images…');
+  const {files, missing} = await v13Files(say), paths = Object.keys(files), uploaded = {};
+  if (missing.length && !confirm(missing.length + ' uploaded file(s) are not stored in this browser and cannot be published:\n• ' + missing.slice(0, 8).join('\n• ') + '\n\nRe-upload them later. Continue anyway?')) throw Error('Push cancelled');
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    const ref = await api('/git/ref/heads/' + b), head = ref.object.sha, commit = await api('/git/commits/' + head);
+    const tree = await api('/git/trees/' + commit.tree.sha + '?recursive=1');
+    if (tree.truncated) throw Error('Repository tree is too large to compare');
+    const existing = {}; tree.tree.forEach(e => { if (e.type === 'blob') existing[e.path] = e.sha; });
+    const entries = [], todo = paths.filter(p => existing[p] !== files[p].sha); let n = 0, removed = 0;
+    for (const p of todo) {
+      if (!uploaded[p]) {
+        say('Uploading ' + (++n) + ' of ' + todo.length + ': ' + p);
+        const f = files[p], content = f.text != null ? encodeUtf8Base64(f.text) : (f.b64 || v15BytesToB64(f.bytes));
+        uploaded[p] = (await api('/git/blobs', {method: 'POST', body: JSON.stringify({content, encoding: 'base64'})})).sha;
+      }
+      entries.push({path: p, mode: '100644', type: 'blob', sha: uploaded[p]});
+    }
+    Object.keys(existing).forEach(p => { if (v15Managed(p) && !(p in files)) { entries.push({path: p, mode: '100644', type: 'blob', sha: null}); removed++; } });
+    if (!entries.length) return {changed: 0, removed: 0};
+    say('Creating one commit…');
+    const nt = await api('/git/trees', {method: 'POST', body: JSON.stringify({base_tree: commit.tree.sha, tree: entries})});
+    const nc = await api('/git/commits', {method: 'POST', body: JSON.stringify({message: 'Update curriculum: ' + todo.length + ' file(s) changed, ' + removed + ' removed', tree: nt.sha, parents: [head]})});
+    try { await api('/git/refs/heads/' + b, {method: 'PATCH', body: JSON.stringify({sha: nc.sha, force: false})}); return {changed: todo.length, removed}; }
+    catch (e) { if (e.status === 422 && attempt < 3) { say('Branch moved during save, retrying…'); continue; } throw e; }
   }
 };
 
