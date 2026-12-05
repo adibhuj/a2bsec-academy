@@ -919,6 +919,27 @@ body:has(.lab-clean) #app:before{background:radial-gradient(ellipse 60% 45% at 1
 .lab-edit-field{padding:20px 0;border-top:1px solid var(--line)}.lab-edit-field>label,.lab-optional-row>label:first-child{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}.lab-edit-field label strong{color:var(--ink);font-size:15px}.lab-edit-field label span{color:var(--muted);font-size:12px}.lab-edit-field textarea{display:block;width:100%;min-height:110px;border:1px solid var(--line);background:var(--surface2);border-radius:12px;padding:15px;font:inherit;color:var(--ink);resize:vertical}.lab-edit-field textarea:focus{outline:2px solid var(--accent);outline-offset:1px}.lab-optional-row{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}.lab-switch{display:flex;align-items:center;gap:10px;cursor:pointer}.lab-switch input{accent-color:var(--accent);width:18px;height:18px}.lab-editor-actions{display:flex;gap:15px;align-items:center;flex-wrap:wrap}.lab-editor-actions span{font-size:12px}.lab-editor-guide{margin-top:22px;padding:16px;border-radius:12px;background:var(--surface2);font-size:13px;line-height:1.7;color:var(--muted)}.lab-legacy-desc{display:none!important}
 @media(max-width:720px){.lab-clean-hero{padding:25px 20px}.lab-scene{opacity:.3}.lab-editor{padding:20px!important}}
 @media(prefers-reduced-motion:reduce){.lab-network{animation:none!important}}
+</style><style>
+html[data-theme=aurora]{--bg:#F6F8FC;--bg2:#EDF3F9;--surface:#FFFFFF;--surface2:#F7FAFD;--accent:#1677B9;--accent-soft:#E5F3FC;--line:#DBE5EE}
+.mod-labs{background:var(--surface)!important;border:1px solid var(--line)!important}.mod-labs .ml-row{border-radius:12px}.mod-labs .chip{display:none!important}
+body:has(.mod-labs) .topic-row .quiz,body:has(.mod-labs) .topic-row .qtag{display:none!important}
+.lab-edit-workspace{max-width:1050px;margin:28px auto 90px;padding:0 20px;display:grid;gap:18px}.lab-edit-workspace .card{padding:28px}.lab-edit-workspace h2{margin:0 0 10px}.lab-edit-workspace p{color:var(--muted)}.lab-edit-workspace textarea,.lab-edit-workspace input[type=text]{width:100%;border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--surface2);color:var(--ink);font:inherit}.lab-edit-workspace textarea{min-height:130px;resize:vertical}.lab-edit-workspace label{display:block;font-weight:750;margin:15px 0 8px}.lab-edit-workspace .toolbar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.lab-edit-workspace .toolbar button{border:1px solid var(--line);background:var(--surface2);color:var(--ink);padding:7px 12px;border-radius:8px;cursor:pointer}.lab-edit-workspace .edit-step{border:1px solid var(--line);border-radius:14px;padding:20px;margin:12px 0}.lab-edit-workspace .edit-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.lab-edit-workspace .edit-actions button{cursor:pointer}.lab-edit-workspace .section-head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.lab-edit-workspace .section-head p{margin:0}.lab-edit-workspace .edit-preview{font-size:12px;color:var(--muted)}
+</style><style>
+/* Consistent full-width admin editing surfaces */
+body:has(.adm-layout) .wrap-main,body:has(.adm-layout) main,body:has(.adm-layout) .container{max-width:1560px!important;width:100%;margin-left:auto;margin-right:auto}
+.adm-layout{grid-template-columns:minmax(245px,290px) minmax(0,1fr)!important;gap:24px!important;align-items:start}
+.adm-layout>*{min-width:0}.adm-layout>.grid{min-width:0;width:100%}
+.adm-layout .admin-resource-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:20px!important;width:100%}
+.adm-layout .admin-resource-grid>.card{min-width:0;width:100%;max-width:none!important;padding:clamp(22px,2.5vw,36px)!important}
+.adm-layout .admin-resource-grid .tabs{display:flex;flex-wrap:wrap;gap:8px;width:100%;border-radius:14px;padding:8px}
+.adm-layout .admin-resource-grid .tabs button{flex:0 1 auto;white-space:nowrap}
+.adm-layout .admin-resource-grid .field,.adm-layout .admin-resource-grid form,.adm-layout .admin-resource-grid input,.adm-layout .admin-resource-grid textarea,.adm-layout .admin-resource-grid select{max-width:100%;min-width:0;box-sizing:border-box}
+.adm-layout .admin-resource-grid form{width:100%}.adm-layout .admin-resource-grid .inp{width:100%}
+.adm-layout .admin-resource-grid .row{flex-wrap:wrap;gap:12px}
+.adm-layout .card.pad{min-width:0}.adm-layout .grid.g2{min-width:0}
+#v13Bulk{width:100%;max-width:none!important}
+@media(max-width:1050px){.adm-layout{grid-template-columns:minmax(0,1fr)!important}.adm-layout>.tree{max-height:290px}}
+@media(max-width:600px){.adm-layout .admin-resource-grid>.card{padding:18px!important}.adm-layout .admin-resource-grid .tabs button{flex:1 1 125px}.adm-layout .grid.g2{grid-template-columns:minmax(0,1fr)!important}}
 </style></head>
 <body>
 <div id="app"></div>
@@ -1677,7 +1698,7 @@ function viewContent(){
   let h = '<div class="sec-h"><div><div class="eyebrow">Content manager</div><h1 class="h1" style="margin-top:10px">Add learning content</h1></div></div><div class="adm-layout">' + tree + '<div class="grid" style="gap:16px">';
   h += '<div class="card pad"><div class="row between wrap" style="gap:12px"><div><div class="xs muted mono">' + esc(sub) + '</div><h2 class="h2" style="margin-top:4px">' + esc(title) + '</h2></div><div class="row"><span class="chip ' + (hidden ? 'off' : 'ok') + '">' + ic(hidden ? 'eyeoff' : 'eye', 13) + (hidden ? ' Premium · locked' : ' Visible to learners') + '</span><a class="btn sm" href="#/' + (kind === 'm' ? 'm/' + n : 't/' + n + '/' + t) + '">' + ic('eye', 15) + ' View page</a></div></div>';
   h += '<div class="field" style="margin-top:18px"><label for="desc">Description</label><textarea class="inp" id="desc" data-k="' + sel + '" placeholder="Explain what learners will understand after this ' + (kind === 'm' ? 'module' : 'topic') + '. Supports **bold**, `code`, - bullet lists, ### headings and [links](https://…)">' + esc(c.desc || '') + '</textarea><div class="row between"><span class="hint">Saved automatically</span><span class="hint" id="descSaved"></span></div></div></div>';
-  h += '<div class="grid g2" style="gap:16px;align-items:start"><div class="card pad"><h3 class="h3" style="margin-bottom:14px">Add a resource</h3><div class="tabs" role="tablist">' + tabs.map(x => '<button type="button" role="tab" aria-selected="' + (tab === x[0]) + '" class="' + (tab === x[0] ? 'on' : '') + '" data-act="admTab" data-t="' + x[0] + '">' + ic(x[2], 15) + x[1] + '</button>').join('') + '</div>' + form + '</div>';
+  h += '<div class="grid admin-resource-grid" style="gap:16px;align-items:start"><div class="card pad"><h3 class="h3" style="margin-bottom:14px">Add a resource</h3><div class="tabs" role="tablist">' + tabs.map(x => '<button type="button" role="tab" aria-selected="' + (tab === x[0]) + '" class="' + (tab === x[0] ? 'on' : '') + '" data-act="admTab" data-t="' + x[0] + '">' + ic(x[2], 15) + x[1] + '</button>').join('') + '</div>' + form + '</div>';
   h += '<div class="card pad"><div class="row between" style="margin-bottom:14px"><h3 class="h3">Attached resources</h3><span class="chip">' + items.length + '</span></div>' + list + '</div></div></div></div>';
   return h;
   function dropZone(accept, label){ return '<label class="drop" id="drop">' + ic('upload', 22) + '<div style="margin-top:6px;font-weight:600" id="dropLbl">' + label + '</div><div class="xs" style="margin-top:2px">Max 50 MB per file</div><input type="file" id="f-file" accept="' + accept + '" hidden></label>'; }
@@ -3010,7 +3031,7 @@ viewModule = function(n){
   if (aside) { [...aside.children].forEach(c => { const h = c.querySelector('h3'); if (h && /Hands-on labs/i.test(h.textContent)) c.remove(); }); if (!aside.children.length) { aside.remove(); two.classList.add('v16-one'); } }
   if (F('labs') && w.labs.length) {
     const sec = document.createElement('section'); sec.className = 'mod-labs';
-    sec.innerHTML = '<div class="ml-h"><h2 class="h3">Hands-on labs <span class="chip" style="margin-left:6px">' + w.labs.length + '</span></h2><a class="btn xs" href="#/labs">All labs</a></div><div class="ml-list">' + w.labs.map(v16LabRow).join('') + '</div>';
+    sec.innerHTML = '<div class="ml-h"><h2 class="h3">Hands-on labs </h2><a class="btn xs" href="#/labs">All labs</a></div><div class="ml-list">' + w.labs.map(v16LabRow).join('') + '</div>';
     (two.firstElementChild || two).appendChild(sec);
   }
   const d = document.createElement('div'); d.appendChild(tpl.content.cloneNode(true)); return d.innerHTML;
@@ -3892,6 +3913,28 @@ function labStructuredEditor(){
 }
 const labAuthorPrevRender=render;
 render=function(){labAuthorPrevRender();labStructuredEditor();};
+
+/* Dedicated full-page lab authoring with markdown formatting tools. */
+function labEditorPage(id){
+ const lab=v16Lab(id);if(!lab)return '<div class="empty">Lab not found</div>';
+ const c=cont('lab:'+id),steps=c.subtopics||[];
+ const field=(key,label,value,optional)=>'<section class="card"><div class="section-head"><h2>'+label+'</h2>'+(optional?'<label><input type="checkbox" id="toggle-'+key+'" '+(value?'checked':'')+'> Show section</label>':'')+'</div><div class="toolbar" data-format="'+key+'"><button type="button" data-md="bold"><b>B</b></button><button type="button" data-md="italic"><i>I</i></button><button type="button" data-md="heading">Heading</button><button type="button" data-md="list">• List</button><button type="button" data-md="link">Link</button><button type="button" data-md="code">Code</button></div><textarea id="edit-'+key+'" aria-label="'+label+'">'+esc(value||'')+'</textarea></section>';
+ return '<div class="lab-edit-workspace" data-edit-id="'+esc(id)+'"><header class="card"><a href="#/lab/'+encodeURIComponent(id)+'" target="_blank">Preview learner page ↗</a><div class="lab-kicker">LAB CONTENT EDITOR · '+esc(id)+'</div><h1>'+esc(lab.t)+'</h1><p>Write, format, add, reorder or remove content. Save changes when ready.</p><button type="button" class="btn pri" data-act="labEditSave">Save all changes</button></header>'+
+ field('overview','Overview',c.overview!==undefined?c.overview:c.desc)+field('objectives','Learning objectives',c.objectives)+field('prerequisites','Prerequisites',c.prerequisites,true)+
+ '<section class="card"><div class="section-head"><div><h2>Lab walkthrough</h2><p>Add steps and format instructions individually.</p></div><button type="button" class="btn sm" data-act="labEditAddStep">+ Add step</button></div><div id="labEditSteps">'+steps.map((step,i)=>labEditorStep(step,i)).join('')+'</div></section>'+
+ '<section class="card"><h2>Necessary files to download</h2><p>Add documents and ZIP files through the resource manager.</p><a class="btn sm" href="#/admin/content" target="_blank">Open resource manager ↗</a></section><section class="card"><h2>Resources</h2><p>Add links, videos and images through the resource manager. Select this lab in the content tree.</p><a class="btn sm" href="#/admin/content" target="_blank">Manage resources ↗</a></section><button type="button" class="btn pri" data-act="labEditSave">Save all changes</button><span id="labEditMessage" role="status"></span></div>';
+}
+function labEditorStep(step,i){return '<div class="edit-step"><label>Step title<input type="text" class="edit-step-title" value="'+esc(step.title||'')+'" placeholder="e.g. Test the model"></label><div class="toolbar" data-format="step"><button type="button" data-md="bold">B</button><button type="button" data-md="italic">I</button><button type="button" data-md="heading">Heading</button><button type="button" data-md="list">• List</button><button type="button" data-md="link">Link</button><button type="button" data-md="code">Code</button></div><textarea class="edit-step-body" aria-label="Step instructions">'+esc(step.body||'')+'</textarea><div class="edit-actions"><button type="button" class="btn sm" data-act="labEditMove" data-dir="-1">↑ Move up</button><button type="button" class="btn sm" data-act="labEditMove" data-dir="1">↓ Move down</button><button type="button" class="btn sm" data-act="labEditRemove">Delete step</button></div></div>'}
+const labEditorRenderPrev=render;
+render=function(){if(route()[0]==='lab-edit'){applyTheme();$app.innerHTML=shell('labs',labEditorPage(decodeURIComponent(route()[1]||'')));hydrate();return;}labEditorRenderPrev();};
+A.labEditAddStep=()=>{document.getElementById('labEditSteps').insertAdjacentHTML('beforeend',labEditorStep({title:'',body:''},0));};
+A.labEditRemove=el=>{if(confirm('Delete this step?'))el.closest('.edit-step').remove();};
+A.labEditMove=el=>{const row=el.closest('.edit-step'),parent=row.parentElement,sibling=Number(el.dataset.dir)<0?row.previousElementSibling:row.nextElementSibling;if(sibling)parent.insertBefore(row,Number(el.dataset.dir)<0?sibling:sibling.nextSibling);};
+A.labEditSave=()=>{const id=document.querySelector('[data-edit-id]')?.dataset.editId;if(!id)return;const c=CFG.content['lab:'+id]||(CFG.content['lab:'+id]={items:[]});c.overview=document.getElementById('edit-overview').value;c.desc=c.overview;c.objectives=document.getElementById('edit-objectives').value;c.prerequisites=document.getElementById('toggle-prerequisites').checked?document.getElementById('edit-prerequisites').value:'';const old=c.subtopics||[];c.subtopics=[...document.querySelectorAll('.edit-step')].map((el,i)=>({id:old[i]?.id||('step'+Date.now()+i),title:el.querySelector('.edit-step-title').value,body:el.querySelector('.edit-step-body').value}));saveCfg();const msg=document.getElementById('labEditMessage');if(msg)msg.textContent='Saved successfully';toast('Lab saved');};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-md]');if(!b)return;const area=b.closest('.toolbar')?.nextElementSibling;if(!area||area.tagName!=='TEXTAREA')return;const a=area.selectionStart,z=area.selectionEnd,text=area.value.slice(a,z)||'text';const wrap={bold:'**'+text+'**',italic:'*'+text+'*',heading:'## '+text,list:'- '+text,link:'['+text+'](https://)',code:'`'+text+'`'}[b.dataset.md];area.setRangeText(wrap,a,z,'select');area.focus();});
+// Admin lab tree opens dedicated editing tab, preserving the current admin page.
+document.addEventListener('click',e=>{const lab=e.target.closest('[data-act="admSel"][data-k^="lab:"]');if(!lab)return;e.preventDefault();e.stopImmediatePropagation();window.open('#/lab-edit/'+encodeURIComponent(lab.dataset.k.slice(4)),'_blank','noopener');},true);
+
 /* boot */
 applyTheme();
 if (PREF.role === 'admin' && !adminUnlocked) { PREF.role = 'learner'; savePref(); }
