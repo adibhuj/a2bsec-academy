@@ -957,7 +957,7 @@ const saveCfg = () => lsSet(KEY_CFG, CFG);
 
 const defPrg = () => ({done: {}, quiz: {}, labs: {}, opened: {}, days: [], hard: 0, badges: {}});
 let PRG = Object.assign(defPrg(), lsGet(KEY_PRG, {}));
-const savePrg = () => lsSet(KEY_PRG, PRG);
+let savePrg = () => lsSet(KEY_PRG, PRG);
 let PREF = Object.assign({theme: 'auto', role: 'learner', preview: false}, lsGet(KEY_PREF, {}));
 const savePref = () => lsSet(KEY_PREF, PREF);
 let adminUnlocked = false;
@@ -1168,7 +1168,7 @@ function viewHome(){
     '</div>' + heroConsole() + '</section>';
   if (F('progress') && s.done) h += '<section class="sec card pad"><div class="row between wrap" style="gap:20px"><div><div class="eyebrow">Your progress</div><div class="h3" style="margin-top:6px">' + s.done + ' of ' + s.total + ' topics complete · ' + s.mods + ' modules cleared</div></div><div style="flex:1;min-width:200px;max-width:420px">' + bar(pct(s.done, s.total)) + '</div>' + (next ? '<a class="btn pri sm" href="#/t/' + next.n + '/' + next.t + '">Next: ' + esc(W[next.n - 1].topics[next.t].t.slice(0, 38)) + '… ' + ic('arrow', 15) + '</a>' : '') + '</div></section>';
   h += '<section class="sec"><div class="sec-h"><div><div class="eyebrow">Learning tracks</div><h2 class="h2" style="margin-top:8px">From fundamentals to governance.</h2><p>Each track builds on the last: understand it, build it, break it, defend it, govern it.</p></div><a class="btn sm" href="#/learn">All modules ' + ic('arrow', 15) + '</a></div><div class="tracks">' +
-    tracks.map((p, i) => { const ts = trackStats(p.id); return '<a class="trk" href="#/learn" data-act="openTrack" data-p="' + p.id + '"><div class="num mono"><span>TRACK ' + pad2(i + 1) + '</span><span class="dot" style="background:' + p.color + '">' + ic(TRACK_IC[p.id], 18) + '</span></div><h3>' + esc(p.name) + '</h3><p>' + esc(p.tag) + '</p><div class="foot"><div class="row between"><span>' + ts.mods.length + ' modules · ' + ts.total + ' topics</span>' + (F('progress') ? '<span>' + pct(ts.done, ts.total) + '%</span>' : '') + '</div>' + (F('progress') ? bar(pct(ts.done, ts.total)) : '') + '</div><span class="glyph">' + pad2(i + 1) + '</span></a>'; }).join('') + '</div></section>';
+    tracks.map((p, i) => { const ts = trackStats(p.id); return '<a class="trk" href="#/learn" data-act="openTrack" data-p="' + p.id + '"><div class="num mono"><span>TRACK ' + pad2(i + 1) + '</span><span class="dot" style="background:' + p.color + '">' + ic(TRACK_IC[p.id], 18) + '</span></div><h3>' + esc(p.name) + '</h3><p>' + esc(p.tag) + '</p><div class="foot"><div class="row between"><span><b>' + ts.mods.length + '</b> modules · <b>' + ts.total + '</b> topics</span>' + (F('progress') ? '<span>' + pct(ts.done, ts.total) + '%</span>' : '') + '</div>' + (F('progress') ? bar(pct(ts.done, ts.total)) : '') + '</div><span class="glyph">' + pad2(i + 1) + '</span></a>'; }).join('') + '</div></section>';
   h += '<section class="sec"><div class="sec-h"><div><div class="eyebrow">Featured modules</div><h2 class="h2" style="margin-top:8px">Start where the action is.</h2></div></div><div class="mods">' + featured.map(modCard).join('') + '</div></section>';
   h += '<section class="sec"><div class="sec-h"><div><div class="eyebrow">After the course</div><h2 class="h2" style="margin-top:8px">What you will walk away with.</h2><p>Finish every track and you leave with working systems, real findings and the governance paperwork to back them up.</p></div><a class="btn sm" href="#/outcomes">See all outcomes ' + ic('arrow', 15) + '</a></div>' + outcomesGrid(true) + '</section>';
   return h;
@@ -3156,6 +3156,199 @@ hydrate = function(){
   const tok = document.getElementById('ghToken');
   if (tok && githubToken && !tok.value) { tok.value = githubToken; tok.placeholder = 'Using your signed-in token'; }
 };
+
+/* ================= v19: dark track stats, user menu, learner accounts with cloud progress ================= */
+(function(){ const st = document.createElement('style'); st.textContent = `
+.trk .foot{max-width:none!important;margin:auto 0 0!important;padding:14px 16px!important;border-radius:14px!important;background:linear-gradient(135deg,#14112b,#221a4a)!important;border:1px solid rgba(255,255,255,.08)!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:10px!important;position:relative;z-index:1;box-shadow:0 10px 24px rgba(20,15,50,.18)}
+.trk .foot .row{font-family:var(--font-display)!important;font-size:13px!important;color:#c9c3ee!important;font-weight:600;letter-spacing:-.01em}
+.trk .foot .row span:first-child b{color:#fff;font-weight:800;font-size:15px}
+.trk .foot .row span:last-child{color:#7CF2C9;font-weight:800;font-family:var(--font-mono,ui-monospace,monospace)}
+.trk .foot .bar-p{background:rgba(255,255,255,.12)!important;height:5px}
+.trk .foot .bar-p i{background:linear-gradient(90deg,#7CF2C9,#8b7bff)!important}
+.um{position:relative}
+.um-btn{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:800;font-size:13px;cursor:pointer;position:relative}
+.um-btn:hover,.um-btn:focus-visible{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+.um-btn.in{background:linear-gradient(135deg,#6246EA,#F0609E);color:#fff;border:0}
+.um-btn.adm{background:#14112b;color:#7CF2C9;border:0}
+.um-btn .um-dot{position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;background:#22c55e;border:2px solid var(--surface)}
+.um-menu{position:absolute;right:0;top:calc(100% + 8px);width:min(290px,calc(100vw - 24px));background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 24px 60px rgba(10,10,40,.22);padding:8px;z-index:60;display:none}
+.um-menu.on{display:block}
+.um-head{padding:12px 12px 10px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.um-head b{display:block;font-size:14px}.um-head span{font-size:12px;color:var(--muted);word-break:break-all}
+.um-lbl{font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);padding:8px 12px 4px;font-weight:700}
+.um-i{display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;border-radius:10px;font-size:13.5px;font-weight:600;color:var(--ink);text-align:left;background:none;border:0;cursor:pointer;text-decoration:none}
+.um-i:hover,.um-i:focus-visible{background:var(--bg2);outline:none}
+.um-i.on::after{content:'✓';margin-left:auto;color:var(--accent)}
+.um-i.pri{background:var(--accent);color:#fff;justify-content:center;margin:4px 0}
+.um-i.pri:hover{filter:brightness(1.08);background:var(--accent)}
+.um-sep{height:1px;background:var(--line);margin:6px 4px}
+.acc-tabs{display:flex;gap:4px;background:var(--bg2);padding:4px;border-radius:12px;margin:14px 0}
+.acc-tabs button{flex:1;padding:8px;border-radius:9px;font-weight:650;font-size:13px;color:var(--muted);background:none;border:0;cursor:pointer}
+.acc-tabs button.on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.acc-f label{display:grid;gap:6px;font-size:13px;font-weight:600}
+.acc-sync{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:14px 18px;border-radius:16px;margin-bottom:18px;background:linear-gradient(135deg,#14112b,#221a4a);color:#e9e6ff}
+.acc-sync b{color:#fff}.acc-sync .btn{background:#fff;color:#14112b;border:0}
+.sql{white-space:pre;overflow:auto;font-size:12px;background:#0f0d22;color:#d6d1ff;padding:14px;border-radius:12px;max-height:260px}
+`; document.head.appendChild(st); })();
+
+/* ---- track cards: bolder numbers ---- */
+const v19Home = typeof viewHome === 'function' ? viewHome : null;
+
+/* ---- Supabase accounts (email + password; progress row protected by row-level security) ---- */
+const V19_SES = 'sa_learner_session';
+const v19Cfg = () => { const a = CFG.content.__auth || {}; return a.url && a.key ? {url: a.url.replace(/\/+$/, ''), key: a.key} : null; };
+let V19 = (() => { try { return JSON.parse(localStorage.getItem(V19_SES) || 'null'); } catch (e) { return null; } })();
+const v19SaveSes = () => { if (V19) localStorage.setItem(V19_SES, JSON.stringify(V19)); else localStorage.removeItem(V19_SES); };
+const v19Name = () => V19 ? ((V19.user.user_metadata || {}).name || V19.user.email.split('@')[0]) : '';
+const v19Init = () => { const n = v19Name().trim().split(/\s+/); return ((n[0] || '?')[0] + (n[1] ? n[1][0] : '')).toUpperCase(); };
+async function v19Auth(path, body, token){
+  const c = v19Cfg(); if (!c) throw Error('Learner accounts are not set up yet.');
+  const h = {apikey: c.key, 'Content-Type': 'application/json'}; if (token) h.Authorization = 'Bearer ' + token;
+  const r = await fetch(c.url + '/auth/v1/' + path, {method: 'POST', headers: h, body: JSON.stringify(body || {})});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Error(j.error_description || j.msg || j.message || ('Sign-in service error (' + r.status + ')'));
+  return j;
+}
+const v19SetSes = j => { V19 = {access_token: j.access_token, refresh_token: j.refresh_token, expires_at: Date.now() + (j.expires_in || 3600) * 1000, user: j.user}; v19SaveSes(); };
+async function v19Token(){
+  if (!V19) return null;
+  if (Date.now() < V19.expires_at - 60000) return V19.access_token;
+  try { v19SetSes(await v19Auth('token?grant_type=refresh_token', {refresh_token: V19.refresh_token})); return V19.access_token; }
+  catch (e) { v19LocalSignOut('Your session expired. Please sign in again.'); return null; }
+}
+async function v19Rest(method, query, body){
+  const c = v19Cfg(), t = await v19Token(); if (!c || !t) return null;
+  const h = {apikey: c.key, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json'};
+  if (method === 'POST') h.Prefer = 'resolution=merge-duplicates,return=minimal';
+  const r = await fetch(c.url + '/rest/v1/progress' + query, {method, headers: h, body: body ? JSON.stringify(body) : undefined});
+  if (!r.ok) throw Error('Progress sync failed (' + r.status + ')');
+  return method === 'GET' ? r.json() : null;
+}
+function v19Merge(a, b){
+  const o = defPrg(); a = Object.assign(defPrg(), a || {}); b = Object.assign(defPrg(), b || {});
+  for (const k of new Set([...Object.keys(a.done), ...Object.keys(b.done)])) o.done[k] = [a.done[k], b.done[k]].filter(Boolean).sort()[0];
+  for (const k of new Set([...Object.keys(a.quiz), ...Object.keys(b.quiz)])) { const x = a.quiz[k] || {}, y = b.quiz[k] || {}; o.quiz[k] = Object.assign({}, x, y, {best: Math.max(x.best || 0, y.best || 0), n: Math.max(x.n || 0, y.n || 0)}); }
+  for (const f of ['labs', 'opened', 'badges']) o[f] = Object.assign({}, a[f], b[f]);
+  o.days = [...new Set([...(a.days || []), ...(b.days || [])])].sort();
+  o.hard = Math.max(a.hard || 0, b.hard || 0);
+  for (const k of Object.keys(a)) if (!(k in o)) o[k] = a[k];
+  for (const k of Object.keys(b)) if (!(k in o)) o[k] = b[k];
+  return o;
+}
+let v19Timer = null, v19State = 'idle';
+function v19Push(){ if (!V19) return; clearTimeout(v19Timer); v19Timer = setTimeout(async () => { try { v19State = 'saving'; await v19Rest('POST', '', {user_id: V19.user.id, data: PRG, updated_at: new Date().toISOString()}); v19State = 'saved'; } catch (e) { v19State = 'error'; } v19Badge(); }, 1200); }
+async function v19Pull(){
+  if (!V19) return;
+  try { const rows = await v19Rest('GET', '?select=data&user_id=eq.' + encodeURIComponent(V19.user.id)); PRG = v19Merge(PRG, rows && rows[0] ? rows[0].data : null); lsSet(KEY_PRG, PRG); checkBadges(true); v19State = 'saved'; v19Push(); render(); }
+  catch (e) { v19State = 'error'; v19Badge(); }
+}
+savePrg = () => { const ok = lsSet(KEY_PRG, PRG); v19Push(); return ok; };
+function v19LocalSignOut(msg){ V19 = null; v19SaveSes(); PRG = defPrg(); lsSet(KEY_PRG, PRG); if (msg) toast(msg); render(); }
+async function v19SignOut(){
+  if (!confirm('Sign out? Your progress is saved to your account and will come back when you sign in.')) return;
+  clearTimeout(v19Timer);
+  try { await v19Rest('POST', '', {user_id: V19.user.id, data: PRG, updated_at: new Date().toISOString()}); } catch (e) {}
+  try { await v19Auth('logout', {}, V19.access_token); } catch (e) {}
+  v19LocalSignOut('Signed out');
+}
+function v19Badge(){ const el = document.getElementById('v19Sync'); if (el) el.textContent = {saving: 'Saving…', saved: 'All progress saved to your account', error: 'Could not reach the server. Progress is kept on this device and will sync later.', idle: 'Synced'}[v19State]; }
+
+/* ---- sign-in / create account modal ---- */
+function v19Modal(tab){
+  tab = tab || 'in';
+  if (!v19Cfg()) { modal('<h2 class="h3">Accounts coming soon</h2><p class="small muted" style="margin:12px 0 16px">Learner sign-in has not been switched on yet. Your progress is saved in this browser for now.</p><button type="button" class="btn" data-act="close">OK</button>'); return; }
+  const f = {in: ['Sign in', 'Welcome back. Sign in to continue where you left off.'], up: ['Create account', 'Save your progress and pick it up on any device.'], re: ['Reset password', 'We will email you a link to set a new password.']}[tab];
+  modal('<div class="row between"><h2 class="h3">' + f[0] + '</h2><button type="button" class="icon-btn" data-act="close" aria-label="Close">' + ic('x', 16) + '</button></div>' +
+    (tab !== 're' ? '<div class="acc-tabs" role="tablist"><button type="button" role="tab" class="' + (tab === 'in' ? 'on' : '') + '" data-act="v19Tab" data-t="in">Sign in</button><button type="button" role="tab" class="' + (tab === 'up' ? 'on' : '') + '" data-act="v19Tab" data-t="up">Create account</button></div>' : '<div style="height:12px"></div>') +
+    '<p class="small muted" style="margin-bottom:14px">' + f[1] + '</p><form id="v19F" class="acc-f grid" style="gap:12px" novalidate>' +
+    (tab === 'up' ? '<label>Name<input class="inp" id="v19N" autocomplete="name" maxlength="60" required></label>' : '') +
+    '<label>Email<input class="inp" id="v19E" type="email" autocomplete="email" required></label>' +
+    (tab !== 're' ? '<label>Password<input class="inp" id="v19P" type="password" minlength="8" autocomplete="' + (tab === 'up' ? 'new-password' : 'current-password') + '" required>' + (tab === 'up' ? '<span class="xs muted" style="font-weight:400">At least 8 characters</span>' : '') + '</label>' : '') +
+    '<div class="err small" id="v19Err" role="alert" aria-live="polite" style="color:var(--danger)"></div>' +
+    '<button class="btn pri" type="submit" style="width:100%">' + f[0] + '</button></form>' +
+    (tab === 'in' ? '<button type="button" class="btn ghost sm" style="margin-top:8px;width:100%" data-act="v19Tab" data-t="re">Forgot password?</button>' : tab === 're' ? '<button type="button" class="btn ghost sm" style="margin-top:8px;width:100%" data-act="v19Tab" data-t="in">Back to sign in</button>' : ''));
+  const form = document.getElementById('v19F'); setTimeout(() => (document.getElementById('v19N') || document.getElementById('v19E')).focus(), 30);
+  form.addEventListener('submit', async e => {
+    e.preventDefault(); const err = document.getElementById('v19Err'), btn = form.querySelector('[type=submit]');
+    const email = document.getElementById('v19E').value.trim(), pw = (document.getElementById('v19P') || {}).value || '', name = ((document.getElementById('v19N') || {}).value || '').trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = 'Enter a valid email address.'; return; }
+    if (tab === 'up' && !name) { err.textContent = 'Enter your name.'; return; }
+    if (tab !== 're' && pw.length < 8) { err.textContent = 'Password must be at least 8 characters.'; return; }
+    btn.disabled = true; err.style.color = 'var(--muted)'; err.textContent = 'Please wait…';
+    try {
+      if (tab === 're') { await v19Auth('recover', {email}); err.style.color = 'var(--ok,#16a34a)'; err.textContent = 'If that email has an account, a reset link is on its way.'; return; }
+      let j = tab === 'up' ? await v19Auth('signup', {email, password: pw, data: {name}}) : await v19Auth('token?grant_type=password', {email, password: pw});
+      if (!j.access_token) { err.style.color = 'var(--ok,#16a34a)'; err.textContent = 'Account created. Check your email to confirm it, then sign in.'; return; }
+      v19SetSes(j); closeModal(); toast('Signed in as ' + v19Name()); await v19Pull();
+    } catch (x) { err.style.color = 'var(--danger)'; err.textContent = /invalid login/i.test(x.message) ? 'Incorrect email or password.' : x.message; }
+    finally { btn.disabled = false; }
+  });
+}
+A.v19Tab = el => v19Modal(el.dataset.t);
+A.v19Open = () => v19Modal('in');
+A.v19SignOut = () => { v19Close(); v19SignOut(); };
+A.v19Download = () => { download('my-progress-' + todayKey() + '.json', JSON.stringify({format: 'a2bsec-progress', user: V19 ? V19.user.email : null, exported: new Date().toISOString(), progress: PRG}, null, 2)); };
+
+/* ---- user menu (replaces Learner / Admin switch) ---- */
+function v19Close(){ const m = document.getElementById('v19Menu'); if (m) m.classList.remove('on'); const b = document.getElementById('v19Btn'); if (b) b.setAttribute('aria-expanded', 'false'); }
+function v19MenuHtml(){
+  const adm = isAdmin(), s = v18Store ? v18Store() : null; let h = '';
+  if (V19) h += '<div class="um-head"><b>' + esc(v19Name()) + '</b><span>' + esc(V19.user.email) + '</span></div>';
+  else h += '<div class="um-head"><b>Guest</b><span>Progress is only saved in this browser</span></div><button type="button" class="um-i pri" data-act="v19Open">Sign in or create account</button>';
+  h += '<div class="um-lbl">View as</div><button type="button" class="um-i ' + (!adm ? 'on' : '') + '" data-act="role" data-r="learner">' + ic('user', 16) + ' Learner</button><button type="button" class="um-i ' + (adm ? 'on' : '') + '" data-act="role" data-r="admin">' + ic(adminUnlocked ? 'settings' : 'lock', 16) + ' Admin' + (adminUnlocked && s && s.login ? ' <span class="xs muted">@' + esc(s.login) + '</span>' : '') + '</button>';
+  h += '<div class="um-sep"></div>';
+  if (F('progress')) h += '<a class="um-i" href="#/me">' + ic('star', 16) + ' My progress</a>';
+  if (V19) h += '<button type="button" class="um-i" data-act="v19Download">' + ic('doc', 16) + ' Download my progress</button><button type="button" class="um-i" data-act="v19SignOut">' + ic('x', 16) + ' Sign out</button>';
+  if (adminUnlocked) h += '<button type="button" class="um-i" data-act="v18SignOut">' + ic('lock', 16) + ' Sign out of Admin</button>';
+  return h;
+}
+const v19Hydrate = hydrate;
+hydrate = function(){
+  v19Hydrate();
+  const role = document.querySelector('.bar-r .role');
+  if (role) {
+    const adm = isAdmin(), w = document.createElement('div'); w.className = 'um';
+    w.innerHTML = '<button type="button" id="v19Btn" class="um-btn ' + (adm ? 'adm' : V19 ? 'in' : '') + '" aria-haspopup="menu" aria-expanded="false" aria-label="Account menu" title="' + (V19 ? esc(v19Name()) : 'Account') + '">' + (adm ? ic('settings', 17) : V19 ? esc(v19Init()) : ic('user', 18)) + (V19 ? '<span class="um-dot"></span>' : '') + '</button><div class="um-menu" id="v19Menu" role="menu">' + v19MenuHtml() + '</div>';
+    role.replaceWith(w);
+    const b = document.getElementById('v19Btn'), m = document.getElementById('v19Menu');
+    b.addEventListener('click', e => { e.stopPropagation(); const on = !m.classList.contains('on'); m.classList.toggle('on', on); b.setAttribute('aria-expanded', on); if (on) { const f = m.querySelector('button,a'); if (f) f.focus(); } });
+    m.addEventListener('click', e => { if (e.target.closest('[data-act],a')) setTimeout(v19Close, 0); });
+  }
+  const pt = document.getElementById('v18Out'); if (pt && pt.previousElementSibling && pt.previousElementSibling.tagName === 'SPAN') pt.previousElementSibling.remove(); if (pt) pt.remove();
+  if (route()[0] === 'me') {
+    const main = document.querySelector('main'); if (main && !document.getElementById('v19Acc')) {
+      const html = V19 ? '<div class="acc-sync" id="v19Acc"><span>Signed in as <b>' + esc(v19Name()) + '</b> · <span id="v19Sync"></span></span><span class="row" style="gap:8px"><button type="button" class="btn sm" data-act="v19Download">Download progress</button><button type="button" class="btn sm" data-act="v19SignOut">Sign out</button></span></div>'
+        : '<div class="acc-sync" id="v19Acc"><span><b>Your progress is only saved in this browser.</b> Sign in to keep it safe and use it on any device.</span>' + (v19Cfg() ? '<button type="button" class="btn sm" data-act="v19Open">Sign in or create account</button>' : '') + '</div>';
+      const first = main.querySelector('.wrap, .container, section, div'); (first || main).insertAdjacentHTML('afterbegin', html); v19Badge();
+    }
+  }
+  if (isAdmin() && route()[0] === 'admin' && route()[1] === 'settings' && !document.getElementById('v19Admin')) {
+    const a = CFG.content.__auth || {}, main = document.querySelector('main');
+    const sql = `create table if not exists public.progress (\n  user_id uuid primary key references auth.users(id) on delete cascade,\n  data jsonb not null default '{}'::jsonb,\n  updated_at timestamptz not null default now()\n);\nalter table public.progress enable row level security;\ncreate policy "read own progress" on public.progress\n  for select using (auth.uid() = user_id);\ncreate policy "insert own progress" on public.progress\n  for insert with check (auth.uid() = user_id);\ncreate policy "update own progress" on public.progress\n  for update using (auth.uid() = user_id) with check (auth.uid() = user_id);`;
+    if (main) main.insertAdjacentHTML('beforeend', '<section class="card pad" id="v19Admin" style="margin:18px auto;max-width:1320px"><h2 class="h3">Learner accounts and progress storage</h2><p class="small muted" style="margin:6px 0 14px">Learners sign in with email and password. Each learner\'s progress is stored as their own private record, which only they can read or change. Uses a free <b>Supabase</b> project.</p>' +
+      '<ol class="small" style="margin:0 0 14px 18px;line-height:1.8"><li>Create a free project at supabase.com.</li><li>Open <b>SQL Editor</b>, paste the SQL below and select <b>Run</b>.</li><li>Optional: in <b>Authentication → Sign In / Providers → Email</b>, turn off <b>Confirm email</b> so learners can sign in straight away.</li><li>From <b>Project Settings → API</b>, copy the <b>Project URL</b> and the <b>anon / publishable key</b> here. Never use the service_role key.</li><li>Select <b>Save</b>, then <b>Push changes to GitHub</b> so learners get the setting.</li></ol>' +
+      '<div class="grid g2" style="gap:12px"><label class="field"><span>Project URL</span><input class="inp" id="v19U" placeholder="https://xxxx.supabase.co" value="' + esc(a.url || '') + '"></label><label class="field"><span>Anon / publishable key</span><input class="inp" id="v19K" placeholder="eyJ… or sb_publishable_…" value="' + esc(a.key || '') + '"></label></div>' +
+      '<div class="row wrap" style="gap:8px;margin:12px 0"><button type="button" class="btn pri sm" id="v19Save">Save</button><button type="button" class="btn sm" id="v19Test">Test connection</button><button type="button" class="btn sm" id="v19Copy">Copy SQL</button>' + (a.url ? '<button type="button" class="btn danger sm" id="v19Off">Turn off accounts</button>' : '') + '</div><p class="small" id="v19Msg" aria-live="polite"></p><pre class="sql">' + esc(sql) + '</pre></section>');
+    const msg = t => { document.getElementById('v19Msg').textContent = t; };
+    document.getElementById('v19Copy').onclick = () => navigator.clipboard.writeText(sql).then(() => msg('SQL copied.'), () => msg('Select the SQL below and copy it.'));
+    document.getElementById('v19Save').onclick = () => {
+      const u = document.getElementById('v19U').value.trim().replace(/\/+$/, ''), k = document.getElementById('v19K').value.trim();
+      if (!/^https:\/\/[a-z0-9-]+\.supabase\.(co|in)$/i.test(u) && !/^https:\/\/[\w.-]+(:\d+)?$/i.test(u)) { msg('Enter the https Project URL, e.g. https://abcd.supabase.co'); return; }
+      if (k.length < 20 || /service_role|sb_secret_/i.test(k)) { msg('Paste the anon / publishable key (not the service_role or secret key).'); return; }
+      try { const p = JSON.parse(atob(k.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); if (p.role === 'service_role') { msg('That is the service_role key. Use the anon key instead.'); return; } } catch (e) {}
+      CFG.content.__auth = {url: u, key: k}; saveCfg(); msg('Saved. Push changes to GitHub to switch on sign-in for learners.');
+    };
+    document.getElementById('v19Test').onclick = async () => {
+      const c = v19Cfg(); if (!c) { msg('Save the URL and key first.'); return; } msg('Testing…');
+      try { const r = await fetch(c.url + '/auth/v1/settings', {headers: {apikey: c.key}}); if (!r.ok) throw Error('Auth check failed (' + r.status + ')'); const r2 = await fetch(c.url + '/rest/v1/progress?select=user_id&limit=1', {headers: {apikey: c.key, Authorization: 'Bearer ' + c.key}}); if (r2.status === 404) throw Error('Connected, but the progress table is missing. Run the SQL.'); msg('Connected. Accounts are ready.'); }
+      catch (e) { msg(e.message === 'Failed to fetch' ? 'Could not reach that URL. Check the Project URL.' : e.message); }
+    };
+    const off = document.getElementById('v19Off'); if (off) off.onclick = () => { if (confirm('Turn off learner accounts? Existing accounts stay in Supabase.')) { delete CFG.content.__auth; saveCfg(); render(); } };
+  }
+};
+document.addEventListener('click', e => { if (!e.target.closest('.um')) v19Close(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { const m = document.getElementById('v19Menu'); if (m && m.classList.contains('on')) { v19Close(); document.getElementById('v19Btn').focus(); } } });
+if (V19) setTimeout(v19Pull, 400);
 
 /* v14: brand rename migration */
 const v14Brand = () => { if (CFG.brand && /^(a2bsec Learning|Sentinel Academy)$/i.test(CFG.brand.name || '')) { CFG.brand.name = 'a2bsec Academy'; saveCfg(); } };
