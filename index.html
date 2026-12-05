@@ -3715,6 +3715,44 @@ hydrate = function(){
   if (menu && V19 && !menu.querySelector('[data-act="v22Open"]')) { const dl = menu.querySelector('[data-act="v19Download"]'); if (dl) dl.insertAdjacentHTML('beforebegin', '<button type="button" class="um-i" data-act="v22Open">' + ic('award', 16) + ' My certificate</button>'); }
 };
 
+/* ================= v24: rename any topic (built-in or added) ================= */
+const V24_ORIG = W.map((w, i) => w.topics.slice(0, BASE[i].t).map(x => x.t));
+function v24Apply(){
+  const ti = (curR().titles) || {};
+  W.forEach((w, i) => V24_ORIG[i].forEach((orig, t) => { if (w.topics[t]) w.topics[t].t = ti[tk(w.n, t)] || orig; }));
+}
+const v24Sync = syncCustom; syncCustom = function(){ v24Sync(); v24Apply(); };
+v24Apply();
+function v24Rename(n, t, name){
+  const w = W[n - 1], i = n - 1; name = String(name || '').replace(/\s+/g, ' ').trim().slice(0, 160);
+  if (!name) { toast('Topic name cannot be empty'); return false; }
+  const c = CUR();
+  if (t < BASE[i].t) { c.titles = c.titles || {}; if (name === V24_ORIG[i][t]) delete c.titles[tk(n, t)]; else c.titles[tk(n, t)] = name; }
+  else { const arr = c.topics[n] || [], x = arr[t - BASE[i].t]; if (!x) return false; x.t = name; }
+  w.topics[t].t = name; saveCfg(); return true;
+}
+A.v24Edit = () => {
+  const sel = UI.admSel || ''; if (!sel.startsWith('t:')) return;
+  const [n, t] = sel.slice(2).split('.').map(Number), h = document.getElementById('v24H'); if (!h) return;
+  const i = n - 1, builtIn = t < BASE[i].t, orig = builtIn ? V24_ORIG[i][t] : null, changed = builtIn && W[i].topics[t].t !== orig;
+  h.outerHTML = '<form id="v24F" class="row wrap" style="gap:8px;margin-top:6px;align-items:center"><input class="inp" id="v24In" maxlength="160" aria-label="Topic name" style="flex:1;min-width:240px;font-size:18px;font-weight:700" value="' + esc(W[i].topics[t].t) + '"><button class="btn pri sm" type="submit">Save</button><button class="btn sm" type="button" data-act="v24Cancel">Cancel</button>' + (changed ? '<button class="btn ghost sm" type="button" data-act="v24Reset" title="' + esc(orig) + '">Restore original</button>' : '') + '</form>';
+  const f = document.getElementById('v24F'), inp = document.getElementById('v24In'); f.parentElement.style.flex = '1 1 420px'; f.parentElement.style.minWidth = '0'; inp.focus(); inp.select();
+  f.addEventListener('submit', e => { e.preventDefault(); if (v24Rename(n, t, inp.value)) { toast('Topic renamed'); rerenderKeep(); } });
+  inp.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); rerenderKeep(); } });
+};
+A.v24Cancel = () => rerenderKeep();
+A.v24Reset = () => { const [n, t] = UI.admSel.slice(2).split('.').map(Number); if (v24Rename(n, t, V24_ORIG[n - 1][t])) { toast('Original name restored'); rerenderKeep(); } };
+const v24Hydrate = hydrate;
+hydrate = function(){
+  v24Hydrate();
+  const sel = UI.admSel || '';
+  if (!(isAdmin() && route()[0] === 'admin' && route()[1] === 'content' && sel.startsWith('t:')) || document.getElementById('v24H')) return;
+  const [n, t] = sel.slice(2).split('.').map(Number), name = (W[n - 1] && W[n - 1].topics[t] || {}).t;
+  const h = [...document.querySelectorAll('main h2.h2')].find(x => x.textContent === name); if (!h) return;
+  h.id = 'v24H'; h.style.cssText += ';display:flex;gap:10px;align-items:center;flex-wrap:wrap';
+  h.insertAdjacentHTML('beforeend', '<button type="button" class="btn xs" data-act="v24Edit" aria-label="Rename topic" title="Rename topic">✏️ Rename</button>');
+};
+
 /* v14: brand rename migration */
 const v14Brand = () => { if (CFG.brand && /^(a2bsec Learning|Sentinel Academy)$/i.test(CFG.brand.name || '')) { CFG.brand.name = 'a2bsec Academy'; saveCfg(); } };
 const v14Render = render; render = function(){ v14Brand(); v14Render(); };
