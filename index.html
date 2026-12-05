@@ -2134,7 +2134,7 @@ function encodeUtf8Base64(text){const bytes=new TextEncoder().encode(text);let r
 function decodeUtf8Base64(text){const bytes=Uint8Array.from(atob(text.replace(/\s/g,'')),c=>c.charCodeAt(0));return new TextDecoder().decode(bytes);}
 async function githubFile(owner,repo,branch,token){const response=await fetch(githubEndpoint(owner,repo,'data/curriculum.json')+'?ref='+encodeURIComponent(branch),{headers:{Accept:'application/vnd.github+json',...(token?{Authorization:'Bearer '+token}:{})}});if(response.status===404)return null;if(!response.ok)throw Error('GitHub read failed ('+response.status+')');return response.json();}
 function applyCurriculum(data){if(!data||data.format!=='sentinel-curriculum'||!data.content||typeof data.content!=='object'||Array.isArray(data.content))throw Error('Not a supported curriculum backup');CFG.content=data.content;if(data.brand)CFG.brand=data.brand;if(data.hero)CFG.hero=data.hero;if(data.features)CFG.features=data.features;if(data.hidden)CFG.hidden=data.hidden;if(data.labLinks)CFG.labLinks=data.labLinks;saveCfg();render();}
-function dataPanel(){return '<section class="card pad" id="curriculumBackup" style="margin-top:18px"><h2 class="h3">Curriculum backup & GitHub storage</h2><p class="small muted">Keep your lessons separate from this HTML file. Download a portable JSON backup, import it into a future version, or publish curriculum.json to GitHub.</p><div class="row wrap" style="margin:12px 0"><button class="btn pri sm" type="button" id="downloadCurriculum">Download curriculum JSON</button><button class="btn sm" type="button" id="downloadTopic">Download selected topic JSON</button><label class="btn sm">Import curriculum JSON<input id="uploadCurriculum" type="file" accept=".json,application/json" style="display:none"></label></div><p class="small muted">For images and uploaded documents, also use the existing <b>Export package</b> backup. The curriculum JSON covers text, formatting, links, and references, not embedded uploaded file bytes.</p><hr style="margin:18px 0;border:0;border-top:1px solid var(--line)"><h3 class="h3">GitHub repository sync</h3><p class="small muted">Repo content path: <code>data/curriculum.json</code>. For public GitHub Pages, learners can read this file. Only the owner should push updates. Never save a GitHub token inside the HTML or repository.</p><div class="grid g3" style="margin:12px 0"><label>GitHub username / organization<input class="inp" id="ghOwner" placeholder="username"></label><label>Repository<input class="inp" id="ghRepo" placeholder="sentinel-academy"></label><label>Branch<input class="inp" id="ghBranch" value="main"></label></div><label>Temporary fine-grained GitHub token (contents: write; never stored)<input class="inp" type="password" id="ghToken" autocomplete="off" placeholder="Only needed to push"></label><div class="row wrap" style="margin:12px 0"><button type="button" class="btn pri sm" id="ghPush">Push curriculum to GitHub</button><button type="button" class="btn sm" id="ghPull">Restore from GitHub</button></div><p class="small muted" id="ghStatus" aria-live="polite">GitHub Pages does not automatically save browser edits. Click Push after editing. Learners can load the published JSON independently.</p></section>';}
+function dataPanel(){return '<section class="card pad" id="curriculumBackup" style="margin-top:18px"><h2 class="h3">Curriculum backup & GitHub storage</h2><p class="small muted">Keep your lessons separate from this HTML file. Download a portable JSON backup, import it into a future version, or publish curriculum.json to GitHub.</p><div class="row wrap" style="margin:12px 0"><button class="btn pri sm" type="button" id="downloadCurriculum">Download curriculum JSON</button><button class="btn sm" type="button" id="downloadTopic">Download selected topic JSON</button><label class="btn sm">Import curriculum JSON<input id="uploadCurriculum" type="file" accept=".json,application/json" style="display:none"></label></div><p class="small muted">For images and uploaded documents, also use the existing <b>Export package</b> backup. The curriculum JSON covers text, formatting, links, and references, not embedded uploaded file bytes.</p><hr style="margin:18px 0;border:0;border-top:1px solid var(--line)"><h3 class="h3">GitHub repository sync</h3><p class="small muted">Repo content path: <code>data/curriculum.json</code>. For public GitHub Pages, learners can read this file. Only the owner should push updates. Never save a GitHub token inside the HTML or repository.</p><div class="grid g3" style="margin:12px 0"><label>GitHub username / organization<input class="inp" id="ghOwner" placeholder="username"></label><label>Repository<input class="inp" id="ghRepo" placeholder="sentinel-academy"></label><label>Branch<input class="inp" id="ghBranch" value="main"></label></div><label>GitHub token (filled in automatically while you are signed in)<input class="inp" type="password" id="ghToken" autocomplete="off" placeholder="Only needed to push"></label><div class="row wrap" style="margin:12px 0"><button type="button" class="btn pri sm" id="ghPush">Push curriculum to GitHub</button><button type="button" class="btn sm" id="ghPull">Restore from GitHub</button></div><p class="small muted" id="ghStatus" aria-live="polite">GitHub Pages does not automatically save browser edits. Click Push after editing. Learners can load the published JSON independently.</p></section>';}
 /* On a published site, load the repository's curriculum for fresh visitors without overwriting saved local edits. */
 if(location.protocol==='https:'||location.protocol==='http:'){
  fetch('data/curriculum.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(data=>{
@@ -3052,6 +3052,110 @@ hydrate = function(){
 };
 v13Path = (prev => key => { const m = key.match(/^lab:([\w-]+)$/); return m ? 'data/labs/' + m[1] + '.json' : prev(key); })(v13Path);
 v13Title = (prev => key => { const m = key.match(/^lab:([\w-]+)$/); if (m) { const l = v16Lab(m[1]); return l ? m[1] + ' · ' + l.t : key; } return prev(key); })(v13Title);
+
+/* ================= v17: delete any lab (built-in labs are removed by ID and can be restored) ================= */
+const V17_BASE = W.map((w, i) => w.labs.slice(0, BASE[i].l));
+const v17Removed = () => (curR().removedLabs || []);
+syncCustom = function(){
+  const c = curR(), rm = new Set(c.removedLabs || []);
+  W.forEach((w, i) => {
+    w.topics.length = BASE[i].t; ((c.topics || {})[w.n] || []).forEach(x => w.topics.push(x));
+    w.labs.length = 0; V17_BASE[i].forEach(l => { if (!rm.has(l.id)) w.labs.push(l); }); ((c.labs || {})[w.n] || []).forEach(x => w.labs.push(x));
+  });
+};
+A.labDel = el => {
+  const id = el.dataset.id, w = labModule(id); if (!w) return; const lab = w.labs.find(l => l.id === id);
+  if (!confirm('Delete lab ' + id + ' "' + lab.t + '"?\n\nIts links, steps, files and learner progress will also be removed.' + (lab.custom ? '' : '\nBuilt-in labs can be restored later from Admin → Labs.'))) return;
+  const c = CUR();
+  if (lab.custom) { const arr = c.labs[w.n] || []; const i = arr.findIndex(l => l.id === id); if (i >= 0) arr.splice(i, 1); }
+  else { c.removedLabs = c.removedLabs || []; if (!c.removedLabs.includes(id)) c.removedLabs.push(id); }
+  setLinks(id, []); delete CFG.content['lab:' + id]; delete PRG.labs[id];
+  if (UI.admSel === 'lab:' + id) UI.admSel = 'm:' + w.n;
+  saveCfg(); savePrg(); UI.lAOpen.add(w.n); toast('Lab deleted'); rerenderKeep();
+};
+A.v17Restore = () => {
+  const n = v17Removed().length; if (!n || !confirm('Restore ' + n + ' deleted built-in lab' + (n > 1 ? 's' : '') + '? Their links and steps were removed and will be empty.')) return;
+  CUR().removedLabs = []; saveCfg(); toast('Labs restored'); rerenderKeep();
+};
+const v17Render = render; render = function(){ syncCustom(); v17Render(); };
+const v17Hydrate = hydrate;
+hydrate = function(){
+  v17Hydrate();
+  if (!(isAdmin() && route()[0] === 'admin')) return;
+  document.querySelectorAll('[data-act="llAdd"]').forEach(b => {
+    const row = b.parentElement; if (!row || row.querySelector('[data-act="labDel"]')) return;
+    const d = document.createElement('button'); d.type = 'button'; d.className = 'btn danger sm'; d.dataset.act = 'labDel'; d.dataset.id = b.dataset.id;
+    d.innerHTML = ic('trash', 14) + ' Delete lab'; b.after(d);
+  });
+  const rm = v17Removed();
+  if (route()[1] === 'labs' && rm.length && !document.getElementById('v17Bar')) {
+    const f = document.querySelector('.filters');
+    if (f) f.insertAdjacentHTML('afterend', '<div id="v17Bar" class="card pad row between wrap" style="margin:0 0 14px;gap:10px"><span class="small"><b>' + rm.length + ' built-in lab' + (rm.length > 1 ? 's' : '') + ' deleted</b> <span class="muted">(' + rm.map(esc).join(', ') + ')</span></span><button type="button" class="btn sm" data-act="v17Restore">Restore deleted labs</button></div>');
+  }
+  const sel = UI.admSel || '';
+  if (route()[1] === 'content' && sel.startsWith('lab:') && !document.getElementById('v17Del')) {
+    const v = [...document.querySelectorAll('.adm-layout a.btn.sm')].find(a => /View page/.test(a.textContent));
+    if (v) v.insertAdjacentHTML('afterend', '<button type="button" id="v17Del" class="btn danger sm" data-act="labDel" data-id="' + esc(sel.slice(4)) + '">' + ic('trash', 14) + ' Delete lab</button>');
+  }
+};
+
+/* ================= v18: stay signed in across refresh + sign out ================= */
+const V18_KEY = 'sa_admin_session';
+const v18Store = () => { try { return JSON.parse(sessionStorage.getItem(V18_KEY) || localStorage.getItem(V18_KEY) || 'null'); } catch (e) { return null; } };
+function v18Save(token, login, remember){
+  const v = JSON.stringify({token, login, at: Date.now()});
+  sessionStorage.setItem(V18_KEY, v); if (remember) localStorage.setItem(V18_KEY, v); else localStorage.removeItem(V18_KEY);
+}
+function v18Clear(){ sessionStorage.removeItem(V18_KEY); localStorage.removeItem(V18_KEY); }
+async function v18Verify(t){
+  const headers = {Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + t};
+  const [u, r] = await Promise.all([fetch('https://api.github.com/user', {headers, cache: 'no-store'}), fetch('https://api.github.com/repos/adibhuj/sentinel-academy', {headers, cache: 'no-store'})]);
+  if (u.status === 401 || r.status === 401) { const e = Error('Your GitHub token has expired or was revoked. Sign in again.'); e.auth = true; throw e; }
+  if (!u.ok || !r.ok) throw Error('GitHub authentication failed. Check your token and repository access.');
+  const user = await u.json(), repo = await r.json();
+  if (String(user.login || '').toLowerCase() !== 'adibhuj') { const e = Error('Only the GitHub account adibhuj can administer this site.'); e.auth = true; throw e; }
+  if (String(repo.full_name || '').toLowerCase() !== 'adibhuj/sentinel-academy' || !(repo.permissions && repo.permissions.push)) { const e = Error('This token does not have repository write access.'); e.auth = true; throw e; }
+  return user.login;
+}
+function v18SignOut(msg){
+  v18Clear(); githubToken = ''; adminUnlocked = false; PREF.role = 'learner'; PREF.preview = false; savePref();
+  const t = document.getElementById('ghToken'); if (t) t.value = '';
+  toast(msg || 'Signed out of Admin'); go('home');
+}
+A.v18SignOut = () => { if (confirm('Sign out of Admin on this browser?\n\nUnpushed edits stay saved in this browser, but remember to Push them to GitHub.')) v18SignOut(); };
+A.role = function(el){
+  if (el.dataset.r === 'learner') { PREF.role = 'learner'; savePref(); if (route()[0] === 'admin') go('home'); else render(); return; }
+  if (adminUnlocked) { PREF.role = 'admin'; savePref(); go('admin'); return; }
+  modal('<h2 class="h3">GitHub administrator sign-in</h2><p class="small muted" style="margin:12px 0">Use a fine-grained GitHub token restricted to <b>adibhuj/sentinel-academy</b> with <b>Contents: Read and write</b>. You stay signed in when you refresh the page.</p><form id="v18Login" class="grid" style="gap:12px"><label>GitHub token<input class="inp" id="v18Tok" type="password" autocomplete="off" required></label><label class="row" style="gap:8px;align-items:flex-start;font-size:13px"><input type="checkbox" id="v18Rem" style="margin-top:3px"><span><b>Keep me signed in on this browser</b><br><span class="muted">Without this, you stay signed in through refreshes until you close the tab. Only use this on your own computer.</span></span></label><div class="err" id="v18Err" role="alert" aria-live="polite"></div><div class="row"><button class="btn pri" type="submit">Verify and open Admin</button><button class="btn" type="button" data-act="close">Cancel</button></div></form>');
+  const f = document.getElementById('v18Login'); setTimeout(() => document.getElementById('v18Tok').focus(), 30);
+  f.addEventListener('submit', async e => {
+    e.preventDefault(); const t = document.getElementById('v18Tok').value.trim(), err = document.getElementById('v18Err'), btn = f.querySelector('button[type=submit]');
+    if (!t) { err.textContent = 'Paste your GitHub token.'; return; }
+    err.textContent = 'Checking GitHub permissions…'; btn.disabled = true;
+    try { const login = await v18Verify(t); v18Save(t, login, document.getElementById('v18Rem').checked); githubToken = t; adminUnlocked = true; PREF.role = 'admin'; PREF.preview = false; savePref(); closeModal(); go('admin'); toast('Signed in as ' + login); }
+    catch (x) { err.textContent = x.message || 'Sign-in failed'; }
+    finally { btn.disabled = false; }
+  });
+};
+/* restore the session immediately on load, then re-check the token with GitHub in the background */
+(() => {
+  const s = v18Store(); if (!s || !s.token) return;
+  githubToken = s.token; adminUnlocked = true;
+  v18Verify(s.token).then(login => { const c = v18Store(); if (c) v18Save(c.token, login, !!localStorage.getItem(V18_KEY)); })
+    .catch(e => { if (e.auth) v18SignOut(e.message); /* network errors: keep the session */ });
+})();
+const v18Hydrate = hydrate;
+hydrate = function(){
+  v18Hydrate();
+  if (!isAdmin()) return;
+  const pt = document.querySelector('.prev-toggle');
+  if (pt && !document.getElementById('v18Out')) {
+    const s = v18Store();
+    pt.insertAdjacentHTML('afterend', '<span class="small" style="opacity:.75;margin-left:12px;white-space:nowrap">' + (s && s.login ? '@' + esc(s.login) : '') + '</span><button type="button" id="v18Out" class="btn xs" data-act="v18SignOut" style="margin-left:8px">' + ic('lock', 13) + ' Sign out</button>');
+  }
+  const tok = document.getElementById('ghToken');
+  if (tok && githubToken && !tok.value) { tok.value = githubToken; tok.placeholder = 'Using your signed-in token'; }
+};
 
 /* v14: brand rename migration */
 const v14Brand = () => { if (CFG.brand && /^(a2bsec Learning|Sentinel Academy)$/i.test(CFG.brand.name || '')) { CFG.brand.name = 'a2bsec Academy'; saveCfg(); } };
