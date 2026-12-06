@@ -1016,6 +1016,15 @@ body:has(.adm-layout) .wrap-main,body:has(.adm-layout) main,body:has(.adm-layout
 .lx-card-b>.lx-toolbar+.lx-editor{margin-top:0}
 
 </style>
+<style>
+.lx-toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.lx-toolbar select,.lx-toolbar button,.lx-color-label{min-height:34px}
+.lx-toolbar [data-lx-font]{max-width:180px}
+.lx-toolbar [data-lx-size]{max-width:95px}
+.lx-color-label{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:3px 6px;border:1px solid var(--line2);border-radius:7px}
+.lx-color-label input{width:30px;height:26px;padding:0;border:0;background:transparent;cursor:pointer}
+.lx-editor span[style],.lx-editor p[style]{white-space:normal}
+</style>
 </head>
 <body><script>(function(){var h=location.hash;if(/(^|[#&])(access_token|error_description|error)=/.test(h)){window.__saAuthHash=h;history.replaceState(null,'',location.pathname+location.search+'#/');}})();</script>
 
@@ -4066,7 +4075,7 @@ function lxClean(html){
     const np=doc.createElement('pre');np.setAttribute('data-lang',lang);const nc=doc.createElement('code');nc.textContent=(src.textContent||'').replace(/\u00a0/g,' ').replace(/\n+$/,'');np.appendChild(nc);pre.replaceWith(np);
   });
   const BLOCK=new Set(['P','H1','H2','H3','H4','H5','H6','UL','OL','LI','PRE','BLOCKQUOTE','TABLE','THEAD','TBODY','TR','TH','TD','HR','IMG']);
-  const MAP={B:'STRONG',STRONG:'STRONG',I:'EM',EM:'EM',U:'U',S:'S',DEL:'S',STRIKE:'S',CODE:'CODE',A:'A',BR:'BR',P:'P',H1:'H2',H2:'H2',H3:'H3',H4:'H4',H5:'H4',H6:'H4',UL:'UL',OL:'OL',LI:'LI',BLOCKQUOTE:'BLOCKQUOTE',TABLE:'TABLE',THEAD:'THEAD',TBODY:'TBODY',TR:'TR',TH:'TH',TD:'TD',HR:'HR',IMG:'IMG',MARK:'MARK'};
+  const MAP={B:'STRONG',STRONG:'STRONG',I:'EM',EM:'EM',U:'U',S:'S',DEL:'S',STRIKE:'S',CODE:'CODE',A:'A',BR:'BR',P:'P',H1:'H2',H2:'H2',H3:'H3',H4:'H4',H5:'H4',H6:'H4',UL:'UL',OL:'OL',LI:'LI',BLOCKQUOTE:'BLOCKQUOTE',TABLE:'TABLE',THEAD:'THEAD',TBODY:'TBODY',TR:'TR',TH:'TH',TD:'TD',HR:'HR',IMG:'IMG',MARK:'MARK',SPAN:'SPAN',FONT:'SPAN'};
   const out=doc.createElement('div');
   const copy=(node,target)=>{
     for(const ch of [...node.childNodes]){
@@ -4076,7 +4085,7 @@ function lxClean(html){
       if(tag==='PRE'){target.appendChild(ch.cloneNode(true));continue;}
       let nt=MAP[tag];
       if(tag==='B'&&/font-weight:\s*(normal|400)/i.test(ch.getAttribute('style')||''))nt=null;
-      if(tag==='SPAN'||tag==='FONT'){const st=ch.getAttribute('style')||'';if(/font-weight:\s*(bold|[6-9]00)/i.test(st))nt='STRONG';else if(/font-style:\s*italic/i.test(st))nt='EM';}
+      if(tag==='SPAN'||tag==='FONT'){nt='SPAN';}
       if(tag==='DIV'||tag==='SECTION'||tag==='ARTICLE'||tag==='HEADER'||tag==='FOOTER'||tag==='MAIN'){
         const hasBlock=[...ch.children].some(c=>BLOCK.has(c.tagName)||['DIV','SECTION','ARTICLE'].includes(c.tagName));
         if(hasBlock){copy(ch,target);continue;}
@@ -4085,6 +4094,17 @@ function lxClean(html){
       }
       if(!nt){copy(ch,target);continue;}
       const el=doc.createElement(nt);
+      // Preserve only known-safe typography properties, never arbitrary pasted CSS.
+      const style=ch.style, allowed=[];
+      const family=(style.fontFamily||ch.getAttribute('face')||'').replace(/["']/g,'').split(',')[0].trim();
+      if(['DM Sans','Outfit','Inter','Arial','Georgia','Times New Roman','Courier New'].includes(family))allowed.push('font-family:'+family.replace(/[^a-zA-Z ]/g,''));
+      const size=style.fontSize||'';if(/^\d+(?:\.\d+)?px$/.test(size)&&parseFloat(size)>=10&&parseFloat(size)<=48)allowed.push('font-size:'+size);
+      const color=v=>/^#[0-9a-f]{3,8}$/i.test(v)||/^rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}(?:\s*,\s*(?:0?\.\d+|1))?\s*\)$/i.test(v);
+      if(color(style.color))allowed.push('color:'+style.color);
+      if(color(style.backgroundColor))allowed.push('background-color:'+style.backgroundColor);
+      if(['left','right','center','justify'].includes(style.textAlign))allowed.push('text-align:'+style.textAlign);
+      if(['1.2','1.5','1.8','2'].includes(style.lineHeight))allowed.push('line-height:'+style.lineHeight);
+      if(allowed.length)el.setAttribute('style',allowed.join(';'));
       if(nt==='A'){const h=ch.getAttribute('href')||'';if(!/^(https?:|mailto:|#)/i.test(h)){copy(ch,target);continue;}el.setAttribute('href',h);el.setAttribute('target','_blank');el.setAttribute('rel','noopener noreferrer');}
       if(nt==='IMG'){const s=ch.getAttribute('src')||'';if(!/^(https:|data:image\/(png|jpe?g|gif|webp);base64,|data\/assets\/)/i.test(s))continue;el.setAttribute('src',s);el.setAttribute('alt',ch.getAttribute('alt')||'');}
       if(nt==='OL'&&ch.getAttribute('start'))el.setAttribute('start',ch.getAttribute('start'));
@@ -4151,11 +4171,18 @@ v25LabPage=function(id){
 };
 /* ---------- full-page lab editor (opens in its own tab) ---------- */
 const LX_TOOLBAR='<div class="lx-toolbar" role="toolbar" aria-label="Formatting">'+
+ '<select data-lx-font aria-label="Font family"><option value="DM Sans">DM Sans (reading)</option><option value="Outfit">Outfit (headings)</option><option value="Inter">Inter</option><option value="Arial">Arial</option><option value="Georgia">Georgia</option><option value="Times New Roman">Times New Roman</option><option value="Courier New">Courier New (code)</option></select>'+
+ '<select data-lx-size aria-label="Font size"><option value="">Size</option><option value="12">12 px</option><option value="14">14 px</option><option value="16">16 px</option><option value="18">18 px</option><option value="20">20 px</option><option value="24">24 px</option><option value="28">28 px</option><option value="32">32 px</option><option value="40">40 px</option></select>'+
+ '<label class="lx-color-label" title="Text color">Text <input type="color" data-lx-color value="#17182b" aria-label="Text color"></label>'+
+ '<label class="lx-color-label" title="Highlight color">Highlight <input type="color" data-lx-highlight value="#fff0a6" aria-label="Highlight color"></label>'+
+ '<select data-lx-spacing aria-label="Line spacing"><option value="">Spacing</option><option value="1.2">Compact</option><option value="1.5">Normal</option><option value="1.8">Relaxed</option><option value="2">Double</option></select>'+
+ '<span class="lx-sep"></span><button type="button" data-lx="justifyLeft" title="Align left">Left</button><button type="button" data-lx="justifyCenter" title="Align center">Center</button><button type="button" data-lx="justifyRight" title="Align right">Right</button>'+
+
  '<select data-lx-block aria-label="Text style"><option value="p">Paragraph</option><option value="h2">Heading</option><option value="h3">Subheading</option><option value="h4">Small heading</option></select>'+
  '<span class="lx-sep"></span><button type="button" data-lx="bold" title="Bold (Ctrl+B)"><b>B</b></button><button type="button" data-lx="italic" title="Italic (Ctrl+I)"><i>I</i></button><button type="button" data-lx="underline" title="Underline"><u>U</u></button><button type="button" data-lx="strikeThrough" title="Strikethrough"><s>S</s></button>'+
  '<span class="lx-sep"></span><button type="button" data-lx="insertUnorderedList" title="Bulleted list">\u2022 List</button><button type="button" data-lx="insertOrderedList" title="Numbered list">1. List</button><button type="button" data-lx="quote" title="Callout / quote">Quote</button>'+
  '<span class="lx-sep"></span><button type="button" data-lx="code" title="Inline code">`code`</button><button type="button" data-lx="codeblock" title="Command / code block (copyable)">&lt;/&gt; Command</button><button type="button" data-lx="link" title="Add link">Link</button><button type="button" data-lx="table" title="Insert table">Table</button><button type="button" data-lx="hr" title="Divider">\u2015</button>'+
- '<span class="lx-sep"></span><button type="button" data-lx="removeFormat" title="Clear formatting">Clear</button><button type="button" data-lx="tidy" title="Tidy up pasted content">Tidy</button><button type="button" data-lx="undo" title="Undo">\u21B6</button><button type="button" data-lx="redo" title="Redo">\u21B7</button></div>';
+ '<span class="lx-sep"></span><button type="button" data-lx="image" title="Insert image from URL">Image</button><button type="button" data-lx="tableRow" title="Add table row">+ Row</button><button type="button" data-lx="tableCol" title="Add table column">+ Column</button><button type="button" data-lx="tableDelete" title="Delete table">Delete table</button><button type="button" data-lx="removeFormat" title="Clear formatting">Clear</button><button type="button" data-lx="tidy" title="Tidy up pasted content">Tidy</button><button type="button" data-lx="undo" title="Undo">\u21B6</button><button type="button" data-lx="redo" title="Redo">\u21B7</button></div>';
 function lxSwitch(key,on){return '<label class="lx-switch"><input type="checkbox" data-lx-show="'+key+'" '+(on?'checked':'')+'><span class="lx-slider" aria-hidden="true"></span><span class="lx-switch-t">Show on lab page</span></label>';}
 function lxItemRows(items){return items.length?items.map(i=>'<div class="lx-item" data-item="'+esc(i.id)+'"><span class="lx-item-type">'+esc(i.type.toUpperCase())+'</span><span class="lx-item-t"><b>'+esc(i.title||'Untitled')+'</b><small>'+esc(i.url||i.name||'Uploaded file')+'</small></span><button type="button" class="btn sm danger" data-act="lxDelItem" data-id="'+esc(i.id)+'">Delete</button></div>').join(''):'<p class="muted small">Nothing added yet.</p>';}
 function lxItemForm(group){
@@ -4202,11 +4229,18 @@ document.addEventListener('change',e=>{const s=e.target.closest('[data-lx-show]'
 function lxSelEditor(btn){return btn.closest('.lx-card').querySelector('.lx-editor');}
 function lxInsert(html){document.execCommand('insertHTML',false,html);}
 document.addEventListener('mousedown',e=>{if(e.target.closest('[data-lx]'))e.preventDefault();});
+let lxLastRange=null;
+document.addEventListener('selectionchange',()=>{const sel=window.getSelection();if(sel.rangeCount&&sel.anchorNode?.parentElement?.closest('.lx-editor'))lxLastRange=sel.getRangeAt(0).cloneRange();});
+function lxRestore(ed){ed.focus();if(lxLastRange&&ed.contains(lxLastRange.commonAncestorContainer)){const sel=window.getSelection();sel.removeAllRanges();sel.addRange(lxLastRange);}}
+function lxStyleSelection(ed,css){lxRestore(ed);const sel=window.getSelection();if(!sel.rangeCount)return;const r=sel.getRangeAt(0);if(r.collapsed){const span=document.createElement('span');span.style.cssText=css;span.appendChild(document.createTextNode('\u200b'));r.insertNode(span);r.setStart(span.firstChild,1);r.collapse(true);sel.removeAllRanges();sel.addRange(r);}else{document.execCommand('styleWithCSS',false,true);if(css.startsWith('color:'))document.execCommand('foreColor',false,css.slice(6));else if(css.startsWith('background-color:'))document.execCommand('hiliteColor',false,css.slice(17));else{const span=document.createElement('span');span.style.cssText=css;try{r.surroundContents(span);}catch(_){const frag=r.extractContents();span.appendChild(frag);r.insertNode(span);}sel.removeAllRanges();const nr=document.createRange();nr.selectNodeContents(span);sel.addRange(nr);}}}
+document.addEventListener('change',e=>{const ctl=e.target.closest('[data-lx-font],[data-lx-size],[data-lx-color],[data-lx-highlight],[data-lx-spacing]');if(!ctl)return;const ed=ctl.closest('.lx-card')?.querySelector('.lx-editor');if(!ed)return;let css='';if(ctl.hasAttribute('data-lx-font'))css='font-family:'+ctl.value;if(ctl.hasAttribute('data-lx-size')&&ctl.value)css='font-size:'+ctl.value+'px';if(ctl.hasAttribute('data-lx-color'))css='color:'+ctl.value;if(ctl.hasAttribute('data-lx-highlight'))css='background-color:'+ctl.value;if(ctl.hasAttribute('data-lx-spacing')&&ctl.value){lxRestore(ed);const node=window.getSelection().anchorNode;const block=(node?.nodeType===1?node:node?.parentElement)?.closest('p,h2,h3,h4,li,blockquote');if(block&&ed.contains(block))block.style.lineHeight=ctl.value;else ed.style.lineHeight=ctl.value;return;}if(css)lxStyleSelection(ed,css);});
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-lx]');if(!b)return;const ed=lxSelEditor(b);const sel=window.getSelection();
   if(!sel.rangeCount||!ed.contains(sel.anchorNode)){ed.focus();const r=document.createRange();r.selectNodeContents(ed);r.collapse(false);sel.removeAllRanges();sel.addRange(r);}
   const txt=sel.toString(),cmd=b.dataset.lx;
-  if(cmd==='code')lxInsert('<code>'+lxEscText(txt||'code')+'</code>&nbsp;');
+  if(cmd==='image'){const url=prompt('Image URL (https:// or data/assets/)','https://');if(url&&/^(https:\/\/|data\/assets\/)/i.test(url))lxInsert('<img src="'+esc(url)+'" alt="Lab illustration">');else if(url)toast('Use a valid HTTPS image URL');}
+  else if(['tableRow','tableCol','tableDelete'].includes(cmd)){const node=sel.anchorNode?.nodeType===1?sel.anchorNode:sel.anchorNode?.parentElement;const cell=node?.closest('td,th'),table=node?.closest('table');if(!table){toast('Place cursor inside a table first');return;}if(cmd==='tableDelete')table.remove();else if(cmd==='tableRow'){const row=cell?.closest('tr')||table.rows[table.rows.length-1];const next=row.parentElement.insertBefore(row.cloneNode(true),row.nextSibling);next.querySelectorAll('td,th').forEach(c=>c.textContent='…');}else{[...table.rows].forEach(row=>{const cell=document.createElement(row.parentElement.tagName==='THEAD'?'th':'td');cell.textContent='…';row.appendChild(cell);});}}
+  else if(cmd==='code')lxInsert('<code>'+lxEscText(txt||'code')+'</code>&nbsp;');
   else if(cmd==='codeblock')lxInsert('<pre data-lang=""><code>'+lxEscText(txt||'your command here')+'</code></pre><p><br></p>');
   else if(cmd==='quote')document.execCommand('formatBlock',false,'blockquote');
   else if(cmd==='link'){const u=prompt('Link URL','https://');if(u&&/^https?:\/\//i.test(u)){if(txt)document.execCommand('createLink',false,u);else lxInsert('<a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">'+esc(u)+'</a>');}}
