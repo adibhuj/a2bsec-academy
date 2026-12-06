@@ -4187,7 +4187,7 @@ const LX_TOOLBAR='<div class="lx-toolbar" role="toolbar" aria-label="Formatting"
  '<select data-lx-block aria-label="Text style"><option value="p">Paragraph</option><option value="h2">Heading</option><option value="h3">Subheading</option><option value="h4">Small heading</option></select>'+
  '<span class="lx-sep"></span><button type="button" data-lx="bold" title="Bold (Ctrl+B)"><b>B</b></button><button type="button" data-lx="italic" title="Italic (Ctrl+I)"><i>I</i></button><button type="button" data-lx="underline" title="Underline"><u>U</u></button><button type="button" data-lx="strikeThrough" title="Strikethrough"><s>S</s></button>'+
  '<span class="lx-sep"></span><button type="button" data-lx="insertUnorderedList" title="Bulleted list">\u2022 List</button><button type="button" data-lx="insertOrderedList" title="Numbered list">1. List</button><button type="button" data-lx="quote" title="Callout / quote">Quote</button>'+
- '<span class="lx-sep"></span><button type="button" data-lx="code" title="Inline code">`code`</button>'+LX_LANG_SELECT+'<button type="button" data-lx="codeblock" title="Command / code block (copyable)">&lt;/&gt; Command</button><button type="button" data-lx="copytext" title="Text block learners can copy with one click">\u29C9 Copy text</button><button type="button" data-lx="link" title="Add link">Link</button><button type="button" data-lx="table" title="Insert table">Table</button><button type="button" data-lx="hr" title="Divider">\u2015</button>'+
+ '<span class="lx-sep"></span><button type="button" data-lx="code" title="Inline code">`code`</button>'+LX_LANG_SELECT+'<button type="button" data-lx="codeblock" title="Command / code block (copyable)">&lt;/&gt; Command</button><button type="button" data-lx="copytext" title="Text block learners can copy with one click">Copy text</button><button type="button" data-lx="link" title="Add link">Link</button><button type="button" data-lx="table" title="Insert table">Table</button><button type="button" data-lx="hr" title="Divider">\u2015</button>'+
  '<span class="lx-sep"></span><button type="button" data-lx="image" title="Insert image from URL">Image</button><button type="button" data-lx="tableRow" title="Add table row">+ Row</button><button type="button" data-lx="tableCol" title="Add table column">+ Column</button><button type="button" data-lx="tableDelete" title="Delete table">Delete table</button><button type="button" data-lx="removeFormat" title="Clear formatting">Clear</button><button type="button" data-lx="tidy" title="Tidy up pasted content">Tidy</button><button type="button" data-lx="undo" title="Undo">\u21B6</button><button type="button" data-lx="redo" title="Redo">\u21B7</button></div>';
 function lxSwitch(key,on){return '<label class="lx-switch"><input type="checkbox" data-lx-show="'+key+'" '+(on?'checked':'')+'><span class="lx-slider" aria-hidden="true"></span><span class="lx-switch-t">Show on lab page</span></label>';}
 function lxItemRows(items){return items.length?items.map(i=>'<div class="lx-item" data-item="'+esc(i.id)+'"><span class="lx-item-type">'+esc(i.type.toUpperCase())+'</span><span class="lx-item-t"><b>'+esc(i.title||'Untitled')+'</b><small>'+esc(i.url||i.name||'Uploaded file')+'</small></span><button type="button" class="btn sm danger" data-act="lxDelItem" data-id="'+esc(i.id)+'">Delete</button></div>').join(''):'<p class="muted small">Nothing added yet.</p>';}
@@ -4656,6 +4656,135 @@ document.addEventListener('click',e=>{
   if(b.dataset.lx==='copytext')lxInsertBlock(ed,'copy','Text to copy','Text learners will copy');
   else{const lang=lxLangKey((b.closest('.lx-toolbar').querySelector('[data-lx-lang]')||{}).value||'bash');lxInsertBlock(ed,lang,lxLangName(lang),'your command here');}
 },true);
+
+
+/* ================= v30: delete command / copy blocks, drag-and-drop reordering (lab sections, topic layout, subtopics) ================= */
+(function(){const st=document.createElement('style');st.textContent=`
+.v30-blk-del{position:absolute;z-index:40;display:none;align-items:center;gap:6px;height:28px;padding:0 10px;border:1px solid #fecaca;border-radius:8px;background:#fff1f2;color:#b91c1c;font:700 12px/1 'DM Sans',system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.v30-blk-del.on{display:inline-flex}.v30-blk-del:hover,.v30-blk-del:focus-visible{background:#fee2e2;outline:2px solid #ef4444;outline-offset:1px}
+@media(prefers-color-scheme:dark){.v30-blk-del{background:#3b0d12;border-color:#7f1d1d;color:#fecaca}}
+.lx-editor pre.v30-hot{outline:2px solid #ef4444;outline-offset:2px}
+.v30-h{display:inline-flex;align-items:center;gap:4px;margin-right:10px;flex:none}
+.v30-grip{display:inline-grid;place-items:center;width:30px;height:30px;border:1px solid var(--line);border-radius:8px;background:var(--surface2);color:var(--muted);cursor:grab;font-size:15px;line-height:1;user-select:none;touch-action:none}
+.v30-grip:active{cursor:grabbing}.v30-grip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.v30-mv{width:26px;height:26px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--ink);font-size:12px;cursor:pointer;padding:0}
+.v30-mv:disabled{opacity:.35;cursor:default}
+.v30-drag{opacity:.45}
+.v30-over-before{box-shadow:0 -4px 0 0 var(--accent)!important}
+.v30-over-after{box-shadow:0 4px 0 0 var(--accent)!important}
+.lx-card-h>div:first-child{display:grid;grid-template-columns:auto 1fr;align-items:center}.lx-card-h>div:first-child>.v30-h{grid-row:span 2;align-self:center}.lx-card-h>div:first-child>:not(.v30-h){grid-column:2}
+.v30-layout{display:grid;gap:8px;margin-top:12px}
+.v30-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface2)}
+.v30-row b{flex:1}
+.subtopic-full-card>.row:first-child h3{display:flex;align-items:center}
+`;document.head.appendChild(st);})();
+
+/* ---------- 1. delete button for command and copy-text blocks ---------- */
+const v30Del=document.createElement('button');v30Del.type='button';v30Del.className='v30-blk-del';v30Del.innerHTML='\u2715 Delete block';v30Del.setAttribute('aria-label','Delete this command or copy-text block');document.body.appendChild(v30Del);
+let v30Pre=null;
+function v30Show(pre){
+  if(v30Pre&&v30Pre!==pre)v30Pre.classList.remove('v30-hot');
+  v30Pre=pre;if(!pre){v30Del.classList.remove('on');return;}
+  const r=pre.getBoundingClientRect();v30Del.style.top=(window.scrollY+r.top+4)+'px';v30Del.style.left=(window.scrollX+r.right-v30Del.offsetWidth-8||window.scrollX+r.right-120)+'px';
+  v30Del.classList.add('on');v30Del.style.left=(window.scrollX+r.right-v30Del.offsetWidth-8)+'px';
+}
+document.addEventListener('mouseover',e=>{if(e.target===v30Del||v30Del.contains(e.target))return;const pre=e.target.closest&&e.target.closest('.lx-editor pre');if(pre)v30Show(pre);else if(v30Pre&&!v30Pre.contains(document.getSelection().anchorNode))v30Show(null);});
+document.addEventListener('selectionchange',()=>{const n=document.getSelection().anchorNode;const el=n&&(n.nodeType===1?n:n.parentElement);const pre=el&&el.closest('.lx-editor pre');if(pre)v30Show(pre);});
+window.addEventListener('scroll',()=>{if(v30Pre&&v30Pre.isConnected)v30Show(v30Pre);else v30Show(null);},{passive:true});
+v30Del.addEventListener('mouseenter',()=>v30Pre&&v30Pre.classList.add('v30-hot'));
+v30Del.addEventListener('mouseleave',()=>v30Pre&&v30Pre.classList.remove('v30-hot'));
+v30Del.addEventListener('mousedown',e=>e.preventDefault());
+v30Del.addEventListener('click',()=>{
+  const pre=v30Pre;if(!pre||!pre.isConnected){v30Show(null);return;}
+  const ed=pre.closest('.lx-editor'),next=pre.nextElementSibling;
+  if(next&&next.tagName==='P'&&!next.textContent.trim()&&!next.querySelector('img'))next.remove();
+  pre.remove();v30Show(null);
+  if(ed){if(!ed.textContent.trim()&&!ed.querySelector('img,table,pre'))ed.innerHTML='';ed.focus();ed.dispatchEvent(new Event('input',{bubbles:true}));}
+  toast('Block deleted. Select Save changes to keep it.');
+});
+/* Backspace/Delete on an empty block removes it too */
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Backspace'&&e.key!=='Delete')return;const n=document.getSelection().anchorNode;const el=n&&(n.nodeType===1?n:n.parentElement);const pre=el&&el.closest('.lx-editor pre');
+  if(pre&&!pre.textContent.replace(/\u200b/g,'').trim()){e.preventDefault();v30Pre=pre;v30Del.click();}
+});
+const v30R=render;render=function(){v30Show(null);v30R();};
+
+/* ---------- 2. generic drag-and-drop sorter (grip handle + Up/Down buttons + keyboard) ---------- */
+function v30Sortable(list,itemSel,onChange){
+  if(!list||list.dataset.v30)return;list.dataset.v30='1';let drag=null;
+  const items=()=>[...list.children].filter(x=>x.matches(itemSel));
+  const clear=()=>items().forEach(x=>x.classList.remove('v30-over-before','v30-over-after','v30-drag'));
+  const refresh=()=>{const a=items();a.forEach((x,i)=>{const up=x.querySelector(':scope [data-v30=up]'),dn=x.querySelector(':scope [data-v30=down]');if(up)up.disabled=i===0;if(dn)dn.disabled=i===a.length-1;});};
+  const done=()=>{refresh();onChange(items());};
+  /* pointer-based drag: works with mouse, pen and touch */
+  list.addEventListener('pointerdown',e=>{
+    const g=e.target.closest('.v30-grip');if(!g||e.button>0)return;const it=g.closest(itemSel);if(!it||it.parentElement!==list)return;
+    e.preventDefault();drag=it;it.classList.add('v30-drag');try{g.setPointerCapture(e.pointerId);}catch(_){}
+    let tgt=null,before=true;
+    const move=ev=>{clear();drag.classList.add('v30-drag');tgt=null;
+      for(const x of items()){if(x===drag)continue;const r=x.getBoundingClientRect();if(ev.clientY>=r.top&&ev.clientY<=r.bottom){tgt=x;before=ev.clientY<r.top+r.height/2;break;}}
+      if(!tgt){const a=items().filter(x=>x!==drag);if(a.length){const f=a[0].getBoundingClientRect(),l=a[a.length-1].getBoundingClientRect();if(ev.clientY<f.top){tgt=a[0];before=true;}else if(ev.clientY>l.bottom){tgt=a[a.length-1];before=false;}}}
+      if(tgt)tgt.classList.add(before?'v30-over-before':'v30-over-after');
+      const m=60;if(ev.clientY<m)window.scrollBy(0,-14);else if(ev.clientY>innerHeight-m)window.scrollBy(0,14);};
+    const up=()=>{g.removeEventListener('pointermove',move);g.removeEventListener('pointerup',up);g.removeEventListener('pointercancel',up);
+      if(tgt&&tgt!==drag){if(before)tgt.before(drag);else tgt.after(drag);clear();drag=null;done();}else{clear();drag=null;}};
+    g.addEventListener('pointermove',move);g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up);
+  });
+  list.addEventListener('click',e=>{const b=e.target.closest('[data-v30]');if(!b)return;const it=b.closest(itemSel);if(!it||it.parentElement!==list)return;e.preventDefault();e.stopPropagation();
+    if(b.dataset.v30==='up'&&it.previousElementSibling&&it.previousElementSibling.matches(itemSel))it.previousElementSibling.before(it);
+    if(b.dataset.v30==='down'&&it.nextElementSibling&&it.nextElementSibling.matches(itemSel))it.nextElementSibling.after(it);
+    done();(b.disabled?it.querySelector('.v30-grip'):b).focus();it.scrollIntoView({block:'nearest'});});
+  list.addEventListener('keydown',e=>{const g=e.target.closest('.v30-grip');if(!g||!(e.key==='ArrowUp'||e.key==='ArrowDown'))return;e.preventDefault();const it=g.closest(itemSel);const b=it.querySelector(e.key==='ArrowUp'?'[data-v30=up]':'[data-v30=down]');if(b&&!b.disabled){b.click();g.focus();}});
+  refresh();
+}
+const v30Handle=label=>'<span class="v30-h"><span class="v30-grip" tabindex="0" role="button" title="Drag to move. Arrow keys also work." aria-label="Move '+esc(label)+'">\u2630</span><button type="button" class="v30-mv" data-v30="up" title="Move up" aria-label="Move '+esc(label)+' up">\u2191</button><button type="button" class="v30-mv" data-v30="down" title="Move down" aria-label="Move '+esc(label)+' down">\u2193</button></span>';
+
+/* ---------- 3. lab editor: reorder every section card, learner page follows the same order ---------- */
+const V30_LAB_DEFAULT=['lablink','overview','objectives','prerequisites','files','solve','resources'];
+const V30_LAB_ID={lablink:'lab-link',overview:'lab-overview',objectives:'lab-objectives',prerequisites:'lab-prerequisites',solve:'lab-solve',files:'lab-files',resources:'lab-resources'};
+const v30LabOrder=c=>{const o=(c.order||[]).filter(k=>V30_LAB_DEFAULT.includes(k));V30_LAB_DEFAULT.forEach(k=>{if(!o.includes(k))o.push(k);});return o;};
+function v30EditorHydrate(){
+  const root=document.querySelector('.lx[data-edit-id]');if(!root)return;const id=root.dataset.editId,c=cont('lab:'+id);
+  const cards=[...root.querySelectorAll('.lx-card[data-sec]')];if(!cards.length)return;const list=cards[0].parentElement;
+  if(c.order){const ord=v30LabOrder(c);const anchor=cards[cards.length-1].nextSibling;ord.forEach(k=>{const el=list.querySelector(':scope > .lx-card[data-sec="'+k+'"]');if(el)list.insertBefore(el,anchor);});}
+  cards.forEach(cd=>{const h=cd.querySelector('.lx-card-h>div:first-child');if(h&&!h.querySelector('.v30-h'))h.insertAdjacentHTML('afterbegin',v30Handle((cd.querySelector('h2')||{}).textContent||'section'));});
+  v30Sortable(list,'.lx-card[data-sec]',a=>{const c2=CFG.content['lab:'+id]||(CFG.content['lab:'+id]={desc:'',items:[]});c2.order=a.map(x=>x.dataset.sec);saveCfg();toast('Section order saved');});
+}
+const v30Page=v25LabPage;
+v25LabPage=function(seg){
+  const h=v30Page(seg),id=lxLabId(seg),c=cont('lab:'+id);if(!c.order||!h.includes('lab-clean-hero'))return h;
+  const tpl=document.createElement('template');tpl.innerHTML=h;const main=tpl.content.querySelector('main.lab-clean');const fin=main&&main.querySelector('.lab-finish');if(!fin)return h;
+  v30LabOrder(c).forEach(k=>{const s=main.querySelector(':scope > section#'+V30_LAB_ID[k]);if(s)main.insertBefore(s,fin);});
+  return tpl.innerHTML;
+};
+
+/* ---------- 4. topics: drag subtopics, and reorder Description / Subtopics / Resources on the page ---------- */
+const V30_TOPIC=[['desc','Description'],['res','Resources'],['subs','Subtopics']];
+const v30TopicOrder=c=>{const keys=V30_TOPIC.map(x=>x[0]);const o=(c.layout||[]).filter(k=>keys.includes(k));keys.forEach(k=>{if(!o.includes(k))o.push(k);});return o;};
+function v30AdminHydrate(){
+  const sel=UI.admSel||'';if(route()[0]!=='admin'||!sel.startsWith('t:'))return;
+  /* subtopic cards: replace the broken whole-card drag with a grip */
+  const sl=document.querySelector('#subtopicsAdmin .subtopic-admin-list');
+  if(sl){[...sl.children].forEach(cd=>{cd.removeAttribute('draggable');const h=cd.querySelector('h3');if(h&&!cd.querySelector('.v30-h'))h.insertAdjacentHTML('afterbegin',v30Handle(h.textContent));cd.querySelectorAll('[data-act=moveSubtopic]').forEach(b=>b.remove());});
+    v30Sortable(sl,'[data-subindex]',a=>{const c=CFG.content[sel];if(!c||!c.subtopics)return;const old=c.subtopics.slice();c.subtopics=a.map(x=>old[+x.dataset.subindex]);saveCfg();toast('Subtopic order saved');render();});}
+  /* page layout card */
+  const anchor=document.getElementById('subtopicsAdmin');if(!anchor||document.getElementById('v30Layout'))return;
+  const c=cont(sel),names=Object.fromEntries(V30_TOPIC);
+  anchor.insertAdjacentHTML('beforebegin','<div class="card pad" id="v30Layout"><h2 class="h3">Page layout</h2><p class="small muted">Drag to choose the order learners see these parts of the topic. Resources placed below a specific subtopic stay with that subtopic.</p><div class="v30-layout">'+v30TopicOrder(c).map(k=>'<div class="v30-row" data-part="'+k+'">'+v30Handle(names[k])+'<b>'+names[k]+'</b></div>').join('')+'</div></div>');
+  v30Sortable(document.querySelector('#v30Layout .v30-layout'),'.v30-row',a=>{const cc=CFG.content[sel]||(CFG.content[sel]={desc:'',items:[]});cc.layout=a.map(x=>x.dataset.part);saveCfg();toast('Topic layout saved');});
+}
+const v30Topic=viewTopic;
+viewTopic=function(n,t){
+  const h=v30Topic(n,t),c=cont('t:'+tk(n,t));if(!c.layout)return h;
+  const tpl=document.createElement('template');tpl.innerHTML=h;const col=tpl.content.querySelector('.two > div');if(!col)return h;
+  const kids=[...col.children],nav=kids.find(x=>x.matches('.row.between.wrap')&&x.style.marginTop);if(!nav)return h;
+  const parts={desc:kids.filter(x=>x.matches('.prose')),res:kids.filter(x=>x.matches('.res-sec')),subs:kids.filter(x=>x.matches('section.nested-subtopics'))};
+  v30TopicOrder(c).forEach(k=>parts[k].forEach(el=>col.insertBefore(el,nav)));
+  return tpl.innerHTML;
+};
+const v30Hyd=hydrate;hydrate=function(){v30Hyd();try{v30EditorHydrate();v30AdminHydrate();}catch(e){console.error(e);}};
+
+LX_LANGS.push(['copy','Text to copy']);
 
 /* boot */
 applyTheme();
