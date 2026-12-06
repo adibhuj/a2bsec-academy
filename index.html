@@ -4187,7 +4187,7 @@ const LX_TOOLBAR='<div class="lx-toolbar" role="toolbar" aria-label="Formatting"
  '<select data-lx-block aria-label="Text style"><option value="p">Paragraph</option><option value="h2">Heading</option><option value="h3">Subheading</option><option value="h4">Small heading</option></select>'+
  '<span class="lx-sep"></span><button type="button" data-lx="bold" title="Bold (Ctrl+B)"><b>B</b></button><button type="button" data-lx="italic" title="Italic (Ctrl+I)"><i>I</i></button><button type="button" data-lx="underline" title="Underline"><u>U</u></button><button type="button" data-lx="strikeThrough" title="Strikethrough"><s>S</s></button>'+
  '<span class="lx-sep"></span><button type="button" data-lx="insertUnorderedList" title="Bulleted list">\u2022 List</button><button type="button" data-lx="insertOrderedList" title="Numbered list">1. List</button><button type="button" data-lx="quote" title="Callout / quote">Quote</button>'+
- '<span class="lx-sep"></span><button type="button" data-lx="code" title="Inline code">`code`</button>'+LX_LANG_SELECT+'<button type="button" data-lx="codeblock" title="Command / code block (copyable)">&lt;/&gt; Command</button><button type="button" data-lx="link" title="Add link">Link</button><button type="button" data-lx="table" title="Insert table">Table</button><button type="button" data-lx="hr" title="Divider">\u2015</button>'+
+ '<span class="lx-sep"></span><button type="button" data-lx="code" title="Inline code">`code`</button>'+LX_LANG_SELECT+'<button type="button" data-lx="codeblock" title="Command / code block (copyable)">&lt;/&gt; Command</button><button type="button" data-lx="copytext" title="Text block learners can copy with one click">\u29C9 Copy text</button><button type="button" data-lx="link" title="Add link">Link</button><button type="button" data-lx="table" title="Insert table">Table</button><button type="button" data-lx="hr" title="Divider">\u2015</button>'+
  '<span class="lx-sep"></span><button type="button" data-lx="image" title="Insert image from URL">Image</button><button type="button" data-lx="tableRow" title="Add table row">+ Row</button><button type="button" data-lx="tableCol" title="Add table column">+ Column</button><button type="button" data-lx="tableDelete" title="Delete table">Delete table</button><button type="button" data-lx="removeFormat" title="Clear formatting">Clear</button><button type="button" data-lx="tidy" title="Tidy up pasted content">Tidy</button><button type="button" data-lx="undo" title="Undo">\u21B6</button><button type="button" data-lx="redo" title="Redo">\u21B7</button></div>';
 function lxSwitch(key,on){return '<label class="lx-switch"><input type="checkbox" data-lx-show="'+key+'" '+(on?'checked':'')+'><span class="lx-slider" aria-hidden="true"></span><span class="lx-switch-t">Show on lab page</span></label>';}
 function lxItemRows(items){return items.length?items.map(i=>'<div class="lx-item" data-item="'+esc(i.id)+'"><span class="lx-item-type">'+esc(i.type.toUpperCase())+'</span><span class="lx-item-t"><b>'+esc(i.title||'Untitled')+'</b><small>'+esc(i.url||i.name||'Uploaded file')+'</small></span><button type="button" class="btn sm danger" data-act="lxDelItem" data-id="'+esc(i.id)+'">Delete</button></div>').join(''):'<p class="muted small">Nothing added yet.</p>';}
@@ -4500,6 +4500,162 @@ v25LabPage=function(id){
   const box='<section class="card pad lab-content-panel lab-launch" id="lab-link"><div><h2 class="h3">Lab environment</h2><p>This lab runs on an external website and opens in a new tab.</p></div><a class="btn pri" href="'+esc(l.url)+'" target="_blank" rel="noopener noreferrer" data-act="v25LabLink">'+esc(l.label||'Open lab')+' \u2197</a></section>';
   return h.replace(/<\/header>/,'</header>'+box);
 };
+
+
+/* ================= v29: lab URLs by title, reliable downloads, copy-text blocks, bold that survives publishing ================= */
+(function(){const st=document.createElement('style');st.textContent=`
+.lx-rich strong,.lx-rich b,.lx-editor strong,.lx-editor b{font-weight:700!important;color:inherit}
+.lx-rich em{font-style:italic}
+.lx-dl-list{display:grid;gap:10px}
+.lx-dl{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface2)}
+.lx-dl-ic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:color-mix(in srgb,var(--accent) 12%,var(--surface));color:var(--accent);font:700 10.5px/1 ui-monospace,Menlo,monospace}
+.lx-dl-t{flex:1;min-width:0}.lx-dl-t b{display:block;color:var(--ink);overflow-wrap:anywhere}.lx-dl-t small{color:var(--muted)}
+.lx-dl .btn{flex:none}
+@media(max-width:520px){.lx-dl{flex-wrap:wrap}.lx-dl .btn{width:100%;justify-content:center}}
+.lx-editor pre[data-lang=copy],.lx-code pre[data-lang=copy]{white-space:pre-wrap;word-break:break-word;font-family:'DM Sans',system-ui,sans-serif;font-size:14px;line-height:1.6;background:color-mix(in srgb,var(--accent) 6%,var(--surface2));color:var(--ink);border:1px dashed color-mix(in srgb,var(--accent) 45%,var(--line))}
+.lx-editor pre[data-lang=copy]::before{color:var(--accent)}
+.lx-code.lx-copytext pre code,.lx-editor pre[data-lang=copy] code{font-family:'DM Sans',system-ui,sans-serif!important;font-size:14.5px!important;color:var(--ink)!important}
+.lx-code.lx-copytext .lx-code-h span{text-transform:none;font-family:'DM Sans',system-ui,sans-serif;font-weight:700;letter-spacing:0}
+.lx-code.lx-copytext .lx-code-h{background:color-mix(in srgb,var(--accent) 14%,var(--surface2));color:var(--ink)}
+`;document.head.appendChild(st);})();
+
+/* ---------- 1. lab URLs use the lab title, never the internal ID ---------- */
+const lxSlugify=t=>String(t||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,80)||'lab';
+function lxSlugMap(){
+  const m={},used={};
+  W.flatMap(w=>w.labs||[]).forEach(l=>{let s=lxSlugify(l.t),n=2;while(used[s])s=lxSlugify(l.t)+'-'+(n++);used[s]=l.id;m[l.id]=s;});
+  return {byId:m,bySlug:used};
+}
+const lxLabSlug=id=>lxSlugMap().byId[id]||lxSlugify(id);
+function lxLabId(seg){
+  seg=decodeURIComponent(seg||'');const m=lxSlugMap();
+  if(m.bySlug[seg])return m.bySlug[seg];
+  for(const k of Object.keys(CFG.content||{})){if(!k.startsWith('lab:'))continue;if((CFG.content[k].oldSlugs||[]).includes(seg))return k.slice(4);}
+  if(v16Lab(seg))return seg;
+  return seg;
+}
+/* turn any ID link into a title link, in the address bar and in every href */
+function lxFixHash(){
+  const r=route();if(r[0]!=='lab'&&r[0]!=='lab-edit')return false;
+  const id=lxLabId(r[1]);if(!v16Lab(id))return false;const s=lxLabSlug(id);
+  if(decodeURIComponent(r[1]||'')!==s){history.replaceState(null,'','#/'+r[0]+'/'+s);return true;}
+  return false;
+}
+function lxFixLinks(scope){
+  (scope||document).querySelectorAll('a[href^="#/lab/"],a[href^="#/lab-edit/"]').forEach(a=>{
+    const m=a.getAttribute('href').match(/^#\/(lab|lab-edit)\/([^?#]+)/);if(!m)return;const id=lxLabId(m[2]);if(v16Lab(id))a.setAttribute('href','#/'+m[1]+'/'+lxLabSlug(id));
+  });
+}
+const v29Open=window.open;
+window.open=function(u,...rest){if(typeof u==='string'){const m=u.match(/^#\/(lab|lab-edit)\/([^?#]+)/);if(m){const id=lxLabId(m[2]);if(v16Lab(id))u='#/'+m[1]+'/'+lxLabSlug(id);}}return v29Open.call(window,u,...rest);};
+const v29LP=v25LabPage;v25LabPage=id=>v29LP(lxLabId(id));
+const v29EP=labEditorPage;labEditorPage=id=>v29EP(lxLabId(id));
+const v29Render=render;render=function(){lxFixHash();v29Render();lxFixLinks();};
+/* remember the old URL when a title changes, so shared links keep working */
+const v29Save=A.labEditSave;
+A.labEditSave=function(){
+  const root=document.querySelector('.lx[data-edit-id]');const id=root&&root.dataset.editId,before=id&&lxLabSlug(id);
+  v29Save();
+  if(!id)return;const after=lxLabSlug(id);
+  if(before&&after!==before){const c=CFG.content['lab:'+id];if(c){c.oldSlugs=[...new Set([...(c.oldSlugs||[]),before])].filter(s=>s!==after).slice(-10);saveCfg();}history.replaceState(null,'','#/lab-edit/'+after);}
+};
+
+/* ---------- 2. Necessary files: upload on pick, save pending items, real downloads for learners ---------- */
+document.addEventListener('change',e=>{
+  const inp=e.target.closest('.lx-add2 [data-f=file]');if(!inp||!inp.files[0]||inp.files[0].size>LX_MAX)return;
+  const btn=inp.closest('.lx-add2').querySelector('[data-act=lxAddItem]');setTimeout(()=>btn&&!btn.disabled&&btn.click(),0);
+});
+const v29Save2=A.labEditSave;
+A.labEditSave=function(){
+  /* a link typed into an add form but not added yet is added on Save */
+  const pend=[...document.querySelectorAll('.lx-add2')].filter(b=>b.querySelector('[data-f=url]').value.trim()&&!(b.querySelector('[data-f=file]').files||[])[0]);
+  if(pend.length){const b=pend[0];A.lxAddItem(b.querySelector('[data-act=lxAddItem]'));}
+  v29Save2();
+};
+function lxItemUrl(i){return i.url||(i.ghAsset?'data/'+i.ghAsset:'');}
+async function lxDownload(i){
+  let blob=null;
+  if(i.fileId){try{blob=await FS.get(i.fileId);}catch(_){}}
+  const url=lxItemUrl(i);
+  if(!blob&&url&&!/^https?:\/\/(?!raw\.githubusercontent\.com)/i.test(url)){try{const r=await fetch(url,{cache:'no-store'});if(r.ok)blob=await r.blob();}catch(_){}}
+  if(blob){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=i.name||((i.title||'file').replace(/[^\w.-]+/g,'_'));document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return;}
+  if(url){window.open(url,'_blank','noopener');return;}
+  toast('This file has not been published yet. Ask your instructor to Push the course.');
+}
+A.lxDl=async el=>{const f=findItem(el.dataset.id);if(!f)return;trackOpen(f.item.id,f.item.type);el.disabled=true;try{await lxDownload(f.item);}finally{el.disabled=false;}};
+const v29OpenRes=A.openRes;
+A.openRes=async function(el){const f=findItem(el.dataset.id);if(f&&f.item.fileId){const b=await FS.get(f.item.fileId).catch(()=>null);if(!b&&lxItemUrl(f.item)){const i=Object.assign({},f.item);delete i.fileId;i.url=lxItemUrl(f.item);if(i.type==='svg'||!/^(doc|zip)$/.test(i.type))return window.open(i.url,'_blank','noopener');return lxDownload(i);}}return v29OpenRes(el);};
+const lxDlList=items=>'<div class="lx-dl-list">'+items.map(i=>{
+  const ext=((i.name||lxItemUrl(i)||'').match(/\.([a-z0-9]{1,5})(\?|$)/i)||[])[1]||(i.type==='zip'?'zip':'file');
+  const ready=i.fileId||lxItemUrl(i);
+  return '<div class="lx-dl"><span class="lx-dl-ic">'+esc(ext.toUpperCase())+'</span><span class="lx-dl-t"><b>'+esc(i.title||i.name||'File')+'</b><small>'+esc((i.name&&i.name!==i.title?i.name+' \u00b7 ':'')+(i.size?fmtSize(i.size):(i.url&&/^https?:/i.test(i.url)?domainOf(i.url):'')))+'</small>'+(i.note?'<small style="display:block">'+esc(i.note)+'</small>':'')+'</span>'+
+  (ready?'<button type="button" class="btn pri sm" data-act="lxDl" data-id="'+esc(i.id)+'">Download</button>':'<span class="small muted">Not published yet</span>')+'</div>';}).join('')+'</div>';
+const v29Page=v25LabPage;
+v25LabPage=function(seg){
+  const id=lxLabId(seg);let h=v29Page(id);const c=cont('lab:'+id);
+  const files=lxItems(c).filter(x=>x.type==='zip'||x.type==='doc');
+  const show=!(c.show&&c.show.files===false);
+  const sec='<section class="card pad lab-content-panel" id="lab-files"><h2 class="h3">Necessary files to download</h2><p class="small muted" style="margin:0 0 14px">Download these before you start the steps.</p>'+lxDlList(files)+'</section>';
+  if(/<section[^>]*id="lab-files"[\s\S]*?<\/section>/.test(h))h=h.replace(/<section[^>]*id="lab-files"[\s\S]*?<\/section>(?=<section|<div class="card pad row between wrap lab-finish")/,show&&files.length?sec:'');
+  else if(show&&files.length){
+    /* files belong before the steps, so learners grab them first */
+    if(/<section[^>]*id="lab-solve"/.test(h))h=h.replace(/(<section[^>]*id="lab-solve")/,sec+'$1');
+    else h=h.replace('<div class="card pad row between wrap lab-finish"',sec+'<div class="card pad row between wrap lab-finish"');
+    h=h.replace(/<section class="card pad lab-content-panel"><p class="muted">Content for this lab is coming soon\.<\/p><\/section>/,'');
+  }
+  if(h.indexOf('id="lab-files"')>-1&&/<section[^>]*id="lab-solve"/.test(h)&&h.indexOf('id="lab-files"')>h.search(/id="lab-solve"/)){
+    const m=h.match(/<section[^>]*id="lab-files"[\s\S]*?<\/section>(?=<section|<div class="card pad row between wrap lab-finish")/);if(m){h=h.replace(m[0],'');h=h.replace(/(<section[^>]*id="lab-solve")/,m[0]+'$1');}
+  }
+  return h;
+};
+
+/* ---------- 3. copy-text blocks (prompts, payloads, sample inputs) ---------- */
+const v29Dec=lxDecorateCode;
+lxDecorateCode=function(scope){v29Dec(scope);(scope||document).querySelectorAll('.lx-code').forEach(w=>{const pre=w.querySelector('pre');if(pre&&pre.getAttribute('data-lang')==='copy'){w.classList.add('lx-copytext');const sp=w.querySelector('.lx-code-h span');if(sp)sp.textContent='Text to copy';}});};
+
+/* ---------- 4. bold / italic / underline survive cleaning even when the browser writes them as CSS ---------- */
+const v29Clean=lxClean;
+lxClean=function(html){
+  const doc=new DOMParser().parseFromString('<div id="r">'+String(html||'')+'</div>','text/html'),root=doc.getElementById('r');
+  if(root){root.querySelectorAll('[style]').forEach(el=>{
+    if(el.closest('pre'))return;const s=el.style,w=s.fontWeight;let inner=null;
+    const wrap=tag=>{const n=doc.createElement(tag);while(el.firstChild)n.appendChild(el.firstChild);el.appendChild(n);};
+    if(w&&(w==='bold'||w==='bolder'||parseInt(w,10)>=600)&&!/^(H[1-6]|STRONG|B|TH)$/.test(el.tagName))wrap('strong');
+    if(s.fontStyle==='italic'&&!/^(EM|I)$/.test(el.tagName))wrap('em');
+    const td=(s.textDecorationLine||s.textDecoration||'');
+    if(/underline/.test(td)&&el.tagName!=='U'&&el.tagName!=='A')wrap('u');
+    if(/line-through/.test(td)&&!/^(S|DEL|STRIKE)$/.test(el.tagName))wrap('s');
+  });html=root.innerHTML;}
+  return v29Clean(html);
+};
+const v29Hyd=hydrate;hydrate=function(){v29Hyd();lxFixLinks();};
+/* insert command / copy blocks as real blocks, even when the cursor is in the middle of a paragraph */
+function lxInsertBlock(ed,lang,label,text){
+  const sel=window.getSelection();let r=sel.rangeCount?sel.getRangeAt(0):null;
+  if(!r||!ed.contains(r.startContainer)){r=document.createRange();r.selectNodeContents(ed);r.collapse(false);}
+  const picked=r.collapsed?'':r.toString();if(!r.collapsed)r.deleteContents();
+  const pre=document.createElement('pre');pre.setAttribute('data-lang',lang);pre.setAttribute('data-label',label);const code=document.createElement('code');code.textContent=picked||text;pre.appendChild(code);
+  const after=document.createElement('p');after.appendChild(document.createElement('br'));
+  let blk=r.startContainer.nodeType===1?r.startContainer:r.startContainer.parentElement;
+  while(blk&&blk.parentElement!==ed&&blk!==ed)blk=blk.parentElement;
+  if(!blk||blk===ed){ed.appendChild(pre);ed.appendChild(after);}
+  else{
+    const tail=document.createRange();tail.setStart(r.endContainer,r.endOffset);tail.setEnd(blk,blk.childNodes.length);
+    const rest=tail.extractContents();
+    blk.after(pre);
+    const restBlk=blk.cloneNode(false);restBlk.appendChild(rest);
+    if(restBlk.textContent.trim()){pre.after(restBlk);}else pre.after(after);
+    if(!blk.textContent.trim()&&!blk.querySelector('img'))blk.remove();
+  }
+  const nr=document.createRange();nr.selectNodeContents(code);sel.removeAllRanges();sel.addRange(nr);
+  ed.dispatchEvent(new Event('input',{bubbles:true}));
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-lx="copytext"],[data-lx="codeblock"]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
+  const ed=lxSelEditor(b);if(!ed)return;lxRestore(ed);
+  if(b.dataset.lx==='copytext')lxInsertBlock(ed,'copy','Text to copy','Text learners will copy');
+  else{const lang=lxLangKey((b.closest('.lx-toolbar').querySelector('[data-lx-lang]')||{}).value||'bash');lxInsertBlock(ed,lang,lxLangName(lang),'your command here');}
+},true);
 
 /* boot */
 applyTheme();
