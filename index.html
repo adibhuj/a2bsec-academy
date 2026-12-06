@@ -4170,6 +4170,12 @@ v25LabPage=function(id){
    '<div class="card pad row between wrap lab-finish"><span class="muted">'+(PRG.labs[id]?'\u2713 Lab completed':'Finished the lab?')+'</span><button type="button" class="btn pri" data-act="v25Done" data-id="'+esc(id)+'">'+(PRG.labs[id]?'Mark as not done':'Mark lab as done')+'</button></div></main>';
 };
 /* ---------- full-page lab editor (opens in its own tab) ---------- */
+const LX_LANGS=[['bash','Bash / Shell'],['powershell','PowerShell'],['cmd','Windows CMD'],['python','Python'],['javascript','JavaScript'],['typescript','TypeScript'],['java','Java'],['c','C'],['cpp','C++'],['csharp','C#'],['go','Go'],['rust','Rust'],['php','PHP'],['ruby','Ruby'],['kotlin','Kotlin'],['swift','Swift'],['sql','SQL'],['html','HTML'],['css','CSS'],['json','JSON'],['yaml','YAML'],['xml','XML'],['dockerfile','Dockerfile'],['text','Output / Text']];
+const LX_ALIAS={sh:'bash',shell:'bash',zsh:'bash',console:'bash',terminal:'bash',ps:'powershell',ps1:'powershell',bat:'cmd',batch:'cmd',py:'python',python3:'python',js:'javascript',node:'javascript',ts:'typescript','c++':'cpp',cc:'cpp',hpp:'cpp','c#':'csharp',cs:'csharp',golang:'go',rs:'rust',rb:'ruby',kt:'kotlin',yml:'yaml',docker:'dockerfile',plaintext:'text',txt:'text',output:'text'};
+const lxLangKey=v=>{v=String(v||'').trim().toLowerCase();return LX_ALIAS[v]||v;};
+const lxLangName=v=>{const k=lxLangKey(v);const f=LX_LANGS.find(x=>x[0]===k);return f?f[1]:(k?k.toUpperCase():'Command');};
+const LX_LANG_SELECT='<select class="lx-lang" data-lx-lang aria-label="Command language" title="Language for new command blocks, or for the block your cursor is in">'+LX_LANGS.map(l=>'<option value="'+l[0]+'">'+l[1]+'</option>').join('')+'</select>';
+
 const LX_TOOLBAR='<div class="lx-toolbar" role="toolbar" aria-label="Formatting">'+
  '<select data-lx-font aria-label="Font family"><option value="DM Sans">DM Sans (reading)</option><option value="Outfit">Outfit (headings)</option><option value="Inter">Inter</option><option value="Arial">Arial</option><option value="Georgia">Georgia</option><option value="Times New Roman">Times New Roman</option><option value="Courier New">Courier New (code)</option></select>'+
  '<select data-lx-size aria-label="Font size"><option value="">Size</option><option value="12">12 px</option><option value="14">14 px</option><option value="16">16 px</option><option value="18">18 px</option><option value="20">20 px</option><option value="24">24 px</option><option value="28">28 px</option><option value="32">32 px</option><option value="40">40 px</option></select>'+
@@ -4181,7 +4187,7 @@ const LX_TOOLBAR='<div class="lx-toolbar" role="toolbar" aria-label="Formatting"
  '<select data-lx-block aria-label="Text style"><option value="p">Paragraph</option><option value="h2">Heading</option><option value="h3">Subheading</option><option value="h4">Small heading</option></select>'+
  '<span class="lx-sep"></span><button type="button" data-lx="bold" title="Bold (Ctrl+B)"><b>B</b></button><button type="button" data-lx="italic" title="Italic (Ctrl+I)"><i>I</i></button><button type="button" data-lx="underline" title="Underline"><u>U</u></button><button type="button" data-lx="strikeThrough" title="Strikethrough"><s>S</s></button>'+
  '<span class="lx-sep"></span><button type="button" data-lx="insertUnorderedList" title="Bulleted list">\u2022 List</button><button type="button" data-lx="insertOrderedList" title="Numbered list">1. List</button><button type="button" data-lx="quote" title="Callout / quote">Quote</button>'+
- '<span class="lx-sep"></span><button type="button" data-lx="code" title="Inline code">`code`</button><button type="button" data-lx="codeblock" title="Command / code block (copyable)">&lt;/&gt; Command</button><button type="button" data-lx="link" title="Add link">Link</button><button type="button" data-lx="table" title="Insert table">Table</button><button type="button" data-lx="hr" title="Divider">\u2015</button>'+
+ '<span class="lx-sep"></span><button type="button" data-lx="code" title="Inline code">`code`</button>'+LX_LANG_SELECT+'<button type="button" data-lx="codeblock" title="Command / code block (copyable)">&lt;/&gt; Command</button><button type="button" data-lx="link" title="Add link">Link</button><button type="button" data-lx="table" title="Insert table">Table</button><button type="button" data-lx="hr" title="Divider">\u2015</button>'+
  '<span class="lx-sep"></span><button type="button" data-lx="image" title="Insert image from URL">Image</button><button type="button" data-lx="tableRow" title="Add table row">+ Row</button><button type="button" data-lx="tableCol" title="Add table column">+ Column</button><button type="button" data-lx="tableDelete" title="Delete table">Delete table</button><button type="button" data-lx="removeFormat" title="Clear formatting">Clear</button><button type="button" data-lx="tidy" title="Tidy up pasted content">Tidy</button><button type="button" data-lx="undo" title="Undo">\u21B6</button><button type="button" data-lx="redo" title="Redo">\u21B7</button></div>';
 function lxSwitch(key,on){return '<label class="lx-switch"><input type="checkbox" data-lx-show="'+key+'" '+(on?'checked':'')+'><span class="lx-slider" aria-hidden="true"></span><span class="lx-switch-t">Show on lab page</span></label>';}
 function lxItemRows(items){return items.length?items.map(i=>'<div class="lx-item" data-item="'+esc(i.id)+'"><span class="lx-item-type">'+esc(i.type.toUpperCase())+'</span><span class="lx-item-t"><b>'+esc(i.title||'Untitled')+'</b><small>'+esc(i.url||i.name||'Uploaded file')+'</small></span><button type="button" class="btn sm danger" data-act="lxDelItem" data-id="'+esc(i.id)+'">Delete</button></div>').join(''):'<p class="muted small">Nothing added yet.</p>';}
@@ -4290,6 +4296,209 @@ const lxRenderPrev=render;
 render=function(){
   if(route()[0]==='lab-edit'){applyTheme();closePop();$app.innerHTML=shell('labs',labEditorPage(decodeURIComponent(route()[1]||'')));hydrate();return;}
   lxRenderPrev();lxDecorateCode();
+};
+
+
+/* ================= v27: file uploads to GitHub, command languages, rich lab title ================= */
+(function(){const st=document.createElement('style');st.textContent=`
+.lx-add2{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;margin-top:14px;padding:14px;border:1px dashed var(--line);border-radius:12px;background:var(--surface2)}
+.lx-add2 .lx-src{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.lx-add2 .lx-src .inp{flex:1;min-width:200px}
+.lx-drop{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border:1px solid var(--accent);border-radius:10px;color:var(--accent);font-weight:650;font-size:13px;cursor:pointer;background:var(--surface);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lx-drop:hover,.lx-drop:focus-within{background:color-mix(in srgb,var(--accent) 10%,var(--surface))}
+.lx-drop.has{border-style:solid;background:color-mix(in srgb,var(--accent) 14%,var(--surface))}
+.lx-add2 .lx-add-a{grid-column:1/-1;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.lx-add2 .lx-up-st{font-size:12.5px;color:var(--muted)}
+.lx-gh{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;margin-left:6px}
+.lx-gh.on{background:#dcfce7;color:#15803d}.lx-gh.off{background:#fef3c7;color:#92400e}
+.lx-lang{height:30px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:12.5px;padding:0 6px}
+.lx-editor pre{position:relative;padding-top:30px!important}
+.lx-editor pre::before{content:attr(data-label);position:absolute;top:6px;left:12px;font:700 10.5px/1 'DM Sans',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#a5b4fc}
+.lx-editor pre:not([data-label])::before{content:'COMMAND'}
+.lx-code-h .lx-lang-tag{display:inline-flex;align-items:center;gap:6px;font-weight:700}
+.lx-head .lx-title-ed{min-height:0;padding:10px 14px;font-family:Outfit,inherit;font-size:clamp(26px,3vw,36px);font-weight:750;line-height:1.25;border-radius:0 0 12px 12px}
+.lx-head .lx-sub-ed{min-height:60px;padding:10px 14px;font-size:14px;line-height:1.6;margin-top:0}
+.lx-head .lx-toolbar{position:relative;top:0}
+.lx-head .lx-field-label{margin-top:12px}
+.lx-rt .lx-line{display:block}
+.lab-clean-hero .lx-sub p{margin:6px 0 0}
+`;document.head.appendChild(st);})();
+
+/* ---------- 1. command / code languages ---------- */
+function lxLabelPres(scope){(scope||document).querySelectorAll('.lx-editor pre').forEach(p=>{const l=p.getAttribute('data-lang');if(l)p.setAttribute('data-label',lxLangName(l));else p.removeAttribute('data-label');});}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-lx="codeblock"]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
+  const ed=lxSelEditor(b);lxRestore(ed);const sel=window.getSelection();
+  if(!sel.rangeCount||!ed.contains(sel.anchorNode)){const r=document.createRange();r.selectNodeContents(ed);r.collapse(false);sel.removeAllRanges();sel.addRange(r);}
+  const lang=lxLangKey((b.closest('.lx-toolbar').querySelector('[data-lx-lang]')||{}).value||'bash');
+  lxInsert('<pre data-lang="'+esc(lang)+'" data-label="'+esc(lxLangName(lang))+'"><code>'+lxEscText(sel.toString()||'your command here')+'</code></pre><p><br></p>');
+},true);
+document.addEventListener('change',e=>{
+  const s=e.target.closest('[data-lx-lang]');if(!s)return;
+  const card=s.closest('.lx-card,.lx-head'),ed=lxSelEditor(s.closest('.lx-toolbar').querySelector('[data-lx]')||s);
+  const node=lxLastRange&&lxLastRange.startContainer;const pre=node&&(node.nodeType===1?node:node.parentElement).closest('pre');
+  if(pre&&card.contains(pre)){pre.setAttribute('data-lang',s.value);pre.setAttribute('data-label',lxLangName(s.value));toast('Block set to '+lxLangName(s.value));}
+  if(ed)ed.focus();
+});
+/* keep the language picker in sync with the block the cursor is in */
+document.addEventListener('selectionchange',()=>{const sel=window.getSelection();const n=sel.anchorNode;if(!n)return;const el=n.nodeType===1?n:n.parentElement;const pre=el&&el.closest('.lx-editor pre');if(!pre)return;const tb=pre.closest('.lx-card,.lx-head')?.querySelector('[data-lx-lang]');const k=lxLangKey(pre.getAttribute('data-lang'));if(tb&&LX_LANGS.some(x=>x[0]===k))tb.value=k;});
+/* learner pages: friendly language names on every code block */
+const v27Decorate=lxDecorateCode;
+lxDecorateCode=function(scope){v27Decorate(scope);(scope||document).querySelectorAll('.lx-code').forEach(w=>{const pre=w.querySelector('pre'),sp=w.querySelector('.lx-code-h span');if(pre&&sp&&!sp.dataset.v27){sp.dataset.v27='1';sp.className='lx-lang-tag';sp.textContent=lxLangName(pre.getAttribute('data-lang')||((pre.querySelector('code')||{}).className||'').replace(/^.*language-/,''));}});};
+
+/* ---------- 2. rich lab title + subtitle (same toolbar as the sections) ---------- */
+let lxLastEd=null;
+document.addEventListener('focusin',e=>{const ed=e.target.closest&&e.target.closest('.lx-editor');if(ed)lxLastEd=ed;});
+lxSelEditor=function(btn){const card=btn.closest('.lx-card,.lx-head');if(!card)return null;return lxLastEd&&card.contains(lxLastEd)?lxLastEd:card.querySelector('.lx-editor');};
+/* header controls: the original handlers only look inside .lx-card */
+document.addEventListener('change',e=>{
+  const ctl=e.target.closest('.lx-head [data-lx-font],.lx-head [data-lx-size],.lx-head [data-lx-color],.lx-head [data-lx-highlight],.lx-head [data-lx-spacing],.lx-head [data-lx-block]');if(!ctl)return;
+  e.stopImmediatePropagation();const ed=lxSelEditor(ctl);if(!ed)return;
+  if(ctl.hasAttribute('data-lx-block')){lxRestore(ed);document.execCommand('formatBlock',false,ctl.value);ctl.value='p';return;}
+  if(ctl.hasAttribute('data-lx-spacing')){if(ctl.value)ed.style.lineHeight=ctl.value;return;}
+  let css='';if(ctl.hasAttribute('data-lx-font'))css='font-family:'+ctl.value;if(ctl.hasAttribute('data-lx-size')&&ctl.value)css='font-size:'+ctl.value+'px';if(ctl.hasAttribute('data-lx-color'))css='color:'+ctl.value;if(ctl.hasAttribute('data-lx-highlight'))css='background-color:'+ctl.value;
+  if(css)lxStyleSelection(ed,css);
+},true);
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest&&e.target.closest('.lx-title-ed')){e.preventDefault();}});
+const lxPlain=html=>{const d=document.createElement('div');d.innerHTML=html||'';return (d.textContent||'').replace(/[\u200b\s]+/g,' ').trim();};
+const lxInlineHtml=html=>String(html||'').replace(/<p(\s[^>]*)?>/gi,(m,a)=>'<span class="lx-line"'+(a||'')+'>').replace(/<\/p>/gi,'</span>').replace(/<\/?h[2-4][^>]*>/gi,'');
+const v27EditorPage=labEditorPage;
+labEditorPage=function(id){
+  let h=v27EditorPage(id);const lab=v16Lab(id);if(!lab||!isAdmin())return h;
+  const c=cont('lab:'+id);
+  const titleHtml=c.titleHtml?lxInlineHtml(lxToHtml(c.titleHtml)):esc(lab.t);
+  const subHtml=c.subtitleHtml?lxToHtml(c.subtitleHtml):esc(c.editorSubtitle!==undefined?c.editorSubtitle:'Explore the concept, work through the challenge, and test what you learn.');
+  h=h.replace(/<label class="lx-field-label" for="lxTitle">Lab title<\/label><input class="lx-title" id="lxTitle"[^>]*>/,
+    '<label class="lx-field-label">Lab title and description</label>'+LX_TOOLBAR+'<div class="lx-editor lx-title-ed" contenteditable="true" data-lx-field="titleHtml" id="lxTitleEd" role="textbox" aria-label="Lab title" data-ph="Lab title">'+titleHtml+'</div>');
+  h=h.replace(/<label class="lx-field-label" for="lxSubtitle">Text below lab title<\/label><textarea class="lx-subtitle-input" id="lxSubtitle"[^>]*>[\s\S]*?<\/textarea>/,
+    '<label class="lx-field-label">Text below lab title</label><div class="lx-editor lx-sub-ed" contenteditable="true" data-lx-field="subtitleHtml" id="lxSubEd" role="textbox" aria-multiline="true" aria-label="Text below lab title" data-ph="Short description under the title">'+subHtml+'</div>');
+  h=h.replace(/<p class="small muted" style="margin-top:10px">To upload a file from your computer[\s\S]*?<\/p>/,'');
+  return h;
+};
+const v27Save=A.labEditSave;
+A.labEditSave=function(){
+  const root=document.querySelector('.lx[data-edit-id]');if(!root)return v27Save();
+  const id=root.dataset.editId,t=document.getElementById('lxTitleEd'),s=document.getElementById('lxSubEd');
+  if(t&&!lxPlain(t.innerHTML)){toast('Lab title cannot be empty');t.focus();return;}
+  v27Save();
+  const c=CFG.content['lab:'+id],lab=v16Lab(id);if(!c)return;
+  if(t){c.editorTitle=lxPlain(t.innerHTML);if(lab)lab.t=c.editorTitle;}
+  if(s)c.editorSubtitle=lxPlain(s.innerHTML);
+  saveCfg();
+};
+const v27LabPage=v25LabPage;
+v25LabPage=function(id){
+  let h=v27LabPage(id);const l=v16Lab(id);if(!l)return h;const c=cont('lab:'+id);
+  if(c.titleHtml){const r=lxInlineHtml(lxToHtml(c.titleHtml));if(r.trim())h=h.replace('<h1 class="h1">'+esc(l.t)+'</h1>','<h1 class="h1 lx-rt">'+r+'</h1>');}
+  if(c.subtitleHtml&&c.editorSubtitle){const r=lxToHtml(c.subtitleHtml);h=h.replace('<p>'+esc(c.editorSubtitle)+'</p>','<div class="lx-sub prose lx-rich">'+r+'</div>');}
+  return h;
+};
+
+/* ---------- 3. upload files from your computer, committed straight to GitHub ---------- */
+const LX_MAX=50*1024*1024;
+lxItemForm=function(group){
+  const opts=group==='files'?[['doc','Document / code file'],['zip','ZIP archive']]:[['link','Link'],['video','Video'],['svg','Image']];
+  const accept=group==='files'?'':'image/*,video/*';
+  return '<div class="lx-add lx-add2" data-group="'+group+'"><select class="inp" data-f="type" aria-label="Type">'+opts.map(o=>'<option value="'+o[0]+'">'+o[1]+'</option>').join('')+'</select><input class="inp" data-f="title" placeholder="Title shown to learners (optional)" aria-label="Title">'+
+  '<div class="lx-src"><label class="lx-drop" tabindex="0"><input type="file" data-f="file" '+(accept?'accept="'+accept+'"':'')+' hidden><span data-f="fname">\u{1F4CE} Upload from computer</span></label><span class="small muted">or</span><input class="inp" data-f="url" placeholder="paste a link (https://)" aria-label="URL"></div>'+
+  '<div class="lx-add-a"><button type="button" class="btn pri sm" data-act="lxAddItem">+ Add</button><span class="lx-up-st" role="status"></span></div></div>';
+};
+document.addEventListener('change',e=>{
+  const inp=e.target.closest('.lx-add2 [data-f=file]');if(!inp)return;const box=inp.closest('.lx-add2'),f=inp.files[0],lbl=box.querySelector('[data-f=fname]'),drop=box.querySelector('.lx-drop');
+  if(!f){lbl.textContent='\u{1F4CE} Upload from computer';drop.classList.remove('has');return;}
+  if(f.size>LX_MAX){toast('File is larger than 50 MB');inp.value='';return;}
+  lbl.textContent='\u{1F4CE} '+f.name+' ('+fmtSize(f.size)+')';drop.classList.add('has');
+  const type=box.querySelector('[data-f=type]');
+  if(box.dataset.group==='files')type.value=/\.zip$/i.test(f.name)?'zip':'doc';
+  else type.value=/^video\//.test(f.type)?'video':'svg';
+  const t=box.querySelector('[data-f=title]');if(!t.value.trim())t.value=f.name;
+});
+document.addEventListener('keydown',e=>{const d=e.target.closest&&e.target.closest('.lx-drop');if(d&&(e.key==='Enter'||e.key===' ')){e.preventDefault();d.querySelector('input').click();}});
+const lxExt=(name,mime)=>((((name||'').match(/\.([a-z0-9]{1,5})$/i)||[])[1])||V15_EXT[mime]||'bin').toLowerCase();
+async function lxGhPut(path,file,msg){
+  const {owner,repo,branch}=githubSettings(),api=v13Api(owner,repo,githubToken);
+  const content=v15BytesToB64(new Uint8Array(await file.arrayBuffer()));
+  let sha;try{sha=(await api('/contents/'+path.split('/').map(encodeURIComponent).join('/')+'?ref='+encodeURIComponent(branch))).sha;}catch(e){if(e.status!==404)throw e;}
+  const r=await api('/contents/'+path.split('/').map(encodeURIComponent).join('/'),{method:'PUT',body:JSON.stringify(Object.assign({message:msg,content,branch},sha?{sha}:{}))});
+  return r&&r.content&&r.content.sha;
+}
+const v27AddPrev=A.lxAddItem;
+A.lxAddItem=async function(el){
+  const box=el.closest('.lx-add');const fi=box&&box.querySelector('[data-f=file]'),file=fi&&fi.files[0];
+  if(!file)return v27AddPrev(el);
+  const id=document.querySelector('.lx[data-edit-id]').dataset.editId,group=box.dataset.group,type=box.querySelector('[data-f=type]').value,title=box.querySelector('[data-f=title]').value.trim()||file.name,st=box.querySelector('.lx-up-st');
+  if(group==='resources'&&!/^(image|video)\//.test(file.type)){toast('Resources accept images and videos. Put other files in Necessary files.');return;}
+  el.disabled=true;
+  try{
+    A.labEditSave();const key='lab:'+id,c=CFG.content[key]||(CFG.content[key]={desc:'',items:[]});c.items=c.items||[];
+    const it={id:uid(),type,title,note:'',name:file.name,size:file.size,mime:file.type,fileId:'f_'+uid()};
+    st.textContent='Saving in this browser\u2026';await FS.put(it.fileId,file);
+    const path=v15Folder(key)+'/'+it.id+'.'+lxExt(file.name,file.type);
+    if(githubToken){
+      st.textContent='Uploading to GitHub: '+path+' \u2026';
+      it.ghSha=await lxGhPut(path,file,'Add lab file '+file.name+' to '+id);
+      it.ghAsset=path.replace(/^data\//,'');it.url=path;
+      toast('Uploaded to GitHub: '+path);
+    }else toast('Saved locally. Sign in with GitHub and Push to publish it.');
+    c.items.push(it);c.show=c.show||{};c.show[group]=true;saveCfg();render();
+  }catch(e){st.textContent='Upload failed: '+e.message;toast('Upload failed: '+e.message);el.disabled=false;}
+};
+lxItemRows=function(items){return items.length?items.map(i=>{
+  const gh=i.ghAsset?'<span class="lx-gh on" title="data/'+esc(i.ghAsset)+'">\u2601 On GitHub</span>':(i.fileId?'<span class="lx-gh off" title="Will be uploaded on next Push">Local, push to publish</span>':'');
+  const sub=i.ghAsset?'data/'+i.ghAsset:(i.url||i.name||'Uploaded file');
+  return '<div class="lx-item" data-item="'+esc(i.id)+'"><span class="lx-item-type">'+esc(i.type.toUpperCase())+'</span><span class="lx-item-t"><b>'+esc(i.title||'Untitled')+gh+'</b><small>'+esc(sub)+(i.size?' \u00b7 '+fmtSize(i.size):'')+'</small></span><button type="button" class="btn sm danger" data-act="lxDelItem" data-id="'+esc(i.id)+'">Delete</button></div>';}).join(''):'<p class="muted small">Nothing added yet.</p>';};
+const v27Del=A.lxDelItem;
+A.lxDelItem=async function(el){const id=document.querySelector('.lx[data-edit-id]').dataset.editId,c=CFG.content['lab:'+id],it=c&&(c.items||[]).find(x=>x.id===el.dataset.id);if(it&&it.fileId){try{await FS.del(it.fileId);}catch(_){}}v27Del(el);if(it&&it.ghAsset)toast('Removed. The GitHub file is deleted on your next Push.');};
+/* Push keeps files that were uploaded directly to GitHub, even from another browser */
+const v27Files=v13Files;
+v13Files=async function(say){
+  const out=await v27Files(say),{owner,repo,branch}=githubSettings(),api=v13Api(owner,repo,githubToken);
+  for(const k of Object.keys(CFG.content||{}))for(const it of (CFG.content[k].items||[])){
+    if(!it.ghAsset||it.fileId)continue;const p='data/'+it.ghAsset;if(out.files[p])continue;
+    try{const r=await api('/contents/'+p.split('/').map(encodeURIComponent).join('/')+'?ref='+encodeURIComponent(branch));if(r&&r.sha)out.files[p]={sha:r.sha,text:''};}catch(e){}
+  }
+  return out;
+};
+const v27Hyd=hydrate;hydrate=function(){v27Hyd();lxLabelPres();};
+
+/* ================= v28: optional external lab link (editor card + learner launch button) ================= */
+(function(){const st=document.createElement('style');st.textContent=`
+.lx-link-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px}
+@media(max-width:640px){.lx-link-grid{grid-template-columns:1fr}}
+.lx-link-a{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.lab-launch{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line))!important;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 10%,var(--surface)),var(--surface))!important}
+.lab-launch p{margin:4px 0 0;color:var(--muted);font-size:13.5px}
+.lab-launch .btn{font-size:15px;padding:12px 22px}
+`;document.head.appendChild(st);})();
+const v28Link=id=>{const l=linksOf(id)[0];return l&&l.url?l:null;};
+const v28Editor=labEditorPage;
+labEditorPage=function(id){
+  let h=v28Editor(id);if(!v16Lab(id)||!isAdmin())return h;
+  const l=v28Link(id)||{label:'',url:''},on=!!l.url;
+  const card='<section class="card lx-card '+(on?'':'lx-off')+'" data-sec="lablink"><div class="lx-card-h"><div><h2>Lab link <span class="small muted">(optional)</span></h2><p>Use this if the lab runs on another website. Learners get an Open lab button that takes them there.</p></div><label class="lx-switch"><input type="checkbox" id="v28On" '+(on?'checked':'')+'><span class="lx-slider" aria-hidden="true"></span><span class="lx-switch-t">Show on lab page</span></label></div><div class="lx-card-b"><div class="lx-link-grid"><input class="inp" id="v28Label" maxlength="60" placeholder="Button text, e.g. Open lab" value="'+esc(l.label)+'" aria-label="Button text"><input class="inp" id="v28Url" placeholder="https://your-lab-site.com/lab/123" value="'+esc(l.url)+'" aria-label="Lab URL"></div><div class="lx-link-a"><button type="button" class="btn sm" data-act="v28Test">Test link \u2197</button><span class="small muted">Saved with Save changes.</span></div></div></section>';
+  return h.replace(/(<section class="card lx-card[^"]*" data-sec="overview")/,card+'$1');
+};
+A.v28Test=()=>{const u=normUrl(document.getElementById('v28Url').value);if(!u){toast('Enter a valid https:// link');return;}window.open(u,'_blank','noopener,noreferrer');};
+const v28Save=A.labEditSave;
+A.labEditSave=function(){
+  const root=document.querySelector('.lx[data-edit-id]'),on=document.getElementById('v28On');
+  if(root&&on){const id=root.dataset.editId,raw=document.getElementById('v28Url').value.trim(),u=raw?normUrl(raw):'';
+    if(on.checked&&raw&&!u){toast('Lab link must be a valid http(s) URL');document.getElementById('v28Url').focus();return;}
+    if(on.checked&&!u){toast('Add a lab URL or switch Lab link off');document.getElementById('v28Url').focus();return;}
+    const label=document.getElementById('v28Label').value.trim();
+    if(on.checked)setLinks(id,[{label,url:u}]);else if(!u)setLinks(id,[]);
+    const c=CFG.content['lab:'+id]||(CFG.content['lab:'+id]={desc:'',items:[]});c.show=c.show||{};c.show.lablink=on.checked;
+  }
+  v28Save();
+};
+document.addEventListener('change',e=>{if(e.target.id==='v28On')e.target.closest('.lx-card').classList.toggle('lx-off',!e.target.checked);});
+const v28Page=v25LabPage;
+v25LabPage=function(id){
+  let h=v28Page(id);const c=cont('lab:'+id),l=v28Link(id);
+  h=h.replace(/<section class="card pad lab-content-panel"><h2 class="h3">Lab environment<\/h2>[\s\S]*?<\/div><\/section>/,'');
+  if(!l||(c.show&&c.show.lablink===false)||!h.includes('lab-clean-hero'))return h;
+  const box='<section class="card pad lab-content-panel lab-launch" id="lab-link"><div><h2 class="h3">Lab environment</h2><p>This lab runs on an external website and opens in a new tab.</p></div><a class="btn pri" href="'+esc(l.url)+'" target="_blank" rel="noopener noreferrer" data-act="v25LabLink">'+esc(l.label||'Open lab')+' \u2197</a></section>';
+  return h.replace(/<\/header>/,'</header>'+box);
 };
 
 /* boot */
