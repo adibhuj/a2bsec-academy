@@ -2283,8 +2283,7 @@ function dataPanel(){return '<section class="card pad" id="curriculumBackup" sty
 if(location.protocol==='https:'||location.protocol==='http:'){
  fetch('data/curriculum.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(data=>{
    if(!data||data.format!=='sentinel-curriculum')return;
-   if(localStorage.getItem(KEY_CFG))return;
-   applyCurriculum(data);
+   return; /* v26 loader handles this */
  }).catch(()=>{});
 }
 const oldHydrateV10=hydrate;
@@ -2944,7 +2943,7 @@ async function v13Load(readText){
   const old = await readText('data/curriculum.json'); return old ? JSON.parse(old) : null;
 }
 const v13Relative = async p => { const r = await fetch(p, {cache: 'no-store'}); return r.ok ? r.text() : null; };
-if ((location.protocol === 'https:' || location.protocol === 'http:') && !localStorage.getItem(KEY_CFG)) {
+if (false) { /* replaced by v26 loader */
   v13Load(async p => p === 'data/curriculum.json' ? null : v13Relative(p)).then(d => { if (d && !localStorage.getItem('sentinel_v13_loaded')) { applyCurriculum(d); } }).catch(() => {});
 }
 const v13Panel = '<p class="small muted" style="margin-top:8px">Storage: each topic is saved as its own file in <code>data/topics/module-XX/topic-YY.json</code>; images and uploaded files go to <code>data/assets/topics/module-XX/topic-YY/</code>, module content in <code>data/modules/</code>, and settings plus the file list in <code>data/index.json</code>. Pushing creates a single commit with only the files that changed. Files for deleted content are removed automatically.</p>';
@@ -4255,6 +4254,217 @@ checkBadges(true);
 render();
 window.__S = {CFG: () => CFG, PRG: () => PRG, PREF: () => PREF, A, stats, BADGES, render, go};
 
+</script>
+<script>
+/* ================= v26: web-app behaviour — auto-load published data, sign-in pane, collapsible theme picker ================= */
+(function(){
+const st = document.createElement('style'); st.textContent = `
+.sp-ov{position:fixed;inset:0;background:rgba(10,8,30,.45);backdrop-filter:blur(3px);z-index:200;opacity:0;pointer-events:none;transition:opacity .2s}
+.sp-ov.on{opacity:1;pointer-events:auto}
+.sp{position:fixed;top:0;right:0;height:100%;width:min(420px,100%);background:var(--surface);color:var(--ink);z-index:201;box-shadow:-20px 0 60px rgba(10,10,40,.25);transform:translateX(105%);transition:transform .25s ease;display:flex;flex-direction:column;overflow:auto}
+.sp.on{transform:none}
+.sp-hd{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--line)}
+.sp-hd b{font-size:17px}
+.sp-x{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);cursor:pointer;display:grid;place-items:center}
+.sp-bd{padding:22px;display:grid;gap:14px}
+.sp-tabs{display:flex;gap:4px;background:var(--bg2);padding:4px;border-radius:12px}
+.sp-tabs button{flex:1;padding:9px;border-radius:9px;font-weight:650;font-size:13.5px;color:var(--muted);background:none;border:0;cursor:pointer}
+.sp-tabs button.on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.sp form{display:grid;gap:12px}
+.sp label{display:grid;gap:6px;font-size:13px;font-weight:600}
+.sp .pw{position:relative}.sp .pw input{padding-right:64px;width:100%}
+.sp .pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--accent);font-weight:700;font-size:12px;cursor:pointer;padding:6px}
+.sp-msg{font-size:13px;min-height:18px}
+.sp-msg.err{color:var(--danger)}.sp-msg.ok{color:var(--ok)}
+.sp-note{font-size:12.5px;color:var(--muted);background:var(--bg2);border-radius:12px;padding:10px 12px;line-height:1.5}
+.sp-link{background:none;border:0;color:var(--accent);font-weight:650;cursor:pointer;padding:4px 0;font-size:13px;text-align:left}
+.sp-div{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px}.sp-div:before,.sp-div:after{content:'';flex:1;height:1px;background:var(--line)}
+.sp .btn.pri[disabled]{opacity:.6;cursor:progress}
+.sp-signin{height:36px;padding:0 16px;border-radius:999px;border:0;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:13.5px;cursor:pointer;margin-right:8px;white-space:nowrap}
+.sp-signin:hover{filter:brightness(1.08)}
+.um-thx{display:flex;align-items:center;justify-content:space-between;width:100%;padding:8px 12px;border:0;background:none;color:var(--muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;font-weight:700;cursor:pointer;border-radius:10px}
+.um-thx:hover,.um-thx:focus-visible{background:var(--bg2);outline:none}
+.um-thx .cur{text-transform:none;letter-spacing:0;font-size:12px;color:var(--ink);font-weight:600;margin-left:auto;margin-right:8px}
+.um-thx .chev{transition:transform .2s;display:inline-block}
+.um-thx[aria-expanded=true] .chev{transform:rotate(180deg)}
+.um-themes[hidden]{display:none!important}
+.sa-load{position:fixed;top:0;left:0;height:3px;width:30%;background:var(--grad,var(--accent));z-index:300;animation:saload 1.1s ease-in-out infinite}
+@keyframes saload{0%{left:-30%}100%{left:100%}}
+`; document.head.appendChild(st);
+document.body.insertAdjacentHTML('beforeend', '<div class="sp-ov" id="spOv"></div><aside class="sp" id="sp" role="dialog" aria-modal="true" aria-labelledby="spTitle" aria-hidden="true"></aside>');
+})();
+
+/* ---------- 1. Published data loads automatically, like a normal website ---------- */
+const SA_REPO = {owner: 'adibhuj', repo: 'sentinel-academy', branch: 'main'};
+const SA_SIG = 'sa_published_sig';
+function saHash(s){ let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + ':' + s.length; }
+const saSig = () => saHash(JSON.stringify({c: CFG.content, b: CFG.brand, h: CFG.hero, f: CFG.features, x: CFG.hidden, l: CFG.labLinks || {}}));
+const saDirty = () => { const p = localStorage.getItem(SA_SIG); return !!p && p !== saSig(); };
+async function saFetchPublished(){
+  const gh = (typeof githubSettings === 'function') ? githubSettings() : SA_REPO;
+  const raw = 'https://raw.githubusercontent.com/' + gh.owner + '/' + gh.repo + '/' + gh.branch + '/';
+  const bases = (location.protocol === 'http:' || location.protocol === 'https:') ? ['', raw] : [raw];
+  for (const base of bases) {
+    try {
+      const read = async p => { const r = await fetch(base + p + (base ? '?t=' + Date.now() : ''), {cache: 'no-store'}); return r.ok ? r.text() : null; };
+      const d = await v13Load(read);
+      if (d && d.content) {
+        if (base) d.content = JSON.parse(JSON.stringify(d.content).replace(/(["'(=])(\.\/)?data\/assets\//g, '$1' + base + 'data/assets/'));
+        return d;
+      }
+    } catch (e) { /* try next source */ }
+  }
+  return null;
+}
+async function saLoadPublished(force){
+  if (!force && adminUnlocked && saDirty()) {
+    toast('You have local edits not yet pushed to GitHub. Showing your local copy.');
+    return false;
+  }
+  const bar = document.createElement('div'); bar.className = 'sa-load'; document.body.appendChild(bar);
+  try {
+    const d = await saFetchPublished();
+    if (!d) { if (force) toast('Could not load the published course from GitHub'); return false; }
+    applyCurriculum(d); localStorage.setItem(SA_SIG, saSig()); localStorage.setItem('sentinel_v13_loaded', '1');
+    if (force) toast('Loaded the latest published course');
+    return true;
+  } finally { bar.remove(); }
+}
+A.saReload = () => { if (saDirty() && !confirm('Replace your unpushed local edits with the published version from GitHub?')) return; saLoadPublished(true); };
+/* remember the published state after a successful push */
+const saPushPrev = v13Push;
+v13Push = async function(){ const r = await saPushPrev.apply(this, arguments); localStorage.setItem(SA_SIG, saSig()); return r; };
+saLoadPublished(false);
+
+/* ---------- 2. Sign-in pane ---------- */
+const SA_USERS = 'sa_local_users';
+const saUsers = () => { try { return JSON.parse(localStorage.getItem(SA_USERS) || '{}'); } catch (e) { return {}; } };
+const saSaveUsers = u => localStorage.setItem(SA_USERS, JSON.stringify(u));
+const saB64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+async function saPwHash(pw, salt){
+  if (!window.crypto || !crypto.subtle) throw Error('This browser cannot create secure passwords here. Open the site over https.');
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
+  return saB64(await crypto.subtle.deriveBits({name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode(salt), iterations: 150000}, key, 256));
+}
+function saLocalSession(email, name){
+  V19 = {access_token: 'local', refresh_token: '', expires_at: Date.now() + 3650 * 864e5, local: true, user: {id: 'local:' + email, email, user_metadata: {name}}};
+  v19SaveSes();
+}
+/* keep each local account's progress separate */
+const saSavePrgPrev = savePrg;
+savePrg = () => { const ok = saSavePrgPrev(); if (V19 && V19.local) { const u = saUsers(); if (u[V19.user.email]) { u[V19.user.email].prg = PRG; saSaveUsers(u); } } return ok; };
+
+let saView = 'in', saLast = null;
+const saEye = id => '<button type="button" data-pw="' + id + '" aria-label="Show password">Show</button>';
+function saBody(){
+  const cloud = !!v19Cfg();
+  if (saView === 'admin') return '<p class="small muted">Course owner sign-in. Use a fine-grained GitHub token for <b>' + SA_REPO.owner + '/' + SA_REPO.repo + '</b> with <b>Contents: Read and write</b>.</p>' +
+    '<form id="spF" novalidate><label>GitHub token<div class="pw"><input class="inp" id="spTok" type="password" autocomplete="off" required>' + saEye('spTok') + '</div></label>' +
+    '<label class="row" style="gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="spRem"> Keep me signed in on this device</label>' +
+    '<div class="sp-msg" id="spMsg" role="alert" aria-live="polite"></div><button class="btn pri" type="submit" style="width:100%">Verify and open Admin</button></form>' +
+    '<button type="button" class="sp-link" data-sp="in">← Back to learner sign-in</button>';
+  if (saView === 're') return '<p class="small muted">' + (cloud ? 'Enter your email and we will send you a reset link.' : 'Accounts on this site are stored on this device. Enter your email and choose a new password.') + '</p>' +
+    '<form id="spF" novalidate><label>Email<input class="inp" id="spE" type="email" autocomplete="email" required></label>' +
+    (cloud ? '' : '<label>New password<div class="pw"><input class="inp" id="spP" type="password" autocomplete="new-password" minlength="8" required>' + saEye('spP') + '</div></label>') +
+    '<div class="sp-msg" id="spMsg" role="alert" aria-live="polite"></div><button class="btn pri" type="submit" style="width:100%">' + (cloud ? 'Send reset link' : 'Reset password') + '</button></form>' +
+    '<button type="button" class="sp-link" data-sp="in">← Back to sign in</button>';
+  const up = saView === 'up';
+  return '<div class="sp-tabs" role="tablist"><button type="button" role="tab" aria-selected="' + !up + '" class="' + (up ? '' : 'on') + '" data-sp="in">Sign in</button><button type="button" role="tab" aria-selected="' + up + '" class="' + (up ? 'on' : '') + '" data-sp="up">Create account</button></div>' +
+    '<p class="small muted">' + (up ? 'Create an account to save your progress, quizzes and badges.' : 'Welcome back. Sign in to continue where you left off.') + '</p>' +
+    '<form id="spF" novalidate>' + (up ? '<label>Full name<input class="inp" id="spN" autocomplete="name" maxlength="60" required></label>' : '') +
+    '<label>Email<input class="inp" id="spE" type="email" autocomplete="email" required></label>' +
+    '<label>Password<div class="pw"><input class="inp" id="spP" type="password" minlength="8" autocomplete="' + (up ? 'new-password' : 'current-password') + '" required>' + saEye('spP') + '</div>' + (up ? '<span class="xs muted" style="font-weight:400">At least 8 characters</span>' : '') + '</label>' +
+    (up ? '' : '<div class="row between"><span></span><button type="button" class="sp-link" data-sp="re">Forgot password?</button></div>') +
+    '<div class="sp-msg" id="spMsg" role="alert" aria-live="polite"></div><button class="btn pri" type="submit" style="width:100%">' + (up ? 'Create account' : 'Sign in') + '</button></form>' +
+    (cloud ? '' : '<div class="sp-note">Your account and progress are saved on this device. Ask the course owner to switch on cloud accounts (Admin → Settings) to sync across devices.</div>') +
+    '<div class="sp-div">Course owner</div><button type="button" class="btn" style="width:100%" data-sp="admin">' + ic('github', 16) + ' Sign in as administrator</button>';
+}
+function saOpen(view){
+  saView = view || 'in'; saLast = document.activeElement;
+  const sp = document.getElementById('sp'), t = {in: 'Sign in', up: 'Create account', re: 'Reset password', admin: 'Administrator sign-in'}[saView];
+  sp.innerHTML = '<div class="sp-hd"><b id="spTitle">' + t + '</b><button type="button" class="sp-x" id="spX" aria-label="Close">' + ic('x', 16) + '</button></div><div class="sp-bd">' + saBody() + '</div>';
+  sp.classList.add('on'); sp.setAttribute('aria-hidden', 'false'); document.getElementById('spOv').classList.add('on');
+  if (typeof v19Close === 'function') v19Close();
+  setTimeout(() => { const f = sp.querySelector('#spN,#spE,#spTok'); if (f) f.focus(); }, 60);
+  document.getElementById('spF').addEventListener('submit', saSubmit);
+}
+function saClose(){ const sp = document.getElementById('sp'); sp.classList.remove('on'); sp.setAttribute('aria-hidden', 'true'); document.getElementById('spOv').classList.remove('on'); if (saLast && saLast.focus) saLast.focus(); }
+async function saSubmit(e){
+  e.preventDefault();
+  const msg = document.getElementById('spMsg'), btn = e.target.querySelector('[type=submit]'), label = btn.textContent;
+  const say = (t, c) => { msg.className = 'sp-msg ' + (c || ''); msg.textContent = t; };
+  const val = id => ((document.getElementById(id) || {}).value || '').trim();
+  const email = val('spE').toLowerCase(), pw = (document.getElementById('spP') || {}).value || '', name = val('spN');
+  if (saView === 'admin') { if (!val('spTok')) return say('Paste your GitHub token.', 'err'); }
+  else { if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say('Enter a valid email address.', 'err');
+    if (saView === 'up' && !name) return say('Enter your name.', 'err');
+    if ((saView !== 're' || !v19Cfg()) && pw.length < 8) return say('Password must be at least 8 characters.', 'err'); }
+  btn.disabled = true; btn.textContent = 'Please wait…'; say('');
+  try {
+    if (saView === 'admin') {
+      const t = val('spTok'), login = await v18Verify(t);
+      v18Save(t, login, document.getElementById('spRem').checked); githubToken = t; adminUnlocked = true; PREF.role = 'admin'; PREF.preview = false; savePref();
+      saClose(); go('admin'); toast('Signed in as ' + login); return;
+    }
+    if (v19Cfg()) { /* cloud accounts (Supabase) */
+      if (saView === 're') { await v19Auth('recover', {email}); return say('If that email has an account, a reset link is on its way.', 'ok'); }
+      const j = saView === 'up' ? await v19Auth('signup', {email, password: pw, data: {name}}) : await v19Auth('token?grant_type=password', {email, password: pw});
+      if (!j.access_token) return say('Account created. Check your email to confirm it, then sign in.', 'ok');
+      v19SetSes(j); saClose(); toast('Signed in as ' + v19Name()); await v19Pull(); return;
+    }
+    /* device accounts */
+    const users = saUsers(), u = users[email];
+    if (saView === 'up') {
+      if (u) return say('An account with this email already exists. Sign in instead.', 'err');
+      const salt = crypto.getRandomValues(new Uint32Array(4)).join('-');
+      users[email] = {name, salt, hash: await saPwHash(pw, salt), created: new Date().toISOString(), prg: PRG}; saSaveUsers(users);
+      saLocalSession(email, name); saClose(); toast('Welcome, ' + name + '! Your account is ready.'); render(); return;
+    }
+    if (saView === 're') {
+      if (!u) return say('No account with that email on this device.', 'err');
+      u.salt = crypto.getRandomValues(new Uint32Array(4)).join('-'); u.hash = await saPwHash(pw, u.salt); saSaveUsers(users);
+      saView = 'in'; saOpen('in'); document.getElementById('spE').value = email; document.getElementById('spMsg').className = 'sp-msg ok'; document.getElementById('spMsg').textContent = 'Password updated. Sign in with your new password.'; return;
+    }
+    if (!u || u.hash !== await saPwHash(pw, u.salt)) return say('Incorrect email or password.', 'err');
+    saLocalSession(email, u.name); PRG = v19Merge(u.prg, null); lsSet(KEY_PRG, PRG); checkBadges(true);
+    saClose(); toast('Signed in as ' + u.name); render();
+  } catch (x) { say(/invalid login/i.test(x.message) ? 'Incorrect email or password.' : (x.message === 'Failed to fetch' ? 'Could not reach the server. Check your connection.' : x.message), 'err'); }
+  finally { btn.disabled = false; btn.textContent = label; }
+}
+document.addEventListener('click', e => {
+  const s = e.target.closest('[data-sp]'); if (s) { e.preventDefault(); saOpen(s.dataset.sp); return; }
+  const p = e.target.closest('[data-pw]'); if (p) { const i = document.getElementById(p.dataset.pw); const show = i.type === 'password'; i.type = show ? 'text' : 'password'; p.textContent = show ? 'Hide' : 'Show'; return; }
+  if (e.target.id === 'spOv' || e.target.closest('#spX')) saClose();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('sp').classList.contains('on')) saClose(); });
+/* every existing sign-in entry point now opens the pane */
+v19Modal = tab => saOpen(tab === 're' ? 're' : tab === 'up' ? 'up' : 'in');
+A.v19Open = () => saOpen('in');
+A.v19Tab = el => saOpen(el.dataset.t);
+A.saSignIn = () => saOpen('in');
+const saRolePrev = A.role;
+A.role = function(el){ if (el.dataset.r === 'admin' && !adminUnlocked) { saOpen('admin'); return; } return saRolePrev(el); };
+
+/* ---------- 3. Header Sign-in button + collapsible theme list ---------- */
+let saThemeOpen = false;
+v19MenuHtml = function(){
+  const cur = (THEMES.find(t => t[0] === PREF.theme) || THEMES[0])[1];
+  return lxMenuPrev() + (adminUnlocked ? '<button type="button" class="um-i" data-act="saReload">' + ic('download', 16) + ' Load published course</button>' : '') +
+    '<div class="um-sep"></div><button type="button" class="um-thx" id="umThx" aria-expanded="' + saThemeOpen + '" aria-controls="umThemes">Theme<span class="cur">' + esc(cur) + '</span><span class="chev">' + ic('down', 14) + '</span></button>' +
+    '<div class="um-themes" id="umThemes"' + (saThemeOpen ? '' : ' hidden') + '>' + THEMES.map(t => '<button type="button" class="um-i um-th ' + (PREF.theme === t[0] ? 'on' : '') + '" data-act="setTheme" data-id="' + t[0] + '"><i style="background:linear-gradient(135deg,' + t[2] + ' 0 50%,' + t[3] + ' 50% 78%,' + t[4] + ' 78%)"></i>' + esc(t[1]) + '</button>').join('') + '</div>';
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('#umThx'); if (!b) return;
+  e.stopPropagation(); saThemeOpen = !saThemeOpen; b.setAttribute('aria-expanded', saThemeOpen);
+  document.getElementById('umThemes').hidden = !saThemeOpen;
+}, true);
+const saHydratePrev = hydrate;
+hydrate = function(){
+  saHydratePrev();
+  const um = document.querySelector('.bar-r .um');
+  if (um && !V19 && !adminUnlocked && !document.querySelector('.sp-signin')) um.insertAdjacentHTML('beforebegin', '<button type="button" class="sp-signin" data-act="saSignIn">Sign in</button>');
+};
+render();
 </script>
 </body>
 </html>
