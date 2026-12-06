@@ -1011,7 +1011,8 @@ body:has(.adm-layout) .wrap-main,body:has(.adm-layout) main,body:has(.adm-layout
 
 </style>
 </head>
-<body>
+<body><script>(function(){var h=location.hash;if(/(^|[#&])(access_token|error_description|error)=/.test(h)){window.__saAuthHash=h;history.replaceState(null,'',location.pathname+location.search+'#/');}})();</script>
+
 <div id="app"></div>
 <div id="modal" role="dialog" aria-modal="true"></div>
 <div id="toasts" aria-live="polite"></div>
@@ -4354,65 +4355,124 @@ function saLocalSession(email, name){
 const saSavePrgPrev = savePrg;
 savePrg = () => { const ok = saSavePrgPrev(); if (V19 && V19.local) { const u = saUsers(); if (u[V19.user.email]) { u[V19.user.email].prg = PRG; saSaveUsers(u); } } return ok; };
 
-let saView = 'in', saLast = null;
+let saView = 'in', saLast = null, saRecovery = null;
 const saEye = id => '<button type="button" data-pw="' + id + '" aria-label="Show password">Show</button>';
+const saPwField = (id, label, ac, hint) => '<label>' + label + '<div class="pw"><input class="inp" id="' + id + '" type="password" autocomplete="' + ac + '" required>' + saEye(id) + '</div>' + (hint ? '<span class="xs muted" style="font-weight:400">' + hint + '</span>' : '') + '</label>';
+const saForm = (inner, btn) => '<form id="spF" novalidate>' + inner + '<div class="sp-msg" id="spMsg" role="alert" aria-live="polite"></div><button class="btn pri" type="submit" style="width:100%">' + btn + '</button></form>';
+const saBack = '<button type="button" class="sp-link" data-sp="in">← Back to sign in</button>';
+const SA_ADMIN_RE = /^@?[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;   /* GitHub username, with or without @ */
+const SA_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const saRedirect = () => location.origin + location.pathname;
 function saBody(){
   const cloud = !!v19Cfg();
-  if (saView === 're') return '<p class="small muted">' + (cloud ? 'Enter your email and we will send you a reset link.' : 'Accounts on this site are stored on this device. Enter your email and choose a new password.') + '</p>' +
-    '<form id="spF" novalidate><label>Email<input class="inp" id="spE" type="email" autocomplete="email" required></label>' +
-    (cloud ? '' : '<label>New password<div class="pw"><input class="inp" id="spP" type="password" autocomplete="new-password" minlength="8" required>' + saEye('spP') + '</div></label>') +
-    '<div class="sp-msg" id="spMsg" role="alert" aria-live="polite"></div><button class="btn pri" type="submit" style="width:100%">' + (cloud ? 'Send reset link' : 'Reset password') + '</button></form>' +
-    '<button type="button" class="sp-link" data-sp="in">← Back to sign in</button>';
+  if (saView === 're') return cloud
+    ? '<p class="small muted">Enter the email you signed up with. We will email you a link to set a new password.</p>' + saForm('<label>Email<input class="inp" id="spE" type="email" autocomplete="email" required></label>', 'Email me a reset link') + saBack
+    : '<div class="sp-note">Password reset by email is not switched on for this site yet. Please contact the course administrator.</div>' + saBack;
+  if (saView === 'sent') return '<div class="sp-note" style="font-size:14px"><b>Check your inbox.</b><br>If an account exists for <b>' + esc(saSentTo) + '</b>, we have sent a link to reset your password. The link opens this site so you can choose a new password. Check your spam folder if it does not arrive in a few minutes.</div>' + saBack;
+  if (saView === 'new') return '<p class="small muted">Choose a new password for <b>' + esc((saRecovery && saRecovery.email) || 'your account') + '</b>.</p>' +
+    saForm(saPwField('spP', 'New password', 'new-password', 'At least 8 characters') + saPwField('spP2', 'Confirm new password', 'new-password'), 'Save new password');
+  if (saView === 'chg') return '<p class="small muted">Signed in as <b>' + esc(V19 ? V19.user.email : '') + '</b>.</p>' +
+    saForm(saPwField('spC', 'Current password', 'current-password') + saPwField('spP', 'New password', 'new-password', 'At least 8 characters') + saPwField('spP2', 'Confirm new password', 'new-password'), 'Change password');
   const up = saView === 'up';
   return '<div class="sp-tabs" role="tablist"><button type="button" role="tab" aria-selected="' + !up + '" class="' + (up ? '' : 'on') + '" data-sp="in">Sign in</button><button type="button" role="tab" aria-selected="' + up + '" class="' + (up ? 'on' : '') + '" data-sp="up">Create account</button></div>' +
     '<p class="small muted">' + (up ? 'Create an account to save your progress, quizzes and badges.' : 'Welcome back. Sign in to continue where you left off.') + '</p>' +
-    '<form id="spF" novalidate>' + (up ? '<label>Full name<input class="inp" id="spN" autocomplete="name" maxlength="60" required></label>' : '') +
-    '<label>' + (up ? 'Email' : 'Email or username') + '<input class="inp" id="spE" type="' + (up ? 'email' : 'text') + '" autocomplete="' + (up ? 'email' : 'username') + '" autocapitalize="off" spellcheck="false" required></label>' +
-    '<label>Password<div class="pw"><input class="inp" id="spP" type="password" ' + (up ? 'minlength="8" ' : '') + 'autocomplete="' + (up ? 'new-password' : 'current-password') + '" required>' + saEye('spP') + '</div>' + (up ? '<span class="xs muted" style="font-weight:400">At least 8 characters</span>' : '') + '</label>' +
-    (up ? '' : '<div class="row between" style="align-items:center"><label class="row" style="gap:8px;align-items:center;font-weight:500;display:flex"><input type="checkbox" id="spRem"> Keep me signed in</label><button type="button" class="sp-link" data-sp="re">Forgot password?</button></div>') +
-    '<div class="sp-msg" id="spMsg" role="alert" aria-live="polite"></div><button class="btn pri" type="submit" style="width:100%">' + (up ? 'Create account' : 'Sign in') + '</button></form>' +
+    saForm((up ? '<label>Full name<input class="inp" id="spN" autocomplete="name" maxlength="60" required></label>' : '') +
+      '<label>' + (up ? 'Email' : 'Email or username') + '<input class="inp" id="spE" type="' + (up ? 'email' : 'text') + '" autocomplete="' + (up ? 'email' : 'username') + '" autocapitalize="off" spellcheck="false" required></label>' +
+      saPwField('spP', 'Password', up ? 'new-password' : 'current-password', up ? 'At least 8 characters' : '') +
+      (up ? '' : '<div class="row between" style="align-items:center"><label class="row" style="gap:8px;align-items:center;font-weight:500;display:flex"><input type="checkbox" id="spRem"> Keep me signed in</label><button type="button" class="sp-link" data-sp="re">Forgot password?</button></div>'),
+      up ? 'Create account' : 'Sign in') +
     (cloud ? '' : '<div class="sp-note">Your account and progress are saved on this device.</div>');
 }
+let saSentTo = '';
 function saOpen(view){
   saView = view || 'in'; saLast = document.activeElement;
-  const sp = document.getElementById('sp'), t = {in: 'Sign in', up: 'Create account', re: 'Reset password'}[saView];
+  const sp = document.getElementById('sp'), t = {in: 'Sign in', up: 'Create account', re: 'Forgot password', sent: 'Check your email', new: 'Set a new password', chg: 'Change password'}[saView];
   sp.innerHTML = '<div class="sp-hd"><b id="spTitle">' + t + '</b><button type="button" class="sp-x" id="spX" aria-label="Close">' + ic('x', 16) + '</button></div><div class="sp-bd">' + saBody() + '</div>';
   sp.classList.add('on'); sp.setAttribute('aria-hidden', 'false'); document.getElementById('spOv').classList.add('on');
   if (typeof v19Close === 'function') v19Close();
-  setTimeout(() => { const f = sp.querySelector('#spN,#spE'); if (f) f.focus(); }, 60);
-  document.getElementById('spF').addEventListener('submit', saSubmit);
+  setTimeout(() => { const f = sp.querySelector('#spN,#spE,#spC,#spP'); if (f) f.focus(); }, 60);
+  const f = document.getElementById('spF'); if (f) f.addEventListener('submit', saSubmit);
 }
 function saClose(){ const sp = document.getElementById('sp'); sp.classList.remove('on'); sp.setAttribute('aria-hidden', 'true'); document.getElementById('spOv').classList.remove('on'); if (saLast && saLast.focus) saLast.focus(); }
+/* Supabase: update the signed-in (or recovering) user's password */
+async function saSetPassword(token, password){
+  const c = v19Cfg(); if (!c) throw Error('Accounts are not set up yet.');
+  const r = await fetch(c.url + '/auth/v1/user', {method: 'PUT', headers: {apikey: c.key, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json'}, body: JSON.stringify({password})});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Error(j.error_description || j.msg || j.message || ('Could not update password (' + r.status + ')'));
+  return j;
+}
 async function saSubmit(e){
   e.preventDefault();
   const msg = document.getElementById('spMsg'), btn = e.target.querySelector('[type=submit]'), label = btn.textContent;
   const say = (t, c) => { msg.className = 'sp-msg ' + (c || ''); msg.textContent = t; };
   const val = id => ((document.getElementById(id) || {}).value || '').trim();
-  const ident = val('spE'), email = ident.toLowerCase(), pw = (document.getElementById('spP') || {}).value || '', name = val('spN');
-  const asAdmin = saView === 'in' && ident && !ident.includes('@');
-  if (asAdmin) { if (!pw.trim()) return say('Enter your password.', 'err'); }
-  else { if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say(saView === 'in' ? 'Enter a valid email or username.' : 'Enter a valid email address.', 'err');
+  const raw = id => (document.getElementById(id) || {}).value || '';
+  const ident = val('spE'), email = ident.toLowerCase(), pw = raw('spP'), name = val('spN');
+  const asAdmin = saView === 'in' && SA_ADMIN_RE.test(ident);
+  /* validation */
+  if (saView === 'new' || saView === 'chg') {
+    if (saView === 'chg' && !raw('spC')) return say('Enter your current password.', 'err');
+    if (pw.length < 8) return say('New password must be at least 8 characters.', 'err');
+    if (pw !== raw('spP2')) return say('The new passwords do not match.', 'err');
+    if (saView === 'chg' && pw === raw('spC')) return say('Choose a password different from your current one.', 'err');
+  } else if (asAdmin) { if (!pw.trim()) return say('Enter your password.', 'err'); }
+  else {
+    if (!SA_EMAIL_RE.test(email)) return say(saView === 'in' ? 'Enter a valid email or username.' : 'Enter a valid email address.', 'err');
     if (saView === 'up' && !name) return say('Enter your name.', 'err');
     if (saView === 'up' && pw.length < 8) return say('Password must be at least 8 characters.', 'err');
     if (saView === 'in' && !pw) return say('Enter your password.', 'err');
-    if (saView === 're' && !v19Cfg() && pw.length < 8) return say('Password must be at least 8 characters.', 'err'); }
-  btn.disabled = true; btn.textContent = 'Signing in…'; say('');
+  }
+  btn.disabled = true; btn.textContent = 'Please wait…'; say('');
   try {
+    /* administrator: GitHub username + GitHub token */
     if (asAdmin) {
+      const user = ident.replace(/^@/, '').toLowerCase(), tok = pw.trim();
+      if (user !== 'adibhuj') throw Error('Incorrect username or password.');
       let login;
-      try { login = await v18Verify(pw.trim()); } catch (x) { throw Error(x.auth || /authentication failed/i.test(x.message) ? 'Incorrect username or password.' : x.message); }
-      if (login.toLowerCase() !== email) throw Error('Incorrect username or password.');
+      try { login = await v18Verify(tok); }
+      catch (x) { throw Error(x.message === 'Failed to fetch' ? 'Could not reach GitHub. Check your connection.' : /expired|revoked/i.test(x.message) ? 'GitHub rejected this token. Check it was copied fully and has not expired.' : x.message); }
       if (V19) { V19 = null; v19SaveSes(); }
-      v18Save(pw.trim(), login, document.getElementById('spRem').checked); githubToken = pw.trim(); adminUnlocked = true; PREF.role = 'admin'; PREF.preview = false; savePref();
+      v18Save(tok, login, document.getElementById('spRem').checked); githubToken = tok; adminUnlocked = true; PREF.role = 'admin'; PREF.preview = false; savePref();
       saClose(); go('admin'); toast('Signed in as ' + login); return;
     }
-    if (v19Cfg()) { /* cloud accounts (Supabase) */
-      if (saView === 're') { await v19Auth('recover', {email}); return say('If that email has an account, a reset link is on its way.', 'ok'); }
-      const j = saView === 'up' ? await v19Auth('signup', {email, password: pw, data: {name}}) : await v19Auth('token?grant_type=password', {email, password: pw});
-      if (!j.access_token) return say('Account created. Check your email to confirm it, then sign in.', 'ok');
+    /* set new password from the emailed link */
+    if (saView === 'new') {
+      await saSetPassword(saRecovery.access_token, pw);
+      v19SetSes(saRecovery.session); saRecovery = null; saClose(); toast('Password updated. You are signed in.'); await v19Pull(); render(); return;
+    }
+    /* change password while signed in */
+    if (saView === 'chg') {
+      if (V19.local) {
+        const users = saUsers(), u = users[V19.user.email];
+        if (!u || u.hash !== await saPwHash(raw('spC'), u.salt)) return say('Current password is incorrect.', 'err');
+        u.salt = crypto.getRandomValues(new Uint32Array(4)).join('-'); u.hash = await saPwHash(pw, u.salt); saSaveUsers(users);
+      } else {
+        try { v19SetSes(await v19Auth('token?grant_type=password', {email: V19.user.email, password: raw('spC')})); } catch (x) { return say('Current password is incorrect.', 'err'); }
+        await saSetPassword(V19.access_token, pw);
+      }
+      saClose(); toast('Password changed'); return;
+    }
+    if (v19Cfg()) { /* cloud accounts (Supabase) — Supabase sends the emails */
+      if (saView === 're') {
+        const c = v19Cfg();
+        const r = await fetch(c.url + '/auth/v1/recover?redirect_to=' + encodeURIComponent(saRedirect()), {method: 'POST', headers: {apikey: c.key, 'Content-Type': 'application/json'}, body: JSON.stringify({email})});
+        if (r.status === 429) return say('Too many reset requests. Please wait a minute and try again.', 'err');
+        if (!r.ok && r.status >= 500) throw Error('The email service is unavailable. Please try again later.');
+        saSentTo = email; saOpen('sent'); return;
+      }
+      if (saView === 'up') {
+        const c = v19Cfg();
+        const r = await fetch(c.url + '/auth/v1/signup?redirect_to=' + encodeURIComponent(saRedirect()), {method: 'POST', headers: {apikey: c.key, 'Content-Type': 'application/json'}, body: JSON.stringify({email, password: pw, data: {name}})});
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw Error(/registered|exists/i.test(j.msg || j.message || '') ? 'An account with this email already exists. Sign in instead.' : (j.error_description || j.msg || j.message || 'Could not create account'));
+        if (!j.access_token) return say('Account created. We have emailed you a link to confirm your address, then you can sign in.', 'ok');
+        v19SetSes(j); saClose(); toast('Welcome, ' + v19Name() + '!'); await v19Pull(); return;
+      }
+      const j = await v19Auth('token?grant_type=password', {email, password: pw});
       v19SetSes(j); saClose(); toast('Signed in as ' + v19Name()); await v19Pull(); return;
     }
-    /* device accounts */
+    /* device accounts (no cloud configured) */
     const users = saUsers(), u = users[email];
     if (saView === 'up') {
       if (u) return say('An account with this email already exists. Sign in instead.', 'err');
@@ -4420,16 +4480,26 @@ async function saSubmit(e){
       users[email] = {name, salt, hash: await saPwHash(pw, salt), created: new Date().toISOString(), prg: PRG}; saSaveUsers(users);
       saLocalSession(email, name); saClose(); toast('Welcome, ' + name + '! Your account is ready.'); render(); return;
     }
-    if (saView === 're') {
-      if (!u) return say('No account with that email on this device.', 'err');
-      u.salt = crypto.getRandomValues(new Uint32Array(4)).join('-'); u.hash = await saPwHash(pw, u.salt); saSaveUsers(users);
-      saView = 'in'; saOpen('in'); document.getElementById('spE').value = email; document.getElementById('spMsg').className = 'sp-msg ok'; document.getElementById('spMsg').textContent = 'Password updated. Sign in with your new password.'; return;
-    }
     if (!u || u.hash !== await saPwHash(pw, u.salt)) return say('Incorrect email or password.', 'err');
     saLocalSession(email, u.name); PRG = v19Merge(u.prg, null); lsSet(KEY_PRG, PRG); checkBadges(true);
     saClose(); toast('Signed in as ' + u.name); render();
-  } catch (x) { say(/invalid login/i.test(x.message) ? 'Incorrect email or password.' : (x.message === 'Failed to fetch' ? 'Could not reach the server. Check your connection.' : x.message), 'err'); }
-  finally { btn.disabled = false; btn.textContent = label; }
+  } catch (x) { say(/invalid login/i.test(x.message) ? 'Incorrect email or password.' : /not confirmed/i.test(x.message) ? 'Please confirm your email first. Check your inbox for the link.' : (x.message === 'Failed to fetch' ? 'Could not reach the server. Check your connection.' : x.message), 'err'); }
+  finally { if (btn.isConnected) { btn.disabled = false; btn.textContent = label; } }
+}
+/* handle links from Supabase emails (password reset, email confirmation) */
+async function saHandleAuthLink(){
+  const h = window.__saAuthHash || ''; if (!h) return;
+  window.__saAuthHash = '';
+  const q = new URLSearchParams(h.replace(/^#/, ''));
+  if (q.get('error')) { toast((q.get('error_description') || 'This link is invalid or has expired.').replace(/\+/g, ' ')); saOpen(q.get('error_code') === 'otp_expired' ? 're' : 'in'); return; }
+  const at = q.get('access_token'), type = q.get('type'); if (!at || !v19Cfg()) return;
+  try {
+    const c = v19Cfg(), r = await fetch(c.url + '/auth/v1/user', {headers: {apikey: c.key, Authorization: 'Bearer ' + at}});
+    if (!r.ok) throw Error();
+    const user = await r.json(), session = {access_token: at, refresh_token: q.get('refresh_token'), expires_in: +q.get('expires_in') || 3600, user};
+    if (type === 'recovery') { saRecovery = {access_token: at, email: user.email, session}; saOpen('new'); return; }
+    v19SetSes(session); toast('Email confirmed. Welcome, ' + v19Name() + '!'); await v19Pull(); render();
+  } catch (e) { toast('This link is invalid or has expired. Please request a new one.'); saOpen('re'); }
 }
 document.addEventListener('click', e => {
   const s = e.target.closest('[data-sp]'); if (s) { e.preventDefault(); saOpen(s.dataset.sp); return; }
@@ -4452,6 +4522,7 @@ A.saSignOut = () => {
   if (V19 && V19.local) { if (!confirm('Sign out? Your progress is saved to your account on this device.')) return; v19LocalSignOut('Signed out'); return; }
   if (V19) v19SignOut();
 };
+A.saChangePw = () => saOpen('chg');
 A.saAdminHome = () => { PREF.role = 'admin'; savePref(); go('admin'); };
 v19MenuHtml = function(){
   const s = v18Store ? v18Store() : null, cur = (THEMES.find(t => t[0] === PREF.theme) || THEMES[0])[1];
@@ -4461,7 +4532,8 @@ v19MenuHtml = function(){
     '<button type="button" class="um-i" data-act="saReload">' + ic('download', 16) + ' Load published course</button>';
   else if (V19) h = '<div class="um-head"><b>' + esc(v19Name()) + '</b><span>' + esc(V19.user.email) + '</span></div>' +
     (F('progress') ? '<a class="um-i" href="#/me">' + ic('star', 16) + ' My progress</a>' : '') +
-    '<button type="button" class="um-i" data-act="v19Download">' + ic('doc', 16) + ' Download my progress</button>';
+    '<button type="button" class="um-i" data-act="v19Download">' + ic('doc', 16) + ' Download my progress</button>' +
+    '<button type="button" class="um-i" data-act="saChangePw">' + ic('lock', 16) + ' Change password</button>';
   else h = '<div class="um-head"><b>Guest</b><span>Sign in to save your progress</span></div>' +
     (F('progress') ? '<a class="um-i" href="#/me">' + ic('star', 16) + ' My progress</a>' : '');
   h += '<div class="um-sep"></div><button type="button" class="um-thx" id="umThx" aria-expanded="' + saThemeOpen + '" aria-controls="umThemes">Theme<span class="cur">' + esc(cur) + '</span><span class="chev">' + ic('down', 14) + '</span></button>' +
@@ -4487,6 +4559,7 @@ hydrate = function(){
   if (!guest) document.querySelectorAll('.sp-signin').forEach(x => x.remove());
 };
 render();
+saHandleAuthLink();
 </script>
 </body>
 </html>
