@@ -4379,13 +4379,13 @@ function saBody(){
     saForm((up ? '<label>Full name<input class="inp" id="spN" autocomplete="name" maxlength="60" required></label>' : '') +
       '<label>' + (up ? 'Email' : 'Email or username') + '<input class="inp" id="spE" type="' + (up ? 'email' : 'text') + '" autocomplete="' + (up ? 'email' : 'username') + '" autocapitalize="off" spellcheck="false" required></label>' +
       saPwField('spP', 'Password', up ? 'new-password' : 'current-password', up ? 'At least 8 characters' : '') +
-      (up ? '' : '<div class="row between" style="align-items:center"><label class="row" style="gap:8px;align-items:center;font-weight:500;display:flex"><input type="checkbox" id="spRem"> Keep me signed in</label><button type="button" class="sp-link" data-sp="re">Forgot password?</button></div>'),
+      (up ? '' : '<div class="row between" style="align-items:center"><label class="row" style="gap:8px;align-items:center;font-weight:500;display:flex"><input type="checkbox" id="spRem"> Keep me signed in</label><span></span></div>'),
       up ? 'Create account' : 'Sign in') +
     (cloud ? '' : '<div class="sp-note">Your account and progress are saved on this device.</div>');
 }
 let saSentTo = '';
 function saOpen(view){
-  saView = view || 'in'; saLast = document.activeElement;
+  saView = (view === 're' || view === 'sent') ? 'in' : (view || 'in'); saLast = document.activeElement;
   const sp = document.getElementById('sp'), t = {in: 'Sign in', up: 'Create account', re: 'Forgot password', sent: 'Check your email', new: 'Set a new password', chg: 'Change password'}[saView];
   sp.innerHTML = '<div class="sp-hd"><b id="spTitle">' + t + '</b><button type="button" class="sp-x" id="spX" aria-label="Close">' + ic('x', 16) + '</button></div><div class="sp-bd">' + saBody() + '</div>';
   sp.classList.add('on'); sp.setAttribute('aria-hidden', 'false'); document.getElementById('spOv').classList.add('on');
@@ -4491,7 +4491,7 @@ async function saHandleAuthLink(){
   const h = window.__saAuthHash || ''; if (!h) return;
   window.__saAuthHash = '';
   const q = new URLSearchParams(h.replace(/^#/, ''));
-  if (q.get('error')) { toast((q.get('error_description') || 'This link is invalid or has expired.').replace(/\+/g, ' ')); saOpen(q.get('error_code') === 'otp_expired' ? 're' : 'in'); return; }
+  if (q.get('error')) { toast((q.get('error_description') || 'This link is invalid or has expired.').replace(/\+/g, ' ')); saOpen('in'); return; }
   const at = q.get('access_token'), type = q.get('type'); if (!at || !v19Cfg()) return;
   try {
     const c = v19Cfg(), r = await fetch(c.url + '/auth/v1/user', {headers: {apikey: c.key, Authorization: 'Bearer ' + at}});
@@ -4499,7 +4499,7 @@ async function saHandleAuthLink(){
     const user = await r.json(), session = {access_token: at, refresh_token: q.get('refresh_token'), expires_in: +q.get('expires_in') || 3600, user};
     if (type === 'recovery') { saRecovery = {access_token: at, email: user.email, session}; saOpen('new'); return; }
     v19SetSes(session); toast('Email confirmed. Welcome, ' + v19Name() + '!'); await v19Pull(); render();
-  } catch (e) { toast('This link is invalid or has expired. Please request a new one.'); saOpen('re'); }
+  } catch (e) { toast('This link is invalid or has expired.'); saOpen('in'); }
 }
 document.addEventListener('click', e => {
   const s = e.target.closest('[data-sp]'); if (s) { e.preventDefault(); saOpen(s.dataset.sp); return; }
@@ -4508,7 +4508,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('sp').classList.contains('on')) saClose(); });
 /* every existing sign-in entry point now opens the pane */
-v19Modal = tab => saOpen(tab === 're' ? 're' : tab === 'up' ? 'up' : 'in');
+v19Modal = tab => saOpen(tab === 'up' ? 'up' : 'in');
 A.v19Open = () => saOpen('in');
 A.v19Tab = el => saOpen(el.dataset.t);
 A.saSignIn = () => saOpen('in');
