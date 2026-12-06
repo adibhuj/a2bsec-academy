@@ -4480,7 +4480,11 @@ hydrate = function(){
   saHydratePrev();
   document.querySelectorAll('[data-act="role"]').forEach(x => x.remove());
   const um = document.querySelector('.bar-r .um');
-  if (um && !V19 && !adminUnlocked && !document.querySelector('.sp-signin')) um.insertAdjacentHTML('beforebegin', '<button type="button" class="sp-signin" data-act="saSignIn">Sign in</button>');
+  if (!um) return;
+  const guest = !V19 && !adminUnlocked;
+  um.hidden = guest; um.style.display = guest ? 'none' : '';
+  if (guest && !document.querySelector('.sp-signin')) um.insertAdjacentHTML('beforebegin', '<button type="button" class="sp-signin" data-act="saSignIn">Sign in</button>');
+  if (!guest) document.querySelectorAll('.sp-signin').forEach(x => x.remove());
 };
 render();
 </script>
