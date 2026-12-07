@@ -2,7 +2,7 @@
   "format": "sentinel-curriculum",
   "version": 2,
   "storage": "per-topic",
-  "exported": "2026-12-07T13:26:10.279Z",
+  "exported": "2026-12-07T13:26:45.451Z",
   "brand": {
     "name": "a2bsec Academy",
     "tagline": "AI Security"
@@ -95,6 +95,7 @@
     "lab:L002": "data/labs/L002.json",
     "t:2.7": "data/topics/module-02/topic-08.json",
     "t:2.8": "data/topics/module-02/topic-09.json",
-    "__curriculum": "data/custom/curriculum-additions.json"
+    "__curriculum": "data/custom/curriculum-additions.json",
+    "__auth": "data/other/__auth.json"
   }
 }
