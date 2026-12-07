@@ -1142,17 +1142,26 @@ async function fileUrl(id){ if (urlCache.has(id)) return urlCache.get(id); const
 const isAdmin = () => PREF.role === 'admin' && adminUnlocked;
 const asLearner = () => !isAdmin() || PREF.preview;
 const F = k => !asLearner() || !!CFG.features[k];
+/* Free / Premium marks (CFG.hidden). Catalog always lists everything; only opening content is gated. */
 const trackHidden = p => CFG.hidden.tracks.includes(p);
 const modRawHidden = n => CFG.hidden.modules.includes(n) || trackHidden(W[n - 1].p);
 const modHidden = n => modRawHidden(n) && !v20ModOpen(n);
 const tk = (n, t) => n + '.' + t;
 const topicHidden = (n, t) => (CFG.hidden.topics.includes(tk(n, t)) || modRawHidden(n)) && !v20TopicOpen(n, t);
-const canSeeTrack = p => !asLearner() || !trackHidden(p) || W.some(w => w.p === p && v20ModOpen(w.n));
-const canSeeMod = n => !asLearner() || !modHidden(n);
-const canSeeTopic = (n, t) => !asLearner() || !topicHidden(n, t);
-const visMods = () => W.filter(w => canSeeMod(w.n));
-const visTopics = n => W[n - 1].topics.map((x, t) => ({x, t})).filter(o => canSeeTopic(n, o.t));
-const allVisTopics = () => visMods().flatMap(w => visTopics(w.n).map(o => ({n: w.n, t: o.t})));
+const canSeeTrack = () => true;
+const canSeeMod = () => true;
+const canSeeTopic = () => true;
+const canAccessMod = n => !asLearner() || !modHidden(n);
+const canAccessTopic = (n, t) => !asLearner() || !topicHidden(n, t);
+const canAccessLab = id => !asLearner() || !isPremiumLab(id);
+const visMods = () => W.slice();
+const visTopics = n => W[n - 1].topics.map((x, t) => ({x, t}));
+const allVisTopics = () => W.flatMap(w => w.topics.map((_, t) => ({n: w.n, t})));
+const accessMods = () => W.filter(w => canAccessMod(w.n));
+const accessTopics = n => W[n - 1].topics.map((x, t) => ({x, t})).filter(o => canAccessTopic(n, o.t));
+const allAccessTopics = () => accessMods().flatMap(w => accessTopics(w.n).map(o => ({n: w.n, t: o.t})));
+const catalogCounts = () => ({modules: W.length, topics: W.reduce((a, w) => a + w.topics.length, 0), labs: W.reduce((a, w) => a + w.labs.length, 0), tracks: P.length});
+const premFlag = locked => locked ? (asLearner() ? '<span class="chip acc">🔒 Premium</span>' : '<span class="hidden-flag">PREMIUM</span>') : '';
 const cont = key => CFG.content[key] || {desc: '', items: []};
 const typeFeat = {link: 'links', video: 'videos', doc: 'docs', zip: 'docs', svg: 'svg'};
 const visItems = key => (cont(key).items || []).filter(i => F(typeFeat[i.type]));
@@ -1165,12 +1174,15 @@ function streak(){
   for (;;) { const k = d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); if (set.has(k)) { s++; d.setDate(d.getDate() - 1); } else break; }
   return s;
 }
-const modDone = n => { const v = visTopics(n); return v.length > 0 && v.every(o => PRG.done[tk(n, o.t)]); };
+const modDone = n => { const v = accessTopics(n); return v.length > 0 && v.every(o => PRG.done[tk(n, o.t)]); };
 function stats(){
-  const vt = allVisTopics();
+  const vt = allAccessTopics();
   const done = vt.filter(o => PRG.done[tk(o.n, o.t)]).length;
-  const mods = visMods().filter(w => modDone(w.n)).length;
-  const tracks = P.filter(p => canSeeTrack(p.id) && W.filter(w => w.p === p.id && canSeeMod(w.n)).every(w => modDone(w.n))).length;
+  const mods = accessMods().filter(w => modDone(w.n)).length;
+  const tracks = P.filter(p => {
+    const modsP = W.filter(w => w.p === p.id && canAccessMod(w.n));
+    return modsP.length > 0 && modsP.every(w => modDone(w.n));
+  }).length;
   const perfect = Object.values(PRG.quiz).filter(q => q.best === (q.total || 3)).length;
   const opened = Object.keys(PRG.opened).length;
   const videos = Object.keys(PRG.opened).filter(k => PRG.opened[k] === 'video').length;
@@ -1311,19 +1323,18 @@ function runTerm(){
   draw(); termTimer = setInterval(() => { if (!document.getElementById('term')) return clearInterval(termTimer); i = i >= TERM.length ? 0 : i + 1; draw(); }, 1100);
 }
 
-function trackStats(p){ const mods = W.filter(w => w.p === p && canSeeMod(w.n)); const tv = mods.flatMap(w => visTopics(w.n).map(o => tk(w.n, o.t))); return {mods, total: tv.length, done: tv.filter(k => PRG.done[k]).length}; }
+function trackStats(p){ const mods = W.filter(w => w.p === p); const tv = mods.flatMap(w => w.topics.map((_, t) => tk(w.n, t))); return {mods, total: tv.length, done: tv.filter(k => PRG.done[k]).length}; }
 
 function viewHome(){
-  const s = stats(); const tracks = P.filter(p => canSeeTrack(p.id));
-  const vm = visMods(); const labs = vm.reduce((a, w) => a + w.labs.length, 0);
-  const next = allVisTopics().find(o => !PRG.done[tk(o.n, o.t)]);
-  const featured = vm.slice(0, 6);
+  const s = stats(); const cc = catalogCounts(); const tracks = P.slice();
+  const next = allAccessTopics().find(o => !PRG.done[tk(o.n, o.t)]);
+  const featured = W.slice(0, 6);
   let h = '<section class="hero"><div class="hero-l">' +
     '<span class="hero-badge"><b class="mono">2026</b>LLM · RAG · MCP · Agents</span>' +
     '<h1><span class="u">' + esc(CFG.hero.title) + '</span><br><span class="a">' + esc(CFG.hero.title2) + '</span></h1>' +
     '<p>' + esc(CFG.hero.sub) + '</p>' +
     '<div class="hero-ctas">' + (next && s.done ? '<a class="btn ink" href="#/t/' + next.n + '/' + next.t + '">Continue learning ' + ic('arrow', 18) + '</a>' : '<a class="btn ink" href="#/learn">Start learning ' + ic('arrow', 18) + '</a>') + '<a class="btn" href="#/learn">Browse curriculum</a></div>' +
-    '<div class="proof"><div><b>' + vm.length + '</b><span>Modules</span></div><div><b>' + s.total + '</b><span>Topics</span></div>' + (F('labs') ? '<div><b>' + labs + '</b><span>Hands-on labs</span></div>' : '') + '<div><b>' + tracks.length + '</b><span>Tracks</span></div></div>' +
+    '<div class="proof"><div><b>' + cc.modules + '</b><span>Modules</span></div><div><b>' + cc.topics + '</b><span>Topics</span></div>' + (F('labs') ? '<div><b>' + cc.labs + '</b><span>Hands-on labs</span></div>' : '') + '<div><b>' + cc.tracks + '</b><span>Tracks</span></div></div>' +
     '</div>' + heroConsole() + '</section>';
   if (F('progress') && s.done && V19) h += '<section class="sec card pad"><div class="row between wrap" style="gap:20px"><div><div class="eyebrow">Your progress</div><div class="h3" style="margin-top:6px">' + s.done + ' of ' + s.total + ' topics complete · ' + s.mods + ' modules cleared</div></div><div style="flex:1;min-width:200px;max-width:420px">' + bar(pct(s.done, s.total)) + '</div>' + (next ? '<a class="btn pri sm" href="#/t/' + next.n + '/' + next.t + '">Next: ' + esc(W[next.n - 1].topics[next.t].t.slice(0, 38)) + '… ' + ic('arrow', 15) + '</a>' : '') + '</div></section>';
   h += '<section class="sec"><div class="sec-h"><div><div class="eyebrow">Learning tracks</div><h2 class="h2" style="margin-top:8px">From fundamentals to governance.</h2><p>Each track builds on the last: understand it, build it, break it, defend it, govern it.</p></div><a class="btn sm" href="#/learn">All modules ' + ic('arrow', 15) + '</a></div><div class="tracks">' +
@@ -1335,12 +1346,12 @@ function viewHome(){
 function modCard(w){
   const p = trackOf(w.n); const vt = visTopics(w.n); const d = vt.filter(o => PRG.done[tk(w.n, o.t)]).length;
   const res = vt.reduce((a, o) => a + visItems('t:' + tk(w.n, o.t)).length, 0) + visItems('m:' + w.n).length;
-  return '<a class="mod" href="#/m/' + w.n + '"><span class="stripe" style="background:' + p.color + '"></span><div class="top"><span class="mn mono">MODULE ' + pad2(w.n) + '</span>' + (false ? '<span class="chip hi">New</span>' : '') + (asLearner() ? '' : modHidden(w.n) ? '<span class="hidden-flag">HIDDEN</span>' : '') + '</div><h3>' + esc(w.title) + '</h3><div class="sk">' + w.skills.slice(0, 3).map(x => '<span class="chip">' + esc(x) + '</span>').join('') + '</div><div class="meta"><span>' + vt.length + ' topics</span>' + (F('labs') ? '<span>' + w.labs.length + ' labs</span>' : '') + (res ? '<span>' + res + ' resources</span>' : '') + (F('progress') ? '<span style="margin-left:auto">' + d + '/' + vt.length + '</span>' : '') + '</div></a>';
+  return '<a class="mod" href="#/m/' + w.n + '"><span class="stripe" style="background:' + p.color + '"></span><div class="top"><span class="mn mono">MODULE ' + pad2(w.n) + '</span>' + premFlag(modRawHidden(w.n)) + '</div><h3>' + esc(w.title) + '</h3><div class="sk">' + w.skills.slice(0, 3).map(x => '<span class="chip">' + esc(x) + '</span>').join('') + '</div><div class="meta"><span>' + vt.length + ' topics</span>' + (F('labs') ? '<span>' + w.labs.length + ' labs</span>' : '') + (res ? '<span>' + res + ' resources</span>' : '') + (F('progress') ? '<span style="margin-left:auto">' + d + '/' + vt.length + '</span>' : '') + '</div></a>';
 }
 
 function viewLearn(){
-  const tracks = P.filter(p => canSeeTrack(p.id)); const q = UI.q.trim().toLowerCase();
-  let h = '<div class="sec-h" style="margin-bottom:26px"><div><div class="eyebrow">Curriculum</div><h1 class="h1" style="margin-top:10px">Everything you can learn.</h1><p class="lead" style="margin-top:10px">Pick any module. No fixed schedule, no locked gates.</p></div></div>';
+  const tracks = P.slice(); const q = UI.q.trim().toLowerCase();
+  let h = '<div class="sec-h" style="margin-bottom:26px"><div><div class="eyebrow">Curriculum</div><h1 class="h1" style="margin-top:10px">Everything you can learn.</h1><p class="lead" style="margin-top:10px">Browse every track and module. Free lessons open straight away. Premium ones show a lock until an admin unlocks them for you.</p></div></div>';
   h += '<div class="filters"><button type="button" class="fchip ' + (!UI.track ? 'on' : '') + '" data-act="ftrack" data-p="0">All tracks</button>' + tracks.map(p => '<button type="button" class="fchip ' + (UI.track === p.id ? 'on' : '') + '" data-act="ftrack" data-p="' + p.id + '">' + esc(p.name) + '</button>').join('') +
     '<div class="search">' + ic('search', 16) + '<input class="inp" id="q" placeholder="Search modules and topics" value="' + esc(UI.q) + '" aria-label="Search"></div></div><div id="list">' + learnList(tracks, q) + '</div>';
   return h;
@@ -1348,11 +1359,11 @@ function viewLearn(){
 function learnList(tracks, q){
   let h = '', any = false;
   tracks.filter(p => !UI.track || UI.track === p.id).forEach(p => {
-    const mods = W.filter(w => w.p === p.id && canSeeMod(w.n)).filter(w => !q || (w.title + ' ' + w.skills.join(' ') + ' ' + visTopics(w.n).map(o => o.x.t).join(' ')).toLowerCase().includes(q));
+    const mods = W.filter(w => w.p === p.id).filter(w => !q || (w.title + ' ' + w.skills.join(' ') + ' ' + visTopics(w.n).map(o => o.x.t).join(' ')).toLowerCase().includes(q));
     if (!mods.length) return; any = true;
-    h += '<div class="trk-group"><div class="trk-head"><span class="dot" style="background:' + p.color + '"></span><span class="h3">' + esc(p.name) + '</span><span class="muted small">' + mods.length + ' modules</span></div>' +
+    h += '<div class="trk-group"><div class="trk-head"><span class="dot" style="background:' + p.color + '"></span><span class="h3">' + esc(p.name) + '</span><span class="muted small">' + mods.length + ' modules</span>' + premFlag(trackHidden(p.id)) + '</div>' +
       mods.map(w => { const vt = visTopics(w.n); const d = vt.filter(o => PRG.done[tk(w.n, o.t)]).length;
-        return '<a class="lrow" href="#/m/' + w.n + '"><span class="n mono">' + pad2(w.n) + '</span><div><h4>' + esc(w.title) + (false ? ' <span class="chip hi" style="height:20px;font-size:10.5px">New</span>' : '') + (!asLearner() && modHidden(w.n) ? ' <span class="hidden-flag">HIDDEN</span>' : '') + '</h4><div class="sub">' + esc(w.skills.join(' · ')) + '</div></div><span class="small muted hide-s">' + vt.length + ' topics' + (F('labs') ? ' · ' + w.labs.length + ' labs' : '') + '</span><span class="hide-m">' + (F('progress') ? bar(pct(d, vt.length)) : '') + '</span><span class="muted">' + ic('arrow', 18) + '</span></a>'; }).join('') + '</div>';
+        return '<a class="lrow" href="#/m/' + w.n + '"><span class="n mono">' + pad2(w.n) + '</span><div><h4>' + esc(w.title) + ' ' + premFlag(modRawHidden(w.n)) + '</h4><div class="sub">' + esc(w.skills.join(' · ')) + '</div></div><span class="small muted hide-s">' + vt.length + ' topics' + (F('labs') ? ' · ' + w.labs.length + ' labs' : '') + '</span><span class="hide-m">' + (F('progress') ? bar(pct(d, vt.length)) : '') + '</span><span class="muted">' + ic('arrow', 18) + '</span></a>'; }).join('') + '</div>';
   });
   return any ? h : '<div class="empty">No modules match your search.</div>';
 }
@@ -1589,18 +1600,18 @@ new MutationObserver(()=>document.querySelectorAll('.module-hd:not([data-init])'
 document.querySelectorAll('.module-hd').forEach(initModuleHd);
 
 function viewModule(n){
-  const w = W[n - 1]; if (!w || !canSeeMod(n)) return notFound();
-  if(asLearner() && modHidden(n)) return premiumPage('Module '+n+': '+w.title);
+  const w = W[n - 1]; if (!w) return notFound();
+  if (asLearner() && !canAccessMod(n)) return premiumPage('Module ' + n + ': ' + w.title);
   const p = trackOf(n); const vt = visTopics(n); const d = vt.filter(o => PRG.done[tk(n, o.t)]).length; const c = cont('m:' + n);
   let h = '<div class="crumbs"><a href="#/learn">Curriculum</a>›<span>' + esc(p.name) + '</span>›<span>Module ' + n + '</span></div>';
   h += '<section class="mhead" data-n="' + pad2(n) + '">' + moduleArt(w) + '<div class="eyebrow mono">' + esc(p.name) + ' · Module ' + pad2(n) + '</div><h1>' + esc(w.title) + '</h1>' +
     (F('descriptions') && c.desc ? '<div class="desc prose" style="color:var(--hero-mut)">' + md(c.desc) + '</div>' : '<p class="desc">' + esc(p.tag) + '</p>') +
-    '<div class="row wrap" style="margin-top:16px">' + w.skills.map(x => '<span class="chip">' + esc(x) + '</span>').join('') + '</div>' +
+    '<div class="row wrap" style="margin-top:16px">' + w.skills.map(x => '<span class="chip">' + esc(x) + '</span>').join('') + premFlag(modRawHidden(n)) + '</div>' +
     '<div class="stat"><div><b>' + vt.length + '</b><span>Topics</span></div>' + (F('labs') ? '<div><b>' + w.labs.length + '</b><span>Labs</span></div>' : '') + (F('progress') ? '<div><b>' + pct(d, vt.length) + '%</b><span>Complete</span></div>' : '') + '</div>' +
     (isAdmin() ? '<div style="margin-top:22px"><a class="btn hi sm" href="#/admin/content" data-act="admSel" data-k="m:' + n + '">' + ic('edit', 15) + ' Edit module content</a></div>' : '') + '</section>';
   h += '<div class="two"><div><div class="sec-h" style="margin-bottom:14px"><h2 class="h3">Topics</h2></div>' +
     vt.map(o => { const k = tk(n, o.t); const its = visItems('t:' + k); const cnt = ty => its.filter(i => i.type === ty).length; const dn = F('progress') && PRG.done[k];
-      return '<a class="topic-card" href="#/t/' + n + '/' + o.t + '"><span class="tnum mono ' + (dn ? 'done' : '') + '">' + (dn ? ic('check', 18) : pad2(o.t + 1)) + '</span><div><h4>' + esc(o.x.t) + (!asLearner() && topicHidden(n, o.t) ? ' <span class="hidden-flag">HIDDEN</span>' : '') + '</h4><div class="rc">' +
+      return '<a class="topic-card" href="#/t/' + n + '/' + o.t + '"><span class="tnum mono ' + (dn ? 'done' : '') + '">' + (dn ? ic('check', 18) : pad2(o.t + 1)) + '</span><div><h4>' + esc(o.x.t) + ' ' + premFlag(CFG.hidden.topics.includes(k) || modRawHidden(n)) + '</h4><div class="rc">' +
         (cnt('video') ? '<span>' + ic('play', 13) + cnt('video') + ' video' + (cnt('video') > 1 ? 's' : '') + '</span>' : '') + (cnt('doc') ? '<span>' + ic('doc', 13) + cnt('doc') + ' doc' + (cnt('doc') > 1 ? 's' : '') + '</span>' : '') + (cnt('link') ? '<span>' + ic('link', 13) + cnt('link') + ' link' + (cnt('link') > 1 ? 's' : '') + '</span>' : '') + (cnt('svg') ? '<span>' + ic('image', 13) + cnt('svg') + ' diagram' + (cnt('svg') > 1 ? 's' : '') + '</span>' : '') + 
         '</div></div><span class="muted">' + ic('arrow', 18) + '</span></a>'; }).join('') + '</div>';
   h += '<aside class="side-sticky">';
@@ -1640,13 +1651,13 @@ function videoBlock(i){
 }
 
 function viewTopic(n, t){
-  const w = W[n - 1]; if (!w || !w.topics[t] || !canSeeTopic(n, t) || !canSeeMod(n)) return notFound();
-  if(asLearner() && topicHidden(n,t)) return premiumPage(w.topics[t].t);
+  const w = W[n - 1]; if (!w || !w.topics[t]) return notFound();
+  if (asLearner() && !canAccessTopic(n, t)) return premiumPage(w.topics[t].t);
   const k = tk(n, t), tp = w.topics[t], c = cont('t:' + k), p = trackOf(n);
   const vt = allVisTopics(); const idx = vt.findIndex(o => o.n === n && o.t === t); const prev = vt[idx - 1], next = vt[idx + 1];
   const items = visItems('t:' + k);
   let h = '<div class="crumbs"><a href="#/learn">Curriculum</a>›<a href="#/m/' + n + '">Module ' + n + ': ' + esc(w.short) + '</a>›<span>Topic ' + (t + 1) + '</span></div>';
-  h += '<div class="two" style="margin-top:0"><div><div class="topic-h"><div class="row wrap"><span class="chip acc">' + esc(p.name) + '</span><span class="chip mono">' + n + '.' + (t + 1) + '</span>' + (F('progress') && PRG.done[k] ? '<span class="chip ok">' + ic('check', 13) + ' Completed</span>' : '') + (!asLearner() && topicHidden(n, t) ? '<span class="hidden-flag">HIDDEN FROM LEARNERS</span>' : '') + '</div><h1>' + esc(tp.t) + '</h1></div>';
+  h += '<div class="two" style="margin-top:0"><div><div class="topic-h"><div class="row wrap"><span class="chip acc">' + esc(p.name) + '</span><span class="chip mono">' + n + '.' + (t + 1) + '</span>' + (F('progress') && PRG.done[k] ? '<span class="chip ok">' + ic('check', 13) + ' Completed</span>' : '') + premFlag(topicHidden(n, t) || CFG.hidden.topics.includes(k) || modRawHidden(n)) + '</div><h1>' + esc(tp.t) + '</h1></div>';
   if (F('descriptions') && c.desc) h += '<div class="prose">' + md(c.desc) + '</div>';
   h += items.length ? resourceList(items) : (!c.desc || !F('descriptions') ? '<div class="empty" style="margin-top:20px">' + (isAdmin() ? 'No content yet. Add a description, videos, documents, links or diagrams for this topic.<div style="margin-top:12px"><a class="btn pri sm" href="#/admin/content" data-act="admSel" data-k="t:' + k + '">' + ic('plus', 15) + ' Add content</a></div>' : 'Learning materials for this topic are coming soon.' + (F('quizzes') ? ' You can still test your knowledge with the quiz.' : '')) + '</div>' : '');
   h += '<div class="row between wrap" style="margin-top:36px;padding-top:20px;border-top:1px solid var(--line);gap:10px">' + (prev ? '<a class="btn sm" href="#/t/' + prev.n + '/' + prev.t + '">' + ic('back', 15) + ' Previous</a>' : '<span></span>') + (next ? '<a class="btn sm" href="#/t/' + next.n + '/' + next.t + '">Next topic ' + ic('arrow', 15) + '</a>' : '') + '</div></div>';
@@ -1750,7 +1761,7 @@ function viewAdmin(){
   const withContent = W.reduce((a, w) => a + w.topics.filter((_, t) => { const c = CFG.content['t:' + tk(w.n, t)]; return c && (c.desc || (c.items || []).length); }).length, 0);
   const kp = (v, l, s) => '<div class="card kpi"><b>' + v + '</b><span>' + l + '</span>' + (s ? '<div class="xs muted" style="margin-top:6px">' + s + '</div>' : '') + '</div>';
   let h = '<div class="sec-h"><div><div class="eyebrow">Admin console</div><h1 class="h1" style="margin-top:10px">Overview</h1><p class="lead" style="margin-top:10px">Manage what learners see, and add descriptions, videos, documents, links and diagrams to any module or topic.</p></div><div class="row wrap"><button type="button" class="btn" data-act="export">' + ic('download', 16) + ' Export package</button><label class="btn">' + ic('upload', 16) + ' Import package<input type="file" accept=".json,application/json" data-act="import" hidden></label></div></div>';
-  h += '<div class="grid g4">' + kp(P.filter(p => !trackHidden(p.id)).length + '<small class="muted" style="font-size:16px"> / ' + P.length + '</small>', 'Tracks visible') + kp(vm + '<small class="muted" style="font-size:16px"> / ' + W.length + '</small>', 'Modules visible') + kp(topicsVisible + '<small class="muted" style="font-size:16px"> / 191</small>', 'Topics visible') + kp(withContent, 'Topics with content', withDesc + ' descriptions written') + '</div>';
+  h += '<div class="grid g4">' + kp(P.filter(p => !trackHidden(p.id)).length + '<small class="muted" style="font-size:16px"> / ' + P.length + '</small>', 'Tracks free') + kp(vm + '<small class="muted" style="font-size:16px"> / ' + W.length + '</small>', 'Modules free') + kp(topicsVisible + '<small class="muted" style="font-size:16px"> / 191</small>', 'Topics free') + kp(withContent, 'Topics with content', withDesc + ' descriptions written') + '</div>';
   h += '<div class="grid g4" style="margin-top:16px">' + [['video', 'Videos'], ['doc', 'Documents'], ['link', 'Links'], ['svg', 'Diagrams']].map(x => '<div class="card kpi row" style="gap:14px"><span class="ricon ' + x[0] + '">' + ic(TYPE_IC[x[0]], 20) + '</span><div><b style="font-size:24px">' + counts[x[0]] + '</b><span>' + x[1] + '</span></div></div>').join('') + '</div>';
   h += '<div class="grid g3 sec">' + [['admin/content', 'edit', 'Add content', 'Write descriptions and attach videos, documents, URLs and SVG diagrams to modules and topics.'], ['admin/visibility', 'eye', 'Control visibility', 'Mark modules and topics as premium while keeping them visible, and toggle learner features.'], ['admin/settings', 'settings', 'Settings', 'Brand name, homepage copy, admin PIN, and package export/import.']].map(c => '<a class="card pad mod" href="#/' + c[0] + '" style="gap:10px"><span class="ricon link">' + ic(c[1], 20) + '</span><h3>' + c[2] + '</h3><p class="small muted">' + c[3] + '</p><span class="row small" style="color:var(--accent);font-weight:650;margin-top:auto">Open ' + ic('arrow', 15) + '</span></a>').join('') + '</div>';
   h += '<div class="notice sec">' + ic('info', 18) + '<div><b>How learners get your content:</b> this portal runs entirely in the browser, so content is saved on this device. Use <b>Export package</b> to create a single file containing all content, files and visibility settings, then have learners use <b>Import package</b> (Admin → Overview) or ship the package with the portal. A hosted backend is needed for automatic sync.</div></div>';
@@ -1794,27 +1805,27 @@ function viewContent(){
 
 function viewVisibility(){
   const sel = UI.visSel;
-  let h = '<div class="sec-h"><div><div class="eyebrow">Learner experience</div><h1 class="h1" style="margin-top:10px">Visibility</h1><p class="lead" style="margin-top:10px">Choose exactly what learners can see. Toggle one item with its switch, or tick several and apply a bulk action.</p></div></div>';
+  let h = '<div class="sec-h"><div><div class="eyebrow">Learner experience</div><h1 class="h1" style="margin-top:10px">Free / Premium</h1><p class="lead" style="margin-top:10px">Everyone can browse the full catalog and counts stay the same. Switch an item off to mark it <b>Premium</b>: learners still see it in the list, but opening it shows a locked message until you unlock that learner under Users &amp; access.</p></div></div>';
   h += '<div class="two" style="grid-template-columns:minmax(0,1fr) 380px;margin-top:0"><div>';
   h += '<div class="bulk"><b style="font-size:13px">' + (sel.size ? sel.size + ' selected' : 'Bulk actions') + '</b><span style="flex:1"></span>' +
-    '<button type="button" class="btn hi" data-act="bulk" data-v="show" ' + (sel.size ? '' : 'disabled') + '>' + ic('eye', 14) + ' Show selected</button><button type="button" class="btn lt" data-act="bulk" data-v="hide" ' + (sel.size ? '' : 'disabled') + '>' + ic('eyeoff', 14) + ' Hide selected</button><button type="button" class="btn lt" data-act="bulk" data-v="only" ' + (sel.size ? '' : 'disabled') + ' title="Hide everything except the selection">Show only selected</button><button type="button" class="btn lt" data-act="bulk" data-v="clear" ' + (sel.size ? '' : 'disabled') + '>Clear</button>' +
-    '<span style="width:1px;height:22px;background:color-mix(in srgb,var(--bg) 25%,transparent)"></span><button type="button" class="btn lt" data-act="bulk" data-v="all">Show everything</button></div>';
+    '<button type="button" class="btn hi" data-act="bulk" data-v="show" ' + (sel.size ? '' : 'disabled') + '>' + ic('eye', 14) + ' Make free</button><button type="button" class="btn lt" data-act="bulk" data-v="hide" ' + (sel.size ? '' : 'disabled') + '>' + ic('eyeoff', 14) + ' Make premium</button><button type="button" class="btn lt" data-act="bulk" data-v="only" ' + (sel.size ? '' : 'disabled') + ' title="Mark everything else as premium">Only these free</button><button type="button" class="btn lt" data-act="bulk" data-v="clear" ' + (sel.size ? '' : 'disabled') + '>Clear</button>' +
+    '<span style="width:1px;height:22px;background:color-mix(in srgb,var(--bg) 25%,transparent)"></span><button type="button" class="btn lt" data-act="bulk" data-v="all">Make all free</button></div>';
   h += '<div class="filters" style="margin-bottom:14px"><button type="button" class="fchip ' + (!UI.visTrack ? 'on' : '') + '" data-act="vtrack" data-p="0">All</button>' + P.map(p => '<button type="button" class="fchip ' + (UI.visTrack === p.id ? 'on' : '') + '" data-act="vtrack" data-p="' + p.id + '">' + esc(p.name) + '</button>').join('') + '<button type="button" class="btn ghost sm" data-act="expandAll" style="margin-left:auto">' + (Object.values(UI.visOpen).some(Boolean) ? 'Collapse all' : 'Expand all') + '</button></div>';
   h += '<div class="card vis-tree">' + P.filter(p => !UI.visTrack || UI.visTrack === p.id).map(p => {
     const tkey = 'p' + p.id; const mods = W.filter(w => w.p === p.id);
     return row('trk-r', tkey, '<span class="dot" style="width:10px;height:10px;border-radius:3px;background:' + p.color + ';display:inline-block;margin-right:8px"></span>' + esc(p.name) + '<small>' + mods.length + ' modules</small>', !trackHidden(p.id), null) +
-      mods.map(w => { const mkey = 'm' + w.n; const open = UI.visOpen[w.n]; const vis = !CFG.hidden.modules.includes(w.n); const hiddenTopics = w.topics.filter((_, t) => CFG.hidden.topics.includes(tk(w.n, t))).length;
-        return row('mod-r', mkey, '<span class="mono xs muted" style="margin-right:8px">' + pad2(w.n) + '</span>' + esc(w.title) + '<small>' + (w.topics.length - hiddenTopics) + ' of ' + w.topics.length + ' topics visible' + (trackHidden(p.id) ? ' · track hidden' : '') + '</small>', vis, w.n, open) +
+      mods.map(w => { const mkey = 'm' + w.n; const open = UI.visOpen[w.n]; const vis = !CFG.hidden.modules.includes(w.n); const premTopics = w.topics.filter((_, t) => CFG.hidden.topics.includes(tk(w.n, t))).length;
+        return row('mod-r', mkey, '<span class="mono xs muted" style="margin-right:8px">' + pad2(w.n) + '</span>' + esc(w.title) + '<small>' + (w.topics.length - premTopics) + ' of ' + w.topics.length + ' topics free' + (trackHidden(p.id) ? ' · track premium' : '') + '</small>', vis, w.n, open) +
           (open ? w.topics.map((tp, t) => row('top-r', 't' + tk(w.n, t), esc(tp.t), !CFG.hidden.topics.includes(tk(w.n, t)), null)).join('') : '');
       }).join('');
   }).join('') + '</div></div>';
   h += '<aside class="side-sticky"><div class="card pad"><h3 class="h3">Learner features</h3><p class="small muted" style="margin:4px 0 6px">Turn whole features on or off for every learner.</p>' + FEATURES.map(f => '<div class="feat"><div class="lbl"><b>' + f[1] + '</b><span>' + f[2] + '</span></div><span class="sw"><input type="checkbox" data-act="feat" data-f="' + f[0] + '" ' + (CFG.features[f[0]] ? 'checked' : '') + ' aria-label="' + esc(f[1]) + '"><span></span></span></div>').join('') + '</div>' +
-    '<div class="notice">' + ic('eye', 18) + '<div>Turn on <b>Preview as learner</b> in the admin bar to see the portal exactly as learners do.</div></div></aside></div>';
+    '<div class="notice">' + ic('eye', 18) + '<div>Catalog counts never change. Premium items stay listed with a lock. Use <b>Preview as learner</b> to test the locked page.</div></div></aside></div>';
   return h;
   function row(cls, key, label, on, modN, open){
     return '<div class="vt ' + cls + '"><input type="checkbox" class="cb" data-act="vsel" data-key="' + key + '" ' + (sel.has(key) ? 'checked' : '') + ' aria-label="Select">' +
       (modN ? '<button type="button" class="exp" data-act="vexp" data-n="' + modN + '" aria-label="Expand">' + ic(open ? 'down' : 'arrow', 14) + '</button>' : cls === 'top-r' ? '' : '<span style="width:24px"></span>') +
-      '<span class="lbl">' + label + '</span>' + (on ? '' : '<span class="hidden-flag">HIDDEN</span>') + '<span class="sw"><input type="checkbox" data-act="vtog" data-key="' + key + '" ' + (on ? 'checked' : '') + ' aria-label="Visible to learners"><span></span></span></div>';
+      '<span class="lbl">' + label + '</span>' + (on ? '' : '<span class="hidden-flag">PREMIUM</span>') + '<span class="sw"><input type="checkbox" data-act="vtog" data-key="' + key + '" ' + (on ? 'checked' : '') + ' aria-label="Free for all learners"><span></span></span></div>';
   }
 }
 function setVis(key, show){
@@ -2436,7 +2447,17 @@ viewContent=function(){return previousAdminContent()+labAdminPanel();};
 document.addEventListener('change',e=>{const el=e.target.closest('[data-lab-url]');if(!el||!isAdmin())return;const raw=el.value.trim(),url=raw?normUrl(raw):'';if(raw&&!url){toast('Enter a valid http(s) lab URL');el.value=labDestination(el.dataset.labUrl);return;}CFG.labLinks=CFG.labLinks||{};if(url)CFG.labLinks[el.dataset.labUrl]=url;else delete CFG.labLinks[el.dataset.labUrl];saveCfg();el.value=url;toast(url?'Lab link saved':'Lab link removed');});
 
 
-function premiumPage(title){return '<div class="crumbs"><a href="#/learn">Curriculum</a> › Premium content</div><section class="premium-gate"><div class="premium-icon">🔒</div><span class="eyebrow">Premium learning</span><h1 class="h1">'+esc(title)+'</h1><h2 class="h2" style="margin:22px 0 10px">Your free resources have ended</h2><p>You have reached the end of the free learning resources. To access further lessons, hands-on labs, and premium learning materials, please contact the a2bsec team.</p><div class="row wrap" style="justify-content:center;margin-top:24px"><a class="btn pri" href="https://wa.me/917387025624" target="_blank" rel="noopener noreferrer">Contact on WhatsApp</a><a class="btn" href="mailto:lets.connect@a2bsec.com">Send an email</a></div><a class="small" href="#/learn" style="display:inline-block;margin-top:24px;color:var(--accent)">← Back to curriculum</a></section>';}
+function premiumPage(title){
+  const signed = !!V19;
+  const h2 = signed ? 'This content is locked for your account' : 'Premium content';
+  const blurb = signed
+    ? 'This lesson or lab is marked premium. An admin can unlock it for your account. Until then, contact a2bsec to get access.'
+    : 'You can browse the full curriculum. Sign in if your account already includes this content, or contact a2bsec to unlock premium lessons and labs.';
+  const actions = signed
+    ? '<a class="btn pri" href="https://wa.me/917387025624" target="_blank" rel="noopener noreferrer">Contact on WhatsApp</a><a class="btn" href="mailto:lets.connect@a2bsec.com">Send an email</a>'
+    : '<button type="button" class="btn pri" data-act="saSignIn">Sign in</button><button type="button" class="btn" data-sp="up">Create account</button><a class="btn" href="https://wa.me/917387025624" target="_blank" rel="noopener noreferrer">Contact on WhatsApp</a>';
+  return '<div class="crumbs"><a href="#/learn">Curriculum</a> › Premium content</div><section class="premium-gate"><div class="premium-icon">🔒</div><span class="eyebrow">Premium learning</span><h1 class="h1">'+esc(title)+'</h1><h2 class="h2" style="margin:22px 0 10px">'+h2+'</h2><p>'+blurb+'</p><div class="row wrap" style="justify-content:center;margin-top:24px;gap:10px">'+actions+'</div><a class="small" href="#/learn" style="display:inline-block;margin-top:24px;color:var(--accent)">← Back to curriculum</a></section>';
+}
 function contactPage(){return '<div class="eyebrow">Get in touch</div><div style="height:14px"></div><p class="lead">Your free resources have ended? Contact the a2bsec team to access further premium lessons, labs and learning resources.</p><div class="grid g2" style="margin-top:28px"><a class="card pad contact-tile" href="https://wa.me/917387025624" target="_blank" rel="noopener noreferrer"><span class="contact-emoji"><svg viewBox="0 0 32 32" width="46" height="46" role="img" aria-label="WhatsApp"><circle cx="16" cy="16" r="16" fill="#25D366"/><path fill="#fff" d="M23.5 8.4A10.4 10.4 0 0 0 7.1 21l-1.5 5.4 5.5-1.4a10.4 10.4 0 0 0 5 1.3 10.4 10.4 0 0 0 7.4-17.9zm-7.4 16a8.6 8.6 0 0 1-4.4-1.2l-.3-.2-3.3.9.9-3.2-.2-.3a8.6 8.6 0 1 1 7.3 4zm4.7-6.4c-.3-.1-1.5-.8-1.8-.8-.2-.1-.4-.1-.6.1l-.8 1c-.2.2-.3.2-.6.1a7 7 0 0 1-3.5-3c-.3-.5.3-.4.7-1.4.1-.2 0-.3 0-.5l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.3.8 3.2.7a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.6-.3z"/></svg></span><h2 class="h3">WhatsApp</h2><p>+91 73870 25624</p><span class="btn pri sm">Chat with us ↗</span></a><a class="card pad contact-tile" href="mailto:lets.connect@a2bsec.com"><span class="contact-emoji">✉️</span><h2 class="h3">Email</h2><p>lets.connect@a2bsec.com</p><span class="btn sm">Send email ↗</span></a></div>';}
 
 /* ================= v12 · custom curriculum, labs manager, badge vault, admin guide ================= */
@@ -2723,7 +2744,7 @@ function viewGuide(){
     ['Add new topics', P2('admin/curriculum', ['Admin', 'Curriculum', 'open a module', 'Add topic(s)']), 'One title per line adds several topics at once.'],
     ['Rename or delete an added topic', P2('admin/curriculum', ['Curriculum', 'module', 'edit title / 🗑']), 'Built-in topics can be hidden but not deleted.'],
     ['Jump to a topic’s content', P2('admin/curriculum', ['Curriculum', 'Edit content'])],
-    ['Make content premium (locked)', P2('admin/visibility', ['Admin', 'Free / Premium']), 'Hidden items show learners the premium contact page.']
+    ['Make content premium (locked)', P2('admin/visibility', ['Admin', 'Free / Premium']), 'Premium items stay in the catalog; opening them shows a locked page until you unlock that learner.']
   ]);
   h += card('flask', 'Labs', [
     ['Add or change lab links', P2('admin/labs', ['Admin', 'Labs', 'open a module', 'Add link']), 'Each lab can have 1, 2, 3 or more links with their own button labels.'],
@@ -5204,38 +5225,15 @@ hydrate = function(){
   if (guest && !document.querySelector('.sp-signin')) um.insertAdjacentHTML('beforebegin', '<button type="button" class="sp-signin" data-act="saSignIn">Sign in</button>');
   if (!guest) document.querySelectorAll('.sp-signin').forEach(x => x.remove());
 };
-/* ---------- 4. Guests must sign in before curriculum / labs ---------- */
-function saAuthGate(kind){
-  const title = kind === 'labs' || kind === 'lab' ? 'Labs require an account' : 'Curriculum requires an account';
-  const blurb = kind === 'labs' || kind === 'lab'
-    ? 'Sign in or create a free account to open hands-on labs.'
-    : 'Sign in or create a free account to open curriculum modules and topics.';
-  return '<section class="premium-gate" style="max-width:560px;margin:48px auto;text-align:center">' +
-    '<div class="premium-icon">🔐</div><span class="eyebrow">Members only</span><h1 class="h1" style="margin-top:10px">' + title + '</h1>' +
-    '<p style="margin:14px 0 22px">' + blurb + '</p>' +
-    '<div class="row wrap" style="justify-content:center;gap:10px">' +
-    '<button type="button" class="btn pri" data-act="saSignIn">Sign in</button>' +
-    '<button type="button" class="btn" data-sp="up">Create account</button>' +
-    '<a class="btn ghost" href="#/home">Back to home</a></div></section>';
-}
-const saAuthRenderPrev = render;
-let saGateShownFor = '';
-render = function(){
-  const r0 = route()[0];
-  const locked = !V19 && !adminUnlocked && ['learn', 'labs', 'm', 't', 'lab'].includes(r0);
-  if (locked) {
-    applyTheme(); closePop();
-    const active = (r0 === 'labs' || r0 === 'lab') ? 'labs' : 'learn';
-    $app.innerHTML = shell(active, saAuthGate(r0));
-    hydrate();
-    if (saGateShownFor !== location.hash) {
-      saGateShownFor = location.hash;
-      setTimeout(() => { try { if (!document.getElementById('sp').classList.contains('on')) saOpen('in'); } catch (e) {} }, 180);
-    }
-    return;
-  }
-  saGateShownFor = '';
-  return saAuthRenderPrev();
+/* ---------- 4. Premium lab pages (catalog stays public; content opens only when free or unlocked) ---------- */
+const saPremLabPage = v25LabPage;
+v25LabPage = function(seg){
+  try {
+    const id = typeof lxLabId === 'function' ? lxLabId(seg) : decodeURIComponent(seg || '');
+    const lab = W.flatMap(w => w.labs.map(l => ({l, w}))).find(x => x.l.id === id);
+    if (lab && asLearner() && !canAccessLab(id)) return premiumPage(lab.l.t);
+  } catch (e) {}
+  return saPremLabPage(seg);
 };
 
 render();
