@@ -3850,11 +3850,7 @@ hydrate = function(){
   document.querySelectorAll('input[data-ind="1"]').forEach(x => { x.indeterminate = true; });
   const q = document.getElementById('v20Q');
   if (q) { q.addEventListener('input', () => { UI.v20.q = q.value; const pos = q.selectionStart; rerenderKeep(() => { const n = document.getElementById('v20Q'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }); }); }
-  const gate = document.querySelector('.premium-gate');
-  if (gate && !gate.querySelector('[data-v20gate]') && v19Cfg()) {
-    const row = gate.querySelector('.row');
-    if (row) row.insertAdjacentHTML('afterend', V19 ? '' : '<p class="small" data-v20gate style="margin-top:16px">Already have access? <button type="button" class="btn sm" data-act="v19Open" style="margin-left:6px">Sign in</button></p>');
-  }
+  /* Auth / premium gates already include Sign in — do not add a second "Already have access?" row. */
 };
 if (V19) setTimeout(v20MyAccess, 600);
 
@@ -5237,25 +5233,14 @@ v25LabPage = function(seg){
 };
 
 /* ---------- 5. Guests may only view the home (index) page ---------- */
-function saAuthGate(kind){
-  const map = {
-    labs: ['Labs require an account', 'Sign in or create a free account to open the labs list and hands-on exercises.'],
-    lab: ['Labs require an account', 'Sign in or create a free account to open this lab.'],
-    learn: ['Curriculum requires an account', 'Sign in or create a free account to browse tracks, modules and topics.'],
-    m: ['Curriculum requires an account', 'Sign in or create a free account to open modules.'],
-    t: ['Curriculum requires an account', 'Sign in or create a free account to open lessons.'],
-    outcomes: ['Outcomes require an account', 'Sign in to see course outcomes and milestones.'],
-    badges: ['Badges require an account', 'Sign in to view and unlock badges.'],
-    me: ['Progress requires an account', 'Sign in to save and view your learning progress.']
-  };
-  const [title, blurb] = map[kind] || ['Sign in required', 'Sign in or create a free account to continue.'];
-  return '<section class="premium-gate" style="max-width:560px;margin:48px auto;text-align:center">' +
-    '<div class="premium-icon">🔐</div><span class="eyebrow">Members only</span><h1 class="h1" style="margin-top:10px">' + title + '</h1>' +
-    '<p style="margin:14px 0 22px">' + blurb + '</p>' +
+function saAuthGate(){
+  return '<section class="premium-gate" data-sa-auth-gate style="max-width:560px;margin:48px auto;text-align:center">' +
+    '<div class="premium-icon">🔐</div><span class="eyebrow">Members only</span>' +
+    '<h1 class="h1" style="margin-top:10px">Sign in to continue</h1>' +
+    '<p style="margin:14px 0 22px">Create a free account or sign in to open the curriculum, labs and the rest of the academy.</p>' +
     '<div class="row wrap" style="justify-content:center;gap:10px">' +
     '<button type="button" class="btn pri" data-act="saSignIn">Sign in</button>' +
-    '<button type="button" class="btn" data-sp="up">Create account</button>' +
-    '<a class="btn ghost" href="#/home">Back to home</a></div></section>';
+    '<button type="button" class="btn" data-sp="up">Create account</button></div></section>';
 }
 const saAuthRenderPrev = render;
 let saGateShownFor = '';
@@ -5265,12 +5250,9 @@ render = function(){
   if (locked) {
     applyTheme(); closePop();
     const active = (r0 === 'labs' || r0 === 'lab' || r0 === 'lab-edit') ? 'labs' : (r0 === 'outcomes' || r0 === 'badges' || r0 === 'me') ? r0 : 'learn';
-    $app.innerHTML = shell(active, saAuthGate(r0));
+    $app.innerHTML = shell(active, saAuthGate());
     hydrate();
-    if (saGateShownFor !== location.hash) {
-      saGateShownFor = location.hash;
-      setTimeout(() => { try { if (!document.getElementById('sp').classList.contains('on')) saOpen('in'); } catch (e) {} }, 180);
-    }
+    saGateShownFor = location.hash;
     return;
   }
   saGateShownFor = '';
