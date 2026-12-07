@@ -5225,7 +5225,7 @@ hydrate = function(){
   if (guest && !document.querySelector('.sp-signin')) um.insertAdjacentHTML('beforebegin', '<button type="button" class="sp-signin" data-act="saSignIn">Sign in</button>');
   if (!guest) document.querySelectorAll('.sp-signin').forEach(x => x.remove());
 };
-/* ---------- 4. Premium lab pages (catalog stays public; content opens only when free or unlocked) ---------- */
+/* ---------- 4. Premium lab pages (signed-in learners; free or unlocked only) ---------- */
 const saPremLabPage = v25LabPage;
 v25LabPage = function(seg){
   try {
@@ -5234,6 +5234,47 @@ v25LabPage = function(seg){
     if (lab && asLearner() && !canAccessLab(id)) return premiumPage(lab.l.t);
   } catch (e) {}
   return saPremLabPage(seg);
+};
+
+/* ---------- 5. Guests may only view the home (index) page ---------- */
+function saAuthGate(kind){
+  const map = {
+    labs: ['Labs require an account', 'Sign in or create a free account to open the labs list and hands-on exercises.'],
+    lab: ['Labs require an account', 'Sign in or create a free account to open this lab.'],
+    learn: ['Curriculum requires an account', 'Sign in or create a free account to browse tracks, modules and topics.'],
+    m: ['Curriculum requires an account', 'Sign in or create a free account to open modules.'],
+    t: ['Curriculum requires an account', 'Sign in or create a free account to open lessons.'],
+    outcomes: ['Outcomes require an account', 'Sign in to see course outcomes and milestones.'],
+    badges: ['Badges require an account', 'Sign in to view and unlock badges.'],
+    me: ['Progress requires an account', 'Sign in to save and view your learning progress.']
+  };
+  const [title, blurb] = map[kind] || ['Sign in required', 'Sign in or create a free account to continue.'];
+  return '<section class="premium-gate" style="max-width:560px;margin:48px auto;text-align:center">' +
+    '<div class="premium-icon">🔐</div><span class="eyebrow">Members only</span><h1 class="h1" style="margin-top:10px">' + title + '</h1>' +
+    '<p style="margin:14px 0 22px">' + blurb + '</p>' +
+    '<div class="row wrap" style="justify-content:center;gap:10px">' +
+    '<button type="button" class="btn pri" data-act="saSignIn">Sign in</button>' +
+    '<button type="button" class="btn" data-sp="up">Create account</button>' +
+    '<a class="btn ghost" href="#/home">Back to home</a></div></section>';
+}
+const saAuthRenderPrev = render;
+let saGateShownFor = '';
+render = function(){
+  const r0 = route()[0] || 'home';
+  const locked = !V19 && !adminUnlocked && ['learn', 'labs', 'm', 't', 'lab', 'lab-edit', 'outcomes', 'badges', 'me'].includes(r0);
+  if (locked) {
+    applyTheme(); closePop();
+    const active = (r0 === 'labs' || r0 === 'lab' || r0 === 'lab-edit') ? 'labs' : (r0 === 'outcomes' || r0 === 'badges' || r0 === 'me') ? r0 : 'learn';
+    $app.innerHTML = shell(active, saAuthGate(r0));
+    hydrate();
+    if (saGateShownFor !== location.hash) {
+      saGateShownFor = location.hash;
+      setTimeout(() => { try { if (!document.getElementById('sp').classList.contains('on')) saOpen('in'); } catch (e) {} }, 180);
+    }
+    return;
+  }
+  saGateShownFor = '';
+  return saAuthRenderPrev();
 };
 
 render();
