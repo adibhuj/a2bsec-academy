@@ -24,12 +24,7 @@
     "svg": true
   },
   "hidden": {
-    "tracks": [
-      3,
-      4,
-      5,
-      2
-    ],
+    "tracks": [2, 3, 4, 5],
     "modules": [],
     "topics": []
   },
