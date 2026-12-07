@@ -1,0 +1,10 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:2.5",
+  "title": "Scaling laws and enterprise use cases",
+  "content": {
+    "desc": "### Core concept\nLoss improves predictably as compute, data and parameters grow.\n\n### Security relevance\nMemorization tends to increase with model capacity.\n\n### Practical exercise\nExplain the concept in your own words, inspect a small example and record what could go wrong at its trust boundary.",
+    "items": []
+  }
+}

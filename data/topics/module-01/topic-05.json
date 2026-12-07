@@ -1,0 +1,10 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:1.4",
+  "title": "Perceptrons, backpropagation, gradient descent, CNNs",
+  "content": {
+    "desc": "### Core concept\nIt moves parameters against the loss gradient to minimize loss.\n\n### Security relevance\nModels fit whatever correlates with labels, and poisoning a small fraction of samples teaches the hidden rule.\n\n### Practical exercise\nExplain the concept in your own words, inspect a small example and record what could go wrong at its trust boundary.",
+    "items": []
+  }
+}

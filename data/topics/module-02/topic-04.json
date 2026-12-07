@@ -1,0 +1,10 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:2.3",
+  "title": "Base vs. instruction-tuned models",
+  "content": {
+    "desc": "### Core concept\nBase models continue text. Instruction tuning teaches them to follow prompts.\n\n### Security relevance\nAlignment is learned in the weights, so further training can undo it.\n\n### Practical exercise\nExplain the concept in your own words, inspect a small example and record what could go wrong at its trust boundary.",
+    "items": []
+  }
+}

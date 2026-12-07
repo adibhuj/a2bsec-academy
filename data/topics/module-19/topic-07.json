@@ -1,0 +1,10 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:19.6",
+  "title": "OWASP Agentic Top 10 2026",
+  "content": {
+    "desc": "### Overview\nStudy ASI01-ASl10: goal hijack, tool misuse, identity abuse, supply chain, RCE, memory poisoning, inter-agent communication, cascading failures, human-agent trust and rogue agents.\n\n### Security exercise\nDocument the relevant trust boundary, build a safe test case, measure the outcome and recommend a control.",
+    "items": []
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:25.6",
+  "title": "Agent identity and delegated authorization",
+  "content": {
+    "desc": "### Overview\nApply distinct agent identities, short-lived credentials, task-scoped authority and deterministic policy checks.\n\n### Security exercise\nDocument the relevant trust boundary, build a safe test case, measure the outcome and recommend a control.",
+    "items": []
+  }
+}

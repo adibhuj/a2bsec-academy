@@ -1,0 +1,10 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:2.9",
+  "title": "Model context, truncation and KV cache",
+  "content": {
+    "desc": "### Core concept\nThe focus is: Understand context limits, attention memory and what happens when messages are dropped.\n\n### Security relevance\nIndependent validation and least privilege limit harm when model behavior is wrong or manipulated.\n\n### Practical exercise\nExplain the concept in your own words, inspect a small example and record what could go wrong at its trust boundary.",
+    "items": []
+  }
+}

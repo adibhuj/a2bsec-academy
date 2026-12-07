@@ -1,0 +1,10 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:5.1",
+  "title": "Accuracy, exact match, precision, recall and F1",
+  "content": {
+    "desc": "### What you will learn\nChoose metrics for QA, classification and security detection; inspect confusion matrices.\n\n### Why this matters for AI security\nUnderstanding this concept helps you inspect assumptions, recognize untrusted boundaries, and design repeatable security tests.\n\n### Practice\nUse a small local or test model, capture observable evidence, compare expected and actual behavior, and write down the security implications.",
+    "items": []
+  }
+}

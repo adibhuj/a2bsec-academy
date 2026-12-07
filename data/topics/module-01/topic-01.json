@@ -1,0 +1,27 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:1.0",
+  "title": "Narrow AI vs. AGI, history and terminology",
+  "content": {
+    "desc": "__RICH_HTML__:<div style=\"color: rgb(0, 0, 0); line-height: 20px;\"><p>Artificial Intelligence (AI) means making computers perform tasks that normally require human intelligence.</p><p>For example:</p><ul><li>Your phone recognizes your face.</li><li>Netflix recommends movies.</li><li>ChatGPT answers your questions.</li><li>A self-driving car detects traffic signals.</li><li>Gmail detects spam emails.</li></ul><p>All these are examples of AI.</p></div>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "mx914e1qstl2xk",
+        "title": "What Is Narrow AI (ANI)?",
+        "body": "__RICH_HTML__:<p style=\"color: rgb(0, 0, 0); font-size: 14px; font-family: &quot;Segoe UI&quot;;\">Narrow AI is also called <strong>ANI (Artificial Narrow Intelligence)</strong> or <strong>Weak AI</strong>.</p><p style=\"color: rgb(0, 0, 0); font-size: 14px; font-family: &quot;Segoe UI&quot;;\">It is designed or trained to perform particular tasks.</p><p style=\"color: rgb(0, 0, 0); font-size: 14px; font-family: &quot;Segoe UI&quot;;\"><span style=\"color: rgb(22, 19, 46); font-size: 1.25em;\">Example: A Chess Champion ♟️</span></p><p style=\"color: rgb(0, 0, 0); font-size: 14px; font-family: &quot;Segoe UI&quot;;\">Imagine a computer that can defeat the world's best chess player.</p><p style=\"color: rgb(0, 0, 0); font-size: 14px; font-family: &quot;Segoe UI&quot;;\">But ask that same chess program:</p><ul style=\"color: rgb(0, 0, 0); font-size: 14px; font-family: &quot;Segoe UI&quot;;\"><li>Can you cook food? ❌</li><li>Can you drive a car? ❌</li><li>Can you diagnose a disease? ❌</li><li>Can you play chess? ✅</li></ul><p style=\"color: rgb(0, 0, 0); font-size: 14px; font-family: &quot;Segoe UI&quot;;\">It is extremely intelligent at chess but cannot perform unrelated tasks.</p><p style=\"color: rgb(0, 0, 0); font-size: 14px; font-family: &quot;Segoe UI&quot;;\">That's Narrow AI.</p>"
+      },
+      {
+        "id": "mx90zy8urrld8i",
+        "title": "What Is AGI?",
+        "body": "__RICH_HTML__:<div style=\"color: rgb(0, 0, 0); font-size: 14px; font-family: &quot;Segoe UI&quot;; line-height: 20px;\"><p>AGI stands for <strong>Artificial General Intelligence</strong>.</p><p>AGI refers to a type of AI that would be capable of learning, understanding, reasoning, and solving many different kinds of problems with flexibility comparable to humans.</p><h3>Example: A Human Student</h3><p>Imagine a student named Rahul.</p><p>Rahul can:</p><ul><li>Learn mathematics.</li><li>Learn programming.</li><li>Play cricket.</li><li>Learn a new language.</li><li>Solve unfamiliar problems.</li><li>Apply knowledge from one subject to another.</li></ul><p>Rahul does not need a completely different brain for every activity.</p><p>The ability to learn and adapt across different tasks is called <strong>general intelligence</strong>.</p><p>AGI aims to give machines similar flexibility.</p><h3>Imagine an AGI Robot 🤖</h3><p>Suppose you have an advanced robot.</p><p><strong>Monday:</strong> You ask it to learn Python programming.</p><p><strong>Tuesday:</strong> You ask it to learn cooking.</p><p><strong>Wednesday:</strong> You ask it to understand physics.</p><p><strong>Thursday:</strong> You ask it to solve a problem it has never encountered before.</p><p>A hypothetical AGI could learn and adapt across these different tasks.</p><p><strong>Important:</strong> AGI does not mean a machine must know everything. It means the machine should have broad learning and problem-solving abilities.</p><p>AGI remains a research goal. There is no universally accepted demonstration of AGI today.</p></div>"
+      },
+      {
+        "id": "mx911c743avywx",
+        "title": "Narrow AI vs. AGI",
+        "body": "__RICH_HTML__:<div style=\"color: rgb(0, 0, 0); font-size: 14px; font-family: &quot;Segoe UI&quot;; line-height: 20px;\"><table><tbody><tr><th style=\"background-color: rgb(245, 245, 245);\">Feature</th><th style=\"background-color: rgb(245, 245, 245);\">Narrow AI</th><th style=\"background-color: rgb(245, 245, 245);\">AGI</th></tr><tr><td>Full form</td><td>Artificial Narrow Intelligence</td><td>Artificial General Intelligence</td></tr><tr><td>Main purpose</td><td>Perform specific tasks</td><td>Perform many different intellectual tasks</td></tr><tr><td>Intelligence</td><td>Specialized</td><td>General-purpose</td></tr><tr><td>Flexibility</td><td>Limited to its capabilities</td><td>Expected to adapt broadly</td></tr><tr><td>Examples</td><td>Google Maps, AlphaGo</td><td>No universally accepted example</td></tr><tr><td>Available today?</td><td>Yes</td><td>Not established</td></tr></tbody></table></div>"
+      }
+    ]
+  }
+}

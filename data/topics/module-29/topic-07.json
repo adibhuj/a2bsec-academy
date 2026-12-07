@@ -1,0 +1,10 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:29.6",
+  "title": "Emerging agent identity guidance and control maturity",
+  "content": {
+    "desc": "### Overview\nTrack proposed NIST agent identity tenets, provenance, consent fatigue and agent-specific control overlays.\n\n### Security exercise\nDocument the relevant trust boundary, build a safe test case, measure the outcome and recommend a control.",
+    "items": []
+  }
+}
