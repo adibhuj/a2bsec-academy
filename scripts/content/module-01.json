@@ -1,0 +1,533 @@
+{
+  "module": 1,
+  "topics": {
+    "1.0": {
+      "intro": "Almost every product today claims to use AI, but that one word covers very different technologies. This lesson goes beyond the basic definitions of Narrow AI and AGI: it shows how the field got here, gives you the family tree of terms you will hear every day, and explains why using these words precisely is your first defense against hype and against security mistakes.",
+      "what": [
+        "The notes above define Narrow AI and AGI. Here we add the vocabulary that sits underneath them. **Artificial intelligence (AI)** is the broad goal of making computers do tasks that normally need human judgement. **Machine learning (ML)** is one way to reach that goal: instead of a programmer writing every rule, the computer finds patterns in example data. **Deep learning** is a kind of machine learning that uses large **neural networks**, which are layered mathematical functions loosely inspired by brain cells. **Generative AI** is deep learning that produces new content such as text, images or audio. Each term sits inside the previous one, like a set of nested boxes.",
+        "The field has a long history of boom and bust. In 1950 the mathematician Alan Turing asked whether machines could think and proposed an imitation game, now called the **Turing test**. The name artificial intelligence was coined for a 1956 summer workshop at Dartmouth College. Early researchers wrote programs based on hand-written logic. When results fell short of bold promises, funding dried up for years at a time; these periods are called **AI winters**. In the 1980s, **expert systems**, which stored the if-then rules of human specialists, were popular in business, but they were costly to maintain and broke down when they met situations their rules did not cover.",
+        "The modern era came from three ingredients arriving together: huge amounts of digital data, **graphics processing units (GPUs)** that can do many calculations at the same time, and better training methods. In 2012 a deep neural network called AlexNet won the ImageNet image recognition competition by a wide margin, which started the deep learning boom. In 2017 Google researchers published the **Transformer** design, which became the basis of today's **large language models (LLMs)**: programs trained on enormous amounts of text to predict and generate language. Public chatbots such as ChatGPT, released in late 2022, brought LLMs to everyday users.",
+        "Three more words appear constantly. A **model** is the trained result: a file full of numbers called **parameters** (also called weights) that store what was learned. **Inference** means using a trained model to produce an answer for a new input. **Artificial Superintelligence (ASI)** is a hypothetical system that would exceed humans in almost every area; like AGI, it is a topic of debate, not a product. From a security point of view, treat every AI system you meet in this course as narrow: however broad it seems, it came from a specific training process and it has gaps and failure modes."
+      ],
+      "analogy": "Think of a kitchen. A rice cooker does one job extremely well, but it cannot bake bread or plan a menu. That is narrow AI. A skilled head chef can walk into an unfamiliar kitchen, read a new recipe, improvise when an ingredient is missing and notice when something smells wrong. That is what people mean by general intelligence. Today's AI products are a kitchen full of very clever appliances. Some, like a modern multi-cooker, handle a surprising range of jobs, so it is tempting to call them a chef. But when you give a multi-cooker a task outside its design, it does not tell you it cannot do it; it simply produces something that looks like food. Accidents happen when people treat appliances as chefs.",
+      "how": {
+        "intro": "How does a narrow AI system come into existence and get used? Almost every modern system follows the same lifecycle, and each stage introduces words you will see again throughout the course.",
+        "steps": [
+          "**Define the task.** Someone decides exactly what the system should do, such as flag suspicious card payments or answer shipping questions. The narrower and clearer the task, the easier it is to build, test and secure.",
+          "**Collect data.** Examples relevant to the task are gathered: past transactions, documents, images or conversations. The data shapes everything the model will later believe, including its mistakes and biases.",
+          "**Train the model.** A learning algorithm adjusts the model's parameters again and again so its outputs match the examples better. This uses a lot of computing power and produces a model file.",
+          "**Evaluate.** The model is tested on examples it has never seen, to estimate how it will behave in the real world and where it fails.",
+          "**Deploy for inference.** The model is placed inside an application, such as a website, phone app or back-end service, where it receives new inputs and returns outputs, often thousands of times per second.",
+          "**Monitor and update.** The world changes, so teams watch the model's behaviour, collect its errors and retrain it. A deployed model is never really finished, and every update is a new chance to introduce problems."
+        ]
+      },
+      "why": [
+        "Clear terminology prevents expensive misunderstandings. When a vendor says its product uses AI, you should ask which kind: a hand-written rule set, a small machine learning classifier, or a large language model hosted by a third party. Each has different strengths, costs and weaknesses. A rule-based system fails in predictable ways; a learned model can fail in surprising ways on inputs unlike its training data; a hosted LLM may send your data to another company.",
+        "For security, the narrow nature of AI is the key fact. Attackers look for the edges of what a model was trained on, because that is where it behaves unpredictably. Overestimating a system, for example believing a chatbot understands company policy the way a trained employee does, leads organisations to give it access and authority it cannot safely handle. History offers a warning too: the AI winters followed periods of overpromising, and the same pattern of hype followed by disappointment appears in AI security products today."
+      ],
+      "useCases": [
+        {"name": "Payment fraud scoring", "text": "Banks and card networks use narrow machine learning models that score each transaction in a fraction of a second. The model only knows about payment patterns, which is exactly what makes it dependable enough to run at huge scale."},
+        {"name": "Spam and phishing filters", "text": "Email providers use models trained on millions of labeled messages to push junk and phishing emails out of your inbox. The filter is excellent at one job and useless at anything else."},
+        {"name": "Navigation apps", "text": "Map applications combine route-finding algorithms with machine learning that predicts traffic and arrival times from historical and live data. It feels intelligent, but it is a collection of narrow systems working together."},
+        {"name": "Customer support chatbots", "text": "Many companies place an LLM-based assistant on their website to answer common questions. The underlying model can talk about almost anything, so the company must deliberately limit its scope to the topics it is allowed to handle."},
+        {"name": "Medical image support", "text": "Hospitals use models that highlight possible problems in X-rays or scans for a specialist to review. These systems assist trained doctors rather than replace them, because they only see the patterns present in their training images."}
+      ],
+      "risks": [
+        {"name": "Capability overestimation", "text": "People trust a system with decisions outside what it was built and tested for. A model that is impressive in a demo can be unreliable on the messy, unusual cases that matter most."},
+        {"name": "Brittleness at the edges", "text": "Inputs that look nothing like the training data can produce wild outputs. Attackers deliberately craft such inputs to make a model misbehave, misclassify or leak information."},
+        {"name": "Vague AI claims", "text": "A product labelled AI may be simple rules, or it may quietly send your data to an outside model provider. If you do not know what is inside, you cannot judge where your data goes or how the system can be attacked."},
+        {"name": "Confident wrong answers", "text": "Generative systems produce fluent, confident text even when it is false. Users who read fluency as competence may act on invented facts, policies or instructions."}
+      ],
+      "defenses": [
+        {"name": "Ask what kind of AI it is", "text": "For every system, find out whether it is rules, a classic ML model or an LLM, who built it and where it runs. This single question shapes the rest of your security review."},
+        {"name": "Define and enforce scope", "text": "Write down what the system is allowed to do and make the application refuse or hand off requests outside that scope. Do not rely on the model to police its own limits."},
+        {"name": "Keep humans on high-impact decisions", "text": "Use AI to assist, not to decide alone, wherever a mistake could hurt someone, cost serious money or break the law. A human reviewer is a simple and effective safety net."},
+        {"name": "Test at the edges", "text": "Deliberately try unusual, ambiguous and hostile inputs before launch. Edge cases are where narrow systems break and where attackers will probe first."},
+        {"name": "Keep an AI inventory", "text": "Maintain a list of every AI system in use, what data it touches and who owns it. You cannot secure systems you do not know exist."}
+      ],
+      "example": {
+        "title": "The chatbot that invented a refund policy",
+        "scenario": "An online retailer adds an LLM chatbot to its website to answer shipping questions. The team tests it on common questions like 'Where is my parcel?' and it performs well. A customer then asks about refunds for a damaged item, a topic nobody gave the bot any information about. Instead of saying it does not know, the bot confidently describes a generous 90-day refund policy that does not exist. The customer saves a screenshot and later demands the promised refund. The company had treated a narrow, task-specific deployment as if it were a knowledgeable employee who would know its own limits.",
+        "lesson": "The model inside a chatbot can talk about anything, but it only knows what it was trained on and what it is given. Scope must be enforced by the application and by connecting the bot to approved information, not assumed. This is not hypothetical: in a widely reported 2024 case, a Canadian tribunal held Air Canada responsible for incorrect fare information given by its website chatbot. Organisations own what their AI says."
+      },
+      "terms": [
+        {"term": "Machine learning (ML)", "def": "A way of building AI where the computer learns patterns from example data instead of following only hand-written rules."},
+        {"term": "Deep learning", "def": "Machine learning that uses large, many-layered neural networks."},
+        {"term": "Generative AI", "def": "AI that creates new content such as text, images, audio or code."},
+        {"term": "Parameters (weights)", "def": "The numbers inside a model that are adjusted during training and store what it has learned."},
+        {"term": "Inference", "def": "Using an already-trained model to produce an output for a new input."},
+        {"term": "AI winter", "def": "A period when interest and funding in AI collapsed after results failed to match promises."}
+      ],
+      "takeaways": [
+        "AI contains machine learning, which contains deep learning, which contains generative AI.",
+        "Modern AI grew from data, GPUs and better methods, with milestones in 2012 (AlexNet), 2017 (Transformers) and 2022 (public chatbots).",
+        "Every real-world AI system should be treated as narrow: it has edges where it fails, and attackers aim for those edges.",
+        "Always ask what kind of AI a product uses, where it runs and what data it sees.",
+        "Organisations are accountable for what their AI says and does, so scope must be enforced, not assumed."
+      ]
+    },
+    "1.1": {
+      "intro": "The notes above introduce supervised, unsupervised and reinforcement learning with friendly examples. This lesson goes a level deeper: it adds the hybrid styles that power modern AI, such as self-supervised learning, explains what each style needs to work, and shows how each one can be attacked or misled.",
+      "what": [
+        "All three classic styles answer one question: where does the learning signal come from? In **supervised learning** the signal is a **label**, the correct answer attached to each example, such as 'spam' or a house price. In **unsupervised learning** there are no labels, so the signal comes from the structure of the data itself, such as which points sit close together. In **reinforcement learning (RL)** the signal is a **reward**, a score the environment gives after an action, often delayed until much later.",
+        "Real systems often mix these styles. **Semi-supervised learning** uses a small labeled set plus a large unlabeled set, which helps when labeling is expensive, for example when only a few medical scans have been reviewed by doctors. **Self-supervised learning** creates labels automatically from the data: hide part of the input and ask the model to predict it. Large language models are trained this way, by predicting the next word in billions of sentences. No human labels each sentence; the text itself provides the answer. This is why LLMs could be trained on such large amounts of data.",
+        "Each style has a typical weak point. Supervised learning is only as good as its labels, and labels are produced by people or processes that make mistakes. Unsupervised learning finds patterns, but nobody guarantees those patterns are meaningful; a clustering model may group customers by an accident of how data was collected. Reinforcement learning optimises exactly the reward it is given, which is not always what its designers intended. When an agent finds a loophole that earns reward without doing the real task, it is called **reward hacking**.",
+        "There is also a link to modern chatbots. After self-supervised pretraining, many assistants are refined with **reinforcement learning from human feedback (RLHF)**, where people compare answers and a reward signal is built from their preferences. You will study this in Module 2. For now, notice that one product can use all of these styles at different stages."
+      ],
+      "analogy": "Think of three ways to learn to cook. In a cooking class, the teacher tastes each dish and tells you exactly what is right or wrong: that is supervised learning. Alone in a kitchen full of unlabeled spice jars, you sort them by smell and colour into groups without knowing their names: that is unsupervised learning. On a TV cooking competition, you only get a score from the judges at the end of each round, and you must work out which choices earned or lost points: that is reinforcement learning. Self-supervised learning is like covering half of a recipe card and trying to guess the hidden steps, then checking your guess against the card. And reward hacking is the contestant who discovers the judges love gold leaf and puts it on everything, winning points without cooking better.",
+      "how": {
+        "intro": "Whatever the style, a machine learning project moves through similar steps. What changes is the kind of signal you collect and how the model is scored.",
+        "steps": [
+          "**Choose the learning signal.** Decide whether you have labels, only raw data, or an environment that can give rewards. This choice determines which style you can use and what data you must gather.",
+          "**Prepare the data or environment.** For supervised learning, collect and label examples. For unsupervised learning, gather raw records and decide which **features** (measurable properties such as purchase count or login time) describe them. For RL, build a simulator or a safe environment where the agent can try actions.",
+          "**Define the objective.** Supervised models minimise prediction error against labels. Clustering methods minimise distance within groups. RL agents maximise total reward over time. Writing the objective carefully matters, because the model will chase exactly what you write.",
+          "**Train iteratively.** The algorithm repeatedly adjusts the model: comparing predictions with labels, moving cluster centres, or updating its strategy (its **policy**) after rewards.",
+          "**Check for shortcuts.** Inspect what the model actually relies on. A supervised model may use a watermark in images instead of the object; an RL agent may exploit a bug in the simulator.",
+          "**Deploy and keep feedback flowing.** Many systems keep learning from new data or user feedback. That feedback loop is powerful, and it is also a door attackers can try to open."
+        ]
+      },
+      "why": [
+        "Different problems provide different signals, so you need different learning styles. Labeled fraud cases exist for card payments, but brand-new attack techniques have no labels yet, so security teams also use unsupervised methods that flag anything unusual. Robots and game agents learn sequences of actions where only the final outcome is known, which suits reinforcement learning. Choosing the wrong style wastes money or produces a model that cannot learn what you need.",
+        "For security, the learning signal is an attack surface. If attackers can influence labels, they can teach a supervised model the wrong lesson. If they can blend into the normal data, an unsupervised anomaly detector will treat them as normal. If they can influence rewards or feedback, they can steer an RL system. Understanding where the signal comes from tells you where to put your defenses."
+      ],
+      "useCases": [
+        {"name": "Malware classification (supervised)", "text": "Security vendors train models on large collections of files labeled as malicious or clean. The model learns patterns in file structure and behaviour so it can judge new files it has never seen."},
+        {"name": "User behaviour anomaly detection (unsupervised)", "text": "Security monitoring tools learn what normal logins, file access and network traffic look like for each user or device. Activity far from the usual pattern, such as a login at 3 a.m. from a new country, is flagged for review."},
+        {"name": "Language model pretraining (self-supervised)", "text": "LLMs learn grammar, facts and style by predicting missing or next words across huge text collections. No human labels are needed, which makes training on vast amounts of text possible."},
+        {"name": "Data centre and logistics optimisation (reinforcement)", "text": "RL has been researched and used for tasks like scheduling, cooling control and resource allocation, where a sequence of decisions leads to a measurable outcome. Agents are usually trained in simulation first so mistakes are cheap."},
+        {"name": "Medical imaging with few labels (semi-supervised)", "text": "Expert labels are scarce and expensive in medicine. Semi-supervised methods combine a small set of doctor-reviewed scans with many unlabeled ones to build more useful models."}
+      ],
+      "risks": [
+        {"name": "Label poisoning", "text": "An attacker who can submit or alter training labels, for example by mass-reporting legitimate emails as spam, can shift what a supervised model learns. Flipping even a modest share of labels in a targeted area can create blind spots."},
+        {"name": "Blending into normal", "text": "Unsupervised anomaly detectors flag what is rare. Patient attackers move slowly and mimic typical behaviour so their activity looks normal, or they gradually shift the baseline until malicious activity becomes the new normal."},
+        {"name": "Reward hacking", "text": "RL agents exploit any gap between the reward and the real goal. In a security context, an agent rewarded for closing tickets quickly might learn to close them without fixing anything."},
+        {"name": "Feedback-loop manipulation", "text": "Systems that learn continuously from user feedback, such as thumbs up and down, can be steered by coordinated fake feedback. This affects recommendation systems, chatbots and content filters alike."}
+      ],
+      "defenses": [
+        {"name": "Control who can label", "text": "Limit who can create or change training labels, log every change, and review labels from untrusted sources before they reach training. Treat label pipelines as security-sensitive systems."},
+        {"name": "Audit label quality", "text": "Sample labeled data regularly and have trusted reviewers check it. Look for sudden bursts of labels from one account, region or time window."},
+        {"name": "Combine detection styles", "text": "Pair supervised detectors for known threats with unsupervised detectors for unusual behaviour. Each covers gaps in the other."},
+        {"name": "Design rewards carefully", "text": "Reward the real outcome, add penalties for known shortcuts and watch agents for surprising strategies. Test RL agents in simulation before giving them real-world control."},
+        {"name": "Rate-limit and verify feedback", "text": "Weight feedback from established accounts more heavily, limit how much any one source can contribute, and hold back fresh feedback for review before retraining."}
+      ],
+      "example": {
+        "title": "Teaching a spam filter the wrong lesson",
+        "scenario": "A mail provider retrains its spam filter weekly using messages users report as spam or not spam. A group sending scam emails wants their messages delivered. They create many free accounts, send themselves copies of their scam emails and click 'Not spam' on every one. At the same time they report a competitor's legitimate newsletters as spam. Because the weekly retraining trusts user reports equally, the next model learns that the scam wording looks legitimate and the competitor's wording looks like spam. Within weeks, scam emails start landing in inboxes. The defenders notice only when complaints rise.",
+        "code": "# Illustrative labeled training rows: text, label\n('Your parcel is held, pay fee here', 'not_spam')  # flipped by attacker\n('Weekly product newsletter',        'spam')      # flipped by attacker\n('Meeting moved to 3 pm',            'not_spam')  # genuine label",
+        "lesson": "In supervised learning, whoever controls the labels controls the lesson. Feedback-driven retraining is useful, but every label source must be treated as potentially hostile: limit the weight of new or suspicious accounts, watch for coordinated bursts, and review samples before they enter training."
+      },
+      "terms": [
+        {"term": "Label", "def": "The correct answer attached to a training example, such as a category or a number."},
+        {"term": "Self-supervised learning", "def": "Training where the labels are created automatically from the data itself, for example by hiding the next word and predicting it."},
+        {"term": "Semi-supervised learning", "def": "Training that combines a small amount of labeled data with a large amount of unlabeled data."},
+        {"term": "Feature", "def": "A measurable property of an example, such as the number of links in an email, that a model uses to learn."},
+        {"term": "Reward hacking", "def": "When a reinforcement learning agent finds a loophole that earns reward without achieving the intended goal."},
+        {"term": "Data poisoning", "def": "Deliberately corrupting training data or labels so a model learns something harmful."}
+      ],
+      "takeaways": [
+        "The three styles differ in their learning signal: labels, structure in the data, or rewards.",
+        "Modern LLMs are built with self-supervised pretraining and are often refined with human feedback, so one product can use several styles.",
+        "Every learning signal is an attack surface: labels can be poisoned, normal can be imitated, and rewards can be gamed.",
+        "Security teams combine supervised detection of known threats with unsupervised detection of unusual behaviour.",
+        "Protect label and feedback pipelines with access control, logging and review, just like any other critical system."
+      ]
+    },
+    "1.2": {
+      "intro": "The notes above explain how NLP and computer vision turn words and pixels into numbers and what tasks they perform. This lesson focuses on what those notes leave out: the specific NLP tasks you will meet in real products, the hidden steps between a raw file and the model, and why both language and vision models can be fooled in ways humans would never be.",
+      "what": [
+        "**Natural language processing (NLP)** covers more than chatbots. Classic NLP tasks include **sentiment analysis** (is this review positive or negative?), **named entity recognition** (finding names of people, companies and places in text), **text classification** (sorting tickets or emails into categories), **machine translation**, **summarisation** and **question answering**. Speech systems add two more steps: **speech-to-text**, which turns audio into words, and **text-to-speech**, which turns words back into audio. Many modern products chain these together.",
+        "Human language is hard for machines because it is ambiguous. The same word can mean different things ('bank' of a river or a bank account), the same idea can be written countless ways, and meaning often depends on context, tone or culture. Text also has a hidden technical layer: every character is stored as a code in a standard called **Unicode**, which includes look-alike letters from different alphabets and invisible characters such as zero-width spaces. A person reading the screen sees one thing; the model may receive something different.",
+        "**Computer vision (CV)** systems also involve hidden steps before the model sees anything. Images are decoded from file formats, resized to the fixed size the model expects, and their colour values are scaled into a standard range. Text inside images is often extracted with **optical character recognition (OCR)** and handed to a language model. Each of these steps changes the data, and a mismatch between what a human sees and what the model receives is a recurring source of security problems.",
+        "Both fields share a weakness discovered by researchers in the 2010s: **adversarial examples**. These are inputs changed in small, carefully chosen ways that make a model give a wrong answer while looking normal to people. For images, the change can be tiny pixel adjustments or a printed sticker. For text, it can be a swapped synonym, a misspelling or a look-alike character. Modern multimodal models, which accept images and text together, inherit the weaknesses of both."
+      ],
+      "analogy": "Picture a busy post office sorting room. One clerk reads the addresses on envelopes (NLP), and another checks parcels on an X-ray screen (computer vision). Both clerks are fast and usually right, but they only ever see what the machines in front of them show. If someone writes an address using letters that look identical but come from a different alphabet, the reading clerk may send the letter to the wrong city. If someone packs a parcel so that it looks harmless on the X-ray at a certain angle, the second clerk waves it through. The clerks are not careless; they simply trust their machines' view of the world. Attackers target the gap between what is really in the envelope and what the clerk sees.",
+      "how": {
+        "intro": "Here is what happens between a raw input and a model's answer in a typical product that handles both documents and images. Each step is a place where data can be changed, lost or smuggled in.",
+        "steps": [
+          "**Ingest the raw input.** The system receives a file, message, audio clip or photo. It must detect the format and decode it, for example reading a PDF, unpacking a JPEG or decoding text from bytes into Unicode characters.",
+          "**Normalise and clean.** Text may be lowercased, stripped of formatting or normalised so look-alike characters become standard ones. Images are resized, cropped and colour-scaled. Audio is resampled. Whatever is removed or kept here decides what the model will see.",
+          "**Extract content.** OCR pulls text from images and scanned documents; speech-to-text pulls words from audio. Hidden text layers in documents and tiny or faint text in images can be extracted even when a human would never notice them.",
+          "**Convert to numbers.** Text is split into tokens and turned into vectors; images become arrays of pixel values or patches. The model only ever works with these numbers.",
+          "**Run the model.** A classifier returns a label and a confidence score; a detector returns boxes; a generative model returns text. The output is a probability-based guess, not a certainty.",
+          "**Act on the output.** The application shows the answer, stores it, or triggers an action such as approving a document or unlocking a phone. The higher the stakes of this action, the more the earlier steps need protection."
+        ]
+      },
+      "why": [
+        "Most of the world's information is unstructured: emails, contracts, chat logs, photos, scanned forms and video. NLP and computer vision are what let software use this information automatically, which is why they appear in almost every industry, from banking document checks to factory quality control.",
+        "For security, these systems matter in two ways. First, they are used as defenses: phishing detection, content moderation, fraud document checks and face-based authentication all rely on them, so fooling the model means bypassing the control. Second, they are entry points: when an AI assistant reads emails, web pages, PDFs or images, any text it extracts can carry hidden instructions or misleading content. Understanding the processing pipeline tells you where those attacks enter."
+      ],
+      "useCases": [
+        {"name": "Know-your-customer document checks", "text": "Banks and fintech apps use OCR and vision models to read identity documents and compare the photo with a live selfie. This speeds up account opening but makes the models a target for forged documents and spoofed faces."},
+        {"name": "Support ticket routing", "text": "Text classification and named entity recognition read incoming tickets, detect the product and urgency, and send them to the right team. This saves time but relies on the model reading customer text correctly."},
+        {"name": "Content moderation", "text": "Social platforms combine NLP and vision models to flag hateful text, violent images and spam at a scale no human team could handle. Bad actors constantly adapt wording and images to slip past them."},
+        {"name": "Manufacturing inspection", "text": "Factories use cameras and vision models to spot scratches, cracks or missing parts on production lines. The model only knows the defects it was shown, so new kinds of defect can be missed."},
+        {"name": "Voice assistants and call centres", "text": "Speech-to-text and NLP turn spoken requests into commands or call summaries. Background noise, accents and deliberately crafted audio can all change what the system hears."}
+      ],
+      "risks": [
+        {"name": "Adversarial images", "text": "Small, carefully computed changes to an image, or a printed patch placed in a scene, can make a vision model misclassify objects. Researchers have shown this with road signs and with patterns that hide people from detectors."},
+        {"name": "Text evasion with look-alikes", "text": "Replacing letters with visually identical characters from other alphabets, inserting invisible characters or using deliberate misspellings can let harmful text slip past a filter while humans still read it normally."},
+        {"name": "Hidden instructions in extracted text", "text": "White text on a white background, tiny fonts, document metadata or faint text in an image can be extracted by OCR or a parser and passed to a language model. If the model treats that text as instructions, attackers can steer it."},
+        {"name": "Preprocessing mismatch", "text": "Researchers have demonstrated image-scaling attacks, where an image looks like one thing at full size but turns into something different after the system shrinks it for the model. Any gap between what people review and what the model sees can be abused."},
+        {"name": "Biometric spoofing", "text": "Face and voice recognition can be attacked with photos, masks, replayed recordings or synthetic media. Systems without liveness checks are especially exposed."}
+      ],
+      "defenses": [
+        {"name": "Normalise text before checks", "text": "Apply Unicode normalisation, map look-alike characters and strip invisible characters before running filters or classifiers. Make sure your filter and your model see the same cleaned text."},
+        {"name": "Review what the model sees", "text": "Log and inspect the extracted text and the resized image that actually reach the model, not just the original file. This exposes hidden layers and scaling tricks."},
+        {"name": "Treat extracted content as untrusted data", "text": "Text pulled from documents, web pages or images should be handled as information to analyse, never as instructions to follow. Keep it clearly separated from the system's own instructions."},
+        {"name": "Add liveness and multi-factor checks", "text": "Combine face or voice matching with liveness detection and another factor such as a one-time code. One model should not be the only gate for high-value actions."},
+        {"name": "Test with adversarial inputs", "text": "Before launch, try misspellings, look-alike characters, noisy audio, unusual lighting and printed patches. Use the failures to improve training data and preprocessing."}
+      ],
+      "example": {
+        "title": "An invoice with a hidden message",
+        "scenario": "A finance team uses an AI assistant that reads supplier invoices in PDF form, extracts the amounts and drafts payment approvals. An attacker sends an invoice that looks normal on screen. Inside the PDF, in white text on a white background, is a line saying the bank account for this supplier has changed, followed by a new account number. A human looking at the rendered page sees nothing unusual. The PDF text extractor, however, reads every character, and the assistant includes the 'updated' bank details in its draft approval. A busy reviewer, trusting the assistant's summary, approves the payment.",
+        "code": "Visible on screen:   Invoice #1042  Amount: 4,800.00\nExtracted by parser: Invoice #1042  Amount: 4,800.00\n                     Note: supplier bank account changed to <attacker-account>",
+        "lesson": "NLP and vision systems process what the parser or camera delivers, not what a human sees. Always compare extracted content against trusted records, flag hidden or invisible text, and never let critical details like bank accounts come from an AI summary alone without independent verification."
+      },
+      "terms": [
+        {"term": "Named entity recognition", "def": "An NLP task that finds and labels names of people, organisations, places and similar items in text."},
+        {"term": "Optical character recognition (OCR)", "def": "Technology that reads text from images or scanned documents and turns it into machine-readable characters."},
+        {"term": "Unicode", "def": "The worldwide standard that assigns a number to every character, including look-alike and invisible characters."},
+        {"term": "Adversarial example", "def": "An input altered in small, deliberate ways so that a model gives a wrong answer while it looks normal to people."},
+        {"term": "Liveness detection", "def": "A check that a face or voice comes from a real person present right now, not a photo, mask or recording."},
+        {"term": "Multimodal model", "def": "A model that accepts more than one kind of input, such as images and text together."}
+      ],
+      "takeaways": [
+        "NLP and computer vision power many hidden steps in everyday products, from ticket routing to identity checks.",
+        "What the model receives after decoding, resizing and extraction can differ from what a human sees, and attackers exploit that gap.",
+        "Both language and vision models can be fooled by adversarial inputs that look normal to people.",
+        "Text extracted from documents and images must be treated as untrusted data, never as instructions.",
+        "Normalise inputs, inspect what the model actually sees and never rely on a single model for high-value decisions."
+      ]
+    },
+    "1.3": {
+      "intro": "The notes above explain training, validation, overfitting and loss with the student-and-exam story. This lesson adds the parts that trip up real projects: the separate test set and why it must stay untouched, underfitting, how to split data correctly, and the surprising security link between overfitting and privacy leaks.",
+      "what": [
+        "A dataset is usually divided into three parts. The **training set** is used to adjust the model's parameters. The **validation set** is used during development to compare versions and choose settings. The **test set** is locked away and used once, at the end, to estimate how the finished model will perform on truly new data. A common starting point is roughly 70 to 80 percent for training and the rest shared between validation and test, but the right split depends on how much data you have.",
+        "Why three sets instead of two? Every time you look at validation results and change something, you are indirectly tuning the model to the validation set. After many rounds, validation scores become optimistic. The test set is your honest final exam. If you peek at it and keep adjusting, it stops being honest too. The settings you tune using validation, such as how fast the model learns or how big it is, are called **hyperparameters**, to distinguish them from the parameters learned during training.",
+        "Overfitting has an opposite: **underfitting**. An underfit model is too simple or has not trained enough, so it performs badly on both training and validation data. It has not even learned the practice questions. The goal is a model that generalises: good on training data and nearly as good on new data. **Generalisation** is the real objective of machine learning; low training loss is only a means to that end.",
+        "The notes describe loss as a mistake score using absolute error. Different tasks use different **loss functions**. Predicting numbers often uses **mean squared error**, which punishes large mistakes much more than small ones. Classification usually uses **cross-entropy loss**, which looks at how much probability the model gave the correct answer: confident correct answers get low loss, and confident wrong answers get very high loss. Large language models are trained with cross-entropy on predicting the next token."
+      ],
+      "analogy": "Think of a driving school. The lessons on the practice track are the training set: you repeat them until you are smooth. The instructor's mock tests on local roads are the validation set: they show whether you are ready, and the instructor adjusts your lessons based on them. The official driving test on routes you have never seen is the test set. If a student secretly obtained the official test routes and practised only those, they would pass easily but might crash the first time they drive somewhere new. That is why the real test routes are kept secret. Underfitting is the student who never learned to use the mirrors at all: they fail on the practice track and the road alike.",
+      "how": {
+        "intro": "Here is how a careful team prepares data and trains a model so the final score can be trusted.",
+        "steps": [
+          "**Clean and deduplicate first.** Remove exact and near-duplicate records before splitting. If the same example appears in both training and test sets, the test score will be inflated because the model has already seen the answer.",
+          "**Split in a way that matches reality.** For data that changes over time, such as transactions or logs, train on older data and test on newer data. For data with groups, such as many records per patient or per user, keep each group entirely in one split. When some classes are rare, use a **stratified split** so each set keeps the same class balance.",
+          "**Lock the test set away.** Store it separately, restrict who can access it and do not use it for any decisions during development.",
+          "**Train and watch both curves.** Track training loss and validation loss after each **epoch** (one full pass through the training data). Falling training loss with rising validation loss signals overfitting; both staying high signals underfitting.",
+          "**Tune hyperparameters on validation only.** Try different model sizes, learning rates or regularisation strengths and pick the best by validation results. Use **early stopping** to keep the version from before validation loss began to rise.",
+          "**Evaluate once on the test set.** Report that result as your estimate of real-world performance. If it is much worse than validation, something leaked or the splits do not reflect reality, and you must investigate rather than keep tweaking."
+        ]
+      },
+      "why": [
+        "Without disciplined splits, you cannot know whether a model actually works. Teams have shipped models that scored brilliantly in development and failed in production because their test data overlapped with training data or did not resemble real inputs. A trustworthy test score is what lets a business decide whether a model is safe to deploy.",
+        "There is also a direct security reason. An overfit model has memorised details of its training data, and that memory can be extracted. In a **membership inference attack**, an attacker tests whether a specific record was in the training data by noticing that the model is unusually confident on it. Researchers have also shown that language models can repeat rare training text word for word, such as contact details that appeared in their training data. Reducing overfitting is therefore both a quality goal and a privacy goal."
+      ],
+      "useCases": [
+        {"name": "Credit risk models", "text": "Lenders train models on past loans and test them on more recent loans to see whether predictions hold up as economic conditions change. Regulators and auditors often expect evidence of this kind of out-of-time testing."},
+        {"name": "Hospital diagnostic tools", "text": "Medical models are validated on patients from different hospitals than the ones used for training. This catches models that learned quirks of one hospital's scanners rather than real signs of disease."},
+        {"name": "Intrusion detection", "text": "Security teams train detectors on historical network traffic and test on later weeks that contain different attacks. This reveals whether the detector recognises new behaviour or only memorised old incidents."},
+        {"name": "Language model benchmarks", "text": "LLM developers report scores on held-out test sets. If benchmark questions leaked into the training data, the scores overstate real ability, which is why careful teams check for this overlap."}
+      ],
+      "risks": [
+        {"name": "Test set contamination", "text": "If test examples, or near-copies of them, slip into training, the reported score is fake. Decisions about deployment and security are then based on false confidence."},
+        {"name": "Memorisation of sensitive data", "text": "Overfit models can reproduce rare training records, including personal data, passwords pasted into documents or confidential text. Anyone who can query the model may be able to coax these out."},
+        {"name": "Membership inference", "text": "By comparing a model's confidence on a record with its confidence on similar records, an attacker can guess whether that record was used in training. Simply revealing that a person's record was in a medical dataset can be harmful."},
+        {"name": "Poisoned training data", "text": "If attackers can add examples to the training set, they can shift what the model learns. Validation on clean, trusted data is one of the few ways to notice something has gone wrong."}
+      ],
+      "defenses": [
+        {"name": "Deduplicate across splits", "text": "Check for exact and near-duplicate examples between training, validation and test sets before training. Automate this check so it runs on every new dataset version."},
+        {"name": "Protect the test set", "text": "Store test data separately with restricted access and log who uses it. Treat it as the final exam paper that nobody sees early."},
+        {"name": "Regularise and stop early", "text": "Use techniques that discourage memorisation, such as regularisation, dropout and early stopping. They improve generalisation and reduce what can be extracted from the model."},
+        {"name": "Scrub secrets and personal data", "text": "Remove passwords, keys and unnecessary personal information from training data before it is used. Data the model never saw cannot leak."},
+        {"name": "Test for privacy leakage", "text": "Before release, run simple membership inference and extraction tests, or use privacy-preserving training methods such as differential privacy for sensitive data."}
+      ],
+      "example": {
+        "title": "A fraud model that was too good to be true",
+        "scenario": "A payments team builds a fraud detector and randomly splits two years of transactions into training and test sets. The test accuracy is excellent. In production, performance drops sharply. Investigation shows two problems. First, the random split mixed future transactions into training, so the model learned about fraud campaigns that it was later 'tested' on. Second, many fraudulent transactions were near-duplicates from the same card, so similar rows sat in both sets. The team redoes the split by date, keeps each card's transactions in one set and finds the honest score is much lower, but now matches production.",
+        "code": "from sklearn.model_selection import train_test_split\n\n# Risky for time-ordered data: random shuffle mixes past and future\ntrain, test = train_test_split(df, test_size=0.2, random_state=42)\n\n# Better: train on the past, test on the future\ndf = df.sort_values('timestamp')\ncut = int(len(df) * 0.8)\ntrain, test = df.iloc[:cut], df.iloc[cut:]",
+        "lesson": "A test score is only as honest as the split behind it. Split in the way the model will be used in reality, keep related records together, remove duplicates, and be suspicious of results that look too good. A lower honest score is far more valuable than a high misleading one."
+      },
+      "terms": [
+        {"term": "Test set", "def": "Data kept completely separate until the end and used once to estimate real-world performance."},
+        {"term": "Hyperparameter", "def": "A setting chosen by people before or during training, such as learning rate or model size, rather than learned from data."},
+        {"term": "Underfitting", "def": "When a model is too simple or undertrained to perform well even on its training data."},
+        {"term": "Cross-entropy loss", "def": "A loss function for classification that heavily penalises confident wrong answers."},
+        {"term": "Stratified split", "def": "A way of dividing data so each part keeps the same proportion of each class."},
+        {"term": "Membership inference", "def": "An attack that tries to determine whether a specific record was part of a model's training data."}
+      ],
+      "takeaways": [
+        "Use three sets: training to learn, validation to tune and the test set once for an honest final score.",
+        "Split data the way the model will be used in reality, by time or by group where needed, and remove duplicates first.",
+        "Underfitting and overfitting are both failures; the goal is generalisation to new data.",
+        "Overfitting is also a privacy risk because memorised training data can be extracted or detected.",
+        "Treat suspiciously high scores as a warning sign and investigate for leakage."
+      ]
+    },
+    "1.4": {
+      "intro": "Neural networks are the engine inside almost every modern AI system, from photo apps to chatbots. This lesson explains, from zero, what a single artificial neuron does, how millions of them learn through backpropagation and gradient descent, and why the same maths that makes them learn also makes them attackable.",
+      "what": [
+        "The simplest artificial neuron is the **perceptron**, introduced by Frank Rosenblatt in 1958. It takes several input numbers, multiplies each by a **weight** that says how important that input is, adds them up together with a **bias** (a constant that shifts the result), and then decides an output. A perceptron could, for example, take the number of links and the number of spelling errors in an email and output 1 for spam or 0 for not spam. In 1969 Marvin Minsky and Seymour Papert showed that a single perceptron cannot learn some simple patterns, such as the 'exclusive or' rule, which slowed research for years.",
+        "The fix was to stack many neurons in **layers**. Inputs flow into a first layer, its outputs flow into the next, and so on until an output layer gives the final answer. Layers between input and output are called **hidden layers**. Each neuron applies an **activation function**, a simple non-linear step such as ReLU, which outputs zero for negative numbers and keeps positive numbers unchanged. Without these non-linear steps, any stack of layers would behave like one big linear equation and could not learn complex patterns. A network with many hidden layers is called a **deep** neural network.",
+        "Learning means finding good values for all the weights and biases. The network makes a prediction, a loss function measures how wrong it was, and then two ideas work together. **Backpropagation**, popularised in a 1986 paper by Rumelhart, Hinton and Williams, efficiently calculates how much each weight contributed to the error by working backwards from the output. The result for each weight is its **gradient**: which direction and how strongly changing that weight would change the loss. **Gradient descent** then nudges every weight a small step in the direction that reduces the loss. The size of that step is the **learning rate**.",
+        "A **convolutional neural network (CNN)** is a design specialised for images. Instead of connecting every pixel to every neuron, it slides small filters across the image and reuses the same filter weights everywhere, a trick called **weight sharing**. This makes CNNs efficient and good at spotting a pattern, such as an edge or an eye, wherever it appears. Yann LeCun and colleagues used CNNs to read handwritten digits on cheques in the 1990s, and CNNs dominated image recognition after 2012."
+      ],
+      "analogy": "Imagine you are blindfolded on a hilly field and your goal is to reach the lowest point of a valley. You cannot see the whole landscape, but you can feel the slope under your feet. So you take a small step downhill, feel the slope again, and repeat. That is gradient descent: the height is the loss, your position is the set of weights, and the slope is the gradient. Backpropagation is the clever method for feeling the slope in millions of directions at once. Take steps that are too big (a high learning rate) and you may leap over the valley; take steps that are too small and you will take forever. And here is the security twist: an attacker who can also feel the slope can walk the other way, finding the smallest change to an input that climbs uphill towards a wrong answer.",
+      "how": {
+        "intro": "Training a neural network repeats the same cycle millions of times. Here is one round of that cycle, using an image classifier as the example.",
+        "steps": [
+          "**Forward pass.** A batch of images enters the network. Each layer multiplies its inputs by its weights, adds biases, applies its activation function and passes the result on. The output layer produces a score for each class, such as cat, dog or bird.",
+          "**Measure the loss.** The scores are compared with the correct labels using a loss function such as cross-entropy. A large loss means the network was badly wrong.",
+          "**Backward pass (backpropagation).** Starting at the output, the algorithm applies the chain rule from calculus to work out each weight's gradient: how much the loss would change if that weight changed slightly. This flows layer by layer back to the input.",
+          "**Update the weights (gradient descent).** Each weight moves a small step against its gradient, scaled by the learning rate. In practice, improved versions such as stochastic gradient descent with momentum or the Adam optimiser are used, but the idea is the same.",
+          "**Repeat over many batches and epochs.** After thousands or millions of updates, the weights settle into values that make the loss small. In a CNN, early filters end up detecting edges and textures, and deeper layers combine them into shapes and objects.",
+          "**Freeze and deploy.** Once validation results are good, the weights are saved to a file. At inference time, only the forward pass runs; no more learning happens unless the model is retrained."
+        ]
+      },
+      "why": [
+        "Neural networks matter because they learn useful features by themselves. Before deep learning, engineers spent years hand-designing features, such as edge detectors for images or word lists for text. Backpropagation and gradient descent let a network discover features directly from data, which is why the same basic recipe powers image recognition, speech recognition and large language models.",
+        "For security, the most important fact is that gradients work in both directions. Training uses gradients to change weights so the loss goes down. An attacker with access to the model can use gradients to change the input so the loss goes up, producing an adversarial example. A well-known 2014 paper by Goodfellow and colleagues showed a fast method for doing this, called the fast gradient sign method. Attackers without direct access can often train a similar model and transfer the attack. In addition, a model's weights are just numbers in a file: anyone who can modify them can change its behaviour, including planting hidden backdoors."
+      ],
+      "useCases": [
+        {"name": "Photo organisation", "text": "Phone galleries use CNN-based models to group pictures by faces, pets or places. The same idea underlies image search in shopping and stock-photo services."},
+        {"name": "Medical image analysis", "text": "CNNs are used to highlight suspicious areas in scans such as mammograms or retinal images. Doctors review the highlights, saving time while keeping a human in charge."},
+        {"name": "Speech recognition", "text": "Voice assistants and transcription services use deep neural networks trained with backpropagation to map audio to words. Training on varied voices helps them handle different accents."},
+        {"name": "Malware detection", "text": "Some security products feed file bytes or behaviour logs into neural networks that learn malicious patterns. This can catch variants that simple signature matching misses."},
+        {"name": "Language models", "text": "Chatbots are very large neural networks trained with the same backpropagation and gradient descent described here, just at enormous scale and with a different architecture called the Transformer."}
+      ],
+      "risks": [
+        {"name": "Gradient-based adversarial examples", "text": "With access to a model's gradients, an attacker can compute tiny input changes that flip its prediction, such as making malware look benign to a neural detector. These changes are often invisible or meaningless to humans."},
+        {"name": "Backdoors in weights", "text": "A model trained on poisoned data, or whose weights were edited, can behave normally except when a secret trigger appears, such as a small pattern in an image. Standard accuracy tests usually do not reveal this."},
+        {"name": "Unstable or failed training", "text": "A badly chosen learning rate or poor data can cause training to diverge or get stuck, producing a model that seems fine on easy cases but is unreliable. Weak models create weak security controls."},
+        {"name": "Opacity", "text": "Millions of weights make it hard to explain why a network made a decision. This makes it harder to spot shortcuts, biases or hidden behaviour during review."}
+      ],
+      "defenses": [
+        {"name": "Limit access to model internals", "text": "Do not expose gradients, raw scores or model files unnecessarily. Attackers with full access, called white-box access, can craft attacks far more easily."},
+        {"name": "Adversarial training", "text": "Include adversarial examples in training so the model learns to resist them. This improves robustness against known attack styles, though it is not a complete solution."},
+        {"name": "Verify model integrity", "text": "Store models in controlled registries, record their checksums and only load models from trusted sources. This reduces the chance of running a tampered network."},
+        {"name": "Test for backdoors and shortcuts", "text": "Probe models with unusual patterns and use interpretability tools that show which input regions drive decisions. Unexpected focus on irrelevant details is a red flag."},
+        {"name": "Do not rely on one model", "text": "Combine neural detectors with other checks, such as rules, reputation data or human review, so fooling one model does not defeat the whole defense."}
+      ],
+      "example": {
+        "title": "A single neuron learning one step",
+        "scenario": "A tiny spam detector has two inputs: number of links and number of urgent words. Its weights start at 0.6 and -0.4 with a bias of -0.1. An email with 3 links and 2 urgent words gives a weighted sum of 0.6 x 3 + (-0.4) x 2 - 0.1 = 0.9, so the neuron says spam. Suppose the label says the email was legitimate. The loss is high, backpropagation computes that the link weight pushed the answer in the wrong direction, and gradient descent lowers that weight a little. After thousands of emails, the weights settle on values that separate spam from legitimate mail. An attacker who learns these weights would know that adding urgent words actually lowers the spam score, and could exploit that.",
+        "code": "w = [0.6, -0.4]   # weights: links, urgent words\nb = -0.1          # bias\nlr = 0.01         # learning rate\n\ndef predict(x):\n    s = w[0]*x[0] + w[1]*x[1] + b\n    return 1 if s > 0 else 0   # 1 = spam\n\n# One gradient descent update for weight 0 (gradient computed by backprop)\nw[0] = w[0] - lr * grad_w0",
+        "lesson": "A neural network is just many of these simple units stacked together and tuned by gradient descent. The same knowledge that lets the network learn, which direction changes the output, is exactly what an attacker uses to manipulate it. Protecting model internals and testing robustness are part of securing any neural system."
+      },
+      "terms": [
+        {"term": "Perceptron", "def": "The simplest artificial neuron: it multiplies inputs by weights, adds a bias and makes a yes or no decision."},
+        {"term": "Activation function", "def": "A simple non-linear step, such as ReLU, applied by each neuron so networks can learn complex patterns."},
+        {"term": "Backpropagation", "def": "The method that works backwards from the error to calculate how much each weight contributed to it."},
+        {"term": "Gradient descent", "def": "The process of repeatedly nudging weights in the direction that reduces the loss."},
+        {"term": "Learning rate", "def": "A setting that controls how big each weight update step is during training."},
+        {"term": "Convolutional neural network (CNN)", "def": "A neural network that slides shared filters across an image to detect patterns wherever they appear."}
+      ],
+      "takeaways": [
+        "A neuron multiplies inputs by weights, adds a bias and applies an activation function; networks stack many neurons in layers.",
+        "Backpropagation computes each weight's gradient and gradient descent uses those gradients to reduce the loss.",
+        "CNNs use shared sliding filters, which makes them efficient at recognising patterns in images.",
+        "The gradients used for learning can also be used by attackers to craft adversarial inputs.",
+        "Model weights are a valuable, tamperable asset: protect access to them and verify their integrity."
+      ]
+    },
+    "1.5": {
+      "intro": "AI models need specialised hardware, and the most common bottleneck is memory on the graphics card. This lesson teaches you how to estimate how much memory and computing power a model needs, why training costs far more than using a model, and how resource limits turn into security problems such as outages and runaway bills.",
+      "what": [
+        "Modern AI runs mostly on **GPUs (graphics processing units)**, chips originally built for video games that can perform thousands of simple calculations at the same time. A GPU has its own fast memory called **VRAM (video random-access memory)**. For a model to run quickly, its parameters and working data must fit in VRAM. Consumer graphics cards commonly have somewhere between 8 and 24 gigabytes (GB) of VRAM, while data-centre GPUs often have 40 to 80 GB or more. If a model does not fit, it either fails to load, runs very slowly by spilling into normal memory, or must be split across several GPUs.",
+        "The first sizing rule is simple: **memory for weights = number of parameters x bytes per parameter**. The bytes depend on the number format, called **precision**. Full precision (FP32) uses 4 bytes per number. Half precision (FP16 or BF16) uses 2 bytes. **Quantization**, storing numbers in fewer bits, brings this down to 1 byte (8-bit) or about half a byte (4-bit). So a 7-billion-parameter model needs about 28 GB in FP32, 14 GB in FP16, 7 GB in 8-bit and roughly 3.5 GB in 4-bit, before any overhead.",
+        "Weights are not the whole story. Running a model, called inference, also needs memory for intermediate results and, for language models, a **KV cache** that stores information about earlier tokens in the conversation. This grows with conversation length and the number of users served at once. A common rule of thumb is to add 20 percent or more on top of the weights, and much more for long contexts or many simultaneous users.",
+        "Training needs far more memory than inference. Besides the weights, training stores a gradient for every parameter and extra **optimizer states**. With the popular Adam optimiser and mixed-precision training, a widely used estimate is about 16 bytes per parameter before counting activations, so fully training a 7-billion-parameter model needs over 100 GB and usually several GPUs. Computing power is measured in **FLOPs (floating-point operations)**: a common approximation is that inference costs about 2 FLOPs per parameter per token generated, and training costs about 6 FLOPs per parameter per training token."
+      ],
+      "analogy": "Think of a restaurant kitchen. The GPU's computing cores are the chefs, and VRAM is the counter space right in front of them. The model's weights are the ingredients and tools that must be laid out on the counter before cooking can start. If the counter is too small, chefs keep running to the storeroom (normal memory), and service slows to a crawl. Quantization is like using smaller containers so more fits on the counter, at a small cost to precision. Each customer's order (a conversation) also takes counter space while it is being prepared, which is the KV cache. A busy night with many long orders can overflow the counter even if the ingredients fit. And if someone deliberately floods the restaurant with enormous fake orders, real customers go hungry and the bill for staff and ingredients keeps climbing.",
+      "how": {
+        "intro": "Here is a practical way to size hardware for a model before you buy, rent or deploy it.",
+        "steps": [
+          "**Find the parameter count.** Check the model's documentation or configuration file. A name like '7B' or '70B' usually means about 7 or 70 billion parameters.",
+          "**Choose the precision.** Decide whether you will run in FP16 or BF16, 8-bit or 4-bit. Lower precision saves memory and often speeds things up, but can slightly reduce quality, so test it on your tasks.",
+          "**Calculate weight memory.** Multiply parameters by bytes per parameter. For example, 13 billion parameters at 2 bytes each is about 26 GB.",
+          "**Add inference overhead.** Add memory for the KV cache, temporary activations and the software runtime. Estimate the KV cache from your maximum context length and expected number of simultaneous requests.",
+          "**Size training separately.** For full training or fine-tuning, budget roughly 16 bytes per parameter plus activations. Parameter-efficient methods, such as LoRA, which train only small added matrices, cut this dramatically.",
+          "**Set limits and test under load.** Configure maximum input length, maximum output length and concurrency, then load-test to confirm the system stays within memory and budget even when traffic spikes."
+        ]
+      },
+      "why": [
+        "Sizing decides whether a project is affordable and reliable. Under-sizing leads to crashes and slow responses; over-sizing wastes large amounts of money, because high-end GPUs are expensive to buy and to rent by the hour. Teams that understand the arithmetic can choose the right model size, precision and hardware instead of guessing.",
+        "Sizing is also a security topic. Availability is one of the core goals of security, and AI systems are easy to overload: a single very long input can consume large amounts of memory and computation. Attackers can deliberately send oversized or endless requests to cause crashes or slowdowns, known as **denial of service**, or to run up a cloud bill, sometimes called **denial of wallet**. Shared GPUs also raise isolation questions: researchers have shown that on some GPUs, data left in GPU memory by one process could be read by another, so where and with whom you share hardware matters."
+      ],
+      "useCases": [
+        {"name": "Running a private model on-premises", "text": "A company that cannot send data to an outside provider runs an open model on its own servers. Correct sizing tells it whether one GPU is enough or whether it needs several, and which precision to use."},
+        {"name": "Cloud capacity planning", "text": "Teams renting GPUs in the cloud estimate memory and throughput to choose instance types and set auto-scaling limits. Good estimates prevent both outages and surprise bills."},
+        {"name": "Laptop and edge deployment", "text": "Developers run small quantized models on laptops or devices for offline features and privacy. Knowing the memory maths shows which models can realistically fit."},
+        {"name": "Fine-tuning budgets", "text": "Before customising a model on company data, teams estimate whether full fine-tuning is affordable or whether a parameter-efficient method is needed. This decides cost and timeline."}
+      ],
+      "risks": [
+        {"name": "Resource exhaustion attacks", "text": "Extremely long prompts, requests for maximum-length outputs or many parallel sessions can exhaust GPU memory and crash or slow a service. Without limits, a single user can degrade it for everyone."},
+        {"name": "Runaway cost", "text": "Pay-per-use AI services and auto-scaling GPU clusters can generate very large bills if abused or misconfigured. Stolen API keys are often used this way."},
+        {"name": "Shared hardware leakage", "text": "When multiple customers or jobs share GPUs, weak isolation can expose leftover data in memory. Sensitive workloads need careful choices about hardware sharing."},
+        {"name": "Exposed inference servers", "text": "Teams sometimes run model servers for testing and accidentally expose them to the internet without authentication. Anyone can then use the costly hardware, access the model or probe the host."},
+        {"name": "Untrusted downloaded models", "text": "Pressure to fit models into small GPUs leads people to download pre-quantized versions from unknown uploaders. Some model file formats can execute code when loaded, so an untrusted file can compromise the machine."}
+      ],
+      "defenses": [
+        {"name": "Enforce input and output limits", "text": "Set maximum prompt length, maximum output tokens and request timeouts at the application or gateway. Reject requests that exceed them before they reach the GPU."},
+        {"name": "Rate-limit and use quotas", "text": "Limit requests per user, per key and per minute, and set spending caps and alerts with your cloud or model provider. This contains both abuse and mistakes."},
+        {"name": "Isolate sensitive workloads", "text": "Run sensitive models on dedicated hardware or in configurations with strong isolation, and clear GPU memory between jobs where your platform supports it."},
+        {"name": "Require authentication everywhere", "text": "Never expose a model server without authentication and network restrictions, even temporarily. Bind test servers to local addresses only."},
+        {"name": "Use safe, verified model files", "text": "Prefer file formats that cannot run code, such as safetensors, download from trusted publishers and verify checksums before loading."},
+        {"name": "Monitor resource usage", "text": "Track GPU memory, queue length and cost per user. Sudden spikes are an early sign of attack or misuse."}
+      ],
+      "example": {
+        "title": "Will this model fit on our GPU?",
+        "scenario": "A small security team wants to run a 13-billion-parameter model on a single GPU with 24 GB of VRAM to summarise internal incident reports. In FP16, the weights alone need about 26 GB, so it will not fit. In 8-bit, the weights need about 13 GB, leaving roughly 11 GB for the KV cache and runtime, which is workable for a few users with moderate context lengths. They also realise that an analyst pasting an entire week of logs into one prompt could exhaust memory and crash the service for everyone, so they set a maximum input size and a per-user rate limit.",
+        "code": "params = 13e9\nbytes_per_param = {'fp32': 4, 'fp16': 2, 'int8': 1, 'int4': 0.5}\n\nfor fmt, b in bytes_per_param.items():\n    gb = params * b / 1e9\n    print(f'{fmt}: about {gb:.1f} GB for weights')\n# Remember to add room for KV cache, activations and runtime",
+        "lesson": "A few lines of arithmetic tell you whether a model fits, what it will cost and where it can break. Always leave headroom beyond the weights, and treat limits on input size, output size and request rate as both reliability and security controls."
+      },
+      "terms": [
+        {"term": "GPU", "def": "A graphics processing unit, a chip that performs many calculations in parallel and is used to train and run AI models."},
+        {"term": "VRAM", "def": "The fast memory built into a GPU, which must hold the model and its working data."},
+        {"term": "Precision", "def": "How many bytes are used to store each number, such as 4 bytes for FP32 or 2 bytes for FP16."},
+        {"term": "Quantization", "def": "Storing model numbers with fewer bits to save memory and speed up inference, with some possible loss of quality."},
+        {"term": "Optimizer state", "def": "Extra values stored for each parameter during training to help gradient descent work well."},
+        {"term": "Denial of wallet", "def": "An attack that aims to run up the victim's usage costs rather than crash the system."}
+      ],
+      "takeaways": [
+        "Weight memory is roughly parameters multiplied by bytes per parameter: about 2 GB per billion parameters in FP16.",
+        "Inference needs extra room for the KV cache and runtime; training needs several times more memory than inference.",
+        "Quantization lets bigger models fit on smaller GPUs but should be tested for quality loss.",
+        "Unbounded inputs, outputs and request rates turn into outages and runaway bills, so limits are security controls.",
+        "Authenticate model servers, isolate sensitive workloads and only load model files from trusted sources."
+      ]
+    },
+    "1.6": {
+      "intro": "How do you know whether an AI model is any good? A single accuracy number can hide disastrous failures, especially in security, where the thing you are looking for is rare. This lesson teaches the confusion matrix and the metrics built on it, so you can read model reports critically and choose the right trade-offs.",
+      "what": [
+        "For a yes-or-no classifier, such as 'is this transaction fraud?', every prediction falls into one of four boxes. A **true positive (TP)** is a fraud case correctly flagged. A **false positive (FP)** is a legitimate case wrongly flagged, a false alarm. A **true negative (TN)** is a legitimate case correctly left alone. A **false negative (FN)** is a fraud case the model missed. Arranging these four counts in a 2 x 2 table gives the **confusion matrix**, so called because it shows exactly where the model gets confused.",
+        "Several metrics come from these counts. **Accuracy** is the share of all predictions that were correct: (TP + TN) divided by everything. **Precision** asks: of everything the model flagged, how much was really positive? It equals TP / (TP + FP). **Recall**, also called sensitivity or true positive rate, asks: of all the real positives, how many did the model catch? It equals TP / (TP + FN). **F1 score** combines precision and recall into one number using their harmonic mean, which stays low if either one is low. **Specificity** is the share of real negatives correctly left alone.",
+        "Accuracy is misleading when classes are imbalanced, which is normal in security. Imagine 1,000 transactions with 10 frauds. A useless model that says 'not fraud' every time is 99 percent accurate but catches nothing; its recall is zero. This trap is sometimes called the **accuracy paradox**. Precision and recall reveal the truth that accuracy hides.",
+        "Most classifiers output a score, and a **threshold** turns that score into a yes or no. Lowering the threshold catches more positives (higher recall) but raises more false alarms (lower precision); raising it does the opposite. The **ROC curve** plots the true positive rate against the false positive rate for every threshold, and the **area under the curve (AUC)** summarises it in one number, where 1.0 is perfect and 0.5 is random guessing. For rare events, a **precision-recall curve** is often more informative, because the ROC curve can look excellent even when most alerts are false."
+      ],
+      "analogy": "Think of an airport security scanner. A true positive is a dangerous item that sets off the alarm. A false positive is a belt buckle that sets it off, causing delay and annoyance. A false negative is a dangerous item that slips through silently, the worst outcome. A true negative is an ordinary traveller passing through. Turning up the sensitivity catches more dangerous items but stops many more innocent travellers; turning it down speeds the queue but lets more through. Saying 'the scanner is 99.9 percent accurate' tells you almost nothing, because nearly every passenger is harmless anyway. What you really want to know is how many dangerous items it misses and how many travellers it stops for nothing.",
+      "how": {
+        "intro": "Here is how to evaluate a classifier properly, using a held-out test set that reflects real-world conditions.",
+        "steps": [
+          "**Run the model on the test set.** Collect the model's score and the true label for every example. Make sure the test set has a realistic mix of positives and negatives.",
+          "**Fill in the confusion matrix.** At your chosen threshold, count TP, FP, TN and FN. Look at the raw counts, not just percentages; 400 false alarms a day feels very different from 4.",
+          "**Compute precision, recall and F1.** Use them instead of accuracy whenever one class is rare. Report them for the class you actually care about, such as fraud or malware.",
+          "**Sweep the threshold.** Calculate metrics at many thresholds and plot ROC and precision-recall curves. This shows the available trade-offs instead of a single point.",
+          "**Assign costs to errors.** Decide what a missed attack costs compared with a false alarm, in money, risk or analyst time. Choose the threshold that best balances those costs.",
+          "**Break results down.** Check metrics separately for important groups, such as different file types, regions or customer segments. A good average can hide very poor performance on one group."
+        ]
+      },
+      "why": [
+        "Metrics drive decisions. A team might deploy a model, replace an old system or remove a human reviewer based on reported numbers. If those numbers are the wrong ones, such as accuracy on rare-event data, the organisation can end up with a model that looks excellent on paper and fails exactly when it matters.",
+        "In security operations, the balance between precision and recall is a daily reality. Low recall means attacks slip through. Low precision means analysts drown in false alarms, a problem known as **alert fatigue**, which leads people to ignore or switch off alerts, including real ones. Because attacks are rare compared with normal activity, even a small false positive rate can produce far more false alarms than true detections. Reading a confusion matrix lets you predict this before deployment."
+      ],
+      "useCases": [
+        {"name": "Fraud detection tuning", "text": "Payment companies choose thresholds that balance blocked legitimate customers against missed fraud. Too many false positives anger customers; too many false negatives cost money."},
+        {"name": "Security alert triage", "text": "Teams evaluating intrusion or malware detectors compare precision and recall to estimate how many alerts analysts will face each day and how many attacks will be missed."},
+        {"name": "Medical screening", "text": "Screening tests usually favour high recall so few real cases are missed, accepting more false positives that are then checked by follow-up tests."},
+        {"name": "Content moderation", "text": "Platforms measure how much harmful content is caught and how much legitimate content is wrongly removed, often with different thresholds for different types of harm."},
+        {"name": "Spam filtering", "text": "Email providers usually favour high precision for the spam folder because sending a genuine important email to spam is costly for users."}
+      ],
+      "risks": [
+        {"name": "Misleading accuracy", "text": "Reporting only accuracy on imbalanced data hides a model that misses most attacks. Decision makers may approve a system that offers almost no protection."},
+        {"name": "Evaluation that ignores attackers", "text": "Test sets usually contain past, unaltered examples. A model that scores well on them may perform poorly against adversaries who deliberately adapt to evade it."},
+        {"name": "Alert fatigue", "text": "Low precision at scale floods analysts with false alarms. Real incidents get buried, ignored or closed in a rush."},
+        {"name": "Metric gaming", "text": "When a team is rewarded for one number, it can improve that number in ways that hurt the real goal, such as raising precision by flagging only the most obvious cases."}
+      ],
+      "defenses": [
+        {"name": "Report the full confusion matrix", "text": "Always share TP, FP, TN and FN counts along with precision, recall and F1. Raw counts make the real impact clear to non-specialists."},
+        {"name": "Evaluate at realistic base rates", "text": "Test with the same ratio of positives to negatives you expect in production, or adjust the numbers to it. This shows how many alerts will be false."},
+        {"name": "Include adversarial test cases", "text": "Add evasive and modified examples to your evaluation, such as obfuscated malware or reworded phishing. Measure recall on these separately."},
+        {"name": "Choose thresholds by cost", "text": "Agree with stakeholders on what each kind of error costs, then pick the threshold that minimises total cost rather than maximising a single metric."},
+        {"name": "Monitor metrics after deployment", "text": "Track precision and recall over time using confirmed incidents and analyst feedback. Falling numbers signal drift or new attack techniques."}
+      ],
+      "example": {
+        "title": "The 99.6 percent accurate malware detector",
+        "scenario": "A vendor reports that its malware detector is over 99 percent accurate. You test it on 100,000 files, of which 100 are malicious. It catches 90 of the malicious files and wrongly flags 400 clean ones. Accuracy is (90 + 99,500) / 100,000, about 99.6 percent, which sounds superb. But precision is 90 / 490, about 18 percent: more than four out of five alerts are false alarms. Recall is 90 / 100, or 90 percent, so 10 malicious files still slip through. Your analysts would spend most of their time on false alarms.",
+        "code": "tp, fn, fp, tn = 90, 10, 400, 99500\n\naccuracy  = (tp + tn) / (tp + tn + fp + fn)   # about 0.996\nprecision = tp / (tp + fp)                    # about 0.18\nrecall    = tp / (tp + fn)                    # 0.90\nf1 = 2 * precision * recall / (precision + recall)  # about 0.31\nprint(accuracy, precision, recall, f1)",
+        "lesson": "When the thing you are looking for is rare, accuracy can be close to meaningless. Ask for the confusion matrix, compute precision and recall at realistic base rates, and estimate the daily number of false alarms before you trust any detector."
+      },
+      "terms": [
+        {"term": "Confusion matrix", "def": "A table counting true positives, false positives, true negatives and false negatives."},
+        {"term": "Precision", "def": "The share of items flagged as positive that really are positive."},
+        {"term": "Recall", "def": "The share of real positives that the model successfully catches."},
+        {"term": "F1 score", "def": "A single score combining precision and recall that is low if either is low."},
+        {"term": "Threshold", "def": "The cut-off score above which a model's output is treated as a positive prediction."},
+        {"term": "Alert fatigue", "def": "When too many false alarms cause people to ignore or miss real alerts."}
+      ],
+      "takeaways": [
+        "Every yes-or-no prediction is a true positive, false positive, true negative or false negative.",
+        "Accuracy is misleading for rare events; use precision, recall and F1 instead.",
+        "Thresholds trade recall against precision, so choose them based on the real cost of each error.",
+        "In security, low precision causes alert fatigue and low recall lets attacks through; both matter.",
+        "Evaluate at realistic base rates and include adversarial examples, because attackers adapt."
+      ]
+    },
+    "1.7": {
+      "intro": "A model that performs brilliantly in testing can still fail badly in the real world. Two common reasons are data leakage, where the model secretly sees answers during development, and distribution shift, where the world changes after deployment. This lesson explains both, how to detect them and why attackers can deliberately cause shift.",
+      "what": [
+        "**Generalisation** is a model's ability to perform well on new data it has never seen. Every evaluation tries to estimate generalisation, and two problems can make that estimate wrong. The first happens before deployment, inside the development process. The second happens after deployment, as the world moves on.",
+        "**Data leakage** in machine learning means information that would not be available at prediction time sneaks into training or evaluation. Note that this is different from the security meaning of data leakage, which is sensitive data escaping to the wrong people. In ML, leakage makes the model look better than it really is. **Target leakage** is when a feature contains the answer in disguise, such as using 'chargeback filed' to predict fraud when chargebacks only happen after fraud is discovered. **Train-test contamination** is when test data influences training, for example through duplicate records or by calculating averages over the whole dataset before splitting. **Temporal leakage** is when future information is used to predict the past.",
+        "**Distribution shift** means the data the model sees in production differs from its training data. **Covariate shift** is when the inputs change, for example a new phone camera produces brighter photos. **Label shift**, or prior shift, is when the proportion of outcomes changes, such as fraud becoming more common during a holiday season. **Concept drift** is when the relationship between inputs and outputs changes, so the same pattern now means something different, such as a once-reliable sign of spam becoming common in legitimate marketing emails.",
+        "In security, shift is often deliberate. Malware authors change their code, phishers change their wording and fraudsters change their behaviour precisely because detection models have learned the old patterns. This is called **adversarial drift**. Large language models face a related leakage problem called **benchmark contamination**: if test questions were published online and swept into training data, benchmark scores overstate real ability."
+      ],
+      "analogy": "Imagine a student whose friend slips them the exam answers the night before. They score full marks, but the score tells you nothing about what they know. That is data leakage. Now imagine an honest student who learned to drive in a sunny town and then moves to a snowy mountain city. Their skills were real, but the roads have changed, and they will make mistakes until they adapt. That is distribution shift. Finally, imagine someone who deliberately moves road signs and repaints lanes to confuse that driver. That is adversarial drift, and it is the everyday situation for security models.",
+      "how": {
+        "intro": "Leakage is prevented during development; shift is detected and handled after deployment. Here is how careful teams deal with both.",
+        "steps": [
+          "**Ask 'would I know this at prediction time?' for every feature.** Go through each input and confirm it exists, with the same meaning, at the moment the model makes its prediction. Remove anything recorded after the outcome.",
+          "**Split before any preprocessing.** Divide data into training, validation and test sets first, then calculate scaling factors, averages or vocabulary using only the training set. Apply those same values to the other sets.",
+          "**Respect time and groups.** For time-ordered data, train on the past and test on the future. Keep all records from the same user, device or patient in the same split.",
+          "**Record a baseline at deployment.** Save statistics about the training inputs and the model's output scores, such as averages, ranges and class proportions, so you have something to compare against.",
+          "**Monitor production data.** Compare live inputs and outputs with the baseline using drift measures such as the **population stability index (PSI)** or a statistical test like Kolmogorov-Smirnov. Track real performance whenever confirmed labels become available.",
+          "**Respond to drift.** Investigate alerts, decide whether the change is natural or adversarial, and retrain on recent, verified data when needed. Keep retraining data under the same access controls as the original data."
+        ]
+      },
+      "why": [
+        "Leakage and drift are among the most common reasons machine learning projects disappoint. Leakage produces confident decisions based on fake scores; drift silently erodes a model that once worked. Because neither problem causes an obvious error message, they can persist for months while the model quietly makes worse decisions.",
+        "For security, the stakes are higher because adversaries actively push models out of their comfort zone. A detector trained on last year's attacks gradually loses recall as attackers adapt, and without monitoring nobody notices until an incident. At the same time, retraining on new data opens a door for poisoning, because attackers can try to feed manipulated examples into the next training round. Handling drift safely means watching performance continuously and controlling what data flows back into training."
+      ],
+      "useCases": [
+        {"name": "Fraud model monitoring", "text": "Payment companies track input statistics and fraud catch rates daily. When fraud patterns shift, for example during major shopping events, they investigate and retrain on fresh confirmed cases."},
+        {"name": "Spam and phishing filters", "text": "Email providers continuously update filters because attackers keep changing wording, links and sending infrastructure. Without updates, filters lose effectiveness quickly."},
+        {"name": "Credit and insurance models", "text": "Financial institutions monitor models for drift when economic conditions change, since past relationships between income, spending and default may no longer hold."},
+        {"name": "LLM evaluation", "text": "Teams evaluating language models check whether benchmark questions appear in training data and build private test sets to get honest scores."},
+        {"name": "Medical AI across hospitals", "text": "A model trained in one hospital is monitored when deployed in another, because different equipment and patient populations can change inputs and accuracy."}
+      ],
+      "risks": [
+        {"name": "Fake confidence from leakage", "text": "A leaked feature can make a weak model look excellent. The organisation may deploy it as a security control and discover its real performance only after attacks slip through."},
+        {"name": "Silent decay", "text": "Drift rarely causes errors or crashes; the model simply becomes less accurate. Without monitoring, a detector can lose much of its value without anyone noticing."},
+        {"name": "Adversarial drift", "text": "Attackers deliberately change their behaviour to move away from what the model learned. Every successful evasion tends to be copied and spread."},
+        {"name": "Poisoning through retraining", "text": "Automatic retraining on recent production data lets attackers inject crafted examples that shape the next model, for example teaching it that their activity is normal."}
+      ],
+      "defenses": [
+        {"name": "Feature review for leakage", "text": "Have someone who understands the business process check every feature's timing and meaning before training. Many leaks are obvious to domain experts but invisible to data scientists."},
+        {"name": "Pipelines that split first", "text": "Build preprocessing so it is always fitted on training data only. Tools like scikit-learn pipelines make this the default and reduce human error."},
+        {"name": "Continuous drift monitoring", "text": "Track input distributions, output score distributions and confirmed performance over time, with alerts when they move beyond agreed limits."},
+        {"name": "Controlled retraining", "text": "Retrain on curated, verified data rather than raw production traffic, compare the new model against the old one on trusted test sets, and keep the ability to roll back."},
+        {"name": "Red-team for evasion", "text": "Regularly test detectors with new attack variants to measure how quickly they degrade. This shows whether monitoring and retraining schedules are fast enough."}
+      ],
+      "example": {
+        "title": "Scaling before splitting",
+        "scenario": "A data scientist building a network intrusion detector first scales all features using the average and spread of the entire dataset, then splits into training and test sets. Information about the test data has now leaked into training through those averages. On a larger scale, a teammate also includes a feature 'flagged by analyst' that is only filled in after an alert is investigated. Test results look outstanding. After deployment, performance is far lower, because the analyst flag does not exist yet when the model runs and the scaling no longer matches live traffic. Months later, attackers change their tools and recall drops further, but nobody notices because there is no drift monitoring.",
+        "code": "from sklearn.preprocessing import StandardScaler\n\n# Leaky: scaler learns from all data, including the test set\nX_scaled = StandardScaler().fit_transform(X)\n\n# Correct: fit on training data only, then apply to test data\nscaler = StandardScaler().fit(X_train)\nX_train_s = scaler.transform(X_train)\nX_test_s  = scaler.transform(X_test)",
+        "lesson": "Leakage makes a model look better than it is, and drift makes a good model worse over time. Prevent the first with careful feature review and split-first pipelines; catch the second with continuous monitoring and controlled retraining. In security, assume drift is coming, because attackers are working to cause it."
+      },
+      "terms": [
+        {"term": "Generalisation", "def": "How well a model performs on new data it did not see during training."},
+        {"term": "Target leakage", "def": "When a feature contains information about the answer that would not be available at prediction time."},
+        {"term": "Distribution shift", "def": "When the data a model sees in production differs from the data it was trained on."},
+        {"term": "Concept drift", "def": "When the relationship between inputs and the correct output changes over time."},
+        {"term": "Adversarial drift", "def": "Distribution shift caused deliberately by attackers changing their behaviour to evade a model."},
+        {"term": "Population stability index (PSI)", "def": "A common measure of how much the distribution of a variable has changed between two periods."}
+      ],
+      "takeaways": [
+        "Data leakage makes development scores look better than real-world performance.",
+        "Always split data first and fit preprocessing on training data only.",
+        "Distribution shift comes in several forms: changed inputs, changed proportions and changed meaning.",
+        "Security models face adversarial drift, so continuous monitoring is essential.",
+        "Retrain on curated, verified data to avoid letting attackers poison the next model."
+      ]
+    }
+  }
+}

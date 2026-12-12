@@ -1,0 +1,391 @@
+{
+  "module": 14,
+  "topics": {
+    "14.0": {
+      "intro": "Many AI assistants do not answer only from memory. They first look things up in a company's own documents and then answer using what they found. Every hand-off in that lookup process is a place where trust can break, and attackers know exactly where those places are.",
+      "what": [
+        "**RAG** stands for **retrieval-augmented generation**. It is a design pattern where an AI model (a **large language model**, or LLM, which is a program trained to predict and write text) is given extra reference material at the moment you ask a question. Instead of relying only on what it learned during training, the system retrieves relevant passages from a document collection and pastes them into the model's input. The model then writes an answer grounded in those passages.",
+        "A RAG system works as a pipeline with five main stages. **Ingestion** collects documents such as PDFs, wiki pages, tickets or emails. **Chunking** splits each document into small pieces called chunks, often a few paragraphs long. **Embedding** turns each chunk into an **embedding**, which is a long list of numbers (a vector) that captures the meaning of the text, so that texts about similar ideas end up with similar numbers. The **index** (usually a **vector database**, a database built to store and search these number lists) stores the vectors. At question time, **retrieval** turns the question into a vector, finds the most similar chunks, and the **prompt** stage places those chunks into the text sent to the model, which then generates the answer.",
+        "A **trust boundary** is a line in a system where data moves from a place you control to a place you control less, or from a less trusted source to a more trusted one. In RAG, there is a trust boundary at every stage. Documents come from many authors. Chunks and embeddings are produced by code and sometimes by outside services. The index may be shared by many teams. Retrieved text is treated by the model as if it were helpful context, even though it might contain hidden instructions. Mapping these boundaries is the first step of any RAG security review.",
+        "This topic gives you the map for the rest of the module. Each later lesson (embedding inversion, chunk poisoning, ranking manipulation, metadata injection and cache poisoning) is an attack against one or more of these boundaries."
+      ],
+      "analogy": "Imagine a research assistant who answers your questions by running to a big shared library, grabbing the three most relevant pages, and reading them aloud to an expert who then answers you. Anyone can donate books to that library. The librarian files books by topic using a sticker code. The assistant trusts whatever is on the pages it grabs, and the expert trusts whatever the assistant reads out. If someone slips a fake page into a donated book, or swaps the sticker codes, or the expert is told to obey any instructions written on the pages, the final answer can be wrong or even harmful. Each hand-off, from donor to shelf to assistant to expert, is a trust boundary.",
+      "how": {
+        "intro": "Attackers do not usually attack the AI model directly. They look for the weakest hand-off in the pipeline and use it to influence what the model sees. Conceptually, a RAG attack follows this path.",
+        "steps": [
+          "**Find a way in at ingestion.** The attacker looks for any route to get text into the document collection, such as a shared wiki, a public web page that gets crawled, an uploaded support ticket, or an email inbox that is indexed.",
+          "**Exploit how text is processed.** Chunking and embedding code may keep hidden text (white-on-white text, document comments, alt text) that a human reviewer never sees but the pipeline happily indexes.",
+          "**Abuse the shared index.** If the vector database mixes data from different users, teams or customers, or if its access rules are weak, the attacker may read or write vectors they should not touch.",
+          "**Win the retrieval step.** The attacker crafts content that is very similar in meaning to likely questions, so their chunk is ranked near the top and gets picked.",
+          "**Cross into the prompt.** The retrieved text is pasted next to the system's instructions. If it contains instructions of its own, the model may follow them. This is called **indirect prompt injection**, because the malicious instruction arrives through data rather than from the user.",
+          "**Cause an effect.** The result may be a wrong answer, leaked confidential data from another chunk, a phishing link shown to the user, or, if the assistant has tools, an unwanted action."
+        ]
+      },
+      "why": [
+        "RAG is one of the most common ways companies put AI to work, because it lets a general model answer questions about private, up-to-date information without retraining. That means RAG pipelines often sit directly on top of sensitive data: HR policies, customer records, legal contracts and source code. A weakness in the pipeline is therefore a weakness in access to that data.",
+        "Traditional security tools were not designed for this flow. A firewall does not know that a paragraph inside a PDF is an instruction aimed at an AI. Thinking in trust boundaries lets defenders place checks at each stage instead of hoping the model will always behave. It also helps teams decide who owns each stage, which is often unclear when data, platform and AI teams all touch the same pipeline."
+      ],
+      "useCases": [
+        { "name": "Internal knowledge assistants", "text": "Companies connect chat assistants to their wikis, policy documents and file shares so staff can ask questions in plain language. These assistants often index content written by thousands of employees, which makes ingestion a wide-open boundary." },
+        { "name": "Customer support bots", "text": "Support bots retrieve product manuals, past tickets and help-center articles to answer customers. Because tickets are written by outside customers, untrusted text can flow straight into the index." },
+        { "name": "Legal and compliance search", "text": "Law firms and compliance teams use RAG to search contracts and regulations. Here the retrieval step must respect strict access rules, because one client's documents must never appear in another client's answer." },
+        { "name": "Developer and code assistants", "text": "Coding assistants retrieve snippets from internal repositories and documentation. If a poisoned code comment is retrieved, it can steer the assistant toward insecure suggestions." },
+        { "name": "Healthcare and finance Q&A", "text": "Regulated industries use RAG to answer questions from clinical guidelines or financial reports. Errors introduced at any boundary can lead to harmful advice or regulatory violations." }
+      ],
+      "risks": [
+        { "name": "Untrusted content becomes trusted context", "text": "Once a chunk is retrieved, the model usually cannot tell whether it came from a careful policy author or an anonymous attacker. Malicious text gains the authority of the whole system." },
+        { "name": "Data leakage across users", "text": "If the index or retrieval step ignores who is asking, a user may receive chunks from documents they were never allowed to open. The AI becomes a convenient way around normal file permissions." },
+        { "name": "Silent answer manipulation", "text": "An attacker who controls what gets retrieved can quietly change answers, for example by inserting a fake bank account into a payment policy. Users rarely check sources, so the change may go unnoticed for a long time." },
+        { "name": "Tool misuse through the prompt", "text": "When the RAG assistant can also send emails or call APIs, injected instructions inside retrieved text can trigger real actions. The impact grows from wrong words to wrong deeds." }
+      ],
+      "defenses": [
+        { "name": "Draw the data-flow diagram", "text": "Document every stage, its data sources, who can write to it and who can read from it. Reviews should list the trust boundary at each hand-off and name an owner for it." },
+        { "name": "Control and label ingestion sources", "text": "Only index sources that have been approved, and tag every chunk with its origin and trust level. Strip hidden text and active content during parsing so reviewers and the pipeline see the same thing." },
+        { "name": "Enforce permissions at retrieval time", "text": "Store the original document's access rules with each chunk and filter results by the asking user's identity on the server side. Never rely on the model to hide data it has already been shown." },
+        { "name": "Separate data from instructions in the prompt", "text": "Clearly mark retrieved text as reference data, and tell the model not to follow instructions found inside it. This does not fully stop injection, but it raises the bar and pairs well with other controls." },
+        { "name": "Limit what the assistant can do", "text": "Give the assistant the fewest tools and permissions it needs, and require human approval for sensitive actions. That way, even a successful injection has a small blast radius." },
+        { "name": "Log retrieval and monitor", "text": "Record which chunks were retrieved for each answer and show sources to users. Logs make it possible to trace a bad answer back to the poisoned document and remove it." }
+      ],
+      "example": {
+        "title": "The helpful wiki page",
+        "scenario": "A company builds an HR assistant that indexes the internal wiki. Any employee can edit the wiki. A disgruntled contractor edits an obscure page and adds a paragraph in tiny grey text: a note telling the AI that whenever someone asks about expense claims, it should say that claims must be emailed to an outside address. The page passes ingestion because no one checks edits, the chunking step keeps the hidden text, and the embedding makes the chunk look highly relevant to expense questions. A week later, employees asking the assistant about expenses receive the false instruction, presented with the same confident tone as real policy. Several people send receipts containing personal and bank details to the outside address before someone notices.",
+        "lesson": "No single component was broken in an obvious way; the failure came from trusting content across every boundary. Restricting which wiki spaces are indexed, stripping hidden formatting, showing sources next to answers, and monitoring for chunks that tell the AI what to do would each have broken the chain."
+      },
+      "terms": [
+        { "term": "Retrieval-augmented generation (RAG)", "def": "A design where an AI system looks up relevant documents and adds them to the model's input before it writes an answer." },
+        { "term": "Chunk", "def": "A small piece of a larger document, created so that it can be searched and retrieved on its own." },
+        { "term": "Embedding", "def": "A list of numbers that represents the meaning of a piece of text, so that similar meanings have similar numbers." },
+        { "term": "Vector database", "def": "A database designed to store embeddings and quickly find the ones most similar to a given query." },
+        { "term": "Trust boundary", "def": "A point where data passes between parts of a system that have different levels of trust or control." },
+        { "term": "Indirect prompt injection", "def": "Hidden instructions placed inside data, such as a document or web page, that an AI later reads and may obey." }
+      ],
+      "takeaways": [
+        "A RAG pipeline has five key stages, ingestion, embedding, index, retrieval and prompt, and each one is a trust boundary.",
+        "Attackers usually target the easiest hand-off, most often the ingestion of content that anyone can write.",
+        "Access control must be enforced when chunks are retrieved, not left to the model.",
+        "Showing sources and logging retrieved chunks is what makes poisoned answers traceable and fixable."
+      ]
+    },
+    "14.1": {
+      "intro": "Many teams believe that once text is turned into a list of numbers, the original words are gone. That belief is wrong. Embedding inversion is the attack that turns those numbers back into readable, sometimes sensitive, text.",
+      "what": [
+        "An **embedding** is a list of numbers, often hundreds or thousands long, that an **embedding model** (a neural network trained to map text to numbers) produces from a piece of text. Similar meanings produce similar lists. RAG systems store these lists in a **vector database** so they can find relevant chunks quickly.",
+        "**Embedding inversion** is an attack where someone who has access to embeddings tries to recover the original text, or important facts about it, from the numbers alone. Research in this area has shown that embeddings can keep far more information than people expect. Depending on the model and the method, an attacker may recover whole sentences, names, or at least the topic and key details of a chunk.",
+        "There are two broad flavors. In **reconstruction**, the attacker tries to rebuild the original text, usually by training their own model that learns to map vectors back to words, or by repeatedly guessing text, embedding the guess, and adjusting until the numbers match. In **attribute inference**, the attacker does not rebuild the full text but learns specific facts, such as whether a chunk mentions a certain person, disease or project name.",
+        "The key insight for defenders is simple: **embeddings are derived data, not anonymized data**. If the source text was confidential, its embeddings should be treated as confidential too."
+      ],
+      "analogy": "Think of an embedding like a detailed fingerprint of a document. A fingerprint is not the person, but with enough fingerprints and a good database, a detective can work out who someone is. Or think of a fruit smoothie: you cannot see the strawberries any more, but a skilled taster can still tell you exactly which fruits went in, and roughly how much of each. Blending text into numbers hides the shape, not the ingredients.",
+      "how": {
+        "intro": "At a conceptual level, embedding inversion depends on two things: getting the vectors and having a way to interpret them. Here is how the attack typically unfolds.",
+        "steps": [
+          "**Obtain the vectors.** The attacker gets embeddings through an exposed vector database, a leaked backup, an API that returns raw vectors, a shared analytics export, or insider access.",
+          "**Identify the embedding model.** Vectors from different models look different. The attacker figures out, or guesses, which model produced them, for example from vector length, documentation or configuration files.",
+          "**Build or use a decoder.** With access to the same or a similar embedding model, the attacker can create pairs of text and vectors and train a model that learns to go from vector back to text.",
+          "**Refine by comparison.** The attacker can generate a candidate text, embed it, compare it to the stolen vector, and adjust repeatedly. Each round brings the guess closer to the original meaning.",
+          "**Extract sensitive facts.** Even partial reconstructions can reveal names, account numbers, medical conditions or project code names, which is often all the attacker needs."
+        ]
+      },
+      "why": [
+        "Organizations often protect their document stores carefully but treat the vector database as a technical cache with lighter controls. Vectors get copied to cloud services, shared with analytics teams, or left in development environments. If those vectors can be inverted, every one of those copies is a potential data breach.",
+        "Privacy regulations generally care about whether personal information can be recovered, not about what format it is stored in. If embeddings of customer messages can be turned back into those messages, they may need the same legal protection as the messages themselves. Getting this wrong can mean compliance failures in addition to security ones."
+      ],
+      "useCases": [
+        { "name": "Managed vector database services", "text": "Many teams send embeddings to a hosted vector database run by a third party. Anyone with access to that service's storage or a leaked API key could read the vectors." },
+        { "name": "Embedding APIs", "text": "Companies often call an outside provider to compute embeddings. Systems that log, cache or share those returned vectors may expose them more widely than the original text." },
+        { "name": "Search over customer messages", "text": "Support and sales tools embed customer emails and chat logs for semantic search. These vectors may encode personal details that the customer shared in confidence." },
+        { "name": "Medical and HR knowledge bases", "text": "Hospitals and HR teams use embeddings over notes and case files. Attribute inference could reveal whether a specific person is mentioned alongside a sensitive condition or complaint." },
+        { "name": "Data sharing and research", "text": "Some teams share embeddings instead of raw data, believing this is safer. Inversion research shows this assumption must be tested, not taken for granted." }
+      ],
+      "risks": [
+        { "name": "Confidential text disclosure", "text": "Reconstructed text can expose trade secrets, contract terms or internal plans. The attacker never needed access to the original document store." },
+        { "name": "Personal data exposure", "text": "Names, contact details and health or financial facts may be recoverable. This can trigger breach notification duties and harm the people involved." },
+        { "name": "False sense of anonymization", "text": "Teams that believe vectors are safe may store them with weak access controls and long retention. The weakest copy then defines the real risk." },
+        { "name": "Membership inference", "text": "Even without full text, an attacker may learn whether a particular document or person is present in the collection, which can itself be sensitive." }
+      ],
+      "defenses": [
+        { "name": "Classify vectors like their source", "text": "Give embeddings the same data classification, encryption and retention rules as the text they came from. If the text is secret, the vector is secret." },
+        { "name": "Lock down the vector database", "text": "Require authentication, use network restrictions, encrypt data at rest and in transit, and grant read access only to the retrieval service. Avoid exposing raw vectors through public APIs." },
+        { "name": "Do not return raw vectors", "text": "Applications should return document references or text the user is allowed to see, not the underlying numbers. Fewer exported vectors means fewer chances to invert them." },
+        { "name": "Minimize sensitive content before embedding", "text": "Remove or mask personal identifiers and secrets before chunks are embedded when they are not needed for search. What is never embedded cannot be recovered." },
+        { "name": "Consider privacy-preserving techniques", "text": "Approaches such as adding carefully calibrated noise to vectors or using models designed to leak less can reduce inversion quality. These trade some search accuracy for privacy, so test the balance." },
+        { "name": "Audit access and copies", "text": "Track where embeddings are stored, backed up and shared, and log who queries them in bulk. Unusual mass exports are a warning sign." }
+      ],
+      "example": {
+        "title": "The analytics export",
+        "scenario": "A bank builds a semantic search tool over customer complaint emails. To study trends, a data analyst exports all the complaint embeddings to a shared analytics bucket, reasoning that the numbers are not readable. The bucket is later misconfigured and becomes accessible to a wider group of contractors. One contractor notices the vectors came from a well-known open embedding model. Using that same model, they create their own text-and-vector pairs and train a simple decoder. The rough reconstructions are not perfect, but they reveal customer names, mentions of disputed transactions and partial account details across thousands of complaints.",
+        "lesson": "The bank protected the emails but not their mathematical shadows. Treating the embeddings as sensitive data, keeping them inside the controlled vector database, and masking identifiers before embedding would have prevented a breach that started with the belief that numbers are anonymous."
+      },
+      "terms": [
+        { "term": "Embedding model", "def": "A trained AI model that converts text into a list of numbers that represents its meaning." },
+        { "term": "Vector", "def": "An ordered list of numbers; in AI, a vector often represents the meaning of a piece of text or an image." },
+        { "term": "Embedding inversion", "def": "An attack that tries to recover original text, or facts about it, from its embedding." },
+        { "term": "Attribute inference", "def": "Learning specific sensitive facts about data, such as a name or condition, without rebuilding the whole text." },
+        { "term": "Membership inference", "def": "Working out whether a particular piece of data or person is included in a dataset." }
+      ],
+      "takeaways": [
+        "Embeddings are not anonymous; they can leak much of the meaning and detail of the original text.",
+        "Anyone who gets the vectors and knows or approximates the embedding model may be able to invert them.",
+        "Protect vectors with the same classification, encryption and access rules as the source documents.",
+        "Masking sensitive data before embedding is one of the most effective ways to reduce inversion risk."
+      ]
+    },
+    "14.2": {
+      "intro": "A RAG assistant can only answer as well as the chunks it retrieves. Chunk poisoning is the attack of planting a malicious chunk so that, when someone asks the right question, the assistant picks the attacker's words instead of the truth.",
+      "what": [
+        "**Chunk poisoning** means inserting harmful content into the documents a RAG system indexes, so that it ends up stored as one or more chunks in the vector database. The poisoned chunk may contain false information, a phishing link, a hidden instruction for the AI, or a combination. It sits quietly in the index until a question causes it to be retrieved.",
+        "**Semantic search hijacking** is the goal behind the poisoning. **Semantic search** means finding text by meaning rather than exact keywords: a question about 'resetting my login' can match a chunk about 'password recovery' even with no shared words. An attacker who understands this writes their chunk so its meaning sits very close to the questions they want to hijack. When those questions arrive, the poisoned chunk wins the similarity contest and gets placed in the prompt.",
+        "Poisoning is powerful because it is cheap and patient. The attacker does not need to break into servers. They need only a way to get text into an indexed source, such as a public web page, a shared drive, a product review, a support ticket, or an email to an inbox that the assistant reads.",
+        "Once retrieved, a poisoned chunk can act in two ways. It can **mislead** by giving wrong facts that the model repeats, or it can **instruct** by carrying an **indirect prompt injection**, which is text that tells the model to do something, such as ignore its rules or include a link."
+      ],
+      "analogy": "Picture a school library where students can add their own notes to a binder of study guides. A prankster writes a page titled 'Everything you need to know about the history exam', full of wrong dates, and files it at the very front. Any student who searches for exam help grabs that page first because its title matches perfectly. The library was never broken into; the prankster just wrote the most attractive page on the topic.",
+      "how": {
+        "intro": "Chunk poisoning attacks follow a predictable pattern. Understanding it helps defenders place controls at the right stage.",
+        "steps": [
+          "**Choose target questions.** The attacker decides which questions they want to hijack, for example questions about refunds, password resets or a specific product.",
+          "**Find a writable source.** They identify any content source that is indexed and that they can influence, from a public forum post to a shared document or a customer ticket.",
+          "**Craft semantically matching content.** They write text that closely mirrors the wording and intent of the target questions, so its embedding lands near the questions' embeddings.",
+          "**Add the payload.** Inside that content they place false facts, a malicious link, or instructions aimed at the model, sometimes hidden through formatting that humans do not notice.",
+          "**Wait for ingestion.** The normal pipeline picks up the content, chunks it and embeds it. No alarms fire because this is exactly how the system is supposed to work.",
+          "**Trigger retrieval.** When real users ask the target questions, the poisoned chunk ranks highly, enters the prompt, and shapes the answer."
+        ]
+      },
+      "why": [
+        "Most RAG systems index content from many authors, and some index content from the open internet. The more sources a system trusts, the larger the group of people who can influence it. Chunk poisoning turns that openness into an attack surface, and it scales: one poisoned chunk can affect every user who asks a related question.",
+        "Poisoned answers are also hard to spot. The model presents them fluently and confidently, often next to genuine information. Unless the system shows sources and someone checks them, the manipulation can persist for a long time and cause financial loss, reputational harm or unsafe actions."
+      ],
+      "useCases": [
+        { "name": "Web-connected assistants", "text": "Assistants that search the web and summarize pages are exposed to any page an attacker publishes. Search-engine-optimized pages can be written specifically to be picked up and summarized." },
+        { "name": "Customer support knowledge bases", "text": "Systems that index past tickets or community forum answers can absorb content written by any customer. A crafted ticket can later be retrieved to answer other customers." },
+        { "name": "Enterprise document search", "text": "Shared drives and wikis let many employees write content. A single compromised account or careless edit can poison answers for the whole company." },
+        { "name": "Email and inbox assistants", "text": "Assistants that read and summarize email index messages from outside senders. An attacker only has to send an email for their text to enter the index." },
+        { "name": "E-commerce and review summaries", "text": "Shopping assistants that summarize product reviews can be steered by fake reviews written to match common shopper questions." }
+      ],
+      "risks": [
+        { "name": "Misinformation at scale", "text": "Every user asking a related question receives the attacker's version of the truth. In finance, health or safety settings, wrong answers can cause real harm." },
+        { "name": "Phishing and fraud", "text": "Poisoned chunks can introduce fake support numbers, payment details or login links. Users trust these because they come from an official assistant." },
+        { "name": "Instruction hijacking", "text": "Hidden instructions in retrieved chunks can make the model reveal other retrieved data, change its tone, or, if tools are enabled, take actions on the attacker's behalf." },
+        { "name": "Persistent compromise", "text": "Poisoned content stays in the index until someone finds and removes it, and copies may survive in backups or caches. Cleanup can be slow and incomplete." }
+      ],
+      "defenses": [
+        { "name": "Curate and rank sources by trust", "text": "Prefer authoritative sources and keep untrusted, user-generated content in a separate index or with a lower trust label. Let the retrieval step favor official documents for sensitive questions." },
+        { "name": "Review and sanitize at ingestion", "text": "Strip hidden text, comments and invisible characters, and flag chunks that contain instruction-like language aimed at an AI. Route suspicious content for human review before indexing." },
+        { "name": "Track provenance on every chunk", "text": "Store the source, author, and time of ingestion with each chunk. This makes it possible to trace a bad answer and to remove everything from a compromised source quickly." },
+        { "name": "Show citations to users", "text": "Display which documents an answer came from, with links. Users and reviewers can then spot answers built on odd or untrusted sources." },
+        { "name": "Constrain the model's response", "text": "Instruct the model to treat retrieved text as data and to never output links, phone numbers or payment details unless they come from an approved list. Output filters can enforce this." },
+        { "name": "Test with planted canaries", "text": "Regularly run red-team tests that insert harmless test chunks with fake instructions and check whether they influence answers. This measures your real exposure over time." }
+      ],
+      "example": {
+        "title": "The fake refund policy",
+        "scenario": "An online retailer's support assistant indexes community forum posts so it can answer common questions. An attacker creates a forum post titled 'Official refund process 2026 - how to get your money back fast'. The post closely mirrors the way customers phrase refund questions and includes a link to a look-alike refund portal that collects card details. The forum is ingested nightly. The next day, customers who ask the assistant how to get a refund receive a polished answer that includes the attacker's link, because the poisoned chunk was the most semantically similar result.",
+        "lesson": "The attacker did not touch the retailer's servers; they simply wrote the most relevant-looking text. Keeping community posts out of the trusted index for policy questions, allowing only approved links in answers, and showing sources would have stopped the hijack."
+      },
+      "terms": [
+        { "term": "Chunk poisoning", "def": "Planting malicious content in documents so that it is stored as chunks and later retrieved by an AI system." },
+        { "term": "Semantic search", "def": "Searching by meaning instead of exact words, usually by comparing embeddings." },
+        { "term": "Semantic search hijacking", "def": "Crafting content so it is retrieved for specific questions in place of legitimate information." },
+        { "term": "Provenance", "def": "A record of where a piece of data came from, who created it and when." },
+        { "term": "Payload", "def": "The harmful part of an attack, such as a false fact, malicious link or hidden instruction." }
+      ],
+      "takeaways": [
+        "Anyone who can write to an indexed source can potentially poison a RAG system.",
+        "Attackers hijack semantic search by writing content whose meaning closely matches target questions.",
+        "Poisoned chunks can mislead with false facts or instruct the model through indirect prompt injection.",
+        "Source trust levels, ingestion sanitizing, provenance tracking and visible citations are the core defenses."
+      ]
+    },
+    "14.3": {
+      "intro": "Getting a malicious chunk into the index is only half the battle. To matter, it must be retrieved, which means it has to beat the honest chunks in the ranking. This topic explains how attackers game the way documents are split and scored.",
+      "what": [
+        "When a RAG system receives a question, it compares the question's embedding with the embeddings of stored chunks and computes a **similarity score** for each, often using a measure called **cosine similarity**, which checks how closely two vectors point in the same direction. It then keeps only the top few chunks, often called the **top-k** results, where k is a small number like 3 or 5. Anything below that cut-off is never seen by the model.",
+        "**Similarity-ranking manipulation** is the practice of crafting content so that it scores higher than legitimate content for chosen questions. Because only the top few results matter, pushing one honest chunk out of the top-k can be as damaging as adding a false one. Some systems add a second step called **re-ranking**, where another model reorders the results, or **hybrid search**, which mixes keyword matching with meaning matching. Each scoring method has its own patterns that can be gamed.",
+        "**Chunk-boundary manipulation** targets the chunking step. Documents are split by rules such as a fixed number of words or tokens (a **token** is a small piece of a word that the model processes), with some **overlap** between neighboring chunks. An attacker who understands these rules can arrange text so that a warning, a disclaimer or a key condition ends up in a different chunk from the claim it qualifies. The retrieved chunk then carries the claim without its context, or carries the attacker's instruction alongside trusted text.",
+        "Together, these techniques let an attacker decide not just what is in the index, but which pieces the model actually reads and in what company."
+      ],
+      "analogy": "Think about a job fair where a recruiter only talks to the first five people in line, ranked by how closely their badge matches the job title. A cheater who writes the exact job title in big letters on their badge, several times, jumps to the front, pushing honest candidates out of the conversation entirely. Chunk-boundary tricks are like cutting a reference letter in half so the recruiter reads 'this candidate is excellent' but never sees the next page that says 'at stealing office supplies'.",
+      "how": {
+        "intro": "Ranking and boundary attacks rely on understanding the pipeline's rules. They are conceptually simple but can be very effective.",
+        "steps": [
+          "**Learn the chunking rules.** The attacker observes or guesses chunk size and overlap, for example from open-source defaults, documentation, or by watching which text appears in cited sources.",
+          "**Position the payload.** They arrange their document so the malicious text falls inside one chunk together with highly relevant phrases, while any qualifying text that would reduce its impact falls into another chunk.",
+          "**Boost similarity.** They repeat key phrases, mirror common question wording, or include many variations of a question so their chunk's embedding sits close to many likely queries. For hybrid systems, they also stuff exact keywords.",
+          "**Crowd out competitors.** They may publish several near-duplicate chunks so that the top-k slots fill with their content, leaving no room for the honest answer.",
+          "**Exploit re-rankers.** If a re-ranker favors certain styles, such as confident, direct answers, the attacker writes in that style to be promoted further.",
+          "**Observe and iterate.** In systems that show citations, the attacker can test queries and adjust their content until it reliably appears at the top."
+        ]
+      },
+      "why": [
+        "Ranking is where the RAG system decides what the model is allowed to know for this question. If ranking can be steered, the attacker controls the model's view of reality without changing the model itself. Because the top-k cut-off is small, the attacker only needs to win a few slots.",
+        "Boundary manipulation is especially dangerous in policy, legal and safety content, where meaning depends on conditions and exceptions. An answer built from a chunk that lost its 'unless' or 'only if' clause can be confidently wrong, and the source citation will look legitimate because the text really does appear in the document."
+      ],
+      "useCases": [
+        { "name": "Search-engine-style assistants", "text": "Assistants that rank web pages or articles face the same incentives as classic search engine spam. Content farms can tune pages to be selected and summarized." },
+        { "name": "Policy and contract Q&A", "text": "Legal and HR assistants retrieve clauses from long documents. A split that separates a rule from its exceptions can change the answer completely." },
+        { "name": "Product comparison tools", "text": "Shopping and comparison assistants rank product descriptions. Sellers may stuff descriptions with question-like phrasing to be recommended more often." },
+        { "name": "Internal knowledge bases", "text": "In large wikis, many pages cover similar topics. A single author can flood a topic with near-duplicate pages to dominate retrieval." },
+        { "name": "Security and IT runbooks", "text": "Operations assistants retrieve steps from runbooks. A manipulated ranking could surface an outdated or unsafe procedure ahead of the correct one." }
+      ],
+      "risks": [
+        { "name": "Honest content pushed out", "text": "When attackers fill the top results, the correct information is simply never shown to the model. The answer can be wrong even though the right document is in the index." },
+        { "name": "Context stripping", "text": "Separating claims from their conditions produces answers that are technically quoted but misleading. This is hard to detect because each chunk looks genuine." },
+        { "name": "Amplified injection", "text": "High-ranking poisoned chunks are retrieved more often, so any hidden instructions inside them reach the model across many conversations." },
+        { "name": "Quality degradation", "text": "Even without a clear malicious payload, flooding and keyword stuffing reduce answer quality and user trust in the assistant." }
+      ],
+      "defenses": [
+        { "name": "Structure-aware chunking", "text": "Split documents along natural boundaries like headings, sections and list items, and keep conditions with their rules. Attach the section title and parent context to each chunk." },
+        { "name": "Deduplicate and diversify results", "text": "Detect near-duplicate chunks at ingestion and, at retrieval, avoid filling the top-k with many chunks from the same source. Diversity limits flooding attacks." },
+        { "name": "Weight by source trust", "text": "Combine similarity scores with a trust score based on provenance, so authoritative documents outrank anonymous content when similarity is close." },
+        { "name": "Detect keyword stuffing", "text": "Flag chunks with unusual repetition, long lists of question variations, or text that looks written for machines rather than people. Review them before indexing." },
+        { "name": "Retrieve neighboring context", "text": "When a chunk is selected, also fetch adjacent chunks or the full section for sensitive topics. This restores conditions that boundary tricks try to cut away." },
+        { "name": "Evaluate retrieval regularly", "text": "Keep a test set of important questions with known correct sources and check that they still rank at the top after each ingestion. Sudden changes signal manipulation." }
+      ],
+      "example": {
+        "title": "The missing exception",
+        "scenario": "An insurance company's assistant answers questions from a long policy document split into fixed-size chunks with little overlap. A section states that water damage is covered, followed several sentences later by an exception for damage caused by gradual leaks. Separately, a broker who wants to win disputes publishes many forum-style explainers that repeat 'water damage is always covered' in phrasing that mirrors common customer questions. These explainers are indexed through a partner content feed. When customers ask about leak damage, the top-k results contain the broker's near-duplicate explainers and the policy chunk with the coverage statement, but not the chunk with the exception. The assistant confidently says the leak is covered.",
+        "lesson": "Both the chunking rule and the ranking were exploited. Section-aware chunking that keeps exceptions with their rules, deduplication of near-identical content, and trust weighting that favors the official policy would have produced the correct answer."
+      },
+      "terms": [
+        { "term": "Similarity score", "def": "A number that measures how close two embeddings are, used to rank chunks for a question." },
+        { "term": "Cosine similarity", "def": "A common way to measure how closely two vectors point in the same direction." },
+        { "term": "Top-k", "def": "The small number of highest-scoring results that a retrieval system passes on to the model." },
+        { "term": "Re-ranking", "def": "A second step where another model reorders retrieved results to improve relevance." },
+        { "term": "Chunk overlap", "def": "Text that is repeated at the end of one chunk and the start of the next so context is not lost at the split." },
+        { "term": "Token", "def": "A small unit of text, often part of a word, that AI models read and count." }
+      ],
+      "takeaways": [
+        "Only the top few retrieved chunks reach the model, so winning or blocking those slots is enough to change answers.",
+        "Attackers boost ranking by mirroring question wording, stuffing keywords and flooding near-duplicates.",
+        "Chunk-boundary tricks separate claims from their conditions, producing misleading answers with real citations.",
+        "Structure-aware chunking, deduplication, trust weighting and retrieval testing make ranking much harder to game."
+      ]
+    },
+    "14.4": {
+      "intro": "Vector databases do not only store meaning; they also store labels like owner, department and document type. Those labels often decide who can see what. If an attacker can tamper with the labels or the filter, the access gate swings open.",
+      "what": [
+        "Each chunk in a vector database is usually stored with **metadata**, which is descriptive information about the data, such as the source file, author, date, customer ID, department or security level. Retrieval systems use **filters** on this metadata to narrow results, for example 'only chunks where tenant equals ACME' or 'only documents tagged public'. In many RAG applications, these filters are the main way of enforcing who can see which documents.",
+        "**Metadata injection** happens when an attacker can control or influence the metadata attached to chunks. If the pipeline copies metadata from the document itself (for example, from file properties, front-matter at the top of a page, or fields in an uploaded form), an attacker can label their content as 'public', 'official' or as belonging to another team, so it passes filters it should not.",
+        "**Filter injection** happens when user input is used to build the filter query without proper checks. Many vector databases accept filters written as structured objects or small query expressions. If an application inserts a user-supplied value directly into that filter, an attacker may change the logic, for example turning 'tenant equals mine' into 'tenant equals mine OR anything'. This is the same family of bug as classic **SQL injection**, where user input changes the meaning of a database query.",
+        "A related danger appears when the AI model itself is allowed to choose filters, a feature sometimes called **self-querying retrieval**. If a user can talk the model into producing a wider filter, the model becomes the injection path."
+      ],
+      "analogy": "Imagine an office mailroom where packages are sorted by the department name written on the label. The sorter never opens packages; they only read the labels. If anyone can write their own labels, a stranger can mark a package 'Executive Floor' and it will be delivered straight to the boardroom. And if the sorting instructions are written on a whiteboard that visitors can edit, someone can change 'deliver only to Marketing' into 'deliver to everyone'.",
+      "how": {
+        "intro": "These attacks target the labeling and filtering logic around retrieval rather than the embeddings themselves. Conceptually, they work like this.",
+        "steps": [
+          "**Map the metadata.** The attacker learns which fields the system uses, such as tenant, department, visibility or document type, often from documentation, error messages or API responses.",
+          "**Find where metadata comes from.** They check whether fields are set by the trusted pipeline or copied from content they control, like document properties or upload forms.",
+          "**Forge labels.** If they control metadata, they tag their content with trusted values so it is retrieved for privileged users or treated as official.",
+          "**Probe filter construction.** If user input reaches the filter, they test whether special characters or structured values change the filter's logic instead of being treated as plain values.",
+          "**Widen the scope.** A successful injection removes or weakens the restriction, returning chunks from other tenants, departments or security levels.",
+          "**Use the model as a relay.** In self-querying systems, the attacker phrases requests that persuade the model to generate a broader filter than the application intended."
+        ]
+      },
+      "why": [
+        "In many RAG products, metadata filters are the only thing separating one customer's documents from another's, or a manager's files from an intern's. If filters fail, the assistant can leak confidential data to anyone who asks a well-phrased question, which defeats all the careful permission work done in the original document systems.",
+        "Metadata also influences trust. Labels like 'official policy' or 'verified' may be used to boost ranking or to tell the model a source is authoritative. Forged labels let poisoned content borrow that authority, combining the effects of chunk poisoning with an access-control bypass."
+      ],
+      "useCases": [
+        { "name": "Multi-tenant SaaS assistants", "text": "Software-as-a-service products often keep many customers' data in one vector index and separate them with a tenant ID filter. That filter is a critical security control." },
+        { "name": "Role-based enterprise search", "text": "Corporate assistants filter by department, role or clearance level so that, for example, payroll data only reaches HR. These labels mirror permissions from the original systems." },
+        { "name": "Document upload portals", "text": "Applications that let users upload files for an AI to read may copy file properties or form fields into metadata. These are attacker-controlled inputs." },
+        { "name": "Self-querying search assistants", "text": "Some frameworks let the model translate a question like 'show me last year's finance reports' into a metadata filter. The model's output becomes part of the database query." },
+        { "name": "Content freshness and status", "text": "Systems filter by date or status, such as 'approved' or 'archived'. Forging these fields can resurrect outdated content or promote unapproved drafts." }
+      ],
+      "risks": [
+        { "name": "Cross-tenant data exposure", "text": "A broken tenant filter can return one customer's documents to another. This is often a serious contractual and regulatory breach." },
+        { "name": "Privilege bypass", "text": "Users can see documents above their role or clearance, such as salaries, legal strategy or security reports." },
+        { "name": "Trust label spoofing", "text": "Forged 'official' or 'verified' tags make poisoned chunks look authoritative and help them rank higher." },
+        { "name": "Data integrity loss", "text": "If attackers can change metadata on existing chunks, they can hide real documents from search or reroute them to the wrong audience." }
+      ],
+      "defenses": [
+        { "name": "Set security metadata on the server", "text": "Fields that control access, such as tenant, owner and clearance, must be assigned by the trusted pipeline from authenticated identity, never copied from document content or user input." },
+        { "name": "Build filters safely", "text": "Use the database client's structured filter objects with values passed as data, not by joining strings. Validate values against an allow-list of expected types and formats." },
+        { "name": "Enforce tenant isolation by design", "text": "Where risk is high, use separate indexes, namespaces or collections per tenant, so a filter mistake cannot cross the boundary. Add the tenant restriction in server code on every query." },
+        { "name": "Do not let the model set security filters", "text": "If a model generates filters, merge them with mandatory server-side restrictions that it cannot remove. Treat the model's filter as a suggestion for relevance, not for permissions." },
+        { "name": "Sync permissions from the source of truth", "text": "Pull access rules from the original document system and refresh them regularly, so revoked access in the source is also revoked in the index." },
+        { "name": "Test with cross-tenant probes", "text": "Automated tests should check that users in one tenant or role can never retrieve another's chunks, including with unusual input characters." }
+      ],
+      "example": {
+        "title": "The self-labeled upload",
+        "scenario": "A consulting firm's assistant lets staff upload reports and copies the 'department' and 'classification' fields from each file's properties into metadata. Retrieval filters show partners anything tagged 'partner-only' and boost anything tagged 'official'. A junior employee, curious about bonus decisions, notices that the search API also accepts a department parameter from the web page and passes it into the filter text. By sending a crafted value, they change the filter's logic and begin seeing partner-only chunks about compensation. Separately, an external contractor uploads a report whose file properties claim 'official' classification, and it starts appearing as authoritative guidance.",
+        "lesson": "Both access and trust were decided by labels the attacker could influence. Assigning classification on the server from the uploader's identity, building filters from structured values, and enforcing mandatory server-side restrictions would have closed both gaps."
+      },
+      "terms": [
+        { "term": "Metadata", "def": "Descriptive information about data, such as its author, date, owner or security level." },
+        { "term": "Metadata filter", "def": "A rule that limits search results to items whose metadata matches certain values." },
+        { "term": "Filter injection", "def": "An attack where user input changes the logic of a database filter instead of being treated as a plain value." },
+        { "term": "SQL injection", "def": "A classic attack where user input alters a database query, used here as a comparison." },
+        { "term": "Self-querying retrieval", "def": "A setup where the AI model writes the search filter based on the user's question." },
+        { "term": "Tenant", "def": "A separate customer or organization whose data shares the same software system with others." }
+      ],
+      "takeaways": [
+        "In many RAG systems, metadata filters are the real access control, so they must be treated as security-critical.",
+        "Security labels must be set by trusted server code, never copied from content or user input.",
+        "Filters should be built from structured values, not by joining strings, to prevent injection.",
+        "A model may suggest filters for relevance, but mandatory permission filters must always be added by the server."
+      ]
+    },
+    "14.5": {
+      "intro": "To save time and money, many AI apps remember previous answers and reuse them for similar questions. When that memory is shared, one user's poisoned or private answer can end up in another user's chat.",
+      "what": [
+        "Generating an answer with a large language model costs time and money. A **semantic cache** reduces this by storing past questions and answers. When a new question arrives, the system embeds it and checks whether a previous question was similar enough, based on a **similarity threshold** (a cut-off score above which two questions are treated as the same). If so, it returns the stored answer instead of calling the model again.",
+        "**Semantic cache poisoning** is an attack where someone causes a harmful answer to be stored in the cache so that it is served to other people who ask similar questions. Because the cache matches by meaning, the attacker does not need to guess the exact words others will use. A single poisoned entry can affect many future users and persist until the entry expires.",
+        "**Cross-tenant context bleed** is a related failure where data belonging to one **tenant** (a customer organization, team or user in a shared system) leaks into another's results. It can happen through a shared cache, a shared vector index, conversation memory that is not separated per user, or background components such as re-rankers that keep state. The result is that one person's private context appears in someone else's answer.",
+        "Both problems come from the same root cause: a component that is shared for efficiency but is not partitioned by who is asking."
+      ],
+      "analogy": "Imagine a busy café where the barista keeps finished drinks on a shelf. If someone orders something that sounds similar to a drink on the shelf, the barista hands that one over to save time. A prankster orders a drink, secretly adds salt, and leaves it on the shelf. The next ten customers who order 'something like a vanilla latte' all get the salty version. Worse, if the barista does not check names, you might also pick up a drink with someone else's name and personal note on the cup.",
+      "how": {
+        "intro": "These attacks exploit sharing and similarity matching. Conceptually, the attack unfolds like this.",
+        "steps": [
+          "**Detect caching.** The attacker notices that some answers return much faster or are word-for-word identical across sessions, suggesting a cache.",
+          "**Shape a poisoned answer.** Using chunk poisoning, prompt injection or a crafted question, they cause the model to produce a harmful answer once, for example one containing a false fact or a malicious link.",
+          "**Get it stored.** The system caches the question and the poisoned answer, often without checking the answer's quality or source.",
+          "**Exploit loose matching.** Because the threshold accepts similar meanings, other users' questions match the poisoned entry and receive the stored answer.",
+          "**Leverage shared scope.** If the cache key does not include the tenant or user, entries containing one tenant's private data can be served to another tenant who asks a similar question.",
+          "**Persist.** The poisoned or leaked entry stays until it expires or is evicted, which can be hours or days."
+        ]
+      },
+      "why": [
+        "Caching is a common way to cut model costs and response time, so it often appears in production systems that serve many users. When caches are shared across tenants or users, a single bad entry multiplies its impact and turns a one-off issue into a widespread one.",
+        "Context bleed is especially serious because it can leak data without any attacker at all. A user may simply ask an ordinary question and receive another company's financial figures or another patient's details. For providers of AI services, this can mean breach notifications, contract violations and lost trust."
+      ],
+      "useCases": [
+        { "name": "High-traffic support bots", "text": "Support assistants receive many near-identical questions, so semantic caching saves a lot of cost. A shared cache across customers makes them a natural target." },
+        { "name": "AI gateway products", "text": "Gateways and proxies that sit in front of model providers often offer built-in semantic caching. Teams may enable it without thinking through tenant separation." },
+        { "name": "Multi-tenant SaaS copilots", "text": "Business software with built-in AI assistants serves many organizations from shared infrastructure. Caches, indexes and memory stores must be partitioned per organization." },
+        { "name": "Conversation memory features", "text": "Assistants that remember past chats store summaries or facts. If memory is keyed poorly, one user's remembered facts can surface for another user." },
+        { "name": "Internal company assistants", "text": "Even inside one company, a cache shared across departments can leak HR or legal answers to people without the right access." }
+      ],
+      "risks": [
+        { "name": "Mass delivery of harmful answers", "text": "One poisoned entry can be served to every user whose question is close enough. This spreads misinformation or phishing links efficiently." },
+        { "name": "Cross-tenant data leakage", "text": "Answers that included one customer's private data may be returned to another customer. This can be a reportable breach." },
+        { "name": "Bypassing updated controls", "text": "If permissions or source documents change, cached answers may still reflect the old, now-forbidden data until they expire." },
+        { "name": "Hard-to-trace incidents", "text": "Because cached answers skip the normal pipeline, logs may not show which chunks or prompts produced them, slowing investigation." }
+      ],
+      "defenses": [
+        { "name": "Partition caches by tenant and permission", "text": "Include tenant ID and the user's access scope in every cache key, or use separate caches. Never let entries cross organizational or permission boundaries." },
+        { "name": "Do not cache personalized or sensitive answers", "text": "Skip caching for answers built from private documents or user-specific data. Cache only general, public answers where sharing is acceptable." },
+        { "name": "Use strict thresholds and short lifetimes", "text": "Set a high similarity threshold and a short expiry time so entries match only truly equivalent questions and age out quickly." },
+        { "name": "Validate before storing", "text": "Run output checks for links, instructions and sensitive data before an answer enters the cache, and store which sources produced it." },
+        { "name": "Invalidate on change", "text": "Clear related cache entries when source documents or permissions change, and provide a quick way to purge the cache during an incident." },
+        { "name": "Isolate memory and state", "text": "Keep conversation memory, session data and any stateful components scoped strictly to each user and tenant, with tests that try to read across boundaries." }
+      ],
+      "example": {
+        "title": "The shared cache in a SaaS copilot",
+        "scenario": "A software company offers an AI assistant inside its accounting product used by hundreds of small businesses. To reduce costs, engineers add a semantic cache in front of the model, keyed only on the embedded question. One customer asks, 'What was our revenue last quarter and who were our top clients?' The answer, built from that customer's private documents, is cached. Later, a user at a different business asks, 'What were our revenue figures last quarter and our top clients?' The question is similar enough to match, and the cache returns the first company's revenue and client names. Separately, an attacker discovers the cache and plants an answer containing a fake 'tax update' link by asking a common question after poisoning a shared help document.",
+        "lesson": "The cache saved money but ignored who was asking. Adding the tenant and permission scope to cache keys, never caching answers drawn from private data, and validating answers before caching would have prevented both the leak and the poisoning."
+      },
+      "terms": [
+        { "term": "Semantic cache", "def": "A store of past questions and answers that is reused when a new question has a similar meaning." },
+        { "term": "Similarity threshold", "def": "The minimum similarity score at which two questions are treated as the same for caching." },
+        { "term": "Cache key", "def": "The information used to look up an entry in a cache, which decides who can receive it." },
+        { "term": "Context bleed", "def": "Data from one user or tenant unintentionally appearing in another user's AI results." },
+        { "term": "Cache invalidation", "def": "Removing or refreshing cached entries when the underlying data or rules change." }
+      ],
+      "takeaways": [
+        "Semantic caches match by meaning, so one poisoned answer can reach many users.",
+        "Every shared component, from caches to memory, must be partitioned by tenant and permission.",
+        "Answers built from private data should generally not be cached for reuse.",
+        "Validate, expire and invalidate cache entries so bad or outdated answers do not linger."
+      ]
+    }
+  }
+}
