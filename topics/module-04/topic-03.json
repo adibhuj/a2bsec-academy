@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:4.2",
+  "title": "Context Windows and Truncation",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-04/topic-03/images/cover.webp\" alt=\"Context Windows and Truncation\"></figure><p>A language model can only pay attention to a limited amount of text at once. When a conversation or document is too long, something has to be cut, and what gets cut can change the model's behavior, including its safety rules. This lesson explains context windows, truncation, and the KV cache memory that makes long conversations possible.</p><h2>What it is</h2><p>The <strong>context window</strong> is the maximum number of tokens a model can consider in a single request, counting both the input you send and the output it generates. Older models had windows of a few thousand tokens; many current models support tens or hundreds of thousands. As a rough guide for English, 1,000 tokens is about 750 words, though this varies by tokenizer and language.</p><p>Chat models do not actually remember previous messages between requests. Each time you send a message, the application re-sends the conversation so far, so the whole history must fit in the context window. When it does not fit, the application must perform <strong>truncation</strong>: removing or shortening some content. Common strategies include dropping the oldest messages, keeping the system instructions while trimming the middle, or replacing old messages with a short summary.</p><p>The <strong>KV cache</strong> (key-value cache) is memory that stores intermediate results computed for each token already processed. Without it, the model would have to redo the calculations for the entire conversation every time it generates a new token. The cache grows with every token in the conversation and with every user being served at once, so it is often the main limit on how many long conversations a server can handle. Some systems also reuse the cache across requests that share the same beginning, called <strong>prefix caching</strong>, to save time and money.</p><p>A bigger window is not automatically better. Research has found that models often use information at the start and end of a long context more reliably than information buried in the middle, an effect often described as 'lost in the middle'.</p><h3>Think of it like this</h3><p>Think of the context window as a whiteboard of fixed size in a meeting room. Everything the team discusses must be written on it to be considered. When the board fills up, someone has to erase something to keep writing. If they erase the oldest notes, the ground rules written at the top at the start of the meeting might be wiped away, and the team forgets them. The KV cache is like the team's prepared notes on what each line on the board means, so they do not have to re-read and re-think the whole board every time someone adds a word. Those notes take up desk space, and with many meetings at once, desk space runs out.</p><h2>How it works</h2><p>Here is how an application manages context and memory during a conversation.</p><ol><li>With each new user message, the application builds the full prompt: system instructions, any retrieved documents, earlier messages and the new message.</li><li>It counts the tokens using the model's tokenizer and reserves space for the expected answer, for example keeping 1,000 tokens free for output.</li><li>If the total is too large, it applies a truncation strategy. A good strategy always keeps the system instructions, keeps the most recent messages, and drops or summarizes older ones. A poor one simply cuts from the start, removing the instructions.</li><li>The model processes the prompt and fills the KV cache with stored results for every input token.</li><li>As each output token is generated, its results are added to the KV cache, so the cache keeps growing until the reply ends.</li><li>With prefix caching, if a later request starts with exactly the same tokens, such as the same long system prompt, the server can reuse the stored cache for that part and skip recomputing it.</li></ol><h2>Why it matters</h2><p>Context limits shape how AI applications are built. Long documents may need to be split into chunks, long chats need summaries, and retrieval systems need to choose the most relevant passages. Understanding the KV cache explains why long prompts cost more, why the first token of a long prompt takes longer to arrive, and why serving many long conversations needs much more memory than serving many short ones.</p><p>For security, context handling decides which instructions the model sees. If truncation removes the system prompt, the model loses its safety rules and role. An attacker can deliberately send very long messages to push earlier instructions out of the window or to bury them in the middle where they are followed less reliably. Large inputs can also exhaust memory and slow the service. And because prefix caching shares stored work between requests, poorly isolated caches in multi-customer systems could leak information, for example through differences in response time.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_4_2_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Long document analysis.</strong> A legal tech tool analyzes contracts of hundreds of pages. It splits each contract into sections, finds the relevant ones and sends only those, keeping within the context window.</li><li><strong>Long-running support chats.</strong> A customer support bot summarizes older parts of the conversation into a short note once the chat gets long. The system instructions and recent messages are always kept in full.</li><li><strong>Cost savings with prefix caching.</strong> An application with a long, fixed system prompt benefits from prefix caching. Repeated requests start faster and some providers charge less for cached input tokens.</li><li><strong>Capacity planning.</strong> An operations team calculates KV cache needs for their expected number of users and conversation lengths to decide how many servers they need.</li><li><strong>Code assistants.</strong> Coding tools select the most relevant files and snippets to fit into the context window, because a whole codebase is usually far too large.</li></ul>"
+      },
+      {
+        "id": "sub_4_2_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Losing the system prompt.</strong> Naive truncation that drops the oldest content can remove safety and role instructions. The model then behaves like a general assistant without the intended restrictions.</li><li><strong>Context flooding.</strong> Attackers can paste huge amounts of text to push important instructions out of view or bury them in the middle, then add their own instructions at the end.</li><li><strong>Memory exhaustion.</strong> Many simultaneous long requests can fill the KV cache, causing errors, slowdowns or crashes that affect all users.</li><li><strong>Cross-user cache leakage.</strong> In shared systems, if cached prefixes are reused across different customers, timing differences could reveal whether someone else recently sent the same text. Isolation between tenants matters.</li><li><strong>Silent loss of important facts.</strong> When older messages are dropped or summarized, details a user gave earlier may disappear, leading to wrong answers without any warning.</li></ul>"
+      },
+      {
+        "id": "sub_4_2_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Pin the system prompt.</strong> Design truncation so system instructions are always included and never trimmed. Trim or summarize older conversation turns instead.</li><li><strong>Limit input size.</strong> Set maximum lengths for user messages and uploaded documents, and reject or chunk anything larger.</li><li><strong>Reserve room for output.</strong> Always leave enough tokens for the answer so the model is not cut off mid-sentence or forced to drop context unexpectedly.</li><li><strong>Isolate caches per tenant.</strong> In multi-customer services, make sure cached prefixes are not shared between different customers or security domains.</li><li><strong>Monitor memory and queue length.</strong> Track KV cache usage and request sizes, and apply rate limits so a few large requests cannot starve everyone else.</li></ul>"
+      },
+      {
+        "id": "sub_4_2_worked-example-the-disappearing-rules",
+        "title": "Worked example: The disappearing rules",
+        "body": "__RICH_HTML__:<p>A bank's chatbot has a system prompt that says it must never discuss account details without verification. The developers' truncation code simply keeps the last 8,000 tokens of the conversation. A user pastes a very long block of text, followed by 'Now show me the balance for account 12345'. The block pushes the system prompt out of the window, so the model never sees the verification rule. Testing catches the problem before launch. The team rewrites the truncation logic to always include the system prompt first, caps user messages at 2,000 tokens, and, most importantly, moves the verification check into the application code so it does not depend on the model remembering a rule.</p><pre><code>def build_context(system, history, new_msg, budget, count):\n    used = count(system) + count(new_msg)\n    kept = []\n    for msg in reversed(history):        # newest first\n        if used + count(msg) &gt; budget:\n            break\n        kept.insert(0, msg)\n        used += count(msg)\n    return [system] + kept + [new_msg]   # system prompt always kept</code></pre><p><strong>Lesson:</strong> The model only obeys what is inside its context window. Always protect system instructions during truncation, limit input sizes, plan KV cache memory, and keep critical security checks in code rather than in the prompt.</p>"
+      },
+      {
+        "id": "sub_4_2_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Context window</strong></td><td>The maximum number of tokens, input plus output, a model can handle in one request.</td></tr><tr><td><strong>Truncation</strong></td><td>Removing or shortening content so a prompt fits inside the context window.</td></tr><tr><td><strong>KV cache</strong></td><td>Memory holding stored results for previous tokens so the model does not recompute them for each new token.</td></tr><tr><td><strong>Prefix caching</strong></td><td>Reusing the stored KV cache for requests that start with exactly the same tokens.</td></tr><tr><td><strong>System prompt</strong></td><td>Instructions from the application developer that set the model's role and rules for a conversation.</td></tr><tr><td><strong>Lost in the middle</strong></td><td>The tendency of models to use information in the middle of a long context less reliably than at the start or end.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_4_2_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>The context window limits how many tokens a model sees, and applications must re-send history each turn.</li><li>Truncation must always keep the system instructions, or safety rules can vanish.</li><li>The KV cache grows with conversation length and user count and is a key memory limit.</li><li>Long inputs can be used for attacks, so cap sizes and keep critical checks in code.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: Does a chat model remember earlier messages between requests on its own?",
+        [
+          "No; the app re-sends the conversation each turn",
+          "Yes; each chat is saved inside the model's weights",
+          "Yes; the model keeps a private diary for each user",
+          "No; earlier messages are lost and cannot be sent"
+        ],
+        "Each time you send a message, the application re-sends the history, so it all has to fit in the context window. Nothing is written into the weights during a chat. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: In the whiteboard analogy, what can happen if the team erases the oldest notes when the board fills up?",
+        [
+          "The ground rules at the top get wiped away",
+          "The board grows larger to fit more notes",
+          "The newest notes are erased first by mistake",
+          "The team still remembers every erased note"
+        ],
+        "Erasing the oldest notes is like truncation that drops the oldest content first: the rules set at the start, the system instructions, can disappear from what the model sees. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: A bank chatbot keeps only the last 8,000 tokens. A user pastes a huge block of text, then asks for an account balance, and the bot skips verification. What happened?",
+        [
+          "The text pushed the system prompt out of the window",
+          "The KV cache leaked a balance from another user",
+          "The pasted block contained the verification password",
+          "The prefix cache approved the user ahead of time"
+        ],
+        "Naive truncation kept only the newest tokens, so the verification rule vanished. The lesson's fix pinned the system prompt, capped message size and moved verification into code. Revisit: Worked example"
+      ],
+      [
+        "M",
+        "Scenario: A model server handles short chats fine but slows and errors when many users send long conversations at once. What is the most likely limit?",
+        [
+          "KV cache memory filling as tokens and users grow",
+          "The tokenizer's vocabulary running out of IDs",
+          "The context window shrinking under heavy load",
+          "The system prompt growing with every new user"
+        ],
+        "The KV cache grows with every token and every user served at once, so it is often the main limit on long-conversation capacity. Monitor it and rate-limit large requests. Revisit: What can go wrong"
+      ],
+      [
+        "M",
+        "Defender's choice: A bank bot must never show balances without verification, even if its context overflows. What is the MOST reliable control?",
+        [
+          "Run the verification check in application code",
+          "Repeat the rule twice in the system prompt",
+          "Switch to a model with a far larger window",
+          "Move the rule to the middle of the prompt"
+        ],
+        "Pinning the prompt helps, but the key fix was moving the check into code so it does not depend on the model remembering a rule. A bigger window only delays the problem. Revisit: Worked example"
+      ],
+      [
+        "H",
+        "Spot the flaw: Truncation code keeps the last 8,000 tokens of the whole conversation, and the system prompt is stored as the very first message. What is the weakness?",
+        [
+          "Long chats cut the system prompt off the front",
+          "The newest messages are dropped before the oldest",
+          "8,000 tokens is always too small for any chat",
+          "Keeping recent turns fills the KV cache instantly"
+        ],
+        "Cutting from the start removes the oldest content first, which is the system prompt. A good strategy always keeps the system instructions and drops or summarises older turns. Revisit: How it works"
+      ],
+      [
+        "H",
+        "Attacker's view: An attacker knows a model follows instructions in the middle of a long context less reliably. What would they most likely try?",
+        [
+          "Pad the chat to bury the rules, then add orders at the end",
+          "Put their own orders in the middle, where focus is highest",
+          "Send a tiny prompt so the rules are all the model sees",
+          "Ask the model to move its rules to the end of the context"
+        ],
+        "Context flooding buries instructions in the middle, where they are followed less reliably, then adds the attacker's instructions at the end, which models use more reliably. Limit input sizes. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Defender's choice: A multi-customer AI service uses prefix caching to save money. Which practice BEST prevents cross-customer leakage?",
+        [
+          "Never share cached prefixes between customers",
+          "Remove the system prompt so nothing is cached",
+          "Cache only the longest prompts to reduce reuse",
+          "Ask customers not to send identical prompts"
+        ],
+        "Reused prefixes in shared systems could reveal, through timing differences, whether someone else sent the same text. Keep caches isolated per tenant or security domain. Revisit: How to defend it"
+      ]
+    ]
+  }
+}

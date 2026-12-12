@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:23.2",
+  "title": "Policy-as-Code Gates",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-23/topic-03/images/cover.webp\" alt=\"Policy-as-Code Gates\"></figure><p>Security rules written in a wiki get forgotten. Security rules written as code get enforced on every change. Policy-as-code turns your organization's agent security rules into automated checks that can stop an unsafe release in its tracks.</p><h2>What it is</h2><p>A <strong>policy</strong> is a rule about what is allowed, such as &quot;no agent tool may run shell commands without human approval&quot; or &quot;every MCP server must run as a non-root user&quot;. Traditionally such rules live in documents, and people are expected to remember and follow them. That works poorly when dozens of teams ship changes every day.</p><p><strong>Policy-as-code</strong> means writing these rules in a machine-readable language so a computer can check them automatically. A widely used example is <strong>Open Policy Agent (OPA)</strong>, an open-source policy engine. Policies for OPA are written in a language called <strong>Rego</strong>. You give OPA some data, such as a configuration file describing an agent's tools, and the Rego policy decides whether it is allowed and why not. <strong>Conftest</strong> is a companion tool that makes it easy to run Rego policies against configuration files like YAML, JSON or Dockerfiles from the command line.</p><p>A <strong>break-build gate</strong> is a step in the <strong>CI/CD pipeline</strong> (continuous integration and continuous delivery: the automated system that builds, tests and deploys code whenever someone makes a change) that fails the whole build if a policy is violated. A failed build cannot be merged or deployed. This is what gives policies teeth: instead of a warning that someone may ignore, the unsafe change simply cannot move forward until it is fixed or an approved exception is recorded.</p><h3>Think of it like this</h3><p>Think of airport security. The rules (no liquids over a certain size, no sharp objects) are not left to each traveler's memory. They are enforced at a checkpoint everyone must pass through, using scanners that apply the same rules to every bag. A bag that fails does not get on the plane. Policy-as-code is the scanner, the rulebook is the Rego policy, and the break-build gate is the checkpoint between your code and production.</p><h2>How it works</h2><p>Setting up policy-as-code gates for agents and MCP servers usually involves these steps:</p><ol><li><strong>Describe agents as data.</strong> Make sure every agent and tool server has machine-readable configuration: a manifest listing its tools, permissions, network access, container settings and approval requirements. You cannot check what is not written down.</li><li><strong>Translate rules into policies.</strong> Turn each security requirement into a Rego rule. For example: deny any tool with the <code>shell</code> permission unless <code>requires_approval</code> is true; deny containers running as root; deny network access to anything not on an allowlist.</li><li><strong>Test the policies.</strong> Policies are code, so they need tests. Write small example configurations that should pass and fail, and check that the policy decides correctly. OPA has a built-in test runner for this.</li><li><strong>Add the gate to CI.</strong> Run Conftest or OPA as a pipeline step on every pull request. If any <code>deny</code> rule produces a message, the step exits with an error and the build fails, showing the developer exactly which rule was broken.</li><li><strong>Handle exceptions formally.</strong> Sometimes a team needs a real exception. Record it as data (who approved it, why, and when it expires) that the policy reads, rather than letting people disable the gate.</li><li><strong>Reuse at runtime.</strong> The same policies can also run when the agent is live, for example to decide whether a specific tool call is allowed. This keeps build-time and runtime rules consistent.</li></ol><h2>Why it matters</h2><p>Agent systems change fast. New tools, new permissions and new MCP servers get added constantly, often by teams who are not security experts. Manual review cannot keep up, and a single overlooked change, such as giving a customer-facing agent a tool that can delete records, can lead to serious harm. OWASP's agentic risks ASI02 Tool Misuse and Exploitation and ASI03 Identity and Privilege Abuse are often the result of exactly this kind of configuration drift.</p><p>Policy-as-code also makes security consistent and auditable. Every team gets the same rules. Every decision is logged with the reason. When an auditor asks how you ensure agents cannot run shell commands without approval, you can show the policy, its tests, and the history of builds it blocked.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_23_2_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Agent manifest checks.</strong> Platform teams require each agent to ship a manifest describing its tools and permissions. A Conftest step blocks merges when a manifest grants risky permissions without required safeguards.</li><li><strong>Container hardening.</strong> Policies check Dockerfiles and Kubernetes configurations for agent workloads, rejecting images that run as root, mount sensitive host paths, or lack resource limits.</li><li><strong>Infrastructure as code.</strong> When cloud resources for agents are defined in tools like Terraform, policies check the planned changes, for example blocking storage buckets that would be publicly readable.</li><li><strong>Kubernetes admission control.</strong> OPA Gatekeeper, a well-known Kubernetes integration of OPA, applies policies when workloads are deployed. This catches anything that slipped past CI.</li><li><strong>Runtime tool authorization.</strong> Some agent platforms ask a policy engine before every sensitive tool call. The same Rego rules that gate the build also decide live requests.</li></ul>"
+      },
+      {
+        "id": "sub_23_2_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Rules that live only on paper.</strong> Without automation, security rules depend on memory and goodwill. Under deadline pressure, they are the first thing skipped.</li><li><strong>Warnings nobody reads.</strong> Checks that only warn tend to accumulate hundreds of ignored messages. A real problem then hides among the noise.</li><li><strong>Gate bypass.</strong> If developers can disable the policy step, edit the policies themselves, or merge without the check passing, the gate offers little protection. Attackers who compromise a developer account will try exactly this.</li><li><strong>Untested policies.</strong> A policy with a logic error may allow everything while appearing to work. Without tests, nobody notices until an unsafe change ships.</li></ul>"
+      },
+      {
+        "id": "sub_23_2_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Make the check required.</strong> Configure branch protection so the policy step must pass before any merge to the main branch. Administrators should not be able to skip it casually.</li><li><strong>Protect the policy repository.</strong> Store policies in a separate repository or folder owned by the security team, with mandatory review for changes. Teams can propose changes but not approve their own.</li><li><strong>Deny by default.</strong> Write policies so that anything not explicitly allowed is rejected, such as unknown tool permissions. This is safer than trying to list every bad thing.</li><li><strong>Clear failure messages.</strong> Each deny rule should explain what is wrong and how to fix it. Developers comply much faster when the failure tells them exactly what to change.</li><li><strong>Time-limited exceptions.</strong> Store exceptions as data with an owner, reason and expiry date. The policy automatically starts failing again when the exception expires.</li><li><strong>Test policies in CI too.</strong> Run the policy test suite whenever policies change. This prevents a broken rule from silently letting everything through.</li></ul>"
+      },
+      {
+        "id": "sub_23_2_worked-example-blocking-a-shell-tool-wit",
+        "title": "Worked example: Blocking a shell tool without approval",
+        "body": "__RICH_HTML__:<p>A team adds a <code>run_script</code> tool to their operations agent so it can restart services. Their agent manifest lists the tool with the <code>shell</code> permission but forgets to set <code>requires_approval</code>. When they open a pull request, the CI pipeline runs Conftest against <code>agent.yaml</code> using the security team's policies. The policy below finds the tool, sees the missing approval flag, and the build fails with the message: tool run_script uses shell without human approval. The developer adds <code>requires_approval: true</code>, which makes the agent platform pause and ask an on-call engineer before every script run. The build passes and the change merges.</p><pre><code>package main\n\nimport rego.v1\n\ndeny contains msg if {\n  some tool in input.tools\n  &quot;shell&quot; in tool.permissions\n  not tool.requires_approval\n  msg := sprintf(&quot;tool %s uses shell without human approval&quot;, [tool.name])\n}\n\n# CI step: conftest test agent.yaml --policy policy/</code></pre><p><strong>Lesson:</strong> The rule existed long before this change, but it was enforced by a machine at the moment it mattered. The developer got a precise message and fixed the issue in minutes. No reviewer had to remember the rule, and the unsafe configuration never reached production.</p>"
+      },
+      {
+        "id": "sub_23_2_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Policy-as-code</strong></td><td>Writing security and compliance rules in a machine-readable language so they can be checked automatically.</td></tr><tr><td><strong>Open Policy Agent (OPA)</strong></td><td>An open-source engine that evaluates policies against data and returns allow or deny decisions.</td></tr><tr><td><strong>Rego</strong></td><td>The policy language used by Open Policy Agent.</td></tr><tr><td><strong>Conftest</strong></td><td>A command-line tool that runs Rego policies against configuration files.</td></tr><tr><td><strong>CI/CD pipeline</strong></td><td>The automated system that builds, tests and deploys code whenever a change is made.</td></tr><tr><td><strong>Break-build gate</strong></td><td>A pipeline check that fails the build, stopping a merge or deployment, when a rule is violated.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_23_2_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>Writing security rules as code means they are enforced on every change, not just remembered.</li><li>OPA with Rego, run through tools like Conftest, can check agent manifests, containers and infrastructure.</li><li>A gate only protects you if it is required, cannot be bypassed, and its policies are protected from tampering.</li><li>Deny-by-default policies with clear error messages work best.</li><li>Exceptions should be recorded as data with an owner and an expiry date.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: What is policy-as-code?",
+        [
+          "Security rules written so a computer can check them automatically",
+          "A security policy document stored in the company wiki for staff",
+          "A legal contract setting out what a software vendor must deliver",
+          "A comment block at the top of each file that lists its owner"
+        ],
+        "Policy-as-code writes rules in a machine-readable language, such as Rego for Open Policy Agent, so they are checked on every change. A wiki document relies on people remembering it, which is exactly what this replaces. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: In the lesson's airport security analogy, what is the break-build gate?",
+        [
+          "The checkpoint every bag must pass before boarding",
+          "The rulebook listing which items are not allowed",
+          "The traveler who remembers the rules about liquids",
+          "The plane that carries passengers to their destination"
+        ],
+        "The gate is the checkpoint between your code and production; a failing bag does not board, and a failing build does not merge. The rulebook is the Rego policy, a different part of the analogy. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: A manifest adds a run_script tool with the 'shell' permission but no requires_approval flag. Conftest runs in CI. What should happen?",
+        [
+          "The build fails with a message naming the missing approval",
+          "The build passes, and a warning is emailed to the security team",
+          "The build passes, since shell tools are needed for operations",
+          "The tool is removed silently and the rest of the build continues"
+        ],
+        "A break-build gate fails the build and tells the developer exactly which rule was broken, as in the lesson's example. A warning-only setup lets the unsafe change ship, and warnings tend to pile up unread. Revisit: Worked example"
+      ],
+      [
+        "M",
+        "Defender's choice: A team needs a real, temporary exception to a policy. What is the best way to handle it?",
+        [
+          "Record it as data with an owner, reason and expiry date",
+          "Let the team disable the policy step until their work is done",
+          "Edit the policy to remove the rule for every team in the company",
+          "Accept a verbal approval from a manager without writing it down"
+        ],
+        "Exceptions stored as data with an owner, reason and expiry are read by the policy, which starts failing again when they expire. Disabling the gate removes protection for everything, not just the one approved case. Revisit: How to defend it"
+      ],
+      [
+        "M",
+        "Framework map: A customer-facing agent is quietly given a tool that can delete records, and nobody notices. Which OWASP Agentic risks does the lesson link to this kind of configuration drift?",
+        [
+          "ASI02 Tool Misuse and ASI03 Identity and Privilege Abuse",
+          "ASI06 Memory Poisoning and ASI07 Inter-Agent Communication",
+          "ASI01 Goal Hijack and ASI06 Memory & Context Poisoning",
+          "ASI05 Code Execution and ASI07 Inter-Agent Communication"
+        ],
+        "The lesson says ASI02 Tool Misuse and Exploitation and ASI03 Identity and Privilege Abuse often result from configuration drift like this. Memory and inter-agent risks are about stored context and agent messages, not granted permissions. Revisit: Why it matters"
+      ],
+      [
+        "H",
+        "Spot the flaw: Policies sit in the same folder as app code, any developer can edit and approve changes to them, and the CI check is optional.",
+        [
+          "The gate can be skipped or edited, so it offers little protection",
+          "The policies should be written in a wiki so everyone can read them",
+          "Policies should only warn, since blocking slows developers down",
+          "Rego is too new, so the rules should be checked by hand instead"
+        ],
+        "A gate protects you only if it is required and its policies are owned by a separate team with mandatory review. Switching to warnings makes it worse: warnings pile up and real problems hide in the noise. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Attacker's view: You have compromised a developer account at a company that uses policy gates. What would you most likely try first?",
+        [
+          "Disable the policy step or edit the policies to allow your change",
+          "Submit your risky change as it is and accept that the gate blocks it",
+          "Rename the repository so the CI system cannot find its files",
+          "Ask the security team to explain each Rego rule in a meeting"
+        ],
+        "The lesson notes that attackers with a developer account try exactly this: disabling the check, editing policies or merging without it. Submitting the change openly would just be blocked, which is why the gate itself must be protected. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Defender's choice: Which policy style is safest when new, unknown tool permissions may appear in agent manifests?",
+        [
+          "Deny by default, allowing only listed permissions",
+          "Allow by default, blocking a list of known bad ones",
+          "Warn by default, letting reviewers decide each build",
+          "Skip checks for permissions the policy does not know"
+        ],
+        "Deny-by-default rejects anything not explicitly allowed, so new unknown permissions are blocked until reviewed. A blocklist of known bad items always lags behind new risks it has never seen. Revisit: How to defend it"
+      ]
+    ]
+  }
+}

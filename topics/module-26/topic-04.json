@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:26.3",
+  "title": "Performance Metrics",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-26/topic-04/images/cover.webp\" alt=\"Performance Metrics\"></figure><p>An AI that gives perfect answers is useless if each one takes a minute to appear or costs too much to run. Performance metrics measure speed and efficiency. They also matter for security, because slow or overloaded systems are easy to knock over.</p><h2>What it is</h2><p>Large language models produce text one small piece at a time. Each piece is called a <strong>token</strong>, which is roughly a word or part of a word. Because answers come out token by token, speed is measured in two separate ways. <strong>TTFT</strong> (Time To First Token) is how long a user waits from sending a request until the very first token appears. <strong>TPOT</strong> (Time Per Output Token) is the average time between each following token once the answer has started. Low TTFT makes a system feel responsive. Low TPOT makes the rest of the answer flow quickly.</p><p>Total response time is roughly TTFT plus TPOT multiplied by the number of tokens in the answer. So a long answer can take a while even with a fast start. Engineers also track <strong>throughput</strong>, the total number of tokens or requests a server can handle per second across all users. A system can have great speed for one user but poor throughput when hundreds arrive at once.</p><p>Two techniques shape these numbers. The <strong>KV cache</strong> (key-value cache) is a memory store that keeps intermediate calculations for tokens the model has already processed. Without it, the model would redo work for the whole conversation at every new token. With it, each new token is much cheaper, which lowers TPOT. The catch is that the KV cache uses a lot of memory, and it grows with longer prompts and more simultaneous users.</p><p><strong>Quantization</strong> shrinks a model by storing its numbers with less precision, for example using 8-bit or 4-bit numbers instead of 16-bit ones. A quantized model uses less memory and often runs faster or on cheaper hardware. The trade-off is that accuracy can drop slightly, and sometimes more than expected on particular tasks, including safety behaviour.</p><h3>Think of it like this</h3><p>Picture ordering at a busy cafe. TTFT is how long you wait before the barista starts your drink. TPOT is how quickly they work once they begin. The KV cache is like the barista keeping your order notes on the counter instead of asking you to repeat it every few seconds, but the counter only has so much space. Quantization is switching to a smaller, lighter coffee machine: it fits in more cafes and is cheaper, but you should taste-test to make sure the coffee is still good.</p><h2>How it works</h2><p>Performance testing means sending realistic traffic to a model server and carefully timing what comes back. Tools for load testing language model servers automate this, but the method is the same.</p><ol><li><strong>Define realistic traffic.</strong> Decide typical prompt lengths, answer lengths and how many users send requests at once. Testing only tiny prompts gives misleadingly good numbers.</li><li><strong>Measure TTFT.</strong> Record the time from sending each request to receiving the first token. Look at the median and also slow cases such as the 95th or 99th <strong>percentile</strong>, meaning the time that 95 or 99 percent of requests beat.</li><li><strong>Measure TPOT and throughput.</strong> Time the gaps between tokens after the first one, and count total tokens served per second across all users.</li><li><strong>Watch memory and the KV cache.</strong> Track how full GPU memory gets as prompts grow and more users connect. A full KV cache forces requests to queue or fail.</li><li><strong>Test quantized versions.</strong> Run the same performance tests on quantized models, then rerun your accuracy and safety benchmarks to see what quality was lost.</li><li><strong>Push to the limit.</strong> Gradually increase load until latency climbs sharply or errors appear. That breaking point tells you how much capacity and protection you need.</li></ol><h2>Why it matters</h2><p>Users abandon slow tools, and every token costs money in compute. Organisations need these metrics to choose hardware, set prices, plan capacity and decide whether a smaller or quantized model is good enough. A chatbot that feels sluggish or costs too much per conversation will not survive in production.</p><p>There is also a security angle. Very long prompts fill the KV cache and use far more compute than short ones. An attacker can send many oversized or endless requests to slow the service for everyone, which is a <strong>denial of service</strong> attack. Separately, quantization can quietly weaken safety behaviour. Knowing your performance limits and rechecking safety after optimisation are both part of defensive operations.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_26_3_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Capacity planning.</strong> Platform teams measure throughput and memory use to decide how many GPU servers they need for expected traffic. This avoids both wasted spending and outages at peak times.</li><li><strong>Service level targets.</strong> Companies offering AI features set goals such as a maximum TTFT for most requests. Monitoring these metrics shows when the service is falling short.</li><li><strong>Running models on smaller devices.</strong> Quantization lets teams run models on laptops, phones or on-premise servers instead of large cloud machines. This can help with privacy and cost.</li><li><strong>Abuse and overload detection.</strong> Security operations teams watch for sudden spikes in prompt length or token usage from a single account. Such spikes can signal cost abuse or a denial of service attempt.</li><li><strong>Comparing serving setups.</strong> Engineers compare different model servers and settings by measuring TTFT and TPOT under the same load. The results guide which stack to deploy.</li></ul>"
+      },
+      {
+        "id": "sub_26_3_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Resource exhaustion attacks.</strong> Attackers can send huge prompts or requests that force very long answers. These fill the KV cache and consume compute, slowing or crashing the service for others.</li><li><strong>Silent quality loss from quantization.</strong> A quantized model may look fine on a quick check but perform worse on certain tasks or safety tests. Teams that skip re-evaluation may ship a weaker model.</li><li><strong>Misleading averages.</strong> An average TTFT can look good while a portion of users wait a very long time. Ignoring the slow tail hides real user pain.</li><li><strong>Unrealistic tests.</strong> Testing with short prompts and few users produces numbers that collapse under real traffic. Capacity plans built on them fail on launch day.</li><li><strong>Shared cache leakage.</strong> Some serving systems reuse cached computation across requests for speed. If not designed carefully, timing differences could hint at what other users sent.</li></ul>"
+      },
+      {
+        "id": "sub_26_3_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Set input and output limits.</strong> Cap prompt length, maximum output tokens and request timeouts. Limits stop single requests from consuming unbounded resources.</li><li><strong>Rate-limit per user.</strong> Limit how many requests and tokens each account or key can use per minute. This contains both cost abuse and denial of service attempts.</li><li><strong>Re-evaluate after quantization.</strong> Rerun capability and safety benchmarks on every quantized model before deploying it. Accept the smaller model only if the quality loss is acceptable.</li><li><strong>Monitor percentiles, not just averages.</strong> Track 95th and 99th percentile TTFT and TPOT alongside the median. Alert when the slow tail grows.</li><li><strong>Load test realistically.</strong> Use real prompt length distributions and expected peak concurrency. Find the breaking point before attackers or launch traffic do.</li><li><strong>Isolate tenants.</strong> Where cache sharing is used, keep it within a single user or tenant. This avoids cross-user leaks through shared state.</li></ul>"
+      },
+      {
+        "id": "sub_26_3_worked-example-a-slow-morning-traced-to-",
+        "title": "Worked example: A slow morning traced to giant prompts",
+        "body": "__RICH_HTML__:<p>An internal AI assistant suddenly becomes very slow every morning. The operations team checks their dashboards. TPOT looks normal for most users, but 99th percentile TTFT has jumped and GPU memory is nearly full. Digging into logs, they find a single misconfigured script pasting entire log files, tens of thousands of tokens each, into the assistant every few seconds. These huge prompts fill the KV cache, forcing everyone else to queue. The team adds a maximum prompt length, per-key rate limits and an alert on token usage spikes. Separately, to cut costs, they test a 4-bit quantized version of the model. It is faster and cheaper, but rerunning their safety suite shows it refuses fewer harmful requests, so they adopt an 8-bit version that keeps safety results close to the original.</p><pre><code># Simple latency measurement while streaming\nimport time\nstart = time.time()\nfirst = None\ncount = 0\nfor token in client.stream(prompt):\n    if first is None:\n        first = time.time()\n    count += 1\nend = time.time()\nttft = first - start\ntpot = (end - first) / max(count - 1, 1)</code></pre><p><strong>Lesson:</strong> Performance and security are linked. Watching TTFT, TPOT and memory reveals abuse as well as bottlenecks, and simple limits stop resource exhaustion. Every optimisation, especially quantization, must be followed by re-running quality and safety tests, because faster is not better if the model becomes less safe.</p>"
+      },
+      {
+        "id": "sub_26_3_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Token</strong></td><td>A small chunk of text, roughly a word or part of a word, that a model reads and writes.</td></tr><tr><td><strong>TTFT</strong></td><td>Time To First Token, the wait from sending a request until the first piece of the answer appears.</td></tr><tr><td><strong>TPOT</strong></td><td>Time Per Output Token, the average time between tokens once the answer has started.</td></tr><tr><td><strong>KV cache</strong></td><td>Memory that stores earlier calculations so the model does not redo them for each new token.</td></tr><tr><td><strong>Quantization</strong></td><td>Storing a model's numbers with less precision to make it smaller and faster, sometimes at a cost in accuracy.</td></tr><tr><td><strong>Throughput</strong></td><td>The total amount of work, such as tokens per second, a server handles across all users.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_26_3_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>TTFT measures how quickly an answer starts and TPOT measures how quickly it continues.</li><li>The KV cache speeds up generation but uses memory that grows with prompt length and number of users.</li><li>Quantization makes models smaller and cheaper, but you must recheck accuracy and safety afterwards.</li><li>Long or excessive requests can exhaust resources, so set input limits, output limits and rate limits.</li><li>Watch slow percentiles, not just averages, to see what users and attackers really experience.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: What does TTFT (Time To First Token) measure?",
+        [
+          "The wait from sending a request until the first token appears",
+          "The average gap between tokens once the answer has started",
+          "The total number of tokens a server handles every second",
+          "The time needed to train a model on its very first dataset"
+        ],
+        "TTFT is how long a user waits before anything appears; low TTFT makes a system feel responsive. The average gap between later tokens is TPOT, and total tokens per second is throughput. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: In the lesson's cafe analogy, what does the barista keeping your order notes on the counter represent?",
+        [
+          "The KV cache, which saves earlier work but has limited space",
+          "Quantization, which swaps in a smaller and lighter machine",
+          "TTFT, which is the wait before your drink is even started",
+          "Throughput, which is how many customers the cafe can serve"
+        ],
+        "Like notes on a counter, the KV cache stores earlier calculations so the model does not redo them, but memory space is limited. The smaller coffee machine is the analogy for quantization. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: A dashboard shows an average TTFT of one second, yet many users complain about long waits. What should you look at next?",
+        [
+          "The 95th and 99th percentile TTFT, which show the slow tail",
+          "The model's MMLU score, which shows how clever it is",
+          "The average TPOT, since averages hide nothing that really matters",
+          "The model's training time, which sets its answer speed"
+        ],
+        "Averages can look fine while a portion of users wait a long time. Percentiles such as the 95th and 99th show the slow tail that real users and attackers experience. Revisit: How to defend it"
+      ],
+      [
+        "M",
+        "Concept check: Why does the KV cache need more memory as prompts get longer and more users connect?",
+        [
+          "It stores earlier calculations for every token already processed",
+          "It keeps a full copy of the model weights for each separate request",
+          "It saves every past conversation permanently for future retraining",
+          "It encrypts each token, and the encryption keys take up memory"
+        ],
+        "The KV cache keeps intermediate results for tokens already processed, so it grows with prompt length and with the number of simultaneous users. It does not copy model weights per request. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Defender's choice: One misconfigured script keeps pasting huge log files into an internal assistant, slowing it for everyone. What is the MOST effective fix?",
+        [
+          "Cap prompt length and add per-key rate limits with usage alerts",
+          "Buy more GPU servers so the cache can never fill up again",
+          "Email all staff asking them not to paste long text into the tool",
+          "Switch to a 4-bit quantized model so every answer is faster"
+        ],
+        "Input limits and per-key rate limits stop any single source from using unbounded resources, which is what the lesson's team did. More GPUs only raise the ceiling that the next oversized flood will hit. Revisit: Worked example"
+      ],
+      [
+        "H",
+        "Spot the flaw: To cut costs, a team ships a 4-bit quantized model after a quick speed test shows it is faster and cheaper. What is the flaw?",
+        [
+          "They did not rerun accuracy and safety tests after quantizing",
+          "4-bit models always run slower than 16-bit models on GPUs",
+          "Quantization raises memory use, so running costs will actually go up",
+          "Speed tests should use only very short prompts to be fair"
+        ],
+        "Quantization can quietly weaken accuracy and safety. In the lesson's example, the 4-bit model refused fewer harmful requests, so the team chose an 8-bit version. Quantization lowers memory use, not raises it. Revisit: Worked example"
+      ],
+      [
+        "H",
+        "Attacker's view: An attacker has an ordinary account on a public AI service that has no input or rate limits. How would they most likely try to disrupt it?",
+        [
+          "Send many huge prompts that also demand very long answers",
+          "Ask the model to reveal the words of its system prompt",
+          "Send one carefully crafted jailbreak to bypass its rules",
+          "Request the service's latency figures from its support team"
+        ],
+        "Huge prompts and very long answers fill the KV cache and burn compute, slowing the service for everyone: a denial of service. A jailbreak attacks the model's rules, not the service's availability. Revisit: Why it matters"
+      ],
+      [
+        "H",
+        "Spot the flaw: A load test uses 'prompt length: 20 tokens, concurrent users: 5'. The team plans launch capacity from these results. What is the weakness?",
+        [
+          "The traffic is unrealistic, so the numbers will collapse at launch",
+          "Twenty tokens is too long and will overflow the KV cache at once",
+          "Load tests should measure answer accuracy instead of latency",
+          "Five users is too many and will hide the slow tail of requests"
+        ],
+        "Short prompts and few users give misleadingly good numbers. Realistic load tests use real prompt-length distributions and expected peak concurrency to find the breaking point before launch day. Revisit: What can go wrong"
+      ]
+    ]
+  }
+}

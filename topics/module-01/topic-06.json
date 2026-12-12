@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:1.5",
+  "title": "Compute and VRAM Sizing",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-01/topic-06/images/cover.webp\" alt=\"Compute and VRAM Sizing\"></figure><p>AI models need specialised hardware, and the most common bottleneck is memory on the graphics card. This lesson teaches you how to estimate how much memory and computing power a model needs, why training costs far more than using a model, and how resource limits turn into security problems such as outages and runaway bills.</p><h2>What it is</h2><p>Modern AI runs mostly on <strong>GPUs (graphics processing units)</strong>, chips originally built for video games that can perform thousands of simple calculations at the same time. A GPU has its own fast memory called <strong>VRAM (video random-access memory)</strong>. For a model to run quickly, its parameters and working data must fit in VRAM. Consumer graphics cards commonly have somewhere between 8 and 24 gigabytes (GB) of VRAM, while data-centre GPUs often have 40 to 80 GB or more. If a model does not fit, it either fails to load, runs very slowly by spilling into normal memory, or must be split across several GPUs.</p><p>The first sizing rule is simple: <strong>memory for weights = number of parameters x bytes per parameter</strong>. The bytes depend on the number format, called <strong>precision</strong>. Full precision (FP32) uses 4 bytes per number. Half precision (FP16 or BF16) uses 2 bytes. <strong>Quantization</strong>, storing numbers in fewer bits, brings this down to 1 byte (8-bit) or about half a byte (4-bit). So a 7-billion-parameter model needs about 28 GB in FP32, 14 GB in FP16, 7 GB in 8-bit and roughly 3.5 GB in 4-bit, before any overhead.</p><p>Weights are not the whole story. Running a model, called inference, also needs memory for intermediate results and, for language models, a <strong>KV cache</strong> that stores information about earlier tokens in the conversation. This grows with conversation length and the number of users served at once. A common rule of thumb is to add 20 percent or more on top of the weights, and much more for long contexts or many simultaneous users.</p><p>Training needs far more memory than inference. Besides the weights, training stores a gradient for every parameter and extra <strong>optimizer states</strong>. With the popular Adam optimiser and mixed-precision training, a widely used estimate is about 16 bytes per parameter before counting activations, so fully training a 7-billion-parameter model needs over 100 GB and usually several GPUs. Computing power is measured in <strong>FLOPs (floating-point operations)</strong>: a common approximation is that inference costs about 2 FLOPs per parameter per token generated, and training costs about 6 FLOPs per parameter per training token.</p><h3>Think of it like this</h3><p>Think of a restaurant kitchen. The GPU's computing cores are the chefs, and VRAM is the counter space right in front of them. The model's weights are the ingredients and tools that must be laid out on the counter before cooking can start. If the counter is too small, chefs keep running to the storeroom (normal memory), and service slows to a crawl. Quantization is like using smaller containers so more fits on the counter, at a small cost to precision. Each customer's order (a conversation) also takes counter space while it is being prepared, which is the KV cache. A busy night with many long orders can overflow the counter even if the ingredients fit. And if someone deliberately floods the restaurant with enormous fake orders, real customers go hungry and the bill for staff and ingredients keeps climbing.</p><h2>How it works</h2><p>Here is a practical way to size hardware for a model before you buy, rent or deploy it.</p><ol><li><strong>Find the parameter count.</strong> Check the model's documentation or configuration file. A name like '7B' or '70B' usually means about 7 or 70 billion parameters.</li><li><strong>Choose the precision.</strong> Decide whether you will run in FP16 or BF16, 8-bit or 4-bit. Lower precision saves memory and often speeds things up, but can slightly reduce quality, so test it on your tasks.</li><li><strong>Calculate weight memory.</strong> Multiply parameters by bytes per parameter. For example, 13 billion parameters at 2 bytes each is about 26 GB.</li><li><strong>Add inference overhead.</strong> Add memory for the KV cache, temporary activations and the software runtime. Estimate the KV cache from your maximum context length and expected number of simultaneous requests.</li><li><strong>Size training separately.</strong> For full training or fine-tuning, budget roughly 16 bytes per parameter plus activations. Parameter-efficient methods, such as LoRA, which train only small added matrices, cut this dramatically.</li><li><strong>Set limits and test under load.</strong> Configure maximum input length, maximum output length and concurrency, then load-test to confirm the system stays within memory and budget even when traffic spikes.</li></ol><h2>Why it matters</h2><p>Sizing decides whether a project is affordable and reliable. Under-sizing leads to crashes and slow responses; over-sizing wastes large amounts of money, because high-end GPUs are expensive to buy and to rent by the hour. Teams that understand the arithmetic can choose the right model size, precision and hardware instead of guessing.</p><p>Sizing is also a security topic. Availability is one of the core goals of security, and AI systems are easy to overload: a single very long input can consume large amounts of memory and computation. Attackers can deliberately send oversized or endless requests to cause crashes or slowdowns, known as <strong>denial of service</strong>, or to run up a cloud bill, sometimes called <strong>denial of wallet</strong>. Shared GPUs also raise isolation questions: researchers have shown that on some GPUs, data left in GPU memory by one process could be read by another, so where and with whom you share hardware matters.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_1_5_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Running a private model on-premises.</strong> A company that cannot send data to an outside provider runs an open model on its own servers. Correct sizing tells it whether one GPU is enough or whether it needs several, and which precision to use.</li><li><strong>Cloud capacity planning.</strong> Teams renting GPUs in the cloud estimate memory and throughput to choose instance types and set auto-scaling limits. Good estimates prevent both outages and surprise bills.</li><li><strong>Laptop and edge deployment.</strong> Developers run small quantized models on laptops or devices for offline features and privacy. Knowing the memory maths shows which models can realistically fit.</li><li><strong>Fine-tuning budgets.</strong> Before customising a model on company data, teams estimate whether full fine-tuning is affordable or whether a parameter-efficient method is needed. This decides cost and timeline.</li></ul>"
+      },
+      {
+        "id": "sub_1_5_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Resource exhaustion attacks.</strong> Extremely long prompts, requests for maximum-length outputs or many parallel sessions can exhaust GPU memory and crash or slow a service. Without limits, a single user can degrade it for everyone.</li><li><strong>Runaway cost.</strong> Pay-per-use AI services and auto-scaling GPU clusters can generate very large bills if abused or misconfigured. Stolen API keys are often used this way.</li><li><strong>Shared hardware leakage.</strong> When multiple customers or jobs share GPUs, weak isolation can expose leftover data in memory. Sensitive workloads need careful choices about hardware sharing.</li><li><strong>Exposed inference servers.</strong> Teams sometimes run model servers for testing and accidentally expose them to the internet without authentication. Anyone can then use the costly hardware, access the model or probe the host.</li><li><strong>Untrusted downloaded models.</strong> Pressure to fit models into small GPUs leads people to download pre-quantized versions from unknown uploaders. Some model file formats can execute code when loaded, so an untrusted file can compromise the machine.</li></ul>"
+      },
+      {
+        "id": "sub_1_5_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Enforce input and output limits.</strong> Set maximum prompt length, maximum output tokens and request timeouts at the application or gateway. Reject requests that exceed them before they reach the GPU.</li><li><strong>Rate-limit and use quotas.</strong> Limit requests per user, per key and per minute, and set spending caps and alerts with your cloud or model provider. This contains both abuse and mistakes.</li><li><strong>Isolate sensitive workloads.</strong> Run sensitive models on dedicated hardware or in configurations with strong isolation, and clear GPU memory between jobs where your platform supports it.</li><li><strong>Require authentication everywhere.</strong> Never expose a model server without authentication and network restrictions, even temporarily. Bind test servers to local addresses only.</li><li><strong>Use safe, verified model files.</strong> Prefer file formats that cannot run code, such as safetensors, download from trusted publishers and verify checksums before loading.</li><li><strong>Monitor resource usage.</strong> Track GPU memory, queue length and cost per user. Sudden spikes are an early sign of attack or misuse.</li></ul>"
+      },
+      {
+        "id": "sub_1_5_worked-example-will-this-model-fit-on-ou",
+        "title": "Worked example: Will this model fit on our GPU?",
+        "body": "__RICH_HTML__:<p>A small security team wants to run a 13-billion-parameter model on a single GPU with 24 GB of VRAM to summarise internal incident reports. In FP16, the weights alone need about 26 GB, so it will not fit. In 8-bit, the weights need about 13 GB, leaving roughly 11 GB for the KV cache and runtime, which is workable for a few users with moderate context lengths. They also realise that an analyst pasting an entire week of logs into one prompt could exhaust memory and crash the service for everyone, so they set a maximum input size and a per-user rate limit.</p><pre><code>params = 13e9\nbytes_per_param = {'fp32': 4, 'fp16': 2, 'int8': 1, 'int4': 0.5}\n\nfor fmt, b in bytes_per_param.items():\n    gb = params * b / 1e9\n    print(f'{fmt}: about {gb:.1f} GB for weights')\n# Remember to add room for KV cache, activations and runtime</code></pre><p><strong>Lesson:</strong> A few lines of arithmetic tell you whether a model fits, what it will cost and where it can break. Always leave headroom beyond the weights, and treat limits on input size, output size and request rate as both reliability and security controls.</p>"
+      },
+      {
+        "id": "sub_1_5_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>GPU</strong></td><td>A graphics processing unit, a chip that performs many calculations in parallel and is used to train and run AI models.</td></tr><tr><td><strong>VRAM</strong></td><td>The fast memory built into a GPU, which must hold the model and its working data.</td></tr><tr><td><strong>Precision</strong></td><td>How many bytes are used to store each number, such as 4 bytes for FP32 or 2 bytes for FP16.</td></tr><tr><td><strong>Quantization</strong></td><td>Storing model numbers with fewer bits to save memory and speed up inference, with some possible loss of quality.</td></tr><tr><td><strong>Optimizer state</strong></td><td>Extra values stored for each parameter during training to help gradient descent work well.</td></tr><tr><td><strong>Denial of wallet</strong></td><td>An attack that aims to run up the victim's usage costs rather than crash the system.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_1_5_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>Weight memory is roughly parameters multiplied by bytes per parameter: about 2 GB per billion parameters in FP16.</li><li>Inference needs extra room for the KV cache and runtime; training needs several times more memory than inference.</li><li>Quantization lets bigger models fit on smaller GPUs but should be tested for quality loss.</li><li>Unbounded inputs, outputs and request rates turn into outages and runaway bills, so limits are security controls.</li><li>Authenticate model servers, isolate sensitive workloads and only load model files from trusted sources.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: Which resource most often limits how big a model you can run on your own machine?",
+        [
+          "GPU memory (VRAM)",
+          "CPU clock speed",
+          "Hard disk capacity",
+          "Network bandwidth"
+        ],
+        "A model's weights and working data must fit in the GPU's fast memory, VRAM, to run quickly. Disk space only stores the file; it does not run the model. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: In the lesson's restaurant kitchen analogy, what does the counter space in front of the chefs represent?",
+        [
+          "VRAM on the GPU",
+          "The GPU's computing cores",
+          "The model's parameters",
+          "The storeroom (normal memory)"
+        ],
+        "Ingredients must be laid out on the counter before cooking, just as weights must fit in VRAM. The chefs are the computing cores and the storeroom is slower normal memory. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: You plan to run a 7-billion-parameter model in FP16, which uses 2 bytes per parameter. Roughly how much memory do the weights alone need?",
+        [
+          "About 14 GB",
+          "About 3.5 GB",
+          "About 28 GB",
+          "About 7 GB"
+        ],
+        "Weight memory is parameters times bytes per parameter: 7 billion x 2 bytes is about 14 GB. 28 GB would be FP32 and 3.5 GB would be 4-bit. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: You must run a 7B model on a GPU with 8 GB of VRAM. Which approach is most practical?",
+        [
+          "Use a 4-bit quantized version, about 3.5 GB of weights",
+          "Switch to FP32 weights for better precision and less memory",
+          "Raise the batch size so the spare memory is used more fully",
+          "Keep FP16 and turn off the KV cache so the weights will fit"
+        ],
+        "4-bit quantization cuts the weights to about 3.5 GB, leaving room for the KV cache. FP16 weights alone need about 14 GB, so turning off the cache cannot make them fit, and FP32 needs even more. Revisit: How it works"
+      ],
+      [
+        "M",
+        "Defender's choice: A team's pay-per-use model API could be abused to run up a huge bill. Which control BEST contains this?",
+        [
+          "Per-key rate limits plus spending caps and alerts",
+          "A larger GPU cluster that can absorb any traffic spike",
+          "A system prompt telling the model to keep answers short",
+          "Quantizing the model so each request costs a bit less"
+        ],
+        "Rate limits and spending caps stop both abuse and mistakes before costs explode, which is the defence against denial of wallet. A bigger cluster just lets the bill grow faster. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Attacker's view: A company's model server has no limit on prompt length, output length or parallel requests. What would an attacker most likely try?",
+        [
+          "Send huge prompts and max-length requests to exhaust GPU memory",
+          "Send many tiny prompts, since short inputs use the most memory",
+          "Guess the model's name so they can download its weights for free",
+          "Switch the server to FP32 so that its answers become less accurate"
+        ],
+        "Without limits, very long inputs, maximum-length outputs and many sessions can fill GPU memory and crash or slow the service for everyone. Short prompts use less memory, not more. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Spot the flaw: A test model server listens on all network addresses (`0.0.0.0`) with no login, 'just for this week'. What is the weakness?",
+        [
+          "Anyone who can reach it can use the costly GPU and probe the host",
+          "Listening on 0.0.0.0 forces the model to run on the CPU instead",
+          "Test servers cannot load quantized models without authentication",
+          "The server will reject local requests because no login is set up"
+        ],
+        "An exposed server without authentication lets anyone use the hardware, access the model or probe the host. Never expose a model server without authentication, even briefly; bind test servers to local addresses. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Spot the flaw: 'Our GPU has 24 GB and the 7B model's FP16 weights need 14 GB, so we can fully train it on this card.' What is wrong?",
+        [
+          "Training needs about 16 bytes per parameter, over 100 GB for 7B",
+          "Training needs less memory than inference, so 24 GB is plenty",
+          "FP16 weights for 7B need 56 GB, so even inference cannot fit",
+          "Training only needs the KV cache, so the weights do not count"
+        ],
+        "Training also stores a gradient and optimizer states for every parameter, roughly 16 bytes per parameter with Adam, so a 7B model needs over 100 GB. Training costs far more memory than inference. Revisit: What it is"
+      ]
+    ]
+  }
+}

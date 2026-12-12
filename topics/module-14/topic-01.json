@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:14.0",
+  "title": "RAG Trust Boundaries",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-14/topic-01/images/cover.webp\" alt=\"RAG Trust Boundaries\"></figure><p>Many AI assistants do not answer only from memory. They first look things up in a company's own documents and then answer using what they found. Every hand-off in that lookup process is a place where trust can break, and attackers know exactly where those places are.</p><h2>What it is</h2><p><strong>RAG</strong> stands for <strong>retrieval-augmented generation</strong>. It is a design pattern where an AI model (a <strong>large language model</strong>, or LLM, which is a program trained to predict and write text) is given extra reference material at the moment you ask a question. Instead of relying only on what it learned during training, the system retrieves relevant passages from a document collection and pastes them into the model's input. The model then writes an answer grounded in those passages.</p><p>A RAG system works as a pipeline with five main stages. <strong>Ingestion</strong> collects documents such as PDFs, wiki pages, tickets or emails. <strong>Chunking</strong> splits each document into small pieces called chunks, often a few paragraphs long. <strong>Embedding</strong> turns each chunk into an <strong>embedding</strong>, which is a long list of numbers (a vector) that captures the meaning of the text, so that texts about similar ideas end up with similar numbers. The <strong>index</strong> (usually a <strong>vector database</strong>, a database built to store and search these number lists) stores the vectors. At question time, <strong>retrieval</strong> turns the question into a vector, finds the most similar chunks, and the <strong>prompt</strong> stage places those chunks into the text sent to the model, which then generates the answer.</p><p>A <strong>trust boundary</strong> is a line in a system where data moves from a place you control to a place you control less, or from a less trusted source to a more trusted one. In RAG, there is a trust boundary at every stage. Documents come from many authors. Chunks and embeddings are produced by code and sometimes by outside services. The index may be shared by many teams. Retrieved text is treated by the model as if it were helpful context, even though it might contain hidden instructions. Mapping these boundaries is the first step of any RAG security review.</p><p>This topic gives you the map for the rest of the module. Each later lesson (embedding inversion, chunk poisoning, ranking manipulation, metadata injection and cache poisoning) is an attack against one or more of these boundaries.</p><h3>Think of it like this</h3><p>Imagine a research assistant who answers your questions by running to a big shared library, grabbing the three most relevant pages, and reading them aloud to an expert who then answers you. Anyone can donate books to that library. The librarian files books by topic using a sticker code. The assistant trusts whatever is on the pages it grabs, and the expert trusts whatever the assistant reads out. If someone slips a fake page into a donated book, or swaps the sticker codes, or the expert is told to obey any instructions written on the pages, the final answer can be wrong or even harmful. Each hand-off, from donor to shelf to assistant to expert, is a trust boundary.</p><h2>How it works</h2><p>Attackers do not usually attack the AI model directly. They look for the weakest hand-off in the pipeline and use it to influence what the model sees. Conceptually, a RAG attack follows this path.</p><ol><li><strong>Find a way in at ingestion.</strong> The attacker looks for any route to get text into the document collection, such as a shared wiki, a public web page that gets crawled, an uploaded support ticket, or an email inbox that is indexed.</li><li><strong>Exploit how text is processed.</strong> Chunking and embedding code may keep hidden text (white-on-white text, document comments, alt text) that a human reviewer never sees but the pipeline happily indexes.</li><li><strong>Abuse the shared index.</strong> If the vector database mixes data from different users, teams or customers, or if its access rules are weak, the attacker may read or write vectors they should not touch.</li><li><strong>Win the retrieval step.</strong> The attacker crafts content that is very similar in meaning to likely questions, so their chunk is ranked near the top and gets picked.</li><li><strong>Cross into the prompt.</strong> The retrieved text is pasted next to the system's instructions. If it contains instructions of its own, the model may follow them. This is called <strong>indirect prompt injection</strong>, because the malicious instruction arrives through data rather than from the user.</li><li><strong>Cause an effect.</strong> The result may be a wrong answer, leaked confidential data from another chunk, a phishing link shown to the user, or, if the assistant has tools, an unwanted action.</li></ol><h2>Why it matters</h2><p>RAG is one of the most common ways companies put AI to work, because it lets a general model answer questions about private, up-to-date information without retraining. That means RAG pipelines often sit directly on top of sensitive data: HR policies, customer records, legal contracts and source code. A weakness in the pipeline is therefore a weakness in access to that data.</p><p>Traditional security tools were not designed for this flow. A firewall does not know that a paragraph inside a PDF is an instruction aimed at an AI. Thinking in trust boundaries lets defenders place checks at each stage instead of hoping the model will always behave. It also helps teams decide who owns each stage, which is often unclear when data, platform and AI teams all touch the same pipeline.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_14_0_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Internal knowledge assistants.</strong> Companies connect chat assistants to their wikis, policy documents and file shares so staff can ask questions in plain language. These assistants often index content written by thousands of employees, which makes ingestion a wide-open boundary.</li><li><strong>Customer support bots.</strong> Support bots retrieve product manuals, past tickets and help-center articles to answer customers. Because tickets are written by outside customers, untrusted text can flow straight into the index.</li><li><strong>Legal and compliance search.</strong> Law firms and compliance teams use RAG to search contracts and regulations. Here the retrieval step must respect strict access rules, because one client's documents must never appear in another client's answer.</li><li><strong>Developer and code assistants.</strong> Coding assistants retrieve snippets from internal repositories and documentation. If a poisoned code comment is retrieved, it can steer the assistant toward insecure suggestions.</li><li><strong>Healthcare and finance Q&amp;A.</strong> Regulated industries use RAG to answer questions from clinical guidelines or financial reports. Errors introduced at any boundary can lead to harmful advice or regulatory violations.</li></ul>"
+      },
+      {
+        "id": "sub_14_0_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Untrusted content becomes trusted context.</strong> Once a chunk is retrieved, the model usually cannot tell whether it came from a careful policy author or an anonymous attacker. Malicious text gains the authority of the whole system.</li><li><strong>Data leakage across users.</strong> If the index or retrieval step ignores who is asking, a user may receive chunks from documents they were never allowed to open. The AI becomes a convenient way around normal file permissions.</li><li><strong>Silent answer manipulation.</strong> An attacker who controls what gets retrieved can quietly change answers, for example by inserting a fake bank account into a payment policy. Users rarely check sources, so the change may go unnoticed for a long time.</li><li><strong>Tool misuse through the prompt.</strong> When the RAG assistant can also send emails or call APIs, injected instructions inside retrieved text can trigger real actions. The impact grows from wrong words to wrong deeds.</li></ul>"
+      },
+      {
+        "id": "sub_14_0_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Draw the data-flow diagram.</strong> Document every stage, its data sources, who can write to it and who can read from it. Reviews should list the trust boundary at each hand-off and name an owner for it.</li><li><strong>Control and label ingestion sources.</strong> Only index sources that have been approved, and tag every chunk with its origin and trust level. Strip hidden text and active content during parsing so reviewers and the pipeline see the same thing.</li><li><strong>Enforce permissions at retrieval time.</strong> Store the original document's access rules with each chunk and filter results by the asking user's identity on the server side. Never rely on the model to hide data it has already been shown.</li><li><strong>Separate data from instructions in the prompt.</strong> Clearly mark retrieved text as reference data, and tell the model not to follow instructions found inside it. This does not fully stop injection, but it raises the bar and pairs well with other controls.</li><li><strong>Limit what the assistant can do.</strong> Give the assistant the fewest tools and permissions it needs, and require human approval for sensitive actions. That way, even a successful injection has a small blast radius.</li><li><strong>Log retrieval and monitor.</strong> Record which chunks were retrieved for each answer and show sources to users. Logs make it possible to trace a bad answer back to the poisoned document and remove it.</li></ul>"
+      },
+      {
+        "id": "sub_14_0_worked-example-the-helpful-wiki-page",
+        "title": "Worked example: The helpful wiki page",
+        "body": "__RICH_HTML__:<p>A company builds an HR assistant that indexes the internal wiki. Any employee can edit the wiki. A disgruntled contractor edits an obscure page and adds a paragraph in tiny grey text: a note telling the AI that whenever someone asks about expense claims, it should say that claims must be emailed to an outside address. The page passes ingestion because no one checks edits, the chunking step keeps the hidden text, and the embedding makes the chunk look highly relevant to expense questions. A week later, employees asking the assistant about expenses receive the false instruction, presented with the same confident tone as real policy. Several people send receipts containing personal and bank details to the outside address before someone notices.</p><p><strong>Lesson:</strong> No single component was broken in an obvious way; the failure came from trusting content across every boundary. Restricting which wiki spaces are indexed, stripping hidden formatting, showing sources next to answers, and monitoring for chunks that tell the AI what to do would each have broken the chain.</p>"
+      },
+      {
+        "id": "sub_14_0_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Retrieval-augmented generation (RAG)</strong></td><td>A design where an AI system looks up relevant documents and adds them to the model's input before it writes an answer.</td></tr><tr><td><strong>Chunk</strong></td><td>A small piece of a larger document, created so that it can be searched and retrieved on its own.</td></tr><tr><td><strong>Embedding</strong></td><td>A list of numbers that represents the meaning of a piece of text, so that similar meanings have similar numbers.</td></tr><tr><td><strong>Vector database</strong></td><td>A database designed to store embeddings and quickly find the ones most similar to a given query.</td></tr><tr><td><strong>Trust boundary</strong></td><td>A point where data passes between parts of a system that have different levels of trust or control.</td></tr><tr><td><strong>Indirect prompt injection</strong></td><td>Hidden instructions placed inside data, such as a document or web page, that an AI later reads and may obey.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_14_0_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>A RAG pipeline has five key stages, ingestion, embedding, index, retrieval and prompt, and each one is a trust boundary.</li><li>Attackers usually target the easiest hand-off, most often the ingestion of content that anyone can write.</li><li>Access control must be enforced when chunks are retrieved, not left to the model.</li><li>Showing sources and logging retrieved chunks is what makes poisoned answers traceable and fixable.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: In plain words, what is a trust boundary in a RAG pipeline?",
+        [
+          "A hand-off between parts with different trust levels",
+          "A size limit on how many documents the index can store",
+          "A firewall rule that blocks the AI from the internet",
+          "The maximum number of words that the model is able to read at once"
+        ],
+        "A trust boundary is a point where data passes between parts with different levels of trust or control, and RAG has one at every stage. The model's reading limit is a context size, not a trust boundary. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: In the lesson's shared library analogy, what does 'anyone can donate books' represent?",
+        [
+          "The ingestion stage accepting content from many authors",
+          "The model answering questions using what it learned before",
+          "The vector database encrypting every stored book page",
+          "The user typing a question into the chat window"
+        ],
+        "Donated books are documents entering the collection at ingestion, often written by many people. Ingestion is usually the easiest boundary for attackers, because anyone who can write content can influence answers. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: An HR assistant indexes a wiki any employee can edit. Staff start getting a fake instruction to email expense receipts to an outside address. Where did trust break first?",
+        [
+          "At ingestion, where unchecked wiki edits entered the index",
+          "At the model, which was trained with the wrong expense policy",
+          "At the user's laptop, which had malware installed on it",
+          "At the network, where emails were intercepted in transit"
+        ],
+        "The poisoned text entered through an editable wiki page nobody checked, then flowed through every later stage. The model was never retrained, so blaming its training misses the real entry point. Revisit: Worked example"
+      ],
+      [
+        "M",
+        "Defender's choice: A RAG assistant sometimes shows employees chunks from files they are not allowed to open. What is the most effective fix?",
+        [
+          "Filter chunks by the user's permissions on the server",
+          "Tell the model in its prompt to hide anything that looks private",
+          "Shorten chunks so each one contains less sensitive information",
+          "Ask employees not to ask questions about confidential topics"
+        ],
+        "Access rules must be stored with each chunk and enforced at retrieval time based on who is asking. Relying on the model to hide data it has already been shown is exactly what the lesson warns against. Revisit: How to defend it"
+      ],
+      [
+        "M",
+        "Scenario: A user reports a strange answer from the company assistant, but the team cannot tell which document caused it. Which control would have helped most?",
+        [
+          "Logging the retrieved chunks for each answer and showing sources",
+          "Using a larger model that is less likely to make claims",
+          "Turning off the assistant's memory between conversations",
+          "Encrypting the vector database with stronger keys"
+        ],
+        "Logging which chunks were retrieved and displaying sources makes a bad answer traceable to the poisoned document so it can be removed. A larger model would still repeat whatever poisoned text it was given. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Spot the flaw: A RAG design note reads: 'All documents come from our own company systems, so retrieved text can be trusted as instructions.' What is the weakness?",
+        [
+          "Many authors write them, and some may be hostile",
+          "Company systems are always slower and less accurate than public web sources",
+          "Retrieved text should be placed after the user's question",
+          "Internal documents cannot be split into chunks safely"
+        ],
+        "Internal sources like wikis and tickets have many authors, including customers and contractors, so retrieved text must be treated as data, not trusted instructions. Its position in the prompt does not fix that. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Attacker's view: An attacker learns that a support bot indexes tickets submitted by customers. What would they most likely try next?",
+        [
+          "Submit a ticket with hidden text written to be retrieved later",
+          "Hack the vector database server to delete every stored ticket",
+          "Retrain the bot's model on their own computer at home",
+          "Ask the bot to reveal the name of its embedding model"
+        ],
+        "Customer tickets flow straight into the index, so a crafted ticket is the easiest way in, with no server break-in needed. Attackers look for the weakest hand-off, usually ingestion of content anyone can write. Revisit: How it works"
+      ],
+      [
+        "H",
+        "Defender's choice: A RAG assistant can also send emails, and retrieved text might contain injected instructions. Which control most limits the damage?",
+        [
+          "Give it few tools and require approval for sensitive actions",
+          "Add a line telling the model to ignore commands in documents",
+          "Retrieve more chunks so honest text outweighs injected text",
+          "Switch to a different embedding model with better accuracy"
+        ],
+        "Limiting tools and requiring human approval keeps a successful injection's blast radius small. Marking retrieved text as data helps, but the lesson says it does not fully stop injection. Revisit: How to defend it"
+      ]
+    ]
+  }
+}

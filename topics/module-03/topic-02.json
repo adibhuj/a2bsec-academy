@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:3.1",
+  "title": "Model Cards",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-03/topic-02/images/cover.webp\" alt=\"Model Cards\"></figure><p>A model card is the instruction leaflet that comes with an AI model. It tells you what the model is for, what it was trained on, how well it performs and, most importantly, where it should not be used. Reading model cards carefully is one of the cheapest ways to avoid deploying the wrong model in the wrong place.</p><h2>What it is</h2><p>A <strong>model card</strong> is a document published alongside a model that describes it in plain language. The idea was popularized by a 2019 research paper titled 'Model Cards for Model Reporting', which argued that every model should ship with a short, standard description of its purpose, performance and limits. Today, most models on public hubs such as Hugging Face include a model card as the repository's <code>README.md</code> file.</p><p>A good model card usually covers: who made the model, the model type and size, the <strong>license</strong> (the legal terms for using it), the <strong>intended use</strong> (what it was designed for), <strong>out-of-scope use</strong> (what it should not be used for), training data, evaluation results, known limitations and biases, and safety or ethical considerations. Many cards also contain a small block of machine-readable data at the top, called metadata, listing items like the license, language and base model.</p><p><strong>Intended-use limitations</strong> are the part beginners skip most often and need most. They are the maker's statement about where the model is reliable and where it is not. For example, a card might say the model is for research only, is not suitable for medical or legal advice, works mainly in English, or has not been tested for use by children. These statements are warnings based on what the makers know, and ignoring them shifts all the risk onto you.</p><h3>Think of it like this</h3><p>A model card is like the leaflet inside a medicine box. It tells you what the medicine treats, the dose, the side effects, and who should not take it, for example pregnant women or people with certain allergies. You could swallow the pills without reading the leaflet, and you might be fine, but if something goes wrong you cannot say you were not warned. Also, just as a counterfeit medicine might come with a professional-looking but false leaflet, a model card is written by whoever uploaded the model and can be incomplete or misleading.</p><h2>How it works</h2><p>Model cards are written by model publishers and read by anyone deciding whether to use the model. Here is how they are created and how to read one well.</p><ol><li>The publisher writes the card, often starting from a template, and fills in sections such as description, intended use, limitations, training data and evaluation.</li><li>They add a metadata block at the top of the file (on Hugging Face this is written in a simple format called YAML) listing fields such as <code>license</code>, <code>language</code>, <code>datasets</code> and <code>base_model</code>. Hub websites use this block to power search filters.</li><li>The card is published with the model files. Every time the repository is updated, the card can also change, so the version you read today may differ from last month's.</li><li>As a reader, start with the license and intended use. Ask whether your planned use is clearly allowed, clearly forbidden, or not mentioned at all.</li><li>Then read limitations, bias and evaluation sections. Check whether the model was tested on tasks and languages similar to yours, and note any known failure modes.</li><li>Finally, record what you found, including the card version or date, in your own review notes so there is evidence of why the model was approved.</li></ol><h2>Why it matters</h2><p>Without model cards, people would pick models based only on popularity or benchmark scores. That leads to mismatches, such as using a model trained mostly on English to moderate Spanish content, or using a research-only model in a commercial product against its license. The card is the main place where makers communicate known weaknesses before they cause harm.</p><p>For security and governance teams, the card is a starting point for a risk assessment. It tells you whether the model has safety tuning, what data might be embedded in it, and what uses the maker explicitly warns against. Regulations and company policies increasingly expect organizations to document the AI systems they use, and the model card is a key input. However, because the card is self-reported by the publisher, it is evidence to verify, not a guarantee.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_3_1_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Vendor and model approval.</strong> An insurance company's AI review board requires every proposed model to have a model card. Reviewers check the license, intended use and limitations before approving it for any internal tool.</li><li><strong>Healthcare product design.</strong> A health-tech startup reads that a candidate model's card says it is not intended for medical diagnosis. They redesign the product so the model only drafts appointment reminders, and clinicians make all medical decisions.</li><li><strong>Multilingual customer support.</strong> A retailer checks which languages a model was evaluated on. The card shows strong English results but no testing in Thai, so they run their own Thai tests before launching in Thailand.</li><li><strong>Publishing your own fine-tuned model.</strong> A university lab fine-tunes a model for legal text and writes its own card, describing the training data, known biases and the warning that it is not a substitute for a lawyer.</li><li><strong>Compliance documentation.</strong> A company preparing documentation for auditors uses model cards to describe each AI component, including its intended use, limitations and evaluation evidence.</li></ul>"
+      },
+      {
+        "id": "sub_3_1_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Using a model outside its intended scope.</strong> If a model is used for something the card warns against, such as giving financial advice, its error rate may be much higher than expected. The harm falls on users, and the organization carries the responsibility.</li><li><strong>False or incomplete cards.</strong> Anyone can write anything in a card. A malicious uploader might claim safety testing that never happened or hide that safety tuning was removed, making a dangerous model look trustworthy.</li><li><strong>License violations.</strong> Some models are licensed for research only or have restrictions on certain uses or company sizes. Ignoring the license can create legal risk and may force a product to be withdrawn.</li><li><strong>Silent card changes.</strong> Repositories can be updated, and the card along with them. If you approved a model based on last year's card, the current terms or limitations may be different.</li></ul>"
+      },
+      {
+        "id": "sub_3_1_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Make cards mandatory.</strong> Require a model card, or an equivalent document, before any model can be used in production. No card means no approval.</li><li><strong>Map your use to the card.</strong> Write one sentence stating your intended use and check it against the card's intended and out-of-scope uses. If it is not clearly covered, treat it as unapproved until tested.</li><li><strong>Verify claims independently.</strong> Run your own evaluations on data similar to your real use, including safety tests. Treat the card's numbers as a hint, not proof.</li><li><strong>Snapshot the card.</strong> Save a copy of the card and the repository revision you reviewed. Re-review when the model or its card changes.</li><li><strong>Write cards for your own models.</strong> When you fine-tune or publish a model, document its data, limits and intended use honestly. This helps your future colleagues and your users.</li></ul>"
+      },
+      {
+        "id": "sub_3_1_worked-example-the-research-only-chatbot",
+        "title": "Worked example: The research-only chatbot",
+        "body": "__RICH_HTML__:<p>A small software company wants a quick chatbot for its website. A developer finds a well-rated model and wires it into the site in an afternoon. During a routine review, the security lead opens the model card. The metadata says the license is non-commercial, and the limitations section says the model has not been safety-tuned and may produce harmful content when prompted. The intended-use section reads 'research and experimentation only'. The team pauses the launch, picks a commercially licensed Instruct model whose card lists customer support as an intended use, and runs their own tests with tricky prompts before going live.</p><pre><code>---\nlicense: other\nlanguage:\n- en\nbase_model: example-org/Example-7B\ntags:\n- research-only\n---\n## Intended use\nResearch and experimentation only.\n## Out-of-scope use\nCommercial products, medical, legal or financial advice.</code></pre><p><strong>Lesson:</strong> Model cards contain decisions that matter: license terms, intended uses and known dangers. Five minutes of reading can prevent a legal problem and a public safety incident. Always compare your planned use with what the card allows.</p>"
+      },
+      {
+        "id": "sub_3_1_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Model card</strong></td><td>A document describing a model's purpose, training, performance, limits and license.</td></tr><tr><td><strong>Intended use</strong></td><td>The tasks and settings the model's makers designed and tested it for.</td></tr><tr><td><strong>Out-of-scope use</strong></td><td>Uses the makers explicitly warn against because the model is unreliable or unsafe there.</td></tr><tr><td><strong>License</strong></td><td>The legal terms that say who may use the model and for what purposes.</td></tr><tr><td><strong>Metadata</strong></td><td>Structured, machine-readable information about something, such as the license and language fields at the top of a model card.</td></tr><tr><td><strong>Bias</strong></td><td>A systematic tendency of a model to treat some groups or topics unfairly or inaccurately.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_3_1_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>A model card is the leaflet that explains what a model is for and where it should not be used.</li><li>Always read the license, intended use and out-of-scope use before adopting a model.</li><li>Model cards are self-reported, so verify important claims with your own tests.</li><li>Save the card version you reviewed, because cards can change when the repository is updated.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: What is a model card?",
+        [
+          "A document describing a model's purpose, limits and license",
+          "A hardware card that stores model weights for faster loading",
+          "A login token that lets you download a model from a hub",
+          "A score card that ranks models by their benchmark results"
+        ],
+        "A model card is the plain-language document published with a model, covering intended use, training data, evaluation, limitations and license. It is not hardware or a ranking. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: The lesson compares a model card to a medicine leaflet. Which part of the leaflet matches 'out-of-scope use'?",
+        [
+          "The list of people who should not take it",
+          "The name of the company that made the medicine",
+          "The recommended dose printed on the front",
+          "The expiry date stamped on the back of the box"
+        ],
+        "Out-of-scope use is the maker's warning about where the model should not be used, like the leaflet's list of who should not take the medicine. The dose is closer to intended use. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: A health-tech team finds their candidate model's card says 'not intended for medical diagnosis'. What should they do?",
+        [
+          "Redesign so the model avoids diagnosis and clinicians decide",
+          "Use it for diagnosis anyway, since cards are only suggestions",
+          "Add 'you are a doctor' to the system prompt to unlock the skill",
+          "Ask the model directly whether it is safe to use for diagnosis"
+        ],
+        "Ignoring the card's warning shifts all the risk onto you. The lesson's startup redesigned the product so the model drafts reminders and clinicians make medical decisions. Revisit: Where it is used in the real world"
+      ],
+      [
+        "M",
+        "Scenario: A retailer plans to launch a support bot in Thailand. The model card shows strong English results but no Thai testing. What is the best next step?",
+        [
+          "Run their own Thai tests before launch",
+          "Launch, since English results carry over to all languages",
+          "Translate the model card into Thai for their customers",
+          "Switch to the model with the best English benchmark"
+        ],
+        "The card only shows evidence for English, so performance in Thai is unknown. Running your own tests on similar data turns that gap into evidence. Revisit: Where it is used in the real world"
+      ],
+      [
+        "M",
+        "Defender's choice: Your team approved a model last year based on its card. How do you best guard against later changes to the card's terms?",
+        [
+          "Save the card and revision you reviewed, and re-review on change",
+          "Bookmark the model page so you can reread the newest card later",
+          "Trust the original approval, since model cards cannot be edited",
+          "Ask the publisher to email you if the card ever changes in future"
+        ],
+        "Cards change whenever the repository is updated, so keep a snapshot of the card and revision you approved and re-review when they change. A bookmark only shows the latest version. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Spot the flaw: A card's metadata shows `tags: research-only`, and its out-of-scope list includes commercial products. A startup wires it into its paid website chatbot. What is the weakness?",
+        [
+          "The use breaks the card's intended use and likely its license",
+          "Research models are more accurate, so it is wasted on chat",
+          "Metadata tags only power search filters and mean nothing",
+          "The card should have been converted to YAML before use"
+        ],
+        "Using a model for something the card forbids brings legal risk and safety risk, since a research-only model may not be safety-tuned. Metadata may power search, but it also records real terms. Revisit: Worked example"
+      ],
+      [
+        "H",
+        "Attacker's view: An attacker uploads a model with its safety tuning removed. How would they most likely make it look trustworthy?",
+        [
+          "Write a polished card claiming safety tests that never happened",
+          "Leave the card blank so reviewers assume it is an official model",
+          "Use a research-only license so companies feel safe adopting it",
+          "List many limitations so the card looks unusually cautious"
+        ],
+        "Cards are self-reported, so anyone can claim testing that never happened or hide removed safety tuning. A blank card would raise suspicion rather than trust. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Defender's choice: A model card reports excellent safety scores. Before production use, what is the MOST reliable next step?",
+        [
+          "Run your own quality and safety tests on data like yours",
+          "Accept the scores, since the hub reviews every card closely",
+          "Check that the card has many downloads and good comments",
+          "Ask the model to confirm in chat that it passed its tests"
+        ],
+        "The card is evidence to verify, not a guarantee, because the publisher writes it. Your own tests on realistic data show how the model behaves for your use. Popularity proves nothing. Revisit: How to defend it"
+      ]
+    ]
+  }
+}

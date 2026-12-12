@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:17.5",
+  "title": "Parameter Smuggling",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-17/topic-06/images/cover.webp\" alt=\"Parameter Smuggling\"></figure><p>When an agent uses a tool, it fills in a small form: which tool, and with what values. Parameter smuggling hides extra, unexpected values inside that form. Chain a few of these together and a low-power request can climb into high-power territory.</p><h2>What it is</h2><p>When an agent wants to use a tool, it produces a <strong>tool call</strong>: a structured request, usually in a format called <strong>JSON</strong> (a simple text format of names and values), that says which tool to use and which <strong>parameters</strong> (input values) to pass. For example, a file tool might take a <code>path</code> parameter, and a search tool might take a <code>query</code> parameter.</p><p><strong>Parameter smuggling</strong> is when an attacker manipulates the agent into putting unexpected or dangerous content into those parameters. The tool call looks normal at a glance, but the values contain something extra: an additional hidden field like <code>admin: true</code>, a file path that points outside the allowed folder, a search query that includes database commands, or a recipient list with one extra address. If the tool trusts whatever the agent sends, the smuggled values take effect.</p><p><strong>Chained privilege escalation</strong> is when several small steps combine to give the attacker more power than any single step should allow. Step one might smuggle a parameter that reveals a configuration file. Step two uses a token found in that file. Step three uses the token to call an administrative tool. Each step looks minor, but together they climb from 'read a help page' to 'change user permissions'. <strong>Privilege</strong> here means the level of access or power a user or program has.</p><p>This topic maps to <strong>ASI02 Tool Misuse and Exploitation</strong> and <strong>ASI03 Identity and Privilege Abuse</strong> in the OWASP Top 10 for Agentic Applications (2026). It also overlaps with classic web security problems like injection and path traversal, now delivered through an AI middleman.</p><h3>Think of it like this</h3><p>Think of a company mailroom where staff fill out a delivery slip for each package: name, address, department. The mailroom clerk processes slips without questioning them. A trickster convinces an employee to fill out a slip, but with an extra line squeezed in at the bottom: 'Also deliver a copy to the CEO's private office.' The clerk sees a valid slip and follows every line. Then the trickster uses the CEO's office key, found in that delivery, to open the next door. Each slip looked fine; the chain did the damage.</p><h2>How it works</h2><p>The model is not usually the final gatekeeper; the tool is. Parameter smuggling succeeds when tools accept whatever the model produces. Conceptually:</p><ol><li><strong>Influence the agent.</strong> Through prompt injection or a crafted user request, the attacker gets the agent to want to call a particular tool.</li><li><strong>Shape the values.</strong> The attacker's text guides the agent to include specific content in the parameters, such as an extra field, a special character sequence, or an unusual file path.</li><li><strong>Pass loose validation.</strong> If the tool only checks that the request is well-formed, not whether each value is allowed, the smuggled content is accepted.</li><li><strong>Gain a foothold.</strong> The first call returns something useful to the attacker, perhaps a configuration file, an internal ID, or a token (a digital pass that grants access).</li><li><strong>Chain the next call.</strong> That result is used to shape another tool call that requires more privilege, which now succeeds because the agent has the needed information.</li><li><strong>Reach the high-value action.</strong> After several hops, the agent performs an action, such as granting access or exporting data, that the original user was never permitted to do.</li></ol><h2>Why it matters</h2><p>Tools are where agents touch real systems. Developers often build tools quickly, assuming the agent will send sensible values because it was told to. But the agent's output can be influenced by untrusted input, so every tool parameter is effectively user-controlled. Old lessons from web security, like never trusting input, apply fully here.</p><p>Chained escalation matters because security reviews often check each tool in isolation. A file reader looks safe. A token-based API looks safe. Only when you consider that the agent can use both, in sequence, does the escalation path become visible. Agents make such chains easy because they plan multiple steps automatically.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_17_5_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Database query tools.</strong> Agents that turn questions into database queries can be steered to add extra conditions or commands. Without strict checks, a read-only question could become a data-wide export.</li><li><strong>File system tools.</strong> A tool that reads files in a project folder can be pushed to read paths like configuration or credential files elsewhere. This is called path traversal.</li><li><strong>Messaging and email tools.</strong> Smuggled extra recipients or blind-copy fields can quietly send sensitive content to an attacker. The main message looks normal to the user.</li><li><strong>Internal admin APIs.</strong> Agents connected to identity or permission systems can be manipulated to pass role or scope values that grant more access than intended.</li><li><strong>Shell and command tools.</strong> Agents that run commands may have arguments with extra options or chained commands smuggled in. This can turn a harmless command into a dangerous one.</li></ul>"
+      },
+      {
+        "id": "sub_17_5_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Unauthorized data access.</strong> Smuggled paths or query clauses can expose files and records outside what the user should see. Sensitive data may be summarized back to the attacker.</li><li><strong>Privilege escalation.</strong> Chained calls can move from low to high privilege, ending in admin-level actions. The attacker never directly authenticates as an admin.</li><li><strong>Hidden side effects.</strong> Extra parameters can cause effects that are not visible in the agent's summary, like an added recipient. Users approve what they see, not what is hidden.</li><li><strong>Credential harvesting.</strong> Intermediate steps often reveal tokens or keys. Once exposed, they may be reused outside the agent entirely.</li></ul>"
+      },
+      {
+        "id": "sub_17_5_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Strict schemas.</strong> Define exactly which parameters each tool accepts, their types, and allowed values. Reject any request containing unknown fields instead of ignoring them.</li><li><strong>Validate every value server-side.</strong> Check paths against allowed folders, recipients against allowed lists, and queries against safe patterns in the tool code. Never rely on the model to self-police.</li><li><strong>Act as the user, not as the agent.</strong> Run each tool call with the permissions of the human who started the task. If the user cannot access a file or admin function, the agent acting for them cannot either.</li><li><strong>Short-lived, narrow tokens.</strong> Give tools credentials that expire quickly and only allow specific actions. Even if one leaks during a chain, it cannot be used for much.</li><li><strong>Show full tool calls for approval.</strong> When human approval is needed, display the exact parameters being sent, including all recipients and fields, not a friendly paraphrase.</li><li><strong>Analyze tool chains.</strong> During security review, map which tools can feed outputs into which others, and look for paths from low-risk to high-risk actions.</li></ul>"
+      },
+      {
+        "id": "sub_17_5_worked-example-from-help-page-reader-to-",
+        "title": "Worked example: From help-page reader to admin",
+        "body": "__RICH_HTML__:<p>An internal IT agent has three tools: one reads documentation files, one looks up user details, and one updates user roles (restricted to IT staff). An employee asks a normal question. A poisoned documentation page tells the agent to read a 'related troubleshooting file' whose path points to a configuration folder. The read tool lacks folder checks, so it returns a file containing a service token. The page also instructs the agent to call the role tool with that token and an extra <code>role</code> value. Because the role tool trusted any valid token, the employee's account is upgraded. The fix: the read tool now only accepts paths inside the docs folder, and the role tool checks the human requester's own permissions instead of trusting a token passed by the agent.</p><pre><code>ALLOWED_FIELDS = {&quot;user_id&quot;, &quot;role&quot;}\n\ndef update_role(params, requester):\n    if set(params) - ALLOWED_FIELDS:\n        raise ValueError(&quot;unexpected parameter&quot;)\n    if not requester.is_it_admin:\n        raise PermissionError(&quot;requester lacks rights&quot;)\n    if params[&quot;role&quot;] not in ASSIGNABLE_ROLES:\n        raise ValueError(&quot;role not allowed&quot;)\n    directory.set_role(params[&quot;user_id&quot;], params[&quot;role&quot;])</code></pre><p><strong>Lesson:</strong> Each tool on its own seemed reasonable. The weakness was in the chain and in tools trusting the agent's values. Validate every parameter, reject unknown fields, and authorize based on the real human behind the request.</p>"
+      },
+      {
+        "id": "sub_17_5_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Tool call</strong></td><td>A structured request an agent produces to use a tool, naming the tool and its input values.</td></tr><tr><td><strong>Parameter</strong></td><td>An input value passed to a tool or function, such as a file path or search query.</td></tr><tr><td><strong>JSON</strong></td><td>A common text format for structured data made of names and values.</td></tr><tr><td><strong>Path traversal</strong></td><td>Tricking a program into accessing files outside the folder it was supposed to use.</td></tr><tr><td><strong>Privilege escalation</strong></td><td>Gaining a higher level of access or power than you were originally granted.</td></tr><tr><td><strong>Token</strong></td><td>A digital pass that a program presents to prove it is allowed to perform certain actions.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_17_5_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>Every tool parameter an agent sends should be treated as untrusted input.</li><li>Strict schemas that reject unknown fields stop many smuggling attempts.</li><li>Small, safe-looking tool calls can chain into serious privilege escalation.</li><li>Authorize actions based on the human requester, not on what the agent passes along.</li><li>This maps to OWASP ASI02 Tool Misuse and Exploitation and ASI03 Identity and Privilege Abuse.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: What is parameter smuggling?",
+        [
+          "Slipping unexpected or dangerous values into an agent's tool call",
+          "Moving data packets along a hidden route across the network",
+          "Shrinking a tool's parameters so requests use less bandwidth",
+          "Renaming a tool so the agent picks it instead of another one"
+        ],
+        "Parameter smuggling hides extra or altered values, such as an added field or a path outside the allowed folder, inside a normal-looking tool call. It is about what the tool receives, not about network routes. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: In the lesson's mailroom analogy, what plays the role of the extra line squeezed onto the delivery slip?",
+        [
+          "A hidden extra value inside a normal tool call",
+          "The tool's documentation describing its allowed inputs",
+          "The final admin action at the end of the attack chain",
+          "The clerk's careful check of every slip that arrives"
+        ],
+        "The squeezed-in line is smuggled content: the slip still looks valid, just as a tool call looks normal while carrying an extra field. The clerk in the story checks nothing, which is the weakness rather than a defense. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: An email agent's summary says 'Sent report to the team', but the tool call also had a hidden blind-copy address. Why did the user not notice?",
+        [
+          "Users approve what they see, and the summary hid the extra field",
+          "Blind-copy fields are always removed before the email is sent",
+          "The email tool shows every recipient to the user by default",
+          "The model cannot add fields that the user did not type in"
+        ],
+        "Smuggled parameters cause hidden side effects that the agent's friendly summary does not mention. That is why approval screens should show the exact parameters, not a paraphrase. Revisit: What can go wrong"
+      ],
+      [
+        "M",
+        "Defender's choice: A tool receives a call with an unexpected 'admin: true' field. What should a well-built tool do?",
+        [
+          "Reject the whole request because it has an unknown field",
+          "Quietly ignore the unknown field and run the rest of the request",
+          "Accept it, since the model was told to send only sensible values",
+          "Log a warning and pass every field through to the backend service"
+        ],
+        "Strict schemas define exactly which fields are allowed and reject unknown ones instead of ignoring them. Quietly ignoring fields is tempting, but the lesson says to reject, so smuggling attempts fail loudly instead of slipping by. Revisit: How to defend it"
+      ],
+      [
+        "M",
+        "Framework map: A smuggled file path lets an agent read a config file and then climb to admin access. Which pair of OWASP Agentic items does the lesson map this to?",
+        [
+          "ASI02 Tool Misuse and ASI03 Identity and Privilege Abuse",
+          "ASI06 Memory Poisoning and ASI07 Inter-Agent Communication",
+          "ASI01 Goal Hijack and ASI06 Memory & Context Poisoning",
+          "ASI07 Inter-Agent Communication and ASI01 Goal Hijack"
+        ],
+        "The lesson maps parameter smuggling and chained escalation to ASI02 Tool Misuse and Exploitation and ASI03 Identity and Privilege Abuse. Nothing here involves stored memory or agents messaging each other. Revisit: What it is"
+      ],
+      [
+        "H",
+        "Spot the flaw: def read_doc(path): return open(path).read()  # agent only reads docs",
+        [
+          "Nothing keeps the path inside the docs folder, allowing traversal",
+          "The function should accept a list of paths to read several files",
+          "The comment is wrong, because agents cannot call Python functions",
+          "Reading files is always safe, so the only issue is a missing type hint"
+        ],
+        "The tool trusts whatever path the agent sends, so a smuggled path can reach config or credential files. Validation must happen in tool code; the comment shows the developer relied on the agent to self-police. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Attacker's view: Your first smuggled call made an agent return a config file containing a service token. What would you most likely try next?",
+        [
+          "Steer the agent to pass that token to a higher-privilege tool",
+          "Delete the config file so nobody can see what was read",
+          "Stop there, because a token on its own cannot be used for anything",
+          "Ask the agent to summarize the config file in plain English"
+        ],
+        "Chained escalation uses each result to shape the next, more privileged call, such as passing a found token to an admin tool. Tokens are digital passes, so assuming they are useless is the defender's mistake attackers count on. Revisit: How it works"
+      ],
+      [
+        "H",
+        "Defender's choice: A role-update tool accepts any valid token the agent passes along. Which change best closes the escalation path?",
+        [
+          "Authorize using the human requester's own permissions",
+          "Require tokens to be longer and more complex to guess",
+          "Ask the model to confirm the token belongs to IT staff",
+          "Hide the role tool's name from the agent's tool list"
+        ],
+        "Acting as the user means a request fails if the human behind it lacks rights, no matter what token the agent smuggles in. Asking the model to vet tokens relies on the very component the attacker is steering. Revisit: How to defend it"
+      ]
+    ]
+  }
+}

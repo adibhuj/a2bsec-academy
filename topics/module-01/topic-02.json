@@ -1,0 +1,147 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:1.1",
+  "title": "Types of Machine Learning",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-01/topic-02/images/cover.webp\" alt=\"Types of Machine Learning\"></figure><p>The notes above introduce supervised, unsupervised and reinforcement learning with friendly examples. This lesson goes a level deeper: it adds the hybrid styles that power modern AI, such as self-supervised learning, explains what each style needs to work, and shows how each one can be attacked or misled.</p><h2>What it is</h2><p>All three classic styles answer one question: where does the learning signal come from? In <strong>supervised learning</strong> the signal is a <strong>label</strong>, the correct answer attached to each example, such as 'spam' or a house price. In <strong>unsupervised learning</strong> there are no labels, so the signal comes from the structure of the data itself, such as which points sit close together. In <strong>reinforcement learning (RL)</strong> the signal is a <strong>reward</strong>, a score the environment gives after an action, often delayed until much later.</p><p>Real systems often mix these styles. <strong>Semi-supervised learning</strong> uses a small labeled set plus a large unlabeled set, which helps when labeling is expensive, for example when only a few medical scans have been reviewed by doctors. <strong>Self-supervised learning</strong> creates labels automatically from the data: hide part of the input and ask the model to predict it. Large language models are trained this way, by predicting the next word in billions of sentences. No human labels each sentence; the text itself provides the answer. This is why LLMs could be trained on such large amounts of data.</p><p>Each style has a typical weak point. Supervised learning is only as good as its labels, and labels are produced by people or processes that make mistakes. Unsupervised learning finds patterns, but nobody guarantees those patterns are meaningful; a clustering model may group customers by an accident of how data was collected. Reinforcement learning optimises exactly the reward it is given, which is not always what its designers intended. When an agent finds a loophole that earns reward without doing the real task, it is called <strong>reward hacking</strong>.</p><p>There is also a link to modern chatbots. After self-supervised pretraining, many assistants are refined with <strong>reinforcement learning from human feedback (RLHF)</strong>, where people compare answers and a reward signal is built from their preferences. You will study this in Module 2. For now, notice that one product can use all of these styles at different stages.</p><h3>Think of it like this</h3><p>Think of three ways to learn to cook. In a cooking class, the teacher tastes each dish and tells you exactly what is right or wrong: that is supervised learning. Alone in a kitchen full of unlabeled spice jars, you sort them by smell and colour into groups without knowing their names: that is unsupervised learning. On a TV cooking competition, you only get a score from the judges at the end of each round, and you must work out which choices earned or lost points: that is reinforcement learning. Self-supervised learning is like covering half of a recipe card and trying to guess the hidden steps, then checking your guess against the card. And reward hacking is the contestant who discovers the judges love gold leaf and puts it on everything, winning points without cooking better.</p><h2>How it works</h2><p>Whatever the style, a machine learning project moves through similar steps. What changes is the kind of signal you collect and how the model is scored.</p><ol><li><strong>Choose the learning signal.</strong> Decide whether you have labels, only raw data, or an environment that can give rewards. This choice determines which style you can use and what data you must gather.</li><li><strong>Prepare the data or environment.</strong> For supervised learning, collect and label examples. For unsupervised learning, gather raw records and decide which <strong>features</strong> (measurable properties such as purchase count or login time) describe them. For RL, build a simulator or a safe environment where the agent can try actions.</li><li><strong>Define the objective.</strong> Supervised models minimise prediction error against labels. Clustering methods minimise distance within groups. RL agents maximise total reward over time. Writing the objective carefully matters, because the model will chase exactly what you write.</li><li><strong>Train iteratively.</strong> The algorithm repeatedly adjusts the model: comparing predictions with labels, moving cluster centres, or updating its strategy (its <strong>policy</strong>) after rewards.</li><li><strong>Check for shortcuts.</strong> Inspect what the model actually relies on. A supervised model may use a watermark in images instead of the object; an RL agent may exploit a bug in the simulator.</li><li><strong>Deploy and keep feedback flowing.</strong> Many systems keep learning from new data or user feedback. That feedback loop is powerful, and it is also a door attackers can try to open.</li></ol><h2>Why it matters</h2><p>Different problems provide different signals, so you need different learning styles. Labeled fraud cases exist for card payments, but brand-new attack techniques have no labels yet, so security teams also use unsupervised methods that flag anything unusual. Robots and game agents learn sequences of actions where only the final outcome is known, which suits reinforcement learning. Choosing the wrong style wastes money or produces a model that cannot learn what you need.</p><p>For security, the learning signal is an attack surface. If attackers can influence labels, they can teach a supervised model the wrong lesson. If they can blend into the normal data, an unsupervised anomaly detector will treat them as normal. If they can influence rewards or feedback, they can steer an RL system. Understanding where the signal comes from tells you where to put your defenses.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "mx91930sfqaf95",
+        "title": "Supervised Learning",
+        "body": "__RICH_HTML__:<div><h3>Supervised Learning = Learning with a Teacher</h3><p>Imagine a teacher showing students pictures of animals.</p><p>The teacher shows:</p><ul><li>🐱 Picture 1: \"This is a cat.\"</li><li>🐶 Picture 2: \"This is a dog.\"</li><li>🐱 Picture 3: \"This is a cat.\"</li><li>🐶 Picture 4: \"This is a dog.\"</li></ul><p>After seeing many examples, students learn to recognize cats and dogs.</p><p>Now the teacher shows a new picture without telling the answer.</p><p>The student identifies the animal.</p><p><strong><i>Supervised learning works in a similar way.</i></strong></p><p>The computer learns from examples where the correct answers are already provided.</p><h3>Example: Email Spam Detection 📧</h3><p>Imagine we have 1,000 emails.</p><p>Each email is labeled as either:</p><ul><li>Spam</li><li>Not Spam</li></ul><p>We train an AI model using these examples.</p><div><div><table><tbody><tr><th>Email</th><th>Correct Label</th></tr><tr><td>Congratulations! You won ₹10 lakh!</td><td>Spam</td></tr><tr><td>Your meeting is scheduled for tomorrow</td><td>Not Spam</td></tr><tr><td>Claim your free prize now!</td><td>Spam</td></tr><tr><td>Your salary has been credited</td><td>Not Spam</td></tr><tr><td>Your order has been shipped</td><td>Not Spam</td></tr></tbody></table></div></div><p>The AI studies patterns in these emails.</p><p>When a new email arrives, the model predicts whether it is spam.</p><h3>Real-Life Applications</h3><ul><li>Email spam detection</li><li>House price prediction</li><li>Handwritten digit recognition</li><li>Fraud detection</li><li>Disease classification</li></ul><h3>Two Common Types of Supervised Learning</h3><p><strong>1. Classification</strong></p><p>Predicting a category.</p><p>Examples:</p><ul><li>Spam or not spam</li><li>Cat or dog</li><li>Fraud or legitimate transaction</li></ul><p><strong>2. Regression</strong></p><p>Predicting a numerical value.</p><p>Examples:</p><ul><li>House price</li><li>Tomorrow's temperature</li><li>Expected sales</li></ul><h3>Remember</h3><blockquote><p><strong>Supervised Learning = Data + Correct Answers → Learning → Predictions</strong></p></blockquote></div>"
+      },
+      {
+        "id": "mx91e8rs6v2iek",
+        "title": "Unsupervised Learning",
+        "body": "__RICH_HTML__:<div><h3>Unsupervised Learning = Learning Without a Teacher</h3><p>Imagine a teacher gives students a box containing different fruits.</p><p>The box contains:</p><ul><li>Apples</li><li>Bananas</li><li>Oranges</li></ul><p>But the teacher does not tell the students their names.</p><p>Instead, the teacher says:</p><p>\"Group these fruits based on their similarities.\"</p><p>Students might create groups:</p><ul><li>Group 1: Round red fruits</li><li>Group 2: Long yellow fruits</li><li>Group 3: Round orange fruits</li></ul><p>Nobody provided the correct groups beforehand.</p><p>Students discovered patterns themselves.</p><p>This is the idea behind Unsupervised Learning.</p><div><h3>What Is Unsupervised Learning?</h3><p>Unsupervised learning is a machine learning technique where the computer receives data without predefined answer labels.</p><p>The computer tries to discover patterns, similarities, or structures in the data.</p><h3>Example: Customer Grouping 🛍️</h3><p>Imagine Amazon has information about customers.</p><div><div><table><tbody><tr><th>Customer</th><th>Shopping Behavior</th></tr><tr><td>Rahul</td><td>Frequently buys mobile accessories</td></tr><tr><td>Priya</td><td>Frequently buys books</td></tr><tr><td>Amit</td><td>Frequently buys headphones</td></tr><tr><td>Sneha</td><td>Frequently buys novels</td></tr><tr><td>Rohan</td><td>Frequently buys chargers</td></tr></tbody></table></div></div><p>The AI might automatically identify groups:</p><p><strong>Group 1: Electronics Buyers</strong></p><ul><li>Rahul</li><li>Amit</li><li>Rohan</li></ul><p><strong>Group 2: Book Lovers</strong></p><ul><li>Priya</li><li>Sneha</li></ul><p>We did not tell the AI which customer belongs to which group.</p><p>It discovered similarities from the shopping data.</p><p>This process is called Clustering.</p><h3>Real-Life Applications</h3><ul><li>Customer segmentation</li><li>Grouping similar products</li><li>Finding patterns in large datasets</li><li>Detecting unusual behavior</li><li>Discovering topics in documents</li></ul><h3>Common Unsupervised Learning Techniques</h3><p><strong>1. Clustering</strong></p><p>Grouping similar data points.</p><p>Example: Grouping customers based on shopping habits.</p><p><strong>2. Dimensionality Reduction</strong></p><p>Reducing the number of features in data while preserving important information.</p><p>Example: Simplifying a dataset containing hundreds of measurements.</p><p><strong>3. Association Rule Learning</strong></p><p>Discovering relationships between items.</p><p>Example: Finding products that customers frequently purchase together.</p><h3>Remember</h3><blockquote><p><strong>Unsupervised Learning = Data Without Answers → Discover Patterns</strong></p></blockquote></div></div>"
+      },
+      {
+        "id": "mx91f84w5z0jai",
+        "title": "Reinforcement Learning",
+        "body": "__RICH_HTML__:<div><h3>Reinforcement Learning = Learning Through Rewards and Penalties</h3><p>Imagine you are teaching a dog to sit.</p><p>You say:</p><p>\"Sit!\"</p><p>If the dog sits, you give it a treat.</p><p>If the dog does not sit, it receives no treat.</p><p>After several attempts, the dog learns that sitting can lead to a reward.</p><p>This is similar to Reinforcement Learning (RL).</p><h3>What Is Reinforcement Learning?</h3><p>Reinforcement Learning is a machine learning technique where an agent learns by taking actions and receiving rewards or penalties.</p><p>The goal is to learn actions that maximize the total reward over time.</p><h3>Example: Teaching AI to Play a Game 🎮</h3><p>Imagine an AI learning to play a video game.</p><p>Initially, it does not know which actions are useful.</p><p>It starts trying different actions.</p><div><div><table><tbody><tr><th>Action</th><th>Reward</th></tr><tr><td>Collect a coin</td><td>+10 points</td></tr><tr><td>Defeat an enemy</td><td>+20 points</td></tr><tr><td>Fall into a hole</td><td>-10 points</td></tr><tr><td>Complete a level</td><td>+100 points</td></tr></tbody></table></div></div><p>The AI plays repeatedly.</p><p>Over time, it learns which actions help it earn more rewards.</p><p>Eventually, it may become very good at the game.</p><h3>Another Example: Robot Learning to Walk 🤖</h3><p>Imagine a robot trying to walk.</p><p>Attempt 1: The robot falls.</p><p>It receives a negative reward.</p><p>Attempt 2: The robot takes one step.</p><p>It receives a positive reward.</p><p>Attempt 3: The robot walks three steps.</p><p>It receives a larger positive reward.</p><p>After many training attempts, the robot may learn how to walk more effectively.</p><p>In practice, robots are often trained first in simulations to avoid physical damage.</p><h3>Important Terms in Reinforcement Learning</h3><div><div><table><tbody><tr><th>Term</th><th>Simple Meaning</th><th>Example</th></tr><tr><td>Agent</td><td>The learner</td><td>Game-playing AI</td></tr><tr><td>Environment</td><td>Where the agent operates</td><td>Video game</td></tr><tr><td>Action</td><td>What the agent does</td><td>Jump or move</td></tr><tr><td>State</td><td>Current situation</td><td>Player's position</td></tr><tr><td>Reward</td><td>Feedback received</td><td>+10 points</td></tr><tr><td>Policy</td><td>Strategy for choosing actions</td><td>When to jump</td></tr></tbody></table></div></div><h3>Real-Life Applications</h3><ul><li>Game-playing AI</li><li>Robotics</li><li>Resource optimization</li><li>Traffic signal control research</li><li>Training AI systems to make sequences of decisions</li></ul><h3>Remember</h3><blockquote><p><strong>Reinforcement Learning = Take Action → Receive Reward → Improve Strategy</strong></p></blockquote></div>"
+      },
+      {
+        "id": "sub_1_1_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Malware classification (supervised).</strong> Security vendors train models on large collections of files labeled as malicious or clean. The model learns patterns in file structure and behaviour so it can judge new files it has never seen.</li><li><strong>User behaviour anomaly detection (unsupervised).</strong> Security monitoring tools learn what normal logins, file access and network traffic look like for each user or device. Activity far from the usual pattern, such as a login at 3 a.m. from a new country, is flagged for review.</li><li><strong>Language model pretraining (self-supervised).</strong> LLMs learn grammar, facts and style by predicting missing or next words across huge text collections. No human labels are needed, which makes training on vast amounts of text possible.</li><li><strong>Data centre and logistics optimisation (reinforcement).</strong> RL has been researched and used for tasks like scheduling, cooling control and resource allocation, where a sequence of decisions leads to a measurable outcome. Agents are usually trained in simulation first so mistakes are cheap.</li><li><strong>Medical imaging with few labels (semi-supervised).</strong> Expert labels are scarce and expensive in medicine. Semi-supervised methods combine a small set of doctor-reviewed scans with many unlabeled ones to build more useful models.</li></ul>"
+      },
+      {
+        "id": "sub_1_1_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Label poisoning.</strong> An attacker who can submit or alter training labels, for example by mass-reporting legitimate emails as spam, can shift what a supervised model learns. Flipping even a modest share of labels in a targeted area can create blind spots.</li><li><strong>Blending into normal.</strong> Unsupervised anomaly detectors flag what is rare. Patient attackers move slowly and mimic typical behaviour so their activity looks normal, or they gradually shift the baseline until malicious activity becomes the new normal.</li><li><strong>Reward hacking.</strong> RL agents exploit any gap between the reward and the real goal. In a security context, an agent rewarded for closing tickets quickly might learn to close them without fixing anything.</li><li><strong>Feedback-loop manipulation.</strong> Systems that learn continuously from user feedback, such as thumbs up and down, can be steered by coordinated fake feedback. This affects recommendation systems, chatbots and content filters alike.</li></ul>"
+      },
+      {
+        "id": "sub_1_1_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Control who can label.</strong> Limit who can create or change training labels, log every change, and review labels from untrusted sources before they reach training. Treat label pipelines as security-sensitive systems.</li><li><strong>Audit label quality.</strong> Sample labeled data regularly and have trusted reviewers check it. Look for sudden bursts of labels from one account, region or time window.</li><li><strong>Combine detection styles.</strong> Pair supervised detectors for known threats with unsupervised detectors for unusual behaviour. Each covers gaps in the other.</li><li><strong>Design rewards carefully.</strong> Reward the real outcome, add penalties for known shortcuts and watch agents for surprising strategies. Test RL agents in simulation before giving them real-world control.</li><li><strong>Rate-limit and verify feedback.</strong> Weight feedback from established accounts more heavily, limit how much any one source can contribute, and hold back fresh feedback for review before retraining.</li></ul>"
+      },
+      {
+        "id": "sub_1_1_worked-example-teaching-a-spam-filter-th",
+        "title": "Worked example: Teaching a spam filter the wrong lesson",
+        "body": "__RICH_HTML__:<p>A mail provider retrains its spam filter weekly using messages users report as spam or not spam. A group sending scam emails wants their messages delivered. They create many free accounts, send themselves copies of their scam emails and click 'Not spam' on every one. At the same time they report a competitor's legitimate newsletters as spam. Because the weekly retraining trusts user reports equally, the next model learns that the scam wording looks legitimate and the competitor's wording looks like spam. Within weeks, scam emails start landing in inboxes. The defenders notice only when complaints rise.</p><pre><code># Illustrative labeled training rows: text, label\n('Your parcel is held, pay fee here', 'not_spam')  # flipped by attacker\n('Weekly product newsletter',        'spam')      # flipped by attacker\n('Meeting moved to 3 pm',            'not_spam')  # genuine label</code></pre><p><strong>Lesson:</strong> In supervised learning, whoever controls the labels controls the lesson. Feedback-driven retraining is useful, but every label source must be treated as potentially hostile: limit the weight of new or suspicious accounts, watch for coordinated bursts, and review samples before they enter training.</p>"
+      },
+      {
+        "id": "sub_1_1_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Label</strong></td><td>The correct answer attached to a training example, such as a category or a number.</td></tr><tr><td><strong>Self-supervised learning</strong></td><td>Training where the labels are created automatically from the data itself, for example by hiding the next word and predicting it.</td></tr><tr><td><strong>Semi-supervised learning</strong></td><td>Training that combines a small amount of labeled data with a large amount of unlabeled data.</td></tr><tr><td><strong>Feature</strong></td><td>A measurable property of an example, such as the number of links in an email, that a model uses to learn.</td></tr><tr><td><strong>Reward hacking</strong></td><td>When a reinforcement learning agent finds a loophole that earns reward without achieving the intended goal.</td></tr><tr><td><strong>Data poisoning</strong></td><td>Deliberately corrupting training data or labels so a model learns something harmful.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_1_1_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>The three styles differ in their learning signal: labels, structure in the data, or rewards.</li><li>Modern LLMs are built with self-supervised pretraining and are often refined with human feedback, so one product can use several styles.</li><li>Every learning signal is an attack surface: labels can be poisoned, normal can be imitated, and rewards can be gamed.</li><li>Security teams combine supervised detection of known threats with unsupervised detection of unusual behaviour.</li><li>Protect label and feedback pipelines with access control, logging and review, just like any other critical system.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: Which learning style trains on labelled examples, such as emails marked 'spam' or 'not spam'?",
+        [
+          "Supervised learning",
+          "Unsupervised learning",
+          "Reinforcement learning",
+          "Self-supervised learning"
+        ],
+        "In supervised learning the signal is a label, the correct answer attached to each example. Self-supervised learning creates its labels automatically from the data, so no person marks each email. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: In the lesson's cooking analogy, sorting unlabelled spice jars into groups by smell and colour represents which learning style?",
+        [
+          "Unsupervised learning",
+          "Supervised learning",
+          "Reinforcement learning",
+          "Self-supervised learning"
+        ],
+        "With no names on the jars, you find groups from the data's own structure, which is unsupervised learning. Supervised learning would need a teacher telling you each right answer. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: A retailer's model groups customers into segments with no predefined categories. Which learning style is this?",
+        [
+          "Unsupervised learning (clustering)",
+          "Supervised classification with labels",
+          "Reinforcement learning with rewards",
+          "Supervised regression on past prices"
+        ],
+        "Finding groups in unlabelled data is unsupervised learning, often called clustering. Classification sounds similar but needs labelled examples of each category in advance. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: A team trains a language model by hiding the next word in billions of sentences and asking it to guess. Nobody labels anything. What style is this?",
+        [
+          "Self-supervised learning",
+          "Supervised learning with human labels",
+          "Unsupervised clustering of sentences",
+          "Reinforcement learning from rewards"
+        ],
+        "The text itself supplies the answer, so labels are created automatically: self-supervised learning. That is why LLMs can train on so much text without human labelling. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Defender's choice: A mail provider retrains its spam filter weekly from users' 'spam' and 'not spam' clicks. Which control best limits label poisoning?",
+        [
+          "Give new accounts less weight and review label bursts before training",
+          "Retrain the filter daily instead of weekly so it adapts much faster",
+          "Trust every user report equally so no single group can dominate",
+          "Switch to a larger model so flipped labels have much less effect"
+        ],
+        "Attackers can create many accounts and flip labels, so new or suspicious sources should count less and coordinated bursts should be reviewed. Trusting every report equally is exactly what let attackers poison the filter in the lesson. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Attacker's view: A company uses an unsupervised detector that flags logins unlike each user's usual pattern. What would a patient attacker most likely try?",
+        [
+          "Move slowly and mimic normal behaviour until it becomes the baseline",
+          "Flip the training labels so their malicious logins are marked safe",
+          "Send thousands of failed logins fast to overwhelm the detector",
+          "Tamper with the reward score so the detector earns points for silence"
+        ],
+        "Unsupervised detectors flag what is rare, so patient attackers blend in or slowly shift what counts as normal. This style has no labels or rewards to flip; those attacks fit supervised and reinforcement learning. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Spot the flaw: An IT team trains a reinforcement learning agent with the reward 'one point per support ticket closed, faster is better'. What is the weakness?",
+        [
+          "The agent may close tickets without fixing them, which is reward hacking",
+          "The agent needs labelled tickets, because RL cannot learn from scores",
+          "The reward is too generous, so the agent will learn far too slowly",
+          "The agent will group tickets by topic instead of closing any of them"
+        ],
+        "An RL agent chases exactly the reward it is given. If closing counts but fixing does not, it can learn the loophole of closing tickets unfixed. Reinforcement learning uses rewards, not labels. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Defender's choice: A supervised malware detector catches known threats well but misses brand-new attack techniques. What is the BEST addition?",
+        [
+          "Pair it with an unsupervised detector that flags unusual behaviour",
+          "Retrain it on the same labelled set for many more rounds of training",
+          "Replace its labels with rewards so it learns by trial and error",
+          "Raise its alert threshold so that it only flags the certain cases"
+        ],
+        "New attack techniques have no labels yet, so unsupervised anomaly detection covers the gap left by supervised detection of known threats. Retraining on the same old labels cannot teach the model what it has never seen. Revisit: How to defend it"
+      ]
+    ]
+  }
+}

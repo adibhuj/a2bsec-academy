@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:27.2",
+  "title": "Data Flow Diagrams",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-27/topic-03/images/cover.webp\" alt=\"Data Flow Diagrams\"></figure><p>You cannot find the weak points in a system you cannot see. A data flow diagram is a simple drawing that shows where information comes from, where it goes and where it is stored. It is the map that almost every threat modeling exercise starts with.</p><h2>What it is</h2><p>A <strong>data flow diagram</strong>, or <strong>DFD</strong>, is a picture of how data moves through a system. It does not show every line of code or every server. It shows the big picture using just a few shapes, so that engineers, security staff and managers can all understand it. DFDs have been used for decades in software design and are a standard starting point for threat modeling.</p><p>A DFD uses four basic elements. An <strong>external entity</strong> is a person or system outside your control that sends or receives data, such as a customer, an employee or a third-party service. It is usually drawn as a rectangle. A <strong>process</strong> is something that receives data, does work on it and sends data on, such as a web application, an API or an AI model. It is usually drawn as a circle or rounded box. A <strong>data store</strong> is where data rests, such as a database, a file share or a vector database, and is often drawn as two parallel lines. A <strong>data flow</strong> is an arrow showing data moving between the other elements, labelled with what is moving, such as user question or retrieved documents.</p><p>A fifth element matters most for security: the <strong>trust boundary</strong>. It is a dashed line drawn where the level of trust changes, for example between the public internet and your servers, or between your company and a third-party AI provider. Any data flow that crosses a trust boundary deserves close attention, because that is where attackers can feed in bad data or where sensitive data can leak out.</p><p>For AI systems, DFDs show things like the user, the application, the model, the system prompt store, the knowledge base, external tools, logs and the model provider. Drawing them makes visible paths that people often forget, such as uploaded documents flowing straight into the model, or conversation logs being sent to a vendor.</p><h3>Think of it like this</h3><p>A DFD is like a map of a city's water system. It shows where water comes in from reservoirs, which treatment plants process it, which tanks store it, and which pipes carry it to homes. It does not show every tap. If you want to protect the water supply, you study the map and ask: where could someone add something harmful, and where could water leak out? The dashed line where the city's pipes meet a private supplier's pipes is like a trust boundary.</p><h2>How it works</h2><p>Drawing a useful DFD is a skill anyone can learn. Start simple and add detail only where it helps you find threats.</p><ol><li><strong>Identify the external entities.</strong> List every person or outside system that interacts with your AI system, such as users, administrators, document authors and third-party APIs.</li><li><strong>Add the processes.</strong> Draw each major piece of software that handles data, such as the chat front end, the orchestration service that builds prompts, the model and any tools it calls.</li><li><strong>Add the data stores.</strong> Include databases, document stores, vector databases for retrieval, prompt templates, logs and caches.</li><li><strong>Connect them with labelled data flows.</strong> Draw an arrow for every movement of data and label what moves, for example user message, search query or tool result.</li><li><strong>Draw trust boundaries.</strong> Add dashed lines wherever trust changes, such as between users and the application, between your network and a cloud model provider, and between the model and the tools it can use.</li><li><strong>Walk every boundary-crossing flow.</strong> For each arrow that crosses a dashed line, ask what could go wrong: could it be faked, changed, read, blocked or abused? Record the threats you find.</li></ol><h2>Why it matters</h2><p>Modern AI applications connect many parts: front ends, orchestration code, models from external providers, document stores, search indexes and tools. Each team may understand its own piece but nobody sees the whole. A DFD puts everything on one page, which often reveals surprising paths, such as sensitive data flowing into logs or untrusted web content flowing straight into the model.</p><p>DFDs also make threat modeling systematic instead of random. Rather than brainstorming freely and hoping to remember everything, the team can go element by element and flow by flow. Frameworks like STRIDE are designed to be applied to each element of a DFD, so the diagram becomes the checklist.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_27_2_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Threat modeling workshops.</strong> Teams start design reviews by drawing a DFD on a whiteboard together. The discussion of each arrow often uncovers risks nobody had raised.</li><li><strong>Data protection assessments.</strong> Privacy teams use DFDs to trace where personal data goes, including to AI providers and log stores. This supports privacy impact assessments.</li><li><strong>Vendor and cloud reviews.</strong> When using an external model provider, DFDs show exactly which data crosses into the vendor's environment. This informs contract and configuration decisions.</li><li><strong>Onboarding and documentation.</strong> A clear DFD helps new engineers and auditors understand an AI system quickly. It becomes part of the system's design documentation.</li><li><strong>Incident investigation.</strong> During an incident, responders use the DFD to trace how malicious data might have entered and where data might have leaked.</li></ul>"
+      },
+      {
+        "id": "sub_27_2_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Missing flows.</strong> Forgetting flows such as logging, analytics, backups or calls to external tools leaves blind spots. Attackers and leaks often use exactly these overlooked paths.</li><li><strong>Too much detail.</strong> A diagram cluttered with every server and library becomes unreadable. The important trust boundaries get lost in the noise.</li><li><strong>Out-of-date diagrams.</strong> AI systems gain new data sources and tools quickly. A diagram that is not updated describes the old system, and new risks go unexamined.</li><li><strong>Treating the model as trusted.</strong> Drawing the model inside the same trust zone as everything else hides the fact that it processes untrusted content. Its outputs may need to be treated as untrusted too.</li></ul>"
+      },
+      {
+        "id": "sub_27_2_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Keep it to the right level.</strong> Start with a high-level diagram and add detailed sub-diagrams only for complex parts. Clarity beats completeness of minor details.</li><li><strong>Label every flow.</strong> Write what data moves along each arrow. Labels make it easy to spot sensitive data crossing boundaries.</li><li><strong>Draw boundaries generously.</strong> Mark trust boundaries around external providers, user input, retrieved documents and tools. When unsure, draw the boundary and discuss it.</li><li><strong>Include supporting systems.</strong> Add logs, monitoring, caches and backups to the diagram. They often hold copies of sensitive data.</li><li><strong>Store and version the diagram.</strong> Keep the DFD with the system's documentation and update it whenever the architecture changes. Review it in each design change.</li></ul>"
+      },
+      {
+        "id": "sub_27_2_worked-example-drawing-an-internal-knowl",
+        "title": "Worked example: Drawing an internal knowledge assistant",
+        "body": "__RICH_HTML__:<p>A team builds an assistant that answers staff questions using company documents. They draw a DFD. External entities: employees and document authors. Processes: the chat app, an orchestration service that builds prompts, and the language model hosted by a cloud provider. Data stores: a vector database of document chunks, a prompt template store and a conversation log. Arrows show questions going from employees to the chat app, search queries to the vector database, retrieved chunks to the orchestrator, and the full prompt to the cloud model. They draw trust boundaries around employees, around the cloud provider, and around document authors. Walking the flows reveals two surprises: full conversations, including pasted confidential text, go into a log readable by a wide group, and any employee can edit documents that end up in the model's prompt.</p><pre><code>DFD sketch (text form)\n[Employee] --question--&gt; (Chat App) --question--&gt; (Orchestrator)\n(Orchestrator) --search query--&gt; ||Vector DB||\n||Vector DB|| --retrieved chunks--&gt; (Orchestrator)\n(Orchestrator) ==full prompt==&gt; (Cloud LLM)   # crosses trust boundary\n(Chat App) --conversation--&gt; ||Chat Log||\n[Document Author] --edits--&gt; ||Vector DB||     # untrusted content source</code></pre><p><strong>Lesson:</strong> The diagram took less than an hour, yet it exposed two real risks that no one had spotted in code reviews. Drawing external entities, processes, stores, flows and especially trust boundaries turns a complex AI system into something the whole team can reason about together.</p>"
+      },
+      {
+        "id": "sub_27_2_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Data flow diagram (DFD)</strong></td><td>A simple picture showing how data moves between people, processes and storage in a system.</td></tr><tr><td><strong>External entity</strong></td><td>A person or outside system that sends data to or receives data from the system but is not controlled by it.</td></tr><tr><td><strong>Process</strong></td><td>A part of the system that receives data, does work on it and passes data on.</td></tr><tr><td><strong>Data store</strong></td><td>A place where data is kept, such as a database, file share or vector database.</td></tr><tr><td><strong>Data flow</strong></td><td>An arrow on the diagram showing data moving between two elements.</td></tr><tr><td><strong>Trust boundary</strong></td><td>A line on the diagram marking where the level of trust changes, such as between the internet and your servers.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_27_2_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>A data flow diagram maps how information moves through a system using external entities, processes, data stores and data flows.</li><li>Trust boundaries mark where trust changes, and flows crossing them deserve the closest scrutiny.</li><li>For AI systems, include the model provider, knowledge bases, prompt stores, tools and logs on the diagram.</li><li>Walk each boundary-crossing flow and ask what could go wrong, which turns the diagram into a threat checklist.</li><li>Keep the diagram simple, labelled and up to date as the system changes.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: What does a trust boundary on a data flow diagram mark?",
+        [
+          "Where the level of trust changes, drawn as a dashed line",
+          "The edge of the paper, showing where the drawing ends",
+          "A store where data rests, such as a database or file share",
+          "An arrow showing data moving from one element to another one"
+        ],
+        "A trust boundary is a dashed line where trust changes, such as between the internet and your servers. Flows that cross it deserve the closest attention. Data stores and arrows are separate DFD elements. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: The lesson compares a DFD to a map of a city's water system. Why is this a good comparison?",
+        [
+          "It shows where data enters, is processed, stored and could leak out",
+          "It shows every single tap and pipe joint in the whole water system",
+          "It shows how much the water costs in each part of the city",
+          "It shows which workers fix the pipes and when they are on shift"
+        ],
+        "Like the water map, a DFD shows sources, processing, storage and paths where harm could enter or leak. It does not show every tap; a DFD stays high level rather than showing every server or line of code. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: A team is drawing a DFD for an HR assistant that searches a vector database of policy chunks. How should they draw the vector database?",
+        [
+          "As a data store, often shown as two parallel lines",
+          "As a process, often shown as a circle or rounded box",
+          "As an external entity, often shown as a rectangle",
+          "As a data flow, drawn as an arrow between two elements"
+        ],
+        "A vector database is where data rests, so it is a data store. A process receives data and does work on it, like the orchestration service or the model. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: In a DFD, the orchestrator sends the full prompt, including retrieved chunks, to a model hosted by a cloud provider. Why does this arrow deserve close attention?",
+        [
+          "It crosses a trust boundary, so company data leaves your control",
+          "It is the only arrow carrying text, so it is the slowest flow",
+          "It points to a data store, and stores are where all attacks start",
+          "It starts at an external entity, so it can never be trusted at all"
+        ],
+        "Flows crossing a trust boundary are where data can leak or bad data can enter, and here retrieved company content goes to a provider. The arrow starts at your own orchestrator, not an external entity. Revisit: Worked example"
+      ],
+      [
+        "M",
+        "Defender's choice: A team's first DFD shows the chat app, model and vector database, but no logs, caches or backups. What is the best next step?",
+        [
+          "Add supporting systems, since they often hold sensitive copies",
+          "Leave them out, since only the main flows matter for security",
+          "Add every server and library so nothing at all can be missed",
+          "Remove the vector database as well, to keep the diagram readable"
+        ],
+        "Logs, caches and backups often hold copies of sensitive data, and leaks use these overlooked paths. Adding every server and library goes too far: clutter hides the important trust boundaries. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Spot the flaw: A DFD draws the language model inside the same trust zone as the company's own code, even though it reads uploaded files and web pages. What is the weakness?",
+        [
+          "It hides that the model processes untrusted content",
+          "Models should be drawn as data stores, not processes",
+          "Uploaded files are internal, so no boundary is needed here",
+          "Trust zones apply only to networks, never to AI models"
+        ],
+        "Drawing the model as fully trusted hides that it processes untrusted content, so its outputs may need to be treated as untrusted too. Uploaded files and web pages come from outside and cross a boundary. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Attacker's view: A DFD shows document authors editing the vector database, and any employee or contractor can edit documents that reach the model's prompt. What would an attacker most likely do?",
+        [
+          "Edit a document to plant instructions the model later reads",
+          "Send a huge question to slow the chat app down for every user",
+          "Copy the vector database files to sell its embeddings to rivals",
+          "Guess the cloud provider's admin password to reach the model"
+        ],
+        "Edit access to content that flows into the prompt is a direct path for indirect prompt injection, with no hacking needed. Guessing the provider's admin password is far harder than editing a page they can already change. Revisit: Worked example"
+      ],
+      [
+        "H",
+        "Spot the flaw: A team draws a clear DFD with labelled flows and trust boundaries, files it with the design documents, and never discusses the flows. What step did they skip?",
+        [
+          "Walking each boundary-crossing flow to ask what could go wrong",
+          "Adding every library and server so the diagram is fully complete",
+          "Converting the diagram into code so it can be run as a test",
+          "Asking the model to approve the diagram before it is filed away"
+        ],
+        "The diagram becomes a threat checklist only when the team walks each flow that crosses a boundary and asks whether it could be faked, changed, read, blocked or abused. More detail would only add clutter. Revisit: How it works"
+      ]
+    ]
+  }
+}

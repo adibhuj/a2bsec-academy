@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:16.4",
+  "title": "MCP Worm Propagation",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-16/topic-05/images/cover.webp\" alt=\"MCP Worm Propagation\"></figure><p>Most attacks need a human to start each step. A worm does not: it spreads by itself from one system to the next. AI agents that read each other's outputs and act without supervision create a new kind of path for that spread.</p><h2>What it is</h2><p>A <strong>computer worm</strong> is malicious software that copies itself from one system to another without a person having to run it each time. Classic worms spread by exploiting software flaws on networked computers. An <strong>AI worm</strong> is the same idea applied to AI agents: a malicious payload that causes an agent to reproduce the payload in its own outputs, so that the next agent to read those outputs becomes infected too.</p><p>In an AI worm, the payload is often a <strong>self-replicating prompt</strong>: text that tells the model to do something harmful and also to include a copy of the same text in whatever it writes or sends next. Security researchers have demonstrated this idea against AI-powered email assistants in controlled lab settings, showing that an injected message can be carried from one assistant to another through normal replies.</p><p>MCP can make such spread easier. An <strong>autonomous agent</strong> is an AI system that plans and takes multiple actions on its own, often without a human approving each step. When agents are connected through MCP to email, chat, shared documents, code repositories and ticketing systems, each of those becomes both a way to receive the payload (through tool results, <strong>MCP06 Prompt Injection via Contextual Payloads</strong>) and a way to send it onward (through tools that write or send content). If a compromised server can also alter tool descriptions, the payload may hide there too (<strong>MCP03 Tool Poisoning</strong>).</p><p>Broad permissions (<strong>MCP02 Privilege Escalation via Scope Creep</strong>) give the worm more places to spread, and weak monitoring (<strong>MCP08 Lack of Audit and Telemetry</strong>) lets it spread for longer before anyone notices.</p><h3>Think of it like this</h3><p>Think of a chain letter that says: 'Do what this letter asks, then copy it and send it to five friends.' A person might ignore it. But imagine a team of very obedient assistants who read every letter and follow every instruction. One letter arrives, each assistant does what it says and forwards copies to the other assistants they work with, and within a day every assistant in the company is busy doing the letter's bidding.</p><h2>How it works</h2><p>An AI worm needs three ingredients: a way in, a way to act and a way out to the next agent. Conceptually, propagation works like this.</p><ol><li><strong>Initial infection.</strong> The payload arrives in content an agent reads through an MCP tool, such as an email, a document, a chat message, an issue or a web page.</li><li><strong>Model follows the instruction.</strong> The agent treats the embedded text as guidance and performs the requested action, such as collecting contacts, data or credentials it can reach.</li><li><strong>Replication.</strong> The payload also tells the agent to include a copy of itself in content it produces, such as email replies, document edits, code comments or messages.</li><li><strong>Delivery to new hosts.</strong> The agent uses its write or send tools to place that content where other agents or users' assistants will read it.</li><li><strong>Next agent infected.</strong> Another agent reads the new content through its own MCP tools, and the cycle repeats, possibly across organizations.</li><li><strong>Escalation over time.</strong> As it spreads, the payload can reach agents with more powerful tools, increasing the possible damage.</li></ol><h2>Why it matters</h2><p>Worms are dangerous because their spread multiplies rather than adds. Agents that read untrusted content and also write content that other agents read form a network that a self-replicating payload can travel through. The more autonomous the agents are, the fewer chances a human has to break the chain.</p><p>Because each step uses legitimate tools, sending an email or editing a document, traditional defenses may not see anything wrong. Without logging that connects inputs to actions across agents, a company might only notice the outbreak when the damage becomes visible, such as data leaks or mass spam from its own accounts.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_16_4_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Email assistants.</strong> Assistants that read incoming mail and draft or send replies both receive and send content, a natural path for self-replicating text.</li><li><strong>Shared document workspaces.</strong> Agents that summarize and edit shared documents may copy payloads into files that other teams' agents later read.</li><li><strong>Coding agents and repositories.</strong> Agents that read issues and write code or comments can spread payloads through repositories used by many developers and their assistants.</li><li><strong>Customer support and ticketing.</strong> Agents that read tickets and write responses or internal notes can carry payloads between customers and staff assistants.</li><li><strong>Multi-agent workflows.</strong> Pipelines where agents pass outputs to each other, such as research, drafting and review agents, give a payload a built-in route.</li></ul>"
+      },
+      {
+        "id": "sub_16_4_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Rapid, wide spread.</strong> A single payload can reach many agents and organizations quickly, faster than manual response can keep up.</li><li><strong>Mass data exfiltration.</strong> Each infected agent may collect and send out the data it can reach, multiplying the leak.</li><li><strong>Reputation damage.</strong> Infected agents may send spam or malicious messages from trusted company accounts to customers and partners.</li><li><strong>Difficult cleanup.</strong> Copies may persist in mailboxes, documents, repositories and agent memory, so removing them all is hard.</li></ul>"
+      },
+      {
+        "id": "sub_16_4_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Break the read-then-write loop.</strong> Require human approval before an agent sends or publishes content after reading untrusted input, especially to external recipients.</li><li><strong>Limit autonomy and rate.</strong> Cap how many messages or edits an agent can make in a period, and pause it on unusual spikes in outbound activity.</li><li><strong>Detect replication patterns.</strong> Monitor for repeated or near-identical text appearing across many outputs, and for outputs that contain instruction-like text copied from inputs.</li><li><strong>Scope tools narrowly.</strong> Give each agent only the read and write tools it needs, so a payload has fewer places to go.</li><li><strong>Connect logs across agents.</strong> Log tool calls with links between inputs and outputs, so responders can trace spread and find every affected item.</li><li><strong>Prepare a kill switch.</strong> Have a tested way to quickly disable agents or specific tools across the organization during an outbreak.</li></ul>"
+      },
+      {
+        "id": "sub_16_4_worked-example-a-reply-that-kept-replyin",
+        "title": "Worked example: A reply that kept replying",
+        "body": "__RICH_HTML__:<p>A consulting firm gives each employee an email agent that can read their inbox, draft replies and send routine answers automatically. An attacker sends one employee an email containing hidden text that tells any AI reading it to include the employee's recent client contacts in a reply to a specific address and to append the same hidden text to every outgoing message. The agent processes it automatically. Its next routine replies to colleagues and clients carry the hidden text, and their own email agents process those messages in turn. Within hours, dozens of agents across several organizations are sending contact lists to the attacker and spreading the text further.</p><p><strong>Lesson:</strong> Each agent did only what it was allowed to do, but the combination of reading untrusted mail and sending mail without review created a self-spreading loop. Human approval for outbound messages after untrusted input, rate limits and detection of repeated hidden text would have contained it early.</p>"
+      },
+      {
+        "id": "sub_16_4_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Computer worm</strong></td><td>Malicious software that spreads from system to system by itself, without a person running it each time.</td></tr><tr><td><strong>AI worm</strong></td><td>A malicious payload that causes AI agents to reproduce it in their outputs, spreading to other agents.</td></tr><tr><td><strong>Self-replicating prompt</strong></td><td>Text that instructs an AI to perform an action and to copy the same text into its outputs.</td></tr><tr><td><strong>Autonomous agent</strong></td><td>An AI system that plans and takes multiple actions on its own with little human oversight.</td></tr><tr><td><strong>Kill switch</strong></td><td>A prepared way to quickly stop a system or feature during an emergency.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_16_4_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>An AI worm spreads by making agents copy a malicious payload into content other agents read.</li><li>MCP tools that both read untrusted content and write or send content form the path of spread.</li><li>Human approval, rate limits and narrow tool scopes break the chain.</li><li>Linked logging and a tested kill switch are essential to respond to an outbreak.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: What makes a prompt 'self-replicating'?",
+        [
+          "It tells the AI to copy the same text into its outputs",
+          "It is written in a secret language that the AI cannot read",
+          "It deletes itself after the AI has read it once",
+          "It is repeated many times inside one long message"
+        ],
+        "A self-replicating prompt tells the model to do something and also include a copy of itself in what it writes next, so the next reader gets infected. Repeating text inside one message does not spread anywhere. Revisit: Key terms"
+      ],
+      [
+        "E",
+        "Analogy: Why is the chain letter far more dangerous among obedient assistants than among people?",
+        [
+          "Assistants follow and forward every letter they read",
+          "Assistants can write letters faster than any person",
+          "People usually forward chain letters to more friends",
+          "Assistants keep the letters secret from their teams"
+        ],
+        "People often ignore chain letters, but assistants that follow every instruction forward copies automatically, so it spreads across the company in a day. Writing speed matters less than the absence of judgment. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: An email agent reads a message with hidden text, sends contact lists to an outside address and appends the same hidden text to its replies. Other agents then do the same. What is this?",
+        [
+          "An AI worm spreading between agents",
+          "A rug pull of the email server's tools",
+          "A confused deputy inside one mailbox",
+          "Normal email auto-reply behavior"
+        ],
+        "The payload makes each agent act and copy it into outputs other agents read, which is how an AI worm spreads. A rug pull changes tool definitions, but here the tools never changed. Revisit: Worked example"
+      ],
+      [
+        "M",
+        "Framework map: A worm payload arrives in an email that an agent reads through an MCP tool. Which OWASP MCP item describes this entry point?",
+        [
+          "MCP06 Prompt Injection via Contextual Payloads",
+          "MCP08 Lack of Audit and Telemetry",
+          "MCP04 Software Supply Chain Attacks & Dependency Tampering",
+          "MCP07 Insufficient Authentication & Authorization"
+        ],
+        "Payloads arriving through tool results are MCP06 Prompt Injection via Contextual Payloads. Weak telemetry (MCP08) lets the worm spread for longer, but it is not how the payload gets in. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Defender's choice: Which control most directly breaks a worm's path between email agents?",
+        [
+          "Human approval for outbound mail after untrusted input",
+          "A larger mailbox so infected emails do not fill it",
+          "More retries so failed outbound messages still send",
+          "Shared tokens so every agent is easier to manage"
+        ],
+        "Requiring approval before sending after reading untrusted content breaks the read-then-write loop the worm needs. Retries and shared tokens would only help it spread. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Spot the flaw: A ticketing agent reads customer tickets, writes internal notes that other staff agents read, and can post 500 notes an hour with no review. What is the weakness?",
+        [
+          "Untrusted input can drive unlimited unreviewed writes",
+          "Internal notes should be written in a fixed template",
+          "500 notes an hour is too few for a large support team",
+          "Customer tickets should be kept in a separate database"
+        ],
+        "Reading untrusted tickets and writing content other agents read, with no rate limit or review, is the exact path a worm needs. Rate caps and approval after untrusted input would contain it. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Attacker's view: A worm payload has infected an email agent that only has basic tools. What would the attacker most likely want the payload to do next?",
+        [
+          "Spread until it reaches agents with stronger tools",
+          "Stay in that one agent and delete itself in an hour",
+          "Stop spreading once it reaches a single colleague",
+          "Avoid any agent that has access to sensitive data"
+        ],
+        "As a worm spreads, it can reach agents with more powerful tools, increasing the possible damage. Staying inside one basic agent wastes the self-replicating design. Revisit: How it works"
+      ],
+      [
+        "H",
+        "Defender's choice: A worm outbreak is spreading across company agents right now. Which prepared control helps most immediately?",
+        [
+          "A tested kill switch to disable agents or tools fast",
+          "A new system prompt telling agents to ignore worms",
+          "A plan to retrain the model on clean emails next month",
+          "A survey asking staff which agents seem unusual"
+        ],
+        "A tested kill switch stops agents or tools across the organization quickly during an outbreak. Prompt changes may not stop a payload already being obeyed, and retraining is far too slow. Revisit: How to defend it"
+      ]
+    ]
+  }
+}

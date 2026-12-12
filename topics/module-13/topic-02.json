@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:13.1",
+  "title": "Model Denial of Service",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-13/topic-02/images/cover.webp\" alt=\"Model Denial of Service\"></figure><p>Running an AI model costs real computing power and money every time someone uses it. Attackers can exploit this by sending requests designed to use as much power as possible, slowing or crashing the service. This was <strong>LLM04 Model Denial of Service</strong> in the 2023 OWASP list and is now part of <strong>LLM10 Unbounded Consumption</strong> in 2025.</p><h2>What it is</h2><p><strong>Denial of service (DoS)</strong> means making a service unavailable to its legitimate users, usually by overwhelming it. For normal websites, this often means sending floods of traffic. LLM apps have an extra weakness: each request can be very expensive to process. The model reads input and writes output in small pieces called <strong>tokens</strong>, roughly parts of words, and the cost grows with the number of tokens. A single carefully designed request can consume far more resources than a normal one.</p><p><strong>Model Denial of Service</strong> was the 2023 OWASP name for attacks that exhaust an LLM's resources. In the 2025 list it was folded into <strong>LLM10 Unbounded Consumption</strong>, which also includes runaway costs, often called <strong>denial of wallet</strong>, and model theft through mass querying.</p><p>The topic title names two techniques. <strong>Context stuffing</strong> means filling the model's <strong>context window</strong>, the maximum amount of text it can consider at once, with huge inputs. Long inputs take more memory and time, and if an app automatically adds large documents or chat histories, attackers can push every request toward the maximum. <strong>Sponge attacks</strong>, a term from academic research, use inputs specially crafted to maximize energy use and processing time, soaking up resources like a sponge soaks up water. For LLMs, this can include inputs that make the model generate extremely long outputs or trigger repeated processing.</p><p>Agents add another form: an attacker can cause loops, where the AI keeps calling tools or itself again and again, burning resources with no end.</p><h3>Think of it like this</h3><p>Picture a restaurant kitchen. A normal customer orders a sandwich. A troublemaker orders a 50-course banquet, each course needing special preparation, and then sends twenty friends to do the same. The kitchen is not broken, but the cooks are so busy that regular customers wait for hours or leave. Context stuffing is ordering giant meals; sponge attacks are ordering dishes deliberately chosen to take the longest to cook.</p><h2>How it works</h2><p>Resource exhaustion attacks on LLMs follow a fairly simple conceptual pattern.</p><ol><li><strong>Probe the limits</strong>: the attacker learns the maximum input size, whether there are rate limits, and which features, such as file upload or web browsing, add extra text to the prompt.</li><li><strong>Maximize input cost</strong>: they send requests that fill the context window, for example very long documents or repeated text, or they trigger features that pull in large amounts of extra data.</li><li><strong>Maximize output cost</strong>: they ask for tasks that produce very long answers, or craft inputs that tend to make the model keep generating text until it hits the limit.</li><li><strong>Trigger loops</strong>: with agents, they plant content that causes the AI to repeat tool calls or re-process the same data many times.</li><li><strong>Scale up</strong>: they send many such requests in parallel, sometimes from many accounts, so that even generous limits are reached.</li><li><strong>Impact</strong>: legitimate users experience slow responses or errors, and the operator faces high computing bills.</li></ol><h2>Why it matters</h2><p>LLMs are among the most expensive software services to run, often using powerful graphics processors priced by the hour or by the token. An attack that would barely be noticed on a normal website can cost an AI service a lot of money or capacity. Many apps pay per token to a model provider, so abuse turns directly into an invoice.</p><p>Availability also matters for trust. If a company's AI support assistant or internal coding helper goes down, work stops and customers get frustrated. Because Unbounded Consumption is now a top-ten risk, regulators, auditors and customers increasingly expect AI services to have basic limits and monitoring in place.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_13_1_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Public chatbots.</strong> Free or low-cost chat services are easy targets for floods of long requests. Retail, travel and government information bots are commonly exposed.</li><li><strong>Document analysis tools.</strong> Apps that accept uploaded files or long text can be stuffed with huge inputs. Legal, finance and research tools are examples.</li><li><strong>Pay-per-use AI APIs.</strong> Businesses that build on paid model APIs can see bills spike if someone abuses their app. Start-ups with tight budgets are especially vulnerable.</li><li><strong>Autonomous agents.</strong> Agents that plan and call tools can get stuck in loops when given confusing or malicious input. IT automation and research agents face this risk.</li><li><strong>Shared internal platforms.</strong> Companies run internal LLM services for many teams. One misbehaving script or user can slow the service for everyone.</li></ul>"
+      },
+      {
+        "id": "sub_13_1_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Service outages.</strong> Legitimate users cannot get answers when resources are exhausted. Critical workflows that depend on the AI may stop.</li><li><strong>Runaway costs.</strong> Pay-per-token billing can turn abuse into large, unexpected bills. Some organizations have to shut features down to control spending.</li><li><strong>Degraded quality.</strong> Under heavy load, systems may time out, cut answers short or fall back to weaker models. Users get worse results without knowing why.</li><li><strong>Cover for other attacks.</strong> A flood of expensive requests can distract operators and bury suspicious activity in noisy logs. Attackers may use it as a smokescreen.</li></ul>"
+      },
+      {
+        "id": "sub_13_1_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Rate limits and quotas.</strong> Limit requests and tokens per user, per API key and per IP address. Give stricter limits to anonymous users.</li><li><strong>Cap input and output size.</strong> Set maximum input length, file size and output tokens, below the model's absolute maximum where possible. Reject or truncate oversized requests early, before they reach the model.</li><li><strong>Bound agent behavior.</strong> Limit how many steps, tool calls and total tokens an agent can use for one task. Stop and alert when limits are hit.</li><li><strong>Budget caps and alerts.</strong> Set spending limits with your model provider and alert on unusual usage spikes. Fast alerts turn a costly incident into a small one.</li><li><strong>Queueing and timeouts.</strong> Use request queues, per-request timeouts and priority for authenticated users. This keeps the service usable during spikes.</li></ul>"
+      },
+      {
+        "id": "sub_13_1_worked-example-the-free-summary-tool-tha",
+        "title": "Worked example: The free summary tool that cost a fortune",
+        "body": "__RICH_HTML__:<p>A small company offers a free web tool that summarizes any text pasted into it, paying a model provider for every token. One weekend, a script starts submitting extremely long texts every few seconds and asks for the longest possible summaries. The service slows to a crawl and the monthly budget is used up in two days. On Monday the team adds a cap on input length, requires sign-in for heavy use, limits each account to a set number of requests per hour, and sets a spending alert with their provider.</p><pre><code>limits:\n  max_input_tokens: 8000\n  max_output_tokens: 800\n  requests_per_hour_per_user: 30\n  agent_max_steps: 10\n  monthly_budget_alert_percent: 70</code></pre><p><strong>Lesson:</strong> LLM services need limits on every dimension that costs money: input size, output size, request rate and agent steps. Simple caps and alerts would have turned this incident into a minor blip.</p>"
+      },
+      {
+        "id": "sub_13_1_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Denial of service (DoS)</strong></td><td>An attack that makes a service unavailable to legitimate users by overwhelming it.</td></tr><tr><td><strong>Token</strong></td><td>A small piece of text, often part of a word, that a model reads or writes; costs and limits are usually counted in tokens.</td></tr><tr><td><strong>Context window</strong></td><td>The maximum amount of text a model can consider at one time.</td></tr><tr><td><strong>Context stuffing</strong></td><td>Filling a model's input with as much text as possible to slow it down or raise costs.</td></tr><tr><td><strong>Sponge attack</strong></td><td>An attack using inputs crafted to maximize a model's energy use and processing time.</td></tr><tr><td><strong>Denial of wallet</strong></td><td>An attack aimed at driving up the victim's cloud or usage bills rather than just taking the service offline.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_13_1_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>Model Denial of Service was LLM04 in OWASP 2023 and is now part of LLM10 Unbounded Consumption in 2025.</li><li>LLM requests are expensive, so a few crafted requests can use far more resources than normal traffic.</li><li>Context stuffing fills the input window, while sponge attacks craft inputs to maximize processing and energy.</li><li>Agents can be pushed into costly loops, so their steps and tool calls must be bounded.</li><li>Rate limits, size caps, budget alerts and timeouts are the core defenses.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: What is a sponge attack?",
+        [
+          "Inputs crafted to soak up as much processing as possible",
+          "Filling a database with fake records to hide real ones",
+          "Sending one very short prompt to test a chatbot's speed",
+          "Wiping a model's memory so it forgets past conversations"
+        ],
+        "A sponge attack uses specially crafted inputs to maximize energy use and processing time, like a sponge soaking up water. It is about resource use, not deleting memory or hiding data. Revisit: Key terms"
+      ],
+      [
+        "E",
+        "Analogy: In the restaurant kitchen analogy, what does context stuffing match?",
+        [
+          "Ordering giant meals that tie up the cooks",
+          "Ordering dishes chosen to take longest to cook",
+          "Sneaking into the kitchen to steal the recipes",
+          "Leaving a bad review after the meal is served"
+        ],
+        "Context stuffing fills the input with as much text as possible, like ordering huge meals. Picking dishes that take the longest to cook is the sponge attack, which targets processing per request. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Framework map: A 2023 report lists 'LLM04 Model Denial of Service'. Where does this belong in the 2025 OWASP LLM list?",
+        [
+          "LLM10 Unbounded Consumption",
+          "LLM04 Data and Model Poisoning",
+          "LLM06 Excessive Agency",
+          "LLM02 Sensitive Information Disclosure"
+        ],
+        "Model Denial of Service was folded into LLM10:2025 Unbounded Consumption, which also covers denial of wallet. LLM04 in 2025 is Data and Model Poisoning, a completely different risk. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: A free summary website pays per token. A script sends huge texts every few seconds asking for the longest summaries, and the monthly budget is gone in two days. What is this called?",
+        [
+          "Denial of wallet",
+          "Model extraction",
+          "Memory poisoning",
+          "Prompt leakage"
+        ],
+        "The main damage is a drained budget, which is denial of wallet, part of LLM10:2025 Unbounded Consumption. Model extraction also sends many queries, but its goal is copying the model, not running up bills. Revisit: Worked example"
+      ],
+      [
+        "M",
+        "Defender's choice: A public chatbot is being slowed by floods of maximum-length prompts from anonymous users. Which control helps most?",
+        [
+          "Rate limits and input size caps per user",
+          "A larger maximum input size for all users",
+          "A bigger model that reads long text faster",
+          "A chat notice asking users to be brief"
+        ],
+        "Rate limits and input caps stop any single caller from using huge amounts of resources, and anonymous users should get stricter limits. A bigger model still pays for every token, so abuse just costs more. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Spot the flaw: An agent's limits are max input 8000 tokens, max output 800 tokens and 30 requests per hour per user, and nothing else. It calls tools in a loop. What is missing?",
+        [
+          "A cap on agent steps and tool calls per task",
+          "A higher output limit so answers are not cut off",
+          "A lower input limit of 100 tokens per request",
+          "A rule allowing unlimited requests for staff"
+        ],
+        "Agents can be pushed into costly loops, so their steps and tool calls need their own limits, like the lesson's agent_max_steps. Per-request caps do not stop one task from looping many times internally. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Attacker's view: An attacker finds a document tool that automatically adds whole uploaded files to every prompt, with no file size limit. What would they most likely try next?",
+        [
+          "Upload huge files so every request hits the context limit",
+          "Upload a tiny file to check whether the tool is working",
+          "Ask the model to reveal its hidden system prompt",
+          "Wait for the company to add a file size limit"
+        ],
+        "Features that pull in large amounts of text are ideal for context stuffing, pushing every request toward the maximum. Asking for the system prompt is a different attack that does nothing to exhaust resources. Revisit: How it works"
+      ],
+      [
+        "H",
+        "Attacker's view: A company has strict per-account rate limits on its paid chatbot API. An attacker still wants to exhaust it. What would they most likely try next?",
+        [
+          "Spread long requests across many accounts in parallel",
+          "Send one short request per day from a single account",
+          "Ask support to remove the rate limit for their account",
+          "Use a slower internet connection to delay each request"
+        ],
+        "Attackers scale up by sending requests in parallel from many accounts so even generous per-account limits are reached. This is why usage monitoring and budget alerts matter alongside rate limits. Revisit: How it works"
+      ]
+    ]
+  }
+}

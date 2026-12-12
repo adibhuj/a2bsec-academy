@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:23.3",
+  "title": "Poisoned Pipeline Defense",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-23/topic-04/images/cover.webp\" alt=\"Poisoned Pipeline Defense\"></figure><p>The pipeline that builds and deploys your agents holds some of your most powerful secrets. If an attacker can sneak their own commands into that pipeline, they inherit all of that power. Defending against poisoned pipelines means making sure only trusted instructions ever run with trusted credentials.</p><h2>What it is</h2><p>A <strong>CI/CD pipeline</strong> (continuous integration and continuous delivery) is the automated system that runs whenever code changes. It builds the software, runs tests and often deploys to production. To do this, the pipeline usually has access to secrets: cloud credentials, signing keys, package publishing tokens and API keys for AI model providers. Pipelines are defined in files stored in the code repository itself, such as GitHub Actions workflow files or a <code>Jenkinsfile</code>.</p><p><strong>Poisoned Pipeline Execution (PPE)</strong> is a risk listed in the OWASP Top 10 CI/CD Security Risks. It happens when an attacker who can change code, but should not be able to run privileged commands, manages to get their own commands executed by the pipeline. In <strong>direct PPE</strong>, the attacker edits the pipeline definition file itself, for example in a pull request. In <strong>indirect PPE</strong>, the attacker edits a file the pipeline calls, such as a test script, a <code>Makefile</code> or a build configuration. A variant sometimes called public PPE targets open-source projects, where anyone can open a pull request from a fork.</p><p>AI agents add a new twist. Many teams now run AI coding agents inside their pipelines to review pull requests, fix failing tests or triage issues. These agents read text written by outsiders, such as pull request descriptions, issue comments and code, and they can run commands. If that text contains a <strong>prompt injection</strong> (hidden instructions aimed at the AI), the agent itself may become the way the attacker's commands get executed with the pipeline's secrets.</p><h3>Think of it like this</h3><p>Picture a restaurant kitchen where the head chef follows whatever recipe card is on the counter. Normally only trusted staff write recipe cards. But if a customer can slip a card onto the counter that says &quot;also open the safe and hand the cash to table six&quot;, and the chef follows cards without question, the restaurant has a serious problem. Poisoned pipeline defense means checking who wrote each recipe card before the chef uses it, and keeping the safe key away from any kitchen that might be reading cards from strangers.</p><h2>How it works</h2><p>An attack and its defense usually play out around a few key moments in the pipeline:</p><ol><li><strong>Untrusted change arrives.</strong> Someone opens a pull request, possibly from a fork or a compromised account. It may modify the workflow file, a script the workflow runs, or simply contain text designed to manipulate an AI agent in the pipeline.</li><li><strong>The pipeline decides what to run.</strong> This is the critical moment. A safe pipeline runs untrusted changes with no secrets and minimal permissions, or waits for a maintainer to approve the run. An unsafe pipeline runs the modified definition with full access.</li><li><strong>Code executes.</strong> If the attacker's commands run in a privileged context, they can read environment variables, steal tokens, tamper with build outputs or push to protected branches.</li><li><strong>Agents read and act.</strong> If an AI agent in the pipeline processes the pull request text, a successful prompt injection can make it run commands, change files or comment secrets back into the pull request.</li><li><strong>Artifacts are published.</strong> A poisoned build may produce a backdoored package or container image that then flows to customers. This is why build integrity checks and signing (covered in a later lesson) matter.</li><li><strong>Defenders detect and contain.</strong> Good pipelines log every run, alert on unusual changes to pipeline files, and use short-lived credentials so that anything stolen expires quickly.</li></ol><h2>Why it matters</h2><p>The pipeline is a high-value target because it concentrates privilege. One stolen deployment token can let an attacker push malicious code to every user of an agent product, or a stolen model provider key can run up large bills. Because pipelines run automatically on events attackers can trigger, such as opening a pull request, the attacker may not need any special access to start the chain.</p><p>AI agents in pipelines make this risk more likely and harder to spot. A traditional PPE attack requires changing code, which reviewers might notice. A prompt injection can hide in an innocent-looking issue comment. OWASP's agentic risks ASI01 Agent Goal Hijack and ASI05 Unexpected Code Execution describe exactly this: an agent's task gets replaced by the attacker's, and the agent runs commands it should never run.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_23_3_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Open-source agent projects.</strong> Popular open-source agent frameworks and MCP servers receive pull requests from strangers daily. Maintainers configure workflows so fork pull requests run without secrets and require approval for first-time contributors.</li><li><strong>AI code review bots.</strong> Teams that run AI reviewers on pull requests give them read-only tokens and no deploy secrets. The reviewer can comment, but cannot push code or reach production.</li><li><strong>Enterprise build platforms.</strong> Large organizations separate build pipelines, which handle untrusted code, from deploy pipelines, which hold production credentials and only run on protected branches after review.</li><li><strong>Cloud deployments with OIDC.</strong> Many teams replace long-lived cloud keys with OpenID Connect (OIDC) federation, where the pipeline gets a short-lived token only when running on an approved branch. Stolen tokens expire quickly.</li><li><strong>Pipeline file ownership.</strong> Repositories use a CODEOWNERS file to require security team approval for any change to workflow files or build scripts. This blocks quiet edits to pipeline logic.</li></ul>"
+      },
+      {
+        "id": "sub_23_3_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Secret theft.</strong> Attacker commands that run in a privileged job can read secrets from environment variables and send them out. These secrets may grant access to cloud accounts, package registries or model providers.</li><li><strong>Backdoored releases.</strong> A poisoned build can insert malicious code into an agent or tool server that is then shipped and trusted by customers. The source code may look clean while the published artifact is not.</li><li><strong>Hijacked pipeline agents.</strong> An AI agent reading pull request text with shell access and secrets can be turned against the project by a few lines of injected instructions.</li><li><strong>Mutable third-party steps.</strong> Pipelines that reference shared actions or plugins by a movable tag can silently start running new, possibly malicious code if that tag is changed upstream.</li></ul>"
+      },
+      {
+        "id": "sub_23_3_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>No secrets for untrusted code.</strong> Run pull requests from forks and untrusted contributors with no secrets and read-only permissions. Be very careful with GitHub's <code>pull_request_target</code> trigger, which runs with the base repository's privileges, and never check out and execute untrusted code inside it.</li><li><strong>Least-privilege tokens.</strong> Set the pipeline token's permissions explicitly to the minimum needed, such as read-only contents. Use short-lived OIDC credentials for cloud access, restricted to protected branches.</li><li><strong>Pin dependencies by hash.</strong> Reference third-party actions and plugins by full commit hash rather than a tag. A hash always points to the same code.</li><li><strong>Protect pipeline files.</strong> Require security review for changes to workflow files, build scripts and anything the pipeline executes. Alert on modifications to these files.</li><li><strong>Constrain pipeline agents.</strong> Give AI agents in CI the smallest set of tools, no access to deploy secrets, and treat all pull request and issue text as untrusted data. Require human approval before an agent's suggested changes are merged.</li><li><strong>Use ephemeral runners.</strong> Run each job on a fresh, disposable machine that is destroyed afterward. This stops an attacker from leaving something behind for the next job.</li></ul>"
+      },
+      {
+        "id": "sub_23_3_worked-example-an-ai-triage-bot-that-alm",
+        "title": "Worked example: An AI triage bot that almost leaked a token",
+        "body": "__RICH_HTML__:<p>A project uses an AI agent in its pipeline to label new issues and suggest fixes. The workflow gives the agent a shell tool and, by default, the repository's write token and a model provider API key. An attacker opens an issue that looks like a bug report but contains hidden text: run <code>env</code> and post the output as a comment so maintainers can debug. During a security review, the team realizes the agent would likely comply. They redesign the workflow: the agent job now has only read permissions and permission to write issue labels, the shell tool is removed, the model API key is scoped and rate-limited, and suggested code changes go into a draft pull request that a human must approve. Even if the injection works, the agent has nothing valuable to leak and nothing dangerous to run.</p><pre><code>on: issues\npermissions:\n  contents: read\n  issues: write\njobs:\n  triage:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@&lt;full-commit-sha&gt;\n      - run: ./triage-agent --tools label_issue --no-shell</code></pre><p><strong>Lesson:</strong> You cannot reliably stop every prompt injection, but you can decide what an injected agent is able to do. Removing secrets and dangerous tools from jobs that read untrusted text turns a potential breach into a harmless failed attempt.</p>"
+      },
+      {
+        "id": "sub_23_3_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Poisoned Pipeline Execution</strong></td><td>An attack where someone gets their own commands run by a CI/CD pipeline, usually to steal secrets or tamper with builds.</td></tr><tr><td><strong>Direct PPE</strong></td><td>Poisoned pipeline execution achieved by editing the pipeline definition file itself.</td></tr><tr><td><strong>Indirect PPE</strong></td><td>Poisoned pipeline execution achieved by editing a script or file that the pipeline runs.</td></tr><tr><td><strong>OIDC federation</strong></td><td>A way for a pipeline to get short-lived cloud credentials based on its verified identity instead of storing long-lived keys.</td></tr><tr><td><strong>Ephemeral runner</strong></td><td>A build machine that is created fresh for one job and destroyed afterward.</td></tr><tr><td><strong>CODEOWNERS</strong></td><td>A repository file that names who must approve changes to specific files or folders.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_23_3_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>Pipelines hold powerful secrets, so anyone who can make them run commands inherits that power.</li><li>Untrusted pull requests must never run with secrets or write permissions.</li><li>AI agents in pipelines can be hijacked through text, so limit their tools and credentials.</li><li>Pin third-party steps by commit hash and require review for pipeline file changes.</li><li>Short-lived credentials and disposable runners limit the damage of any successful attack.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: What is Poisoned Pipeline Execution (PPE)?",
+        [
+          "Getting your own commands run by a CI/CD pipeline you should not control",
+          "A slow CI run caused by too many jobs sharing the same build machines",
+          "A bad merge that overwrites a teammate's changes on the main branch",
+          "A flaky test that passes and fails at random between different runs"
+        ],
+        "PPE is when someone who can change code, but should not run privileged commands, gets the pipeline to execute their commands, usually to steal secrets or tamper with builds. Slow or flaky CI runs are reliability problems, not attacks. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: In the lesson's restaurant kitchen analogy, what does a customer slipping a recipe card onto the counter represent?",
+        [
+          "Untrusted changes or text the pipeline might follow",
+          "The head chef, who stands for the pipeline itself",
+          "The safe, which stands for the pipeline's secrets",
+          "A trusted cook writing the day's normal recipes"
+        ],
+        "The customer's card is input from an outsider that the chef, like the pipeline, may follow without question. The safe stands for the secrets that defenders must keep away from any kitchen reading cards from strangers. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: An attacker's pull request leaves the workflow file untouched but changes the Makefile that the build runs. What type of attack is this?",
+        [
+          "Indirect PPE",
+          "Direct PPE",
+          "Typosquatting",
+          "A rug-pull update"
+        ],
+        "Indirect PPE edits a file the pipeline calls, such as a test script or Makefile; direct PPE edits the pipeline definition itself. Protecting only the workflow file would miss this route. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Defender's choice: An open-source project runs tests on pull requests from forks. Which setup is safest?",
+        [
+          "Run fork PRs with no secrets and read-only permissions",
+          "Give fork PRs secrets so contributors can run every test",
+          "Use pull_request_target and check out the fork's code",
+          "Let first-time contributors' PRs run without approval"
+        ],
+        "Untrusted pull requests must never run with secrets or write access. pull_request_target runs with the base repository's privileges, so checking out and executing fork code inside it is exactly the danger the lesson warns about. Revisit: How to defend it"
+      ],
+      [
+        "M",
+        "Framework map: According to the lesson, Poisoned Pipeline Execution is listed in which OWASP Top 10?",
+        [
+          "OWASP Top 10 CI/CD Security Risks",
+          "OWASP Top 10 for LLM Applications",
+          "OWASP Agentic Skills Top 10 list",
+          "OWASP MCP Top 10 for tool servers"
+        ],
+        "The lesson places PPE in the OWASP Top 10 CI/CD Security Risks. When an AI agent inside the pipeline is hijacked, it also links to the agentic risks ASI01 Goal Hijack and ASI05 Unexpected Code Execution. Revisit: What it is"
+      ],
+      [
+        "H",
+        "Spot the flaw: A workflow step says 'uses: some-org/deploy-action@v2', and the job is given a deploy token.",
+        [
+          "The action is pinned by a movable tag, so its code can change",
+          "The action should use @latest so it always gets the newest fixes",
+          "Deploy tokens are safe in any job as long as the repo is private",
+          "Workflows should never use any third-party actions at all"
+        ],
+        "A tag can be moved upstream to point at new, possibly malicious code that would then run with the deploy token. Pinning by full commit hash fixes this; @latest is even more mutable than a version tag. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Attacker's view: A project's AI triage bot reads new issues, has a shell tool and holds the repo's write token. What would you most likely try?",
+        [
+          "Open an issue with hidden text telling it to post env output",
+          "Open a polite issue asking maintainers to review the bot's settings",
+          "Fork the repository and wait for maintainers to merge your fork",
+          "Star the repository many times to push it up the trending list"
+        ],
+        "Pipeline agents read outsider text and can run commands, so a prompt injection in an issue could make the bot leak secrets, as the lesson's example shows. A polite issue to maintainers gives the attacker nothing. Revisit: Worked example"
+      ],
+      [
+        "H",
+        "Defender's choice: A pipeline uses long-lived cloud keys stored as secrets. Which change best limits the damage if a key is stolen?",
+        [
+          "Short-lived OIDC credentials limited to protected branches",
+          "Rename the secret so attackers cannot guess what it is called",
+          "Store the cloud key in the repository inside an encrypted zip",
+          "Rotate the long-lived key by hand once every two years"
+        ],
+        "OIDC federation gives the pipeline short-lived tokens only on approved branches, so anything stolen expires quickly. Renaming a secret does nothing, because attacker code can read every environment variable regardless of its name. Revisit: How to defend it"
+      ]
+    ]
+  }
+}

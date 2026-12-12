@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:21.4",
+  "title": "Drift Detection",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-21/topic-05/images/cover.webp\" alt=\"Drift Detection\"></figure><p>A model learns from the past but works in the present, and the world keeps changing. When incoming data no longer looks like the training data, accuracy quietly drops, and sometimes attackers are the ones pushing it. This lesson explains drift and the statistical tests used to detect it.</p><h2>What it is</h2><p><strong>Drift</strong> means the conditions a model works in have changed since it was trained. <strong>Data drift</strong> is when the inputs change: for example, customers start using a new device type, so input features look different. <strong>Concept drift</strong> is when the relationship between inputs and the correct answer changes: for example, fraudsters change tactics, so behavior that used to be safe is now suspicious. <strong>Adversarial drift</strong> is drift caused deliberately by attackers, who gradually shift inputs to push the model toward wrong decisions or to poison data that will be used for retraining.</p><p>To detect drift, teams compare two <strong>distributions</strong>. A distribution describes how often different values appear, like a histogram of customer ages. One distribution comes from a <strong>reference window</strong> (usually training data or a known-good period) and the other from a recent <strong>production window</strong>.</p><p>Three common measures are used. The <strong>Kolmogorov-Smirnov test (KS)</strong> compares two sets of numeric values by finding the largest gap between their cumulative distributions, and gives a statistic and a p-value (a measure of how surprising the difference would be if nothing had changed). The <strong>Population Stability Index (PSI)</strong> splits values into bins and sums up how much the share of data in each bin has changed; it is popular in banking. The <strong>Wasserstein distance</strong>, also called earth mover's distance, measures how much work it would take to reshape one distribution into the other, giving an intuitive sense of how far data has moved.</p><h3>Think of it like this</h3><p>Imagine a shop that trained its staff to recognize counterfeit banknotes using last year's fakes. Data drift is when the shop moves to a new neighborhood and customers pay with different bills. Concept drift is when the government issues a new banknote design, so what counts as genuine changes. Adversarial drift is when counterfeiters study what the staff check and slowly improve their fakes. Drift tests are like the manager comparing this week's mix of bills with last year's and raising an alarm when it looks too different.</p><h2>How it works</h2><p>A drift monitoring setup usually works like this.</p><ol><li>Choose what to monitor: important input features, model output scores, prediction categories and, when labels arrive later, actual accuracy.</li><li>Save a reference distribution from the training data or a stable period of production.</li><li>Collect production data in regular windows, such as hourly or daily, while respecting privacy rules.</li><li>Compute drift measures for each monitored item: KS for numeric features, PSI for binned values or scores, and Wasserstein distance to measure how far a distribution moved. Category features often use a chi-square test instead.</li><li>Compare results to thresholds agreed with the business. A commonly cited rule of thumb treats PSI below 0.1 as stable and above 0.25 as a significant shift, but each team should tune thresholds to its own data.</li><li>Raise alerts, investigate the cause, and decide whether to retrain, roll back, fix a data pipeline or treat it as a security incident.</li></ol><h2>Why it matters</h2><p>Without drift monitoring, a model can degrade for months while dashboards still show it running fine. A fraud model may miss new fraud, a medical model may become less accurate for a new patient group, and a content filter may stop catching new kinds of abuse.</p><p>From a security perspective, drift monitoring is an early warning system. Attackers probing a model, flooding it with crafted inputs or trying to poison feedback loops often create unusual input distributions. Spotting those shifts gives defenders time to respond before the model is retrained on poisoned data.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_21_4_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Credit risk models.</strong> Banks routinely compute PSI on applicant characteristics and model scores. A rising PSI prompts model risk teams to review whether the model is still fit for use.</li><li><strong>Fraud detection.</strong> Payment providers watch for concept drift as fraud tactics evolve. Rapid shifts in specific features can also reveal coordinated attacks.</li><li><strong>Recommendation systems.</strong> Streaming and retail platforms monitor input and output drift during holidays and launches. They separate expected seasonal changes from real problems.</li><li><strong>LLM applications.</strong> Teams track drift in prompt topics, lengths and embedding distributions. Sudden spikes in unusual prompts can signal abuse or jailbreak campaigns.</li></ul>"
+      },
+      {
+        "id": "sub_21_4_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Silent degradation.</strong> Without labels or monitoring, accuracy can fall unnoticed. Decisions keep being made with a model that no longer fits reality.</li><li><strong>Poisoned retraining.</strong> Automatic retraining on drifted data can bake an attacker's influence into the next model. Drift alerts should pause automatic retraining until reviewed.</li><li><strong>Alert fatigue.</strong> Overly sensitive thresholds create constant alarms, especially with very large data where tiny differences look statistically significant. Teams then ignore alerts.</li><li><strong>Slow, gradual attacks.</strong> Attackers can shift inputs slowly so each window looks only slightly different. Comparing only to the previous window may miss the overall trend.</li></ul>"
+      },
+      {
+        "id": "sub_21_4_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Monitor inputs and outputs.</strong> Track key features, prediction distributions and, when available, real accuracy. Different drift types appear in different signals.</li><li><strong>Use a fixed reference too.</strong> Compare against a stable reference as well as recent windows. This catches slow, creeping shifts.</li><li><strong>Tune thresholds with context.</strong> Combine statistical results with effect size measures like PSI or Wasserstein distance, and review thresholds with domain experts.</li><li><strong>Gate retraining on review.</strong> Require human review of significant drift before retraining, and validate new training data for poisoning.</li><li><strong>Link drift to security alerts.</strong> Send unusual drift patterns to security monitoring, especially sudden shifts tied to specific users, regions or API keys.</li></ul>"
+      },
+      {
+        "id": "sub_21_4_worked-example-the-loan-model-and-the-ne",
+        "title": "Worked example: The loan model and the new marketing campaign",
+        "body": "__RICH_HTML__:<p>A lender's approval model shows a jump in PSI for applicant income and a shift in the KS test on loan amounts. Investigation finds a new marketing campaign brought in a younger customer group: real data drift, not an attack. The team retrains with reviewed recent data. Two months later, a different alert fires: Wasserstein distance on several features rises sharply, but only for applications from a handful of referral partners. This time it is a coordinated fraud ring testing the model. Because the team paused automatic retraining when drift appeared, the fraud data never entered the training set.</p><pre><code># Python sketch: compare reference and recent values\nfrom scipy.stats import ks_2samp, wasserstein_distance\nks = ks_2samp(reference_income, recent_income)\nwd = wasserstein_distance(reference_income, recent_income)\nprint(ks.statistic, ks.pvalue, wd)</code></pre><p><strong>Lesson:</strong> Drift is normal, but it always deserves an explanation. Drift tests do not tell you why data changed; they tell you when to look, and sometimes what you find is an attacker.</p>"
+      },
+      {
+        "id": "sub_21_4_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Data drift</strong></td><td>A change in the distribution of a model's input data compared with training data.</td></tr><tr><td><strong>Concept drift</strong></td><td>A change in the relationship between inputs and the correct output.</td></tr><tr><td><strong>Adversarial drift</strong></td><td>Drift deliberately caused by attackers to mislead a model or poison retraining.</td></tr><tr><td><strong>Kolmogorov-Smirnov test</strong></td><td>A statistical test that compares two sets of numeric values by their largest cumulative difference.</td></tr><tr><td><strong>Population Stability Index</strong></td><td>A score summarizing how much the share of data in each bin has changed between two periods.</td></tr><tr><td><strong>Wasserstein distance</strong></td><td>A measure of how much effort it takes to reshape one distribution into another.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_21_4_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>Models degrade when the world changes, through data drift or concept drift.</li><li>Attackers can cause adversarial drift to mislead models or poison retraining.</li><li>KS, PSI and Wasserstein distance compare recent data against a reference to detect drift.</li><li>Treat drift alerts as prompts to investigate, and pause automatic retraining until reviewed.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: What is data drift?",
+        [
+          "A change in a model's input data compared with its training data",
+          "A change in the correct answer for the same kind of input",
+          "A hardware fault that slowly corrupts the stored model weights",
+          "A gradual slowdown in how fast a model answers each request"
+        ],
+        "Data drift is when inputs change, such as customers using a new device type. A change in the relationship between inputs and the correct answer is concept drift. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: A shop trained staff on last year's fake banknotes. Then the government issues a new banknote design. Which kind of drift is this?",
+        [
+          "Concept drift",
+          "Data drift",
+          "Adversarial drift",
+          "Update drift"
+        ],
+        "A new design changes what counts as genuine, so the input-to-answer relationship shifts: concept drift. Moving to a neighborhood where people pay with different bills would be data drift. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: A lender wants to know how far applicant income values have moved, expressed as the effort needed to reshape one distribution into the other. Which measure fits?",
+        [
+          "Wasserstein distance",
+          "Chi-square test",
+          "Population Stability Index",
+          "Accuracy score"
+        ],
+        "Wasserstein, or earth mover's, distance measures how much work it takes to reshape one distribution into another. PSI instead sums how much the share of data in each bin changed. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: A bank computes PSI on applicant scores and gets 0.3. Using the lesson's rule of thumb, how should this be read?",
+        [
+          "A significant shift worth investigating",
+          "Stable, with no change worth noting",
+          "Proof that an attacker caused the change",
+          "A sign the model is now more accurate"
+        ],
+        "A commonly cited rule treats PSI above 0.25 as a significant shift, though teams should tune thresholds. A drift score shows that data changed, not why, so it does not prove an attack. Revisit: How it works"
+      ],
+      [
+        "M",
+        "Defender's choice: Attackers might shift inputs very slowly so each day looks only slightly different. Which practice BEST catches this?",
+        [
+          "Also compare against a fixed, stable reference window",
+          "Compare each day only with the day just before it",
+          "Raise all thresholds so small daily changes never trigger alerts",
+          "Check drift once a year to see long-term patterns"
+        ],
+        "Comparing with a fixed reference reveals slow, creeping trends that window-to-window checks miss. Comparing only to the previous day is the trap the lesson warns about. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Spot the flaw: A pipeline rule says: 'When drift exceeds the threshold, automatically retrain on the latest production data and deploy.' What is the weakness?",
+        [
+          "An attacker's drifted data could be baked into the next model",
+          "Retraining is too slow to respond, so drift should be ignored",
+          "Drift thresholds should never be used in a production pipeline",
+          "The latest data is always cleaner than the original training data"
+        ],
+        "Automatic retraining on drifted data can poison the next model, so drift alerts should pause retraining until humans review. Ignoring drift is worse, since silent degradation continues. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Attacker's view: A fraud ring knows a lender's model retrains automatically on recent applications. What would they most likely try?",
+        [
+          "Gradually feed crafted applications to shift what the model learns",
+          "Send one huge application to crash the model's server for a minute",
+          "Stop applying entirely so the model forgets about their old pattern",
+          "Ask the lender's staff for a copy of the drift monitoring dashboard"
+        ],
+        "Adversarial drift gradually shifts inputs to mislead the model or poison retraining. A single crash is noisy and does not change what the model learns. Revisit: What it is"
+      ],
+      [
+        "H",
+        "Defender's choice: Wasserstein distance rises sharply on several features, but only for applications from a few referral partners. What is the BEST next step?",
+        [
+          "Pause retraining and send the pattern to security to investigate",
+          "Retrain at once on the new data so the model adapts to the partners",
+          "Raise the alert threshold so fewer drift alerts appear next time",
+          "Ignore it, since drift tied to a few sources is usually harmless noise"
+        ],
+        "Sudden shifts tied to specific sources can signal a coordinated attack, so pause retraining and route the pattern to security. Retraining immediately could absorb the fraud data into the model. Revisit: Worked example"
+      ]
+    ]
+  }
+}

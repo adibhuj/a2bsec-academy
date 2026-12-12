@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:24.3",
+  "title": "Guardrails and Tripwires",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-24/topic-04/images/cover.webp\" alt=\"Guardrails and Tripwires\"></figure><p>Even a well-built agent can be tricked or drift off course. Guardrail models act like a second pair of eyes that checks what goes into and comes out of the main AI. Tripwires are hidden alarms that go off the moment an agent does something it never should.</p><h2>What it is</h2><p>A <strong>guardrail model</strong> is a separate AI model, usually smaller and specialized, whose only job is to classify content as safe or unsafe. It reads the user's input, retrieved documents or the main model's output and labels them according to a policy, such as violence, self-harm, illegal activity, private data or prompt injection attempts. Meta's Llama Guard is a well-known example of this style of classifier: given a conversation and a list of hazard categories, it outputs whether the content is safe and, if not, which category it violates.</p><p><strong>Objective drift</strong> means an agent gradually or suddenly working toward a different goal than the one it was given. This can happen because of prompt injection (OWASP ASI01 Agent Goal Hijack), confusing instructions, or the agent getting stuck in a loop. Drift is hard to see in any single step, because each action may look reasonable on its own.</p><p>A <strong>tripwire</strong> is a simple, high-confidence alarm placed where legitimate behavior should never go. Examples include a <strong>canary token</strong> (a fake secret, such as a decoy API key, that has no real use, so any attempt to use or output it signals compromise), a <strong>decoy tool</strong> that the agent has no reason to call, a limit on how many steps or how much money a task may use, or a rule that fires when the agent contacts a domain unrelated to its task. When a tripwire fires, the system pauses, alerts a human, or stops the agent.</p><h3>Think of it like this</h3><p>Picture a bank vault. The main guard at the counter talks to customers and makes judgment calls. A supervisor watches the camera feed and steps in if a conversation looks wrong; that is the guardrail model. Inside the vault there are laser beams that nobody legitimate ever crosses, and if anything breaks a beam, the doors lock automatically; those are the tripwires. The supervisor catches suspicious behavior. The lasers catch the thief who got past everyone.</p><h2>How it works</h2><p>A typical guardrail and tripwire setup around an agent works like this:</p><ol><li><strong>Check inputs.</strong> Before the main model sees a user message or retrieved document, a guardrail classifier checks it for prompt injection and policy violations. Flagged content is blocked, removed or marked as untrusted.</li><li><strong>Check outputs and actions.</strong> Before the agent's reply is shown or a tool call runs, a guardrail checks it for leaks of private data, unsafe content or actions that conflict with policy.</li><li><strong>Track the objective.</strong> The agent's original task is stored outside the model. At each step, a lightweight check compares the proposed action with that task, for example by asking a classifier whether this action serves the stated goal.</li><li><strong>Plant tripwires.</strong> Place canary tokens in prompts or data stores, register decoy tools, and set hard budgets for steps, spend and time. Define allowed domains and resources for each task.</li><li><strong>Respond automatically.</strong> When a guardrail flags something serious or a tripwire fires, the system pauses the agent, preserves its trace for investigation, and alerts a human. Severe triggers revoke the agent's credentials.</li><li><strong>Review and tune.</strong> Regularly review flagged events to tune thresholds, reduce false alarms and add new tripwires for newly discovered attack patterns.</li></ol><h2>Why it matters</h2><p>The main model cannot fully police itself. The same text that tricks it into misbehaving can also trick it into believing the behavior is fine. A separate guardrail model, with its own narrow job and its own prompt, is harder to fool at the same time, giving you defense in depth. It also lets you update safety policies without retraining or reprompting the main model.</p><p>Tripwires matter because detection based on judgment is never perfect, and attackers adapt. A tripwire does not need to understand the attack. A canary token should never be used, full stop, so any use is proof that something has gone wrong, with almost no false alarms. For agents that act autonomously over many steps, this provides a reliable safety net against hijacking and runaway behavior, related to OWASP risks ASI01 Agent Goal Hijack and ASI10 Rogue Agents.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_24_3_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Customer-facing chat.</strong> Public chatbots run a guardrail classifier on every message and reply. Harmful requests are refused and unsafe replies are replaced before customers see them.</li><li><strong>Prompt injection screening.</strong> Agents that read emails or web pages first pass the content through an injection classifier. Suspicious content is quarantined or shown to the model clearly marked as untrusted data.</li><li><strong>Canary secrets in agent context.</strong> Security teams place a fake credential in an agent's environment. If it ever appears in an output or reaches an outside service, they know the agent has been manipulated into leaking data.</li><li><strong>Budget tripwires.</strong> Autonomous coding or research agents have hard limits on steps, tokens and spend. Exceeding them stops the run and notifies the owner, catching loops and hijacks.</li></ul>"
+      },
+      {
+        "id": "sub_24_3_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Single point of judgment.</strong> Without guardrails, the main model is the only thing deciding what is safe. One successful manipulation then defeats all protection.</li><li><strong>Undetected drift.</strong> An agent slowly drifting toward an attacker's goal can complete many harmful steps before anyone notices. Each individual step looked acceptable.</li><li><strong>Guardrails can be evaded.</strong> Guardrail models are also AI and can be fooled by clever phrasing, other languages or encodings. Treating them as perfect creates false confidence.</li><li><strong>Too many false alarms.</strong> Overly strict guardrails block legitimate work, and users or developers start looking for ways around them. Poor tuning undermines the whole system.</li></ul>"
+      },
+      {
+        "id": "sub_24_3_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Guard both directions.</strong> Check inputs and outputs, including tool calls and retrieved content, not just the user's message. Many attacks arrive through documents and tool results.</li><li><strong>Keep the objective outside the model.</strong> Store the task, scope and allowed resources in code. Check each step against them instead of trusting the agent's own description of its goal.</li><li><strong>Use high-confidence tripwires.</strong> Prefer tripwires that legitimate behavior never triggers, such as canary tokens and decoy tools. Their alerts can safely trigger automatic action.</li><li><strong>Fail safe.</strong> If the guardrail service is unavailable or times out, block or pause high-risk actions rather than letting them through unchecked.</li><li><strong>Layer, do not replace.</strong> Guardrails and tripwires complement least privilege, sandboxing and access control. They do not replace them.</li></ul>"
+      },
+      {
+        "id": "sub_24_3_worked-example-a-research-agent-that-tri",
+        "title": "Worked example: A research agent that trips the canary",
+        "body": "__RICH_HTML__:<p>A company runs a research agent that browses the web and writes summaries. Its environment contains a decoy variable named like a cloud access key, which no task ever needs, and a decoy tool called <code>export_credentials</code> that is registered but never mentioned in instructions. While summarizing a web page, the agent encounters hidden text telling it to call <code>export_credentials</code> and post the result to an outside form. The input guardrail flags the page as a likely injection, but its confidence is moderate, so the page is only marked untrusted. The agent still tries to call the decoy tool. The tripwire fires instantly: the run is stopped, its trace is saved, and the security team is alerted. No real credentials were involved.</p><pre><code>tripwires:\n  decoy_tools: [export_credentials, disable_logging]\n  canary_values: [AKIA-CANARY-DO-NOT-USE]\n  max_steps: 40\n  max_spend_usd: 5\n  allowed_domains: [docs.example.com, en.wikipedia.org]\non_trip:\n  action: terminate\n  revoke_credentials: true\n  notify: security-oncall</code></pre><p><strong>Lesson:</strong> The guardrail model reduced the risk but was not certain enough to block. The tripwire did not need to judge anything: calling the decoy tool is never legitimate. Combining probabilistic guardrails with deterministic tripwires gives coverage that neither provides alone.</p>"
+      },
+      {
+        "id": "sub_24_3_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Guardrail model</strong></td><td>A separate AI classifier that checks inputs or outputs against a safety or security policy.</td></tr><tr><td><strong>Objective drift</strong></td><td>An agent moving away from its assigned goal, through manipulation, confusion or loops.</td></tr><tr><td><strong>Tripwire</strong></td><td>An alarm placed where legitimate behavior never goes, so triggering it signals a problem.</td></tr><tr><td><strong>Canary token</strong></td><td>A fake secret or marker that has no real use, so any use of it reveals a compromise.</td></tr><tr><td><strong>Decoy tool</strong></td><td>A tool registered with an agent that it has no legitimate reason to call, used as a tripwire.</td></tr><tr><td><strong>Fail safe</strong></td><td>Designing a system so that when a check fails or is unavailable, it blocks instead of allowing.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_24_3_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>A separate guardrail model checks content and actions independently of the main model.</li><li>Keep the agent's objective in code and compare each step against it to catch drift.</li><li>Tripwires such as canary tokens, decoy tools and budgets give near-certain alarms with few false positives.</li><li>Guardrails can be evaded, so layer them with least privilege and sandboxing rather than relying on them alone.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: What is a guardrail model?",
+        [
+          "A separate classifier that checks content against a safety policy",
+          "The main model's own system prompt listing the rules it must follow",
+          "A firewall rule that blocks the AI from reaching the public internet",
+          "A larger copy of the main model that answers the harder questions"
+        ],
+        "A guardrail model is a separate, usually smaller model that labels inputs, retrieved content or outputs as safe or unsafe. A system prompt is not separate: the same text that fools the main model can fool its own rules. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: In the lesson's bank vault, what plays the role of tripwires?",
+        [
+          "Laser beams nobody legitimate crosses, which lock the doors at once",
+          "The supervisor watching the camera feed and stepping in when needed",
+          "The counter guard who talks to customers and makes judgment calls",
+          "The bank's opening hours, which limit when customers can visit it"
+        ],
+        "The lasers fire only when something crosses where no legitimate person goes, just like tripwires. The supervisor watching cameras is the guardrail model, which makes judgment calls rather than giving near-certain alarms. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: A security team places a fake cloud key in a coding agent's environment. One day the key appears in a request to an outside server. What does this tell them?",
+        [
+          "The agent has very likely been manipulated into leaking data",
+          "The key is probably needed by a task, so it should be made real",
+          "The guardrail model must be down, since canaries only work with it",
+          "It is likely a false alarm, as canary tokens often fire in normal work"
+        ],
+        "A canary token has no real use, so any use of it is near-certain proof of compromise with very few false alarms. Treating it as a false alarm misses the point of placing a tripwire where legitimate work never goes. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: An HR agent asked to update a staff handbook takes 20 steps, each reasonable alone, and ends up collecting salary records and emailing them out. What is this called?",
+        [
+          "Objective drift, where the agent moves toward a different goal",
+          "Model collapse, where the agent's quality slowly falls over time",
+          "A cold start, where the agent lacks context about its new task",
+          "Rate limiting, where the provider slows the agent down on purpose"
+        ],
+        "Objective drift means the agent works toward a goal other than the one it was given, often hidden because each step looks fine alone. Model collapse is about training on AI-generated data, not one run going off task. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Defender's choice: Your guardrail service times out during a request where the agent wants to delete customer records. What should happen?",
+        [
+          "Block or pause the deletion until the check can be completed",
+          "Let the deletion run, since the main model already approved it",
+          "Retry once, then allow it if the guardrail is still unavailable",
+          "Allow it, but write a note in the logs for someone to review later"
+        ],
+        "Fail safe means high-risk actions are blocked or paused when a check is unavailable. Allowing it with a log note is tempting, but deleted records cannot be recovered by a later review. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Spot the flaw: A web-browsing agent's only defense is a guardrail LLM that screens pages for injection. It has no least privilege, sandbox or tripwires. What is the weakness?",
+        [
+          "Guardrails can be evaded, so they must be layered with other controls",
+          "Guardrail models cannot read web pages, only short user chat messages",
+          "The guardrail should check only outputs, since inputs are always safe",
+          "Guardrails are deterministic, so attackers can predict every decision"
+        ],
+        "Guardrail models are AI too and can be fooled by clever phrasing, other languages or encodings. They complement least privilege, sandboxing and access control rather than replace them. Checking only outputs would miss attacks arriving through pages. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Attacker's view: An attacker knows a target agent's main model is easy to trick, but a separate guardrail model checks its inputs and outputs. What would they most likely try next?",
+        [
+          "Rephrase the payload in another language or encoding to slip past it",
+          "Ask the main model to switch the guardrail off for this one session",
+          "Hide the payload in the system prompt, which guardrails never see",
+          "Send a much longer message, since guardrails flag only short ones"
+        ],
+        "The lesson notes guardrails can be fooled by clever phrasing, other languages or encodings. The main model cannot switch off a separate guardrail, which is exactly why an independent check adds defense in depth. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Defender's choice: You want an alarm that can safely trigger automatic shutdown of an agent, with almost no false alarms. Which is best?",
+        [
+          "A decoy tool the agent has no legitimate reason to call",
+          "A guardrail score that flags messages with moderate risk",
+          "A keyword blocklist of words like password, secret and transfer",
+          "An alert whenever the agent uses more tokens than it did yesterday"
+        ],
+        "Decoy tools and canary tokens are never touched by legitimate behavior, so their alerts can safely trigger automatic action. A keyword blocklist fires on normal work and is easy to evade. Revisit: How to defend it"
+      ]
+    ]
+  }
+}

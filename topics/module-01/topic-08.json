@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:1.7",
+  "title": "Data Leakage and Drift",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-01/topic-08/images/cover.webp\" alt=\"Data Leakage and Drift\"></figure><p>A model that performs brilliantly in testing can still fail badly in the real world. Two common reasons are data leakage, where the model secretly sees answers during development, and distribution shift, where the world changes after deployment. This lesson explains both, how to detect them and why attackers can deliberately cause shift.</p><h2>What it is</h2><p><strong>Generalisation</strong> is a model's ability to perform well on new data it has never seen. Every evaluation tries to estimate generalisation, and two problems can make that estimate wrong. The first happens before deployment, inside the development process. The second happens after deployment, as the world moves on.</p><p><strong>Data leakage</strong> in machine learning means information that would not be available at prediction time sneaks into training or evaluation. Note that this is different from the security meaning of data leakage, which is sensitive data escaping to the wrong people. In ML, leakage makes the model look better than it really is. <strong>Target leakage</strong> is when a feature contains the answer in disguise, such as using 'chargeback filed' to predict fraud when chargebacks only happen after fraud is discovered. <strong>Train-test contamination</strong> is when test data influences training, for example through duplicate records or by calculating averages over the whole dataset before splitting. <strong>Temporal leakage</strong> is when future information is used to predict the past.</p><p><strong>Distribution shift</strong> means the data the model sees in production differs from its training data. <strong>Covariate shift</strong> is when the inputs change, for example a new phone camera produces brighter photos. <strong>Label shift</strong>, or prior shift, is when the proportion of outcomes changes, such as fraud becoming more common during a holiday season. <strong>Concept drift</strong> is when the relationship between inputs and outputs changes, so the same pattern now means something different, such as a once-reliable sign of spam becoming common in legitimate marketing emails.</p><p>In security, shift is often deliberate. Malware authors change their code, phishers change their wording and fraudsters change their behaviour precisely because detection models have learned the old patterns. This is called <strong>adversarial drift</strong>. Large language models face a related leakage problem called <strong>benchmark contamination</strong>: if test questions were published online and swept into training data, benchmark scores overstate real ability.</p><h3>Think of it like this</h3><p>Imagine a student whose friend slips them the exam answers the night before. They score full marks, but the score tells you nothing about what they know. That is data leakage. Now imagine an honest student who learned to drive in a sunny town and then moves to a snowy mountain city. Their skills were real, but the roads have changed, and they will make mistakes until they adapt. That is distribution shift. Finally, imagine someone who deliberately moves road signs and repaints lanes to confuse that driver. That is adversarial drift, and it is the everyday situation for security models.</p><h2>How it works</h2><p>Leakage is prevented during development; shift is detected and handled after deployment. Here is how careful teams deal with both.</p><ol><li><strong>Ask 'would I know this at prediction time?' for every feature.</strong> Go through each input and confirm it exists, with the same meaning, at the moment the model makes its prediction. Remove anything recorded after the outcome.</li><li><strong>Split before any preprocessing.</strong> Divide data into training, validation and test sets first, then calculate scaling factors, averages or vocabulary using only the training set. Apply those same values to the other sets.</li><li><strong>Respect time and groups.</strong> For time-ordered data, train on the past and test on the future. Keep all records from the same user, device or patient in the same split.</li><li><strong>Record a baseline at deployment.</strong> Save statistics about the training inputs and the model's output scores, such as averages, ranges and class proportions, so you have something to compare against.</li><li><strong>Monitor production data.</strong> Compare live inputs and outputs with the baseline using drift measures such as the <strong>population stability index (PSI)</strong> or a statistical test like Kolmogorov-Smirnov. Track real performance whenever confirmed labels become available.</li><li><strong>Respond to drift.</strong> Investigate alerts, decide whether the change is natural or adversarial, and retrain on recent, verified data when needed. Keep retraining data under the same access controls as the original data.</li></ol><h2>Why it matters</h2><p>Leakage and drift are among the most common reasons machine learning projects disappoint. Leakage produces confident decisions based on fake scores; drift silently erodes a model that once worked. Because neither problem causes an obvious error message, they can persist for months while the model quietly makes worse decisions.</p><p>For security, the stakes are higher because adversaries actively push models out of their comfort zone. A detector trained on last year's attacks gradually loses recall as attackers adapt, and without monitoring nobody notices until an incident. At the same time, retraining on new data opens a door for poisoning, because attackers can try to feed manipulated examples into the next training round. Handling drift safely means watching performance continuously and controlling what data flows back into training.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_1_7_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Fraud model monitoring.</strong> Payment companies track input statistics and fraud catch rates daily. When fraud patterns shift, for example during major shopping events, they investigate and retrain on fresh confirmed cases.</li><li><strong>Spam and phishing filters.</strong> Email providers continuously update filters because attackers keep changing wording, links and sending infrastructure. Without updates, filters lose effectiveness quickly.</li><li><strong>Credit and insurance models.</strong> Financial institutions monitor models for drift when economic conditions change, since past relationships between income, spending and default may no longer hold.</li><li><strong>LLM evaluation.</strong> Teams evaluating language models check whether benchmark questions appear in training data and build private test sets to get honest scores.</li><li><strong>Medical AI across hospitals.</strong> A model trained in one hospital is monitored when deployed in another, because different equipment and patient populations can change inputs and accuracy.</li></ul>"
+      },
+      {
+        "id": "sub_1_7_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Fake confidence from leakage.</strong> A leaked feature can make a weak model look excellent. The organisation may deploy it as a security control and discover its real performance only after attacks slip through.</li><li><strong>Silent decay.</strong> Drift rarely causes errors or crashes; the model simply becomes less accurate. Without monitoring, a detector can lose much of its value without anyone noticing.</li><li><strong>Adversarial drift.</strong> Attackers deliberately change their behaviour to move away from what the model learned. Every successful evasion tends to be copied and spread.</li><li><strong>Poisoning through retraining.</strong> Automatic retraining on recent production data lets attackers inject crafted examples that shape the next model, for example teaching it that their activity is normal.</li></ul>"
+      },
+      {
+        "id": "sub_1_7_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Feature review for leakage.</strong> Have someone who understands the business process check every feature's timing and meaning before training. Many leaks are obvious to domain experts but invisible to data scientists.</li><li><strong>Pipelines that split first.</strong> Build preprocessing so it is always fitted on training data only. Tools like scikit-learn pipelines make this the default and reduce human error.</li><li><strong>Continuous drift monitoring.</strong> Track input distributions, output score distributions and confirmed performance over time, with alerts when they move beyond agreed limits.</li><li><strong>Controlled retraining.</strong> Retrain on curated, verified data rather than raw production traffic, compare the new model against the old one on trusted test sets, and keep the ability to roll back.</li><li><strong>Red-team for evasion.</strong> Regularly test detectors with new attack variants to measure how quickly they degrade. This shows whether monitoring and retraining schedules are fast enough.</li></ul>"
+      },
+      {
+        "id": "sub_1_7_worked-example-scaling-before-splitting",
+        "title": "Worked example: Scaling before splitting",
+        "body": "__RICH_HTML__:<p>A data scientist building a network intrusion detector first scales all features using the average and spread of the entire dataset, then splits into training and test sets. Information about the test data has now leaked into training through those averages. On a larger scale, a teammate also includes a feature 'flagged by analyst' that is only filled in after an alert is investigated. Test results look outstanding. After deployment, performance is far lower, because the analyst flag does not exist yet when the model runs and the scaling no longer matches live traffic. Months later, attackers change their tools and recall drops further, but nobody notices because there is no drift monitoring.</p><pre><code>from sklearn.preprocessing import StandardScaler\n\n# Leaky: scaler learns from all data, including the test set\nX_scaled = StandardScaler().fit_transform(X)\n\n# Correct: fit on training data only, then apply to test data\nscaler = StandardScaler().fit(X_train)\nX_train_s = scaler.transform(X_train)\nX_test_s  = scaler.transform(X_test)</code></pre><p><strong>Lesson:</strong> Leakage makes a model look better than it is, and drift makes a good model worse over time. Prevent the first with careful feature review and split-first pipelines; catch the second with continuous monitoring and controlled retraining. In security, assume drift is coming, because attackers are working to cause it.</p>"
+      },
+      {
+        "id": "sub_1_7_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Generalisation</strong></td><td>How well a model performs on new data it did not see during training.</td></tr><tr><td><strong>Target leakage</strong></td><td>When a feature contains information about the answer that would not be available at prediction time.</td></tr><tr><td><strong>Distribution shift</strong></td><td>When the data a model sees in production differs from the data it was trained on.</td></tr><tr><td><strong>Concept drift</strong></td><td>When the relationship between inputs and the correct output changes over time.</td></tr><tr><td><strong>Adversarial drift</strong></td><td>Distribution shift caused deliberately by attackers changing their behaviour to evade a model.</td></tr><tr><td><strong>Population stability index (PSI)</strong></td><td>A common measure of how much the distribution of a variable has changed between two periods.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_1_7_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>Data leakage makes development scores look better than real-world performance.</li><li>Always split data first and fit preprocessing on training data only.</li><li>Distribution shift comes in several forms: changed inputs, changed proportions and changed meaning.</li><li>Security models face adversarial drift, so continuous monitoring is essential.</li><li>Retrain on curated, verified data to avoid letting attackers poison the next model.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: In machine learning, what does 'data leakage' mean?",
+        [
+          "Information unavailable at prediction time slips into training",
+          "Customer records escape to unauthorised people on the internet",
+          "A model slowly forgets what it learned after being deployed",
+          "Training data is deleted by mistake before the model is built"
+        ],
+        "In ML, leakage means the model secretly sees answers or future information during development, so it looks better than it is. Sensitive data escaping is the separate security meaning of the term. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: In the lesson, an honest student who learned to drive in a sunny town moves to a snowy mountain city. What does this represent?",
+        [
+          "Distribution shift",
+          "Data leakage",
+          "Target leakage",
+          "Underfitting"
+        ],
+        "The student's skills were real, but the roads changed, just as production data can drift from training data. Leakage is the student who got the exam answers in advance. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: A fraud model uses the feature 'chargeback filed', which is only recorded after fraud is found. Test scores are outstanding. What is the problem?",
+        [
+          "Target leakage: the feature hides the answer",
+          "Concept drift: fraud patterns changed over time",
+          "Underfitting: the model is too simple for the data",
+          "Label shift: fraud became more common this season"
+        ],
+        "A chargeback only happens after fraud is discovered, so the feature contains the answer in disguise and will not exist when the model predicts. That is target leakage, not drift. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: A word that once reliably signalled spam is now common in legitimate marketing emails. Which kind of shift is this?",
+        [
+          "Concept drift",
+          "Covariate shift",
+          "Label shift",
+          "Target leakage"
+        ],
+        "The same input now means something different, so the link between inputs and the right answer has changed: concept drift. Covariate shift is when the inputs themselves change, such as brighter photos. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Defender's choice: A deployed fraud model shows no errors, but you worry it is slowly losing accuracy. What is the BEST control?",
+        [
+          "Compare live input and score distributions with a saved baseline",
+          "Wait for crash reports, since drift always causes visible errors",
+          "Retrain every night on raw production traffic without any review",
+          "Raise the threshold so the model makes fewer predictions overall"
+        ],
+        "Drift rarely causes errors; models just get quietly worse. Monitoring inputs and scores against a baseline, with measures like PSI, catches this. Blind nightly retraining invites poisoning. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Spot the flaw: `X_scaled = StandardScaler().fit_transform(X)` runs on the full dataset, and only then is it split into training and test sets. What is the weakness?",
+        [
+          "Test data statistics leak into training through the scaler",
+          "Scaling must happen after training or the model cannot learn",
+          "StandardScaler drops rows, so the test set becomes too small",
+          "Scaling all the data makes production inputs drift faster"
+        ],
+        "The scaler learned averages from the test rows too, so information about the test data leaked into training. Split first, fit the scaler on training data only, then apply it to the test set. Revisit: Worked example"
+      ],
+      [
+        "H",
+        "Attacker's view: A detector automatically retrains every week on raw production traffic. What would an attacker most likely try?",
+        [
+          "Feed in crafted activity so the next model learns it is normal",
+          "Stop all activity so the detector has no data and shuts down",
+          "Report the drift score to regulators to force the model offline",
+          "Send duplicate records so the old test set counts as leaked"
+        ],
+        "Automatic retraining on unvetted traffic lets attackers inject examples that shape the next model, such as teaching it their activity is normal. That is poisoning through retraining. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Defender's choice: A malware detector keeps losing recall as attackers change their tools. Which plan is MOST effective?",
+        [
+          "Retrain on verified recent data, test against the old model, keep rollback",
+          "Retrain automatically on all new traffic as soon as drift is detected",
+          "Freeze the model, since last year's training data is the most trusted",
+          "Lower the alert threshold until recall climbs back to where it was"
+        ],
+        "Controlled retraining on curated data adapts to adversarial drift without letting attackers poison the model, and comparison plus rollback limit bad updates. Auto-retraining on raw traffic opens the poisoning door. Revisit: How to defend it"
+      ]
+    ]
+  }
+}

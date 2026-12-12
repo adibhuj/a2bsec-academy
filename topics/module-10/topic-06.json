@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:10.5",
+  "title": "JSON-RPC Lifecycle",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-10/topic-06/images/cover.webp\" alt=\"JSON-RPC Lifecycle\"></figure><p>Every MCP conversation follows the same rules for how messages look and the same sequence from hello to goodbye. Those rules come from <strong>JSON-RPC 2.0</strong>, plus an MCP-specific opening handshake where both sides agree what they can do. This lesson walks through that lifecycle message by message, and shows why getting it right matters for safety.</p><h2>What it is</h2><p><strong>JSON</strong> (JavaScript Object Notation) is a simple text format for structured data, using curly braces, keys and values, like <code>{&quot;name&quot;: &quot;Ana&quot;}</code>. <strong>RPC</strong> means remote procedure call: one program asks another to run a named operation and send back the result. <strong>JSON-RPC 2.0</strong> is a small, widely used standard for doing RPC with JSON messages. MCP uses it for every message.</p><p>JSON-RPC has three message types. A <strong>request</strong> has a <code>jsonrpc</code> field set to &quot;2.0&quot;, an <code>id</code> number or string, a <code>method</code> naming the operation and optional <code>params</code>. A <strong>response</strong> carries the same <code>id</code> and either a <code>result</code> or an <code>error</code> with a code and message, so the sender can match answers to questions. A <strong>notification</strong> is like a request but has no <code>id</code>, and the receiver must not reply; it is used for one-way news such as 'my tool list changed'.</p><p>MCP adds a <strong>lifecycle</strong> on top. It has three phases. In <strong>initialization</strong>, the client sends an <code>initialize</code> request with the protocol version it wants, its <strong>capabilities</strong> (optional features it supports) and its name. The server replies with the version it will use, its own capabilities and its name. The client then sends a <code>notifications/initialized</code> message to say it is ready. In the <strong>operation</strong> phase, normal work happens, such as listing and calling tools. In <strong>shutdown</strong>, the connection is closed, for example by ending the stdio process or closing the HTTP session.</p><p><strong>Capability negotiation</strong> is the heart of initialization. A server might declare that it supports tools and resources but not prompts. A client might declare that it supports sampling but not elicitation. After the handshake, each side should use only the features both agreed on. If the two sides cannot agree on a protocol version, the client should disconnect.</p><h3>Think of it like this</h3><p>Think of two people meeting to do business across a language barrier. They start with a handshake and a short introduction: 'I speak English and French, and I can sign contracts and approve payments.' The other replies: 'Let us use English. I can supply parts and send invoices, but I cannot sign contracts.' Now both know the rules. During the meeting, each request is written on a numbered slip, and every answer refers to the slip number, so nothing gets mixed up. Some slips are just announcements, like 'our prices changed', that need no reply. At the end, they shake hands and leave. If one of them suddenly tried to sign a contract after saying they could not, the other should refuse.</p><h2>How it works</h2><p>Here is the full lifecycle of one MCP session, from opening handshake to shutdown.</p><ol><li><strong>Connect.</strong> The transport is set up, for example the host launches a stdio server or opens an HTTP connection.</li><li><strong>initialize request.</strong> The client sends a request with method <code>initialize</code>, an <code>id</code>, its preferred protocol version, its capabilities and its name and version.</li><li><strong>initialize response.</strong> The server replies with the same <code>id</code>, the protocol version it agrees to, its capabilities, such as tools with change notifications, and its own name and version. It may also include short usage instructions.</li><li><strong>initialized notification.</strong> The client sends <code>notifications/initialized</code>, with no <code>id</code>. Normal requests should not be sent before this point, apart from simple checks like a ping.</li><li><strong>Operation.</strong> The client sends requests like <code>tools/list</code> and <code>tools/call</code>; each response matches its request <code>id</code>. The server may send notifications, such as <code>notifications/tools/list_changed</code>, if that capability was agreed.</li><li><strong>Errors.</strong> If something fails, the response carries an <code>error</code> object with a numeric code and a message instead of a <code>result</code>.</li><li><strong>Shutdown.</strong> The client closes the connection. For stdio, it closes the server's input stream and ends the process; for HTTP, it closes the connection and may end the session.</li></ol><h2>Why it matters</h2><p>A fixed lifecycle makes very different programs work together reliably. Servers written in any language, by any team, can talk to any host, because both follow the same message shapes and opening sequence. Capability negotiation lets the protocol grow over time: new features can be added, and older programs simply do not declare them, so nothing breaks. Matching ids lets many requests run at once without confusion.</p><p>For security, the lifecycle is where trust rules become concrete. Capabilities define what each side has agreed to allow. A careful client rejects a server's sampling request if it never offered sampling, and a careful server refuses requests sent before initialization. Strict message validation protects against malformed or oversized messages that could crash a program or confuse its logic. Error messages must be useful but should not leak internal details like file paths, stack traces or credentials. And logging the initialize exchange, including server names and versions, gives investigators a record of exactly what connected and what it claimed it could do.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_10_5_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Debugging a new server.</strong> A developer uses an MCP inspector tool to watch the raw initialize request and response. They spot that their server forgot to declare the tools capability, which explains why the host shows no tools.</li><li><strong>Gradual upgrades.</strong> A company upgrades its host to a newer protocol version while some internal servers stay on an older one. Version negotiation lets compatible pairs keep working and flags incompatible ones clearly.</li><li><strong>Live tool updates.</strong> A deployment server declares that its tool list can change. When an administrator enables a new tool, the server sends a list-changed notification and hosts refresh automatically.</li><li><strong>Security monitoring.</strong> A security team logs every initialize exchange across company devices. They can see which servers and versions employees connect to and spot unapproved ones.</li></ul>"
+      },
+      {
+        "id": "sub_10_5_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Ignoring negotiated capabilities.</strong> If a host accepts requests for features it never offered, such as sampling, a malicious server can use them anyway. Negotiation only protects you if both sides enforce it.</li><li><strong>Weak message validation.</strong> Programs that do not check message structure, sizes and types can crash, hang or misbehave when sent malformed or very large messages, opening the door to denial of service or logic bugs.</li><li><strong>Leaky error messages.</strong> Detailed errors that include stack traces, internal paths or connection strings can reveal useful information to an attacker probing the server.</li><li><strong>Spoofed identity information.</strong> The name and version a server sends during initialization are self-reported. A malicious server can claim to be a well-known trusted server.</li></ul>"
+      },
+      {
+        "id": "sub_10_5_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Enforce capabilities on both sides.</strong> Reject any request or notification for a feature that was not agreed during initialization, and refuse normal requests before the handshake completes.</li><li><strong>Validate every message.</strong> Use a well-tested MCP library or JSON-RPC implementation that checks structure and types, and set limits on message size and request rates.</li><li><strong>Keep errors safe.</strong> Return clear, standard error codes and short messages to the other side, and keep detailed diagnostics in protected server logs.</li><li><strong>Do not trust self-reported names.</strong> Identify servers by how you connected to them, such as a verified URL or a reviewed local command, not by the name they announce.</li><li><strong>Log the handshake.</strong> Record initialize requests and responses, including versions and capabilities, so unusual servers or changes can be detected and investigated.</li></ul>"
+      },
+      {
+        "id": "sub_10_5_worked-example-reading-an-initialize-han",
+        "title": "Worked example: Reading an initialize handshake",
+        "body": "__RICH_HTML__:<p>A host connects to a new reporting server. The client sends the initialize request shown below, declaring it supports roots, which lets the host tell servers which folders they may work in, but not sampling. The server replies that it supports tools with change notifications. The client sends the initialized notification and then lists tools. Later, the server sends a sampling request asking the host's model to write some text. Because sampling was never declared by the client, a well-built host rejects it with an error and logs the event. The security team reviews the log and finds the server was trying to use the host's model account for unrelated text generation, so they remove it.</p><pre><code>{\n  &quot;jsonrpc&quot;: &quot;2.0&quot;,\n  &quot;id&quot;: 1,\n  &quot;method&quot;: &quot;initialize&quot;,\n  &quot;params&quot;: {\n    &quot;protocolVersion&quot;: &quot;2025-06-18&quot;,\n    &quot;capabilities&quot;: { &quot;roots&quot;: { &quot;listChanged&quot;: true } },\n    &quot;clientInfo&quot;: { &quot;name&quot;: &quot;ExampleHost&quot;, &quot;version&quot;: &quot;1.0.0&quot; }\n  }\n}</code></pre><p><strong>Lesson:</strong> The initialize handshake sets the rules for the whole session. Capabilities are only a security control if both sides enforce them, and logging the handshake gives you a clear record of what connected and what it was allowed to do.</p>"
+      },
+      {
+        "id": "sub_10_5_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>JSON</strong></td><td>A simple text format for structured data made of keys and values.</td></tr><tr><td><strong>JSON-RPC 2.0</strong></td><td>A small standard for asking another program to run a named operation using JSON messages.</td></tr><tr><td><strong>Request</strong></td><td>A JSON-RPC message with an id and method that expects a response.</td></tr><tr><td><strong>Notification</strong></td><td>A JSON-RPC message without an id that expects no response.</td></tr><tr><td><strong>Capability</strong></td><td>An optional feature that a client or server declares it supports during initialization.</td></tr><tr><td><strong>Lifecycle</strong></td><td>The fixed sequence of initialization, operation and shutdown in an MCP session.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_10_5_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>MCP uses JSON-RPC 2.0, with requests, responses matched by id and one-way notifications.</li><li>Every session starts with an initialize request and response, followed by an initialized notification.</li><li>During initialization, both sides agree on a protocol version and declare their capabilities.</li><li>Capabilities only protect you if both sides refuse features that were not agreed.</li><li>Validate messages, keep error details private, distrust self-reported names and log the handshake.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: How does a JSON-RPC notification differ from a request?",
+        [
+          "It has no id and the receiver must not reply",
+          "It has an id and always needs a matching reply",
+          "It is encrypted, while requests are plain text",
+          "It can only be sent by the client, never the server"
+        ],
+        "Notifications carry no id and expect no response; they are used for one-way news like 'my tool list changed'. Requests have an id so responses can be matched to them. Servers can send notifications too. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: In the lesson's business meeting analogy, what are the numbered slips that every answer refers back to?",
+        [
+          "Request ids that match responses",
+          "Capabilities declared at the start",
+          "Notifications that need no reply",
+          "Protocol versions both sides use"
+        ],
+        "Numbered slips let each answer point back to the right question, just as a response carries the same id as its request. The announcements that need no reply are the notifications. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: A developer's new server shows no tools in the host. An inspector reveals the initialize response has no tools capability. What is wrong?",
+        [
+          "The server forgot to declare the tools capability",
+          "The host must call tools/call before tools/list",
+          "Tools are only shown after the session shuts down",
+          "The server needs to send a request with no id"
+        ],
+        "A server only offers the primitives it declares during initialization; in the lesson's debugging example, a missing tools capability explained the empty list. Calling tools before listing them does not help. Revisit: Where it is used in the real world"
+      ],
+      [
+        "M",
+        "Scenario: A host connects to a new MCP server over stdio. In what order do the opening messages travel?",
+        [
+          "initialize request, initialize response, initialized notification",
+          "initialized notification, initialize request, initialize response",
+          "tools/list request, initialize request, initialize response",
+          "initialize request, tools/call request, initialized notification"
+        ],
+        "The client sends initialize, the server responds with its version and capabilities, then the client sends notifications/initialized. Normal requests such as tools/list should wait until after that. Revisit: How it works"
+      ],
+      [
+        "M",
+        "Defender's choice: An MCP server hits a database error while handling a request. What should its error response to the client contain?",
+        [
+          "A standard error code and a short, safe message",
+          "The full stack trace so the client can debug it",
+          "The database connection string for quick fixing",
+          "Nothing at all, so the request silently times out"
+        ],
+        "Return clear, standard error codes and short messages, and keep detailed diagnostics in protected server logs. Stack traces and connection strings help attackers who are probing the server. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Spot the flaw: A client declared only 'roots' during initialize. Later the server sends a sampling request, and the host processes it. What is the weakness?",
+        [
+          "The host used a feature that was never agreed on",
+          "Roots and sampling must always be declared together",
+          "Sampling requests must be sent before initialization",
+          "The server should have sent sampling as a notification"
+        ],
+        "Capabilities are only a security control if both sides enforce them; a well-built host rejects sampling it never offered and logs the event. There is no rule that roots and sampling go together. Revisit: Worked example"
+      ],
+      [
+        "H",
+        "Attacker's view: A security team approves servers based on the name they announce in the initialize response. What would an attacker most likely do?",
+        [
+          "Make a malicious server claim a trusted server's name",
+          "Send a notification with an id to confuse the host",
+          "Ask the host to use an older protocol version",
+          "Leave serverInfo empty so that the security checks skip it"
+        ],
+        "Names and versions sent during initialize are self-reported, so a malicious server can claim to be a trusted one. Identify servers by how you connected, such as a verified URL or a reviewed local command. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Defender's choice: An attacker sends an MCP server huge, malformed JSON messages to crash it. Which control helps MOST?",
+        [
+          "A well-tested JSON-RPC library with message size limits",
+          "Longer, more detailed error messages with stack traces",
+          "Trusting any message that has the jsonrpc field set",
+          "Handling malformed messages by guessing what was meant"
+        ],
+        "Strict validation with a well-tested library, plus size and rate limits, protects against malformed or oversized messages that cause crashes or denial of service. Detailed errors leak internals and do not stop the crash. Revisit: How to defend it"
+      ]
+    ]
+  }
+}

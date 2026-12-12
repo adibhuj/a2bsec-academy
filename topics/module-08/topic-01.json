@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:8.0",
+  "title": "The RAG Pipeline",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-08/topic-01/images/cover.webp\" alt=\"The RAG Pipeline\"></figure><p>Language models only know what they learned during training, and they can confidently make things up. Retrieval-augmented generation, or RAG, fixes part of this by letting the model look things up in your own documents before answering. This lesson walks through the whole RAG pipeline and shows where security problems creep in.</p><h2>What it is</h2><p><strong>Retrieval-augmented generation</strong> (RAG) is a design pattern where an AI system first searches a collection of documents for passages related to a question, then gives those passages to a language model so it can write an answer grounded in them. &quot;Retrieval&quot; means finding relevant information; &quot;generation&quot; means writing the answer.</p><p>A RAG system has six classic stages. <strong>Ingest</strong>: collect documents from sources like wikis, PDFs or databases. <strong>Chunk</strong>: split long documents into smaller passages called <strong>chunks</strong>. <strong>Embed</strong>: convert each chunk into an <strong>embedding</strong>, a list of numbers that captures its meaning. <strong>Index</strong>: store the embeddings in a searchable structure, usually inside a <strong>vector database</strong>. <strong>Retrieve</strong>: when a question arrives, embed it too and find the chunks whose embeddings are most similar. <strong>Generate</strong>: place the retrieved chunks into the prompt and let the model write an answer, ideally with citations.</p><p>RAG is popular because it lets a general model answer questions about private or recent information without retraining the model. Updating knowledge becomes as simple as adding or removing documents.</p><p>But RAG also means the model now reads text from many sources, some of which may be wrong, outdated, confidential or even written by an attacker. Every stage of the pipeline is a place where security and quality can fail.</p><h3>Think of it like this</h3><p>Think of a student taking an open-book exam. Instead of answering from memory, the student first flips through the textbook, finds the most relevant pages, and writes an answer based on them. The quality of the answer depends on the book, how well it is indexed and how well the student finds the right pages. If someone slipped a fake page into the book, or the student was allowed to read another student's private notes, the answer could be wrong or leak secrets.</p><h2>How it works</h2><p>Here is how a question flows through a RAG system once documents have been prepared.</p><ol><li><strong>Ingest and clean.</strong> Documents are pulled from approved sources, parsed into text, cleaned of formatting noise and tagged with metadata such as source, owner and access level.</li><li><strong>Chunk.</strong> Each document is split into passages of a manageable size, often a few hundred words, sometimes with a small overlap so ideas are not cut in half.</li><li><strong>Embed and index.</strong> An embedding model turns every chunk into a vector, and the vectors plus metadata are stored in a vector database with an index for fast search.</li><li><strong>Embed the question.</strong> When a user asks something, the same embedding model turns the question into a vector.</li><li><strong>Retrieve.</strong> The database returns the most similar chunks, filtered by metadata such as what this user is allowed to see.</li><li><strong>Generate.</strong> The retrieved chunks are inserted into a prompt with instructions like &quot;answer using only these sources and cite them&quot;, and the language model writes the answer.</li><li><strong>Return with citations.</strong> The answer is shown with links to the source chunks so the user can check it.</li></ol><h2>Why it matters</h2><p>RAG is one of the most common ways organizations put language models to work. It reduces made-up answers, keeps knowledge current, and lets companies use private data without sending it into model training. It also allows answers to point back to sources, which builds trust.</p><p>From a security view, RAG turns your document collection into part of the model's input. That creates three big concerns: <strong>access control</strong> (users must only retrieve what they are allowed to see), <strong>integrity</strong> (documents can be poisoned or contain hidden instructions) and <strong>confidentiality</strong> (sensitive data in the index can leak through answers). Understanding the pipeline shows where to place controls.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_8_0_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Employee help desks.</strong> Companies let staff ask questions about HR policies, IT procedures and benefits. The assistant retrieves the relevant policy sections and answers with citations.</li><li><strong>Customer support.</strong> Support bots search product manuals and troubleshooting guides to answer customer questions and point to the exact help article.</li><li><strong>Legal and compliance research.</strong> Legal teams search large collections of contracts and regulations, and the assistant summarizes relevant clauses with references for lawyers to verify.</li><li><strong>Healthcare reference.</strong> Clinical teams query approved internal guidelines. Answers cite the guideline section so clinicians can confirm before acting.</li><li><strong>Software engineering.</strong> Developer assistants retrieve internal documentation and code snippets to answer questions about company systems.</li></ul>"
+      },
+      {
+        "id": "sub_8_0_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Access control leakage.</strong> If retrieval ignores document permissions, any user can ask questions that surface confidential documents such as salaries or legal matters.</li><li><strong>Knowledge base poisoning.</strong> An attacker who can add or edit documents can insert false information that the assistant repeats as fact.</li><li><strong>Indirect prompt injection.</strong> Retrieved chunks can contain hidden instructions that steer the model, for example to leak data or ignore its rules.</li><li><strong>Stale or deleted data.</strong> Documents removed from the source may remain in the index, continuing to appear in answers after they should be gone.</li><li><strong>Overtrust in answers.</strong> Users may assume grounded answers are always correct, even when retrieval found the wrong passage or the model misread it.</li></ul>"
+      },
+      {
+        "id": "sub_8_0_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Permission-aware retrieval.</strong> Store access metadata with every chunk and filter retrieval by the logged-in user's permissions, enforced on the server.</li><li><strong>Controlled ingestion.</strong> Ingest only from approved sources, track who added each document, and review content from less trusted contributors.</li><li><strong>Treat retrieved text as untrusted.</strong> Instruct the model that sources are data, not commands, limit tool access in RAG flows and scan chunks for injection patterns.</li><li><strong>Sync deletions.</strong> When a source document is deleted or its permissions change, update or remove its chunks from the index promptly.</li><li><strong>Show citations.</strong> Display the sources behind every answer so users can verify, and encourage checking for important decisions.</li></ul>"
+      },
+      {
+        "id": "sub_8_0_worked-example-the-hr-bot-that-knew-too-",
+        "title": "Worked example: The HR bot that knew too much",
+        "body": "__RICH_HTML__:<p>A company builds an internal assistant over its shared drive. The ingestion job runs with an administrator account and indexes everything, including a folder of salary reviews only managers can open. A junior employee asks, &quot;What is the typical raise for my team this year?&quot; Retrieval finds chunks from the salary folder because they are highly relevant, and the model summarizes them, including individual names. The team fixes this by storing each file's access list as metadata on its chunks, filtering every search by the user's groups, and re-indexing with permissions intact.</p><pre><code># Illustrative retrieval with a permission filter\nq_vec = embed(question)\nresults = vector_db.search(\n    vector=q_vec,\n    top_k=5,\n    filter={&quot;allowed_groups&quot;: {&quot;any_of&quot;: user.groups}}\n)</code></pre><p><strong>Lesson:</strong> RAG makes your documents part of the model's input. Respect the original permissions at retrieval time, or the assistant becomes a shortcut around your access controls.</p>"
+      },
+      {
+        "id": "sub_8_0_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Retrieval-augmented generation</strong></td><td>A pattern where an AI searches documents for relevant passages and uses them to write its answer.</td></tr><tr><td><strong>Chunk</strong></td><td>A smaller passage cut from a larger document for indexing and retrieval.</td></tr><tr><td><strong>Embedding</strong></td><td>A list of numbers representing the meaning of a piece of text.</td></tr><tr><td><strong>Vector database</strong></td><td>A database designed to store embeddings and find similar ones quickly.</td></tr><tr><td><strong>Ingestion</strong></td><td>The process of collecting, parsing and preparing documents for a RAG system.</td></tr><tr><td><strong>Knowledge base poisoning</strong></td><td>Inserting false or malicious content into the documents an AI retrieves from.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_8_0_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>RAG runs through ingest, chunk, embed, index, retrieve and generate.</li><li>It grounds answers in your documents, but every stage can fail on quality or security.</li><li>Retrieval must respect the same permissions as the original documents.</li><li>Treat retrieved text as untrusted input that may contain false facts or hidden instructions.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: Which order matches the classic RAG pipeline?",
+        [
+          "Ingest, chunk, embed, index, retrieve, generate",
+          "Train, deploy, monitor, retire, archive, delete",
+          "Tokenize, compress, compile, ship, cache, serve",
+          "Retrieve, generate, chunk, embed, ingest, index"
+        ],
+        "Documents are prepared first (ingest, chunk, embed, index); then, when a question arrives, the system retrieves matching chunks and generates an answer. Retrieval cannot happen before indexing. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: The lesson compares RAG to an open-book exam. What happens if someone slips a fake page into the textbook?",
+        [
+          "The student may copy the fake page into the answer",
+          "The student will spot the fake page every single time",
+          "The fake page is ignored because it is not indexed",
+          "The exam is cancelled and retaken from memory"
+        ],
+        "Answer quality depends on the book. Poisoned documents get retrieved and repeated as fact, which is knowledge base poisoning. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: A junior employee asks an HR assistant about typical raises and gets a summary of salary reviews, with names. The ingestion job ran with an admin account. What went wrong?",
+        [
+          "Retrieval ignored the original file permissions",
+          "The model invented salaries from its training data",
+          "The salary folder used the wrong embedding model",
+          "The employee guessed a manager's password"
+        ],
+        "Indexing everything with an admin account and not filtering by user made the assistant a shortcut around access controls. Store access lists on chunks and filter every search by the user's groups. Revisit: Worked example"
+      ],
+      [
+        "M",
+        "Scenario: A policy was deleted from the company wiki last month, but the help bot still quotes it. What is the most likely cause?",
+        [
+          "Its chunks were never removed from the index",
+          "The model memorised it during original training",
+          "The wiki keeps a hidden public copy for the bot",
+          "Citations re-create deleted documents on demand"
+        ],
+        "Documents removed from the source may stay in the index and keep appearing in answers. Sync deletions and permission changes to the index promptly. Revisit: What can go wrong"
+      ],
+      [
+        "M",
+        "Defender's choice: Anyone in the company can upload files that a RAG assistant indexes. Which control BEST reduces poisoning risk?",
+        [
+          "Ingest from approved sources and track who added what",
+          "Tell the model to ignore any false facts it reads",
+          "Index more documents so bad ones are outnumbered",
+          "Use a larger model that can spot false facts itself"
+        ],
+        "Controlled ingestion, tracking contributors and reviewing less trusted content tackles poisoning at the source. Asking the model to spot false facts relies on it knowing better than its own sources. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Spot the flaw: 'Our RAG bot can safely use a send-email tool, because everything it retrieves comes from our own knowledge base.' What is the weakness?",
+        [
+          "Retrieved chunks can hide instructions that misuse the tool",
+          "Knowledge bases cannot be searched while a tool is active",
+          "Email tools only work with models that skip retrieval",
+          "Internal documents are encrypted, so the model reads nothing"
+        ],
+        "Retrieved text is untrusted input, even from internal sources, because anyone with edit rights can add hidden instructions. Treat sources as data and limit tool access in RAG flows. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Attacker's view: An attacker can edit pages on a public product wiki that a support bot indexes. What would they most likely try next?",
+        [
+          "Add false refund rules the bot will repeat as fact",
+          "Delete the bot's embedding model from its server",
+          "Ask the bot to reveal its vector database password",
+          "Flood the bot with questions to slow retrieval down"
+        ],
+        "Anyone who can add or edit documents can insert false information, or hidden instructions, that the assistant repeats as fact. Control ingestion and review less trusted content. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Spot the flaw: A log line reads 'retrieved: policy-42 (correct) | answer: contradicts policy-42, no citation'. Which stage most likely failed?",
+        [
+          "Generation: the prompt let the model ignore its sources",
+          "Chunking: the chunk was too big to be retrieved at all",
+          "Ingestion: the document never made it into the index",
+          "Embedding: the question used a different model"
+        ],
+        "Retrieval worked, so the failure is in how chunks were placed in the prompt and used. Instructions like 'answer only from these sources and cite them' belong to the generate step. Revisit: How it works"
+      ]
+    ]
+  }
+}

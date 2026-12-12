@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:12.1",
+  "title": "Weaponized AI Models",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-12/topic-02/images/cover.webp\" alt=\"Weaponized AI Models\"></figure><p>Most popular chatbots are trained to refuse harmful requests, like writing a scam email. Criminals want AI without those limits, so some have built or advertised 'weaponized' models. This lesson explains what tools like WormGPT and FraudGPT were, how safety training can be weakened or removed, and what defenders can do about it.</p><h2>What it is</h2><p>Modern chatbots go through two kinds of training. First, <strong>pre-training</strong> teaches the model language by having it read enormous amounts of text. Then <strong>alignment</strong> training teaches it to be helpful and to refuse dangerous or abusive requests. Alignment is what makes a chatbot say 'I can't help with that' when asked to write malware or a fraud script. These refusals are often called <strong>guardrails</strong>.</p><p>A <strong>weaponized model</strong> is an LLM that has been deliberately set up to help with harmful activity, usually by removing or bypassing its guardrails. In 2023, tools called <strong>WormGPT</strong> and <strong>FraudGPT</strong> were advertised on criminal forums as chatbots 'without restrictions'. WormGPT was marketed for writing phishing emails and <strong>business email compromise (BEC)</strong> messages, where criminals pretend to be a boss or supplier to trick staff into sending money. FraudGPT was promoted for fraud tasks such as scam pages and phishing content. Public reports describe them as subscription services sold to other criminals.</p><p>It is important to be careful about claims. Sellers on criminal forums exaggerate, and security researchers who examined these offerings found that some were built on older open-source models and others appeared to be simple wrappers around existing chatbots using jailbreak prompts. Their real capability was often modest. What matters for defenders is the trend: anyone with moderate skills can now get a text generator that will not refuse harmful requests.</p><p>There are three broad ways guardrails get stripped. <strong>Jailbreak wrappers</strong> hide clever prompts that trick a normal chatbot into ignoring its rules. <strong>Harmful fine-tuning</strong> takes an <strong>open-weight model</strong>, meaning a model whose internal numbers are published so anyone can download and modify it, and retrains it on examples where it happily complies. Research has shown that even a small amount of such fine-tuning can undo much of a model's safety training. <strong>Uncensored releases</strong> are open models that someone has deliberately trained without refusal behavior and shared publicly.</p><h3>Think of it like this</h3><p>Imagine a rental car company that fits every car with a speed limiter and a GPS that blocks driving onto restricted roads. Most customers never notice. But someone could buy the same car model privately, remove the limiter in a garage, and then rent it out to people who want to break the rules. The car itself is the same machine. What changed is that the safety equipment was taken out. Weaponized AI models are like those modified cars: built on ordinary technology, with the safety features deliberately removed.</p><h2>How it works</h2><p>The process of creating and using a weaponized model can be described at a high level. This is the conceptual pattern defenders should understand, not a recipe.</p><ol><li><strong>Choose a base</strong>: the creator either picks a downloadable open-weight model or decides to wrap a commercial chatbot service that already exists.</li><li><strong>Weaken the guardrails</strong>: for open models, they retrain the model on examples of compliant answers to harmful requests so it learns to stop refusing. For wrapped services, they hide jailbreak instructions in the background so the user never sees them.</li><li><strong>Package it as a product</strong>: the tool is given a brand name, a simple chat interface, and often a subscription price. Marketing on forums promises 'no limits' and features aimed at scams.</li><li><strong>Generate attack content</strong>: buyers use it to write convincing phishing emails, fake invoices, scam websites or social media messages in many languages, with good grammar and a professional tone.</li><li><strong>Scale and personalize</strong>: because generation is fast and cheap, criminals can produce many variations tailored to different victims, which makes simple keyword filters less effective.</li></ol><h2>Why it matters</h2><p>Phishing and BEC are among the most common ways organizations lose money and data. In the past, poor spelling and awkward wording were warning signs that helped people spot scams. Weaponized models remove those signs, so training that tells staff to look for bad grammar is no longer enough. The quality and volume of scam messages can rise while the cost to criminals falls.</p><p>This topic also matters for anyone who releases or deploys AI. If your safety relies entirely on the model refusing, remember that refusals can be removed from open models and bypassed in closed ones. Real protection must come from the surrounding system, such as email security, payment checks, identity verification and monitoring, not from the model's good manners alone.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_12_1_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Business email compromise.</strong> Criminals use AI to write polished messages pretending to be a chief executive or supplier asking for an urgent payment. Finance teams in every industry are targeted.</li><li><strong>Phishing campaigns.</strong> Attackers generate many variations of login-theft emails and text messages in fluent local languages. This affects banks, delivery companies and cloud service users.</li><li><strong>Fraud websites.</strong> Scam shops, fake investment pages and fake support pages can be drafted quickly with AI. Consumer platforms and payment providers see the results.</li><li><strong>Threat intelligence.</strong> Security companies monitor criminal forums for advertisements of tools like WormGPT and FraudGPT. Their reports help defenders understand which tactics are trending.</li><li><strong>Model release decisions.</strong> AI labs consider how easily safety training could be removed before releasing open-weight models. This shapes evaluation, documentation and release policies.</li></ul>"
+      },
+      {
+        "id": "sub_12_1_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>More convincing scams.</strong> Well-written, personalized messages are harder for employees and customers to spot. More people may click links or approve fake payments.</li><li><strong>Lower skill barrier.</strong> People with little technical or language skill can now produce professional-looking scam content. This increases the number of potential attackers.</li><li><strong>Filter evasion.</strong> Because each message can be unique, defenses that block known text patterns become less useful. Attackers can also ask the model to rephrase until filters stop catching it.</li><li><strong>False sense of model safety.</strong> Organizations may assume that because mainstream chatbots refuse harmful requests, AI misuse is under control. Weaponized and uncensored models show that assumption is wrong.</li></ul>"
+      },
+      {
+        "id": "sub_12_1_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Verify payments out of band.</strong> Require a phone call to a known number or a second approver before changing bank details or sending urgent payments. This stops BEC even if the email itself looks perfect.</li><li><strong>Update awareness training.</strong> Teach staff that good grammar no longer means a message is safe. Focus instead on urgency, unusual requests, and mismatched sender details.</li><li><strong>Strong email authentication.</strong> Use email standards that check whether a message really comes from the domain it claims, and flag external senders clearly. This makes impersonation harder regardless of how well the text is written.</li><li><strong>Behavior-based detection.</strong> Use security tools that look at who is sending, from where, and what they ask for, not just the words used. Unusual payment or login requests can be caught even when the content is new.</li><li><strong>Responsible model deployment.</strong> If you host models, monitor for abuse, enforce usage policies, and test how resistant your safety training is to jailbreaks and fine-tuning. Do not rely on refusals as your only safety layer.</li></ul>"
+      },
+      {
+        "id": "sub_12_1_worked-example-the-perfectly-written-inv",
+        "title": "Worked example: The perfectly written invoice email",
+        "body": "__RICH_HTML__:<p>A mid-sized manufacturer's accounts team receives an email that appears to come from a long-time supplier. It is friendly, references the right product line, has flawless grammar, and explains that the supplier has changed banks, asking that next week's invoice be paid to a new account. In the past, scam emails to this team were full of mistakes and easy to ignore. This one may have been drafted with an unrestricted AI tool. A clerk is about to update the payment details when the company's policy kicks in: any change to supplier bank details must be confirmed by calling the supplier on the number already on file. The real supplier confirms they have not changed banks.</p><p><strong>Lesson:</strong> Weaponized models make the content of scams better, but they do not defeat good process. Controls that verify identity and payment changes through a separate, trusted channel work no matter how convincing the email text is.</p>"
+      },
+      {
+        "id": "sub_12_1_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Alignment</strong></td><td>Training that teaches an AI model to be helpful and to follow safety rules, including refusing harmful requests.</td></tr><tr><td><strong>Guardrails</strong></td><td>The rules and behaviors that stop an AI system from producing harmful or unwanted output.</td></tr><tr><td><strong>Weaponized model</strong></td><td>An AI model deliberately set up, often by removing its guardrails, to assist with harmful or criminal activity.</td></tr><tr><td><strong>Open-weight model</strong></td><td>A model whose internal parameters are published so anyone can download, run and modify it.</td></tr><tr><td><strong>Fine-tuning</strong></td><td>Extra training on a smaller, focused set of examples to change how a model behaves.</td></tr><tr><td><strong>Business email compromise (BEC)</strong></td><td>A scam where criminals impersonate a trusted person or company by email to trick staff into sending money or data.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_12_1_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>WormGPT and FraudGPT were advertised on criminal forums in 2023 as unrestricted chatbots for phishing, BEC and fraud, though their real abilities were often overstated.</li><li>Guardrails can be stripped through jailbreak wrappers, harmful fine-tuning of open-weight models, or uncensored model releases.</li><li>Weaponized models make scam messages more polished and more numerous, so bad grammar is no longer a reliable warning sign.</li><li>Strong processes, such as out-of-band payment checks and email authentication, defeat scams regardless of how well they are written.</li><li>Never rely on a model's refusals as your only safety control; protect the surrounding system too.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: What makes an AI model 'weaponized' in the sense used by this lesson?",
+        [
+          "Its safety guardrails were removed or bypassed to help with harm",
+          "It was trained on military data to plan real battlefield operations",
+          "It runs on hacked servers that criminals stole from cloud providers",
+          "It has a bug that makes it crash when asked hard questions"
+        ],
+        "A weaponized model is deliberately set up, usually by stripping or bypassing guardrails, to assist with harmful activity like phishing. It is about removed safety features, not stolen hardware. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: In the lesson's rental car analogy, what does removing the speed limiter in a private garage represent?",
+        [
+          "Stripping a model's safety training so it stops refusing",
+          "Buying extra computing power so the model answers faster",
+          "Upgrading to a newer model with better language skills",
+          "Adding a GPS tracker to monitor how the model is used"
+        ],
+        "The car is the same machine; what changed is that the safety equipment was taken out, just as guardrails are removed from a model. Extra computing power changes speed, not whether the model refuses harmful requests. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: Staff training at a bank says 'scam emails are easy to spot because of spelling mistakes.' After reading this lesson, what is the best update?",
+        [
+          "Teach staff to look for urgency, odd requests and wrong senders",
+          "Keep the advice, since AI-written scams still contain many typos",
+          "Tell staff to trust emails with perfect grammar and a friendly tone",
+          "Remove the training, because filters now catch every scam email"
+        ],
+        "Weaponized models write fluent, polished text, so bad grammar is no longer a reliable warning sign. Staff should focus on urgency, unusual requests and mismatched sender details instead. Revisit: How to defend it"
+      ],
+      [
+        "M",
+        "Scenario: A threat intelligence report says a forum tool called FraudGPT promises 'no limits'. Based on research into such tools, how should defenders read this claim?",
+        [
+          "With caution, since sellers exaggerate and many were simple wrappers",
+          "As proof that criminals have built models smarter than mainstream chatbots",
+          "As harmless marketing, since such tools never produce usable content",
+          "As a sign the tool was trained from scratch on secret criminal data"
+        ],
+        "Researchers found some of these tools were older open-source models or wrappers around existing chatbots using jailbreak prompts, and their capability was often modest. The trend still matters, so dismissing them entirely is also wrong. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Defender's choice: A finance team receives a flawless email from a known supplier asking them to update the supplier's bank details. Which control most reliably stops this scam?",
+        [
+          "Call the supplier on the number already on file to confirm",
+          "Run the email through a grammar checker to look for AI-style writing",
+          "Reply to the email and ask the sender to confirm the new details",
+          "Block emails that contain the words 'urgent' or 'bank details'"
+        ],
+        "Out-of-band verification through a trusted, separate channel works no matter how convincing the email is. Replying to the email just asks the scammer to confirm their own lie. Revisit: Worked example"
+      ],
+      [
+        "H",
+        "Spot the flaw: A company releasing an open-weight model writes: 'Our model refuses all harmful requests, so no further misuse controls are needed.' What is wrong?",
+        [
+          "Refusals can be removed by fine-tuning the published weights",
+          "Open-weight models cannot refuse anything, so the claim is false",
+          "Refusals only fail when the model is run on cheap hardware",
+          "The claim is fine as long as the model's license forbids misuse"
+        ],
+        "Research shows even a small amount of harmful fine-tuning can undo much safety training on downloadable weights. A license forbidding misuse does not stop criminals who ignore it. Revisit: What it is"
+      ],
+      [
+        "H",
+        "Attacker's view: A criminal has an unrestricted model and knows the target company's email filter blocks known scam text. What would they most likely do next?",
+        [
+          "Generate many unique rewordings until some slip past the filter",
+          "Send the same scam template to every employee at the same moment",
+          "Add more spelling mistakes so the emails look more human-written",
+          "Give up, since AI-written text is always flagged by email filters"
+        ],
+        "Because generation is fast and cheap, each message can be unique, and the attacker can ask the model to rephrase until filters stop catching it. Reusing one template is exactly what pattern-based filters catch. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Defender's choice: Your company hosts a language model for customers. Which approach best reduces the chance it is misused for fraud?",
+        [
+          "Monitor abuse, enforce usage policies and test jailbreak resistance",
+          "Rely on the model's refusals, since they were trained carefully",
+          "Publish the weights so researchers can find misuse on their own",
+          "Write a longer system prompt that lists every forbidden topic"
+        ],
+        "Responsible deployment layers monitoring, usage policies and resistance testing rather than trusting refusals, which can be bypassed. Built-in refusals are useful but should never be the only safety layer. Revisit: How to defend it"
+      ]
+    ]
+  }
+}

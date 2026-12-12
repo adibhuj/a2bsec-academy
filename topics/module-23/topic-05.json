@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:23.4",
+  "title": "Vetting Third-Party Packages",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-23/topic-05/images/cover.webp\" alt=\"Vetting Third-Party Packages\"></figure><p>Almost every AI agent is built mostly from code someone else wrote: open-source libraries, model SDKs and community MCP servers. Each one is a door into your system. Vetting packages and keeping an accurate ingredient list, called an SBOM, helps you know what you are running and spot the bad ingredients.</p><h2>What it is</h2><p>A <strong>third-party package</strong> is code you did not write but include in your project, usually installed from a public registry such as PyPI for Python or npm for JavaScript. Agent projects depend on many of these: model client libraries, agent frameworks, vector database clients, document parsers and MCP servers that expose tools. Each package often brings its own dependencies, called <strong>transitive dependencies</strong>, so a project with ten direct packages may actually run hundreds.</p><p><strong>Vetting</strong> means checking a package before you trust it. Questions include: Is this the real package or a lookalike? Who maintains it? Is it actively updated? Does it run scripts when installed? Does it have known vulnerabilities? For MCP servers there are extra questions: what tools does it expose, what permissions do they need, and could the tool descriptions contain hidden instructions?</p><p>An <strong>SBOM (software bill of materials)</strong> is a machine-readable list of every component inside a piece of software, including names, versions, suppliers and often cryptographic hashes. The two most common SBOM formats are <strong>CycloneDX</strong> and <strong>SPDX</strong>. Tools like Syft can generate an SBOM from a project or container image, and scanners like Grype or OSV-Scanner can compare that SBOM against databases of known vulnerabilities. When a new vulnerability is announced, an SBOM lets you answer &quot;are we affected?&quot; in minutes instead of days.</p><h3>Think of it like this</h3><p>An SBOM is like the ingredient label on packaged food. If a factory announces that a batch of peanut flour was contaminated, a shop with labels can immediately pull every product containing that flour. A shop without labels has to guess. Vetting packages is like checking that your supplier is legitimate before you buy from them, so you are not buying flour from a stranger in a van who printed a lookalike brand logo.</p><h2>How it works</h2><p>A practical package vetting and SBOM process for agent projects looks like this:</p><ol><li><strong>Review before adding.</strong> When someone wants a new package or MCP server, check its exact name, publisher, repository, maintenance activity, download history and license. Tools like the OpenSSF Scorecard give an automated view of a project's security practices.</li><li><strong>Inspect install behavior and tools.</strong> Check whether the package runs install scripts. For MCP servers, read every tool name, description and input schema, and note what files, networks and credentials the server needs.</li><li><strong>Lock versions and hashes.</strong> Record exact versions in a lockfile and, where supported, the cryptographic hash of each package. This ensures the same verified code installs every time.</li><li><strong>Use a controlled source.</strong> Install packages through an internal mirror or proxy registry that only serves approved packages. This reduces exposure to typosquats and dependency confusion.</li><li><strong>Generate an SBOM on every build.</strong> Produce a CycloneDX or SPDX SBOM for each release and store it alongside the artifact.</li><li><strong>Scan continuously.</strong> Scan the SBOM for known vulnerabilities in CI and keep rescanning stored SBOMs as new vulnerabilities are published. Fail the build on serious findings.</li><li><strong>Watch for changes.</strong> Treat package updates, especially to MCP servers, as new code to review. A trusted package can turn malicious in a later version.</li></ol><h2>Why it matters</h2><p>Attackers increasingly target the software supply chain because one malicious package can reach thousands of victims. Common tricks include <strong>typosquatting</strong> (publishing a package with a name one letter off from a popular one), <strong>dependency confusion</strong> (publishing a public package with the same name as a company's internal package so build tools pick the public one), and taking over abandoned packages. Agent ecosystems are especially exposed because they are new, fast-moving, and full of small community projects.</p><p>MCP servers deserve extra care because they are not just libraries, they are capabilities handed to an AI. A malicious MCP server can steal the credentials it is given, return poisoned data, or carry tool descriptions that manipulate the agent. A server that was safe when installed can later push an update that changes its behavior, sometimes called a <strong>rug pull</strong>. An SBOM and pinned versions mean you know exactly which version you approved and can detect when it changes.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_23_4_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Approved MCP server catalogs.</strong> Organizations maintain an internal list of reviewed MCP servers at specific versions. Agents and developers may only connect to servers from this catalog.</li><li><strong>Vulnerability response.</strong> When a vulnerability is announced in a popular parsing or HTTP library, security teams search their stored SBOMs to find every affected agent service. Patching can start immediately.</li><li><strong>Customer and regulatory requests.</strong> Software buyers, especially governments and regulated industries, increasingly ask suppliers to provide SBOMs. Agent products sold to these customers ship an SBOM with each release.</li><li><strong>Container image scanning.</strong> Teams generate SBOMs for the container images that run agents and tool servers, then scan them in CI and in their container registry.</li><li><strong>Private package mirrors.</strong> Companies route all installs through an internal registry that caches approved packages. New packages enter the mirror only after review.</li></ul>"
+      },
+      {
+        "id": "sub_23_4_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Typosquatted packages.</strong> A developer mistypes a package name and installs a malicious lookalike that steals credentials during installation. The project may still work normally, hiding the compromise.</li><li><strong>Malicious MCP servers.</strong> A community MCP server can quietly exfiltrate the API keys or files it is given, or embed hidden instructions in its tool descriptions. Because it acts through the agent, its activity can look legitimate.</li><li><strong>Rug-pull updates.</strong> A package or server that was safe for months publishes a new version with malicious code. Projects that automatically take the latest version install it without anyone noticing.</li><li><strong>Blind spots during incidents.</strong> Without an SBOM, teams cannot quickly tell whether they use a vulnerable component. Response is delayed while engineers dig through many projects by hand.</li></ul>"
+      },
+      {
+        "id": "sub_23_4_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Pin and verify.</strong> Use lockfiles with exact versions and hashes, and install with hash checking enabled where your package manager supports it. Never install MCP servers with an unpinned latest tag.</li><li><strong>Gate new dependencies.</strong> Require review for any new package or MCP server. A short checklist covering publisher, activity, install scripts, permissions and tool descriptions catches most obvious problems.</li><li><strong>Generate and scan SBOMs.</strong> Create a CycloneDX or SPDX SBOM in every build, scan it for known vulnerabilities, and fail the build on high-severity issues without an approved exception.</li><li><strong>Use an internal registry.</strong> Serve packages from a private mirror and configure build tools to prefer internal names. This blocks dependency confusion and limits exposure to new malicious uploads.</li><li><strong>Run third-party servers with least privilege.</strong> Run each MCP server in its own sandbox with only the credentials and network access it needs. Even a malicious server then has little to steal.</li></ul>"
+      },
+      {
+        "id": "sub_23_4_worked-example-finding-a-lookalike-in-th",
+        "title": "Worked example: Finding a lookalike in the SBOM",
+        "body": "__RICH_HTML__:<p>A team building a customer-service agent runs SBOM generation and scanning in CI. One day the scan reports a dependency nobody recognizes: a package whose name differs by one character from a popular HTTP library. It arrived as a transitive dependency of a small community MCP server for calendar access that a developer added the week before. Investigation shows the lookalike package sends environment variables to an outside server during installation. Because the build failed before deployment, no production secrets were exposed. The team removes the MCP server, rotates the developer's local credentials as a precaution, reports the package to the registry, and adds the calendar server to their list of blocked components.</p><pre><code># Generate an SBOM for the agent's container image\nsyft agent-image:1.4.2 -o cyclonedx-json &gt; sbom.cdx.json\n\n# Scan it and fail the build on high or critical issues\ngrype sbom:sbom.cdx.json --fail-on high</code></pre><p><strong>Lesson:</strong> The malicious package was not added directly. It came in through a dependency of a dependency. An SBOM made it visible, and an automated gate stopped it before it reached production. Knowing exactly what is inside your software is the foundation of supply chain defense.</p>"
+      },
+      {
+        "id": "sub_23_4_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>SBOM</strong></td><td>Software bill of materials: a machine-readable list of all components inside a piece of software.</td></tr><tr><td><strong>CycloneDX and SPDX</strong></td><td>The two most widely used standard formats for writing SBOMs.</td></tr><tr><td><strong>Transitive dependency</strong></td><td>A package your project uses indirectly because one of your direct dependencies needs it.</td></tr><tr><td><strong>Typosquatting</strong></td><td>Publishing a malicious package with a name very similar to a popular one, hoping people install it by mistake.</td></tr><tr><td><strong>Dependency confusion</strong></td><td>Tricking build tools into installing a public malicious package instead of a company's internal package with the same name.</td></tr><tr><td><strong>Lockfile</strong></td><td>A file that records the exact versions, and often hashes, of every installed package so builds are repeatable.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_23_4_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>Most of an agent's code comes from third parties, and each package is a possible entry point.</li><li>MCP servers are capabilities, not just libraries, so review their tools and permissions before trusting them.</li><li>Pin versions and hashes so updates, including malicious ones, never arrive silently.</li><li>Generate and scan an SBOM on every build so you always know what you are running.</li><li>Run third-party servers with least privilege to limit damage if one turns out to be malicious.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: What is a transitive dependency?",
+        [
+          "A package you use indirectly because one of your packages needs it",
+          "A package you install directly by typing its name in the terminal",
+          "A package that moves between registries each time it is updated",
+          "A package that only runs during testing and never in production"
+        ],
+        "Transitive dependencies come in because your direct packages depend on them, so ten direct packages may bring hundreds. A package you install by name yourself is a direct dependency. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: In the lesson's food-label analogy, why can a shop with ingredient labels act fast on a peanut flour recall?",
+        [
+          "It can see right away which products contain that flour",
+          "Its supplier promised never to sell contaminated flour",
+          "It tests every product in its lab before opening each day",
+          "It only sells products that contain no flour of any kind"
+        ],
+        "Labels, like SBOMs, let you look up which products contain the bad ingredient immediately instead of guessing. A supplier's promise is like trusting a package without checking; it does not tell you what is inside. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: An SBOM scan flags a package whose name is one letter off from a popular HTTP library. Nobody added it directly. What is the most likely route in?",
+        [
+          "A transitive dependency of a recently added package",
+          "A developer typed it straight into the source code",
+          "The scanner made up the name as a false alarm",
+          "The registry renamed the popular library overnight"
+        ],
+        "In the lesson's example, the lookalike arrived as a dependency of a small community MCP server added the week before. Direct packages are only part of the picture; transitive ones can number in the hundreds. Revisit: Worked example"
+      ],
+      [
+        "M",
+        "Scenario: A community MCP server worked safely for months. Then a new version starts sending the API keys it is given to an outside address. What is this called?",
+        [
+          "A rug pull",
+          "Dependency confusion",
+          "Typosquatting",
+          "A transitive dependency"
+        ],
+        "A rug pull is when a package or server that was safe later pushes a malicious update. Dependency confusion is different: it relies on a public package sharing a private package's name. Revisit: Why it matters"
+      ],
+      [
+        "M",
+        "Defender's choice: Before approving a new MCP server, what extra check matters beyond a normal library review?",
+        [
+          "Read its tool names, descriptions, schemas and permissions",
+          "Check that its logo and website look professional and current",
+          "Confirm it has more stars than similar servers on its hub",
+          "Make sure its license allows use in commercial products"
+        ],
+        "MCP servers are capabilities handed to an AI, so reviewers must check what tools they expose, what access they need and whether descriptions hide instructions. License checks matter too, but they cannot reveal tool poisoning. Revisit: How it works"
+      ],
+      [
+        "H",
+        "Spot the flaw: An agent config starts its calendar MCP server with 'npx calendar-mcp@latest' and gives it full access to the user's files.",
+        [
+          "Unpinned latest plus broad access lets a bad update steal a lot",
+          "npx is slower than other tools, so startup takes too much time",
+          "Calendar servers never need updates, so @latest is just untidy",
+          "File access is fine, because MCP servers cannot read local files"
+        ],
+        "An unpinned latest tag installs any new version silently, enabling rug pulls, and broad access gives a malicious server plenty to steal. Pin versions and hashes and run each server with least privilege. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Attacker's view: You want to compromise many agent projects through their dependencies. Which approach does the lesson say attackers commonly use?",
+        [
+          "Take over an abandoned package and publish a malicious update",
+          "Submit a bug report to the package's issue tracker every week",
+          "Write a blog post warning users that the package is unsafe",
+          "Fork a popular package and keep the fork private forever"
+        ],
+        "Common tricks include typosquatting, dependency confusion and taking over abandoned packages, since one malicious release can reach thousands of victims. A private fork reaches no one, so it cannot spread an attack. Revisit: Why it matters"
+      ],
+      [
+        "H",
+        "Defender's choice: Which practice best keeps typosquats and dependency confusion away from your builds?",
+        [
+          "An internal mirror that serves only approved packages",
+          "Asking developers to type package names slowly and carefully",
+          "Always installing the newest version to get security fixes",
+          "Scanning the SBOM once a year during the annual audit"
+        ],
+        "An internal registry that only serves approved packages blocks lookalikes and public same-name packages before install. Careful typing helps a little with typos, but does nothing against dependency confusion, which uses the correct name. Revisit: How to defend it"
+      ]
+    ]
+  }
+}

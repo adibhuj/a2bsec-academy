@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:8.1",
+  "title": "Embeddings and Vectors",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-08/topic-02/images/cover.webp\" alt=\"Embeddings and Vectors\"></figure><p>Computers cannot understand words directly; they understand numbers. Embeddings are how AI turns meaning into numbers, so that &quot;car&quot; and &quot;automobile&quot; end up close together. This lesson explains embeddings from zero and why they are both powerful and sensitive.</p><h2>What it is</h2><p>An <strong>embedding</strong> is a list of numbers that represents the meaning of something, such as a word, a sentence, a paragraph or an image. The list is called a <strong>vector</strong>. Each number in it is one <strong>dimension</strong>. Text embeddings commonly have hundreds to a few thousand dimensions.</p><p>These vectors are called <strong>dense</strong> because nearly every number carries some value. This differs from older <strong>sparse</strong> representations, where a text was described by a very long list with one slot per vocabulary word, almost all of them zero. Dense vectors capture meaning rather than exact words, so &quot;How do I reset my password?&quot; and &quot;I forgot my login credentials&quot; can produce similar vectors even though they share few words.</p><p>Embeddings are produced by an <strong>embedding model</strong>, a neural network trained on large amounts of text so that texts with similar meanings get vectors that point in similar directions. You can imagine each vector as a point in a huge space. Similar meanings form neighborhoods; unrelated meanings sit far apart.</p><p>Individual dimensions usually do not have a simple human meaning like &quot;color&quot; or &quot;size&quot;. The meaning is spread across all the numbers together. Importantly, vectors from different embedding models are not compatible: you must embed both your documents and your questions with the same model.</p><h3>Think of it like this</h3><p>Imagine a giant supermarket where products are placed by similarity. Apples sit near pears, pasta near rice, shampoo near conditioner. Every product has a location described by aisle, shelf and position. Now imagine a supermarket with hundreds of directions instead of three, so it can capture far more subtle similarities. An embedding is a product's exact location in that store. To find things like &quot;breakfast food&quot;, you go to that area and look at what is nearby.</p><h2>How it works</h2><p>Here is how text becomes an embedding and how embeddings are used in practice.</p><ol><li><strong>Tokenize.</strong> The text is split into tokens, small pieces like words or parts of words, and each token is mapped to a number.</li><li><strong>Run the model.</strong> The embedding model processes the tokens, taking context into account, so &quot;bank&quot; in &quot;river bank&quot; and &quot;bank account&quot; can be represented differently.</li><li><strong>Pool into one vector.</strong> The model combines its internal results into a single fixed-length vector for the whole text.</li><li><strong>Normalize (often).</strong> Many systems scale the vector to a length of one, which makes comparing directions simpler and consistent.</li><li><strong>Store with metadata.</strong> The vector is saved along with its source text and information like document ID, date and access permissions.</li><li><strong>Compare.</strong> To search, a query is embedded the same way, and the system finds stored vectors that are closest to it using a distance or similarity measure.</li></ol><h2>Why it matters</h2><p>Embeddings make <strong>semantic search</strong> possible: searching by meaning instead of exact keywords. They power RAG systems, recommendation engines, duplicate detection, clustering and classification. Without them, users would have to guess the exact words used in a document.</p><p>Security people need to understand embeddings because they are not as anonymous as they look. Research has shown that, in some conditions, a surprising amount of the original text can be reconstructed from its embedding. Embeddings of confidential documents should therefore be protected like the documents themselves. Embeddings can also be manipulated: an attacker can write text designed to land close to many common questions, so their content gets retrieved often.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_8_1_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Semantic search.</strong> Company search tools let employees type questions in natural language and find relevant documents even when wording differs.</li><li><strong>Recommendations.</strong> Streaming and shopping platforms embed items and user behavior to suggest similar products, articles or videos.</li><li><strong>Duplicate detection.</strong> Support teams group near-identical tickets by comparing embeddings, spotting widespread issues quickly.</li><li><strong>Content moderation.</strong> Platforms compare new posts with embeddings of known abusive content to flag likely violations, even when wording is changed.</li><li><strong>Fraud and anomaly detection.</strong> Transactions or log lines are embedded, and items far from normal clusters are flagged for investigation.</li></ul>"
+      },
+      {
+        "id": "sub_8_1_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Embedding inversion.</strong> Attackers with access to stored embeddings may partially reconstruct sensitive original text, so leaked vectors can mean leaked content.</li><li><strong>Retrieval manipulation.</strong> Content crafted to be similar to many queries can be retrieved far more often than it deserves, spreading misinformation or injected instructions.</li><li><strong>Model mismatch.</strong> Mixing vectors from different embedding models or versions gives meaningless similarity scores and silently broken search.</li><li><strong>Bias carried into results.</strong> Embedding models learn associations from training data, including unfair ones, which can skew search and recommendations.</li><li><strong>Sending data to third parties.</strong> Using a hosted embedding API means sending your text to a provider, which may conflict with confidentiality requirements.</li></ul>"
+      },
+      {
+        "id": "sub_8_1_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Protect vectors like source data.</strong> Apply the same access controls, encryption and retention rules to embeddings as to the documents they came from.</li><li><strong>Version your embedding model.</strong> Record which model produced each vector and re-embed everything when you change models.</li><li><strong>Monitor retrieval frequency.</strong> Track which chunks are retrieved unusually often across unrelated queries, and review them for manipulation.</li><li><strong>Choose providers carefully.</strong> Review data handling terms for hosted embedding services, or run an embedding model on your own infrastructure for sensitive data.</li><li><strong>Evaluate on your data.</strong> Test retrieval quality with real questions from your domain, including different groups and languages, before relying on it.</li></ul>"
+      },
+      {
+        "id": "sub_8_1_worked-example-why-password-reset-finds-",
+        "title": "Worked example: Why \"password reset\" finds \"login trouble\"",
+        "body": "__RICH_HTML__:<p>A help center has an article titled &quot;Recovering access when you cannot sign in.&quot; A customer types, &quot;how do I reset my password&quot;. A keyword search finds nothing because the words differ. With embeddings, both texts are converted to vectors by the same model, and their vectors are close together, so the article is retrieved first. Later, a spammer posts a forum answer stuffed with phrases about passwords, accounts, billing and refunds, designed to sit near many common questions. Monitoring shows it is retrieved for unrelated queries, and the team removes it and restricts which forum content is indexed.</p><pre><code># Illustrative: compare meanings with embeddings\na = embed(&quot;how do I reset my password&quot;)\nb = embed(&quot;Recovering access when you cannot sign in&quot;)\nc = embed(&quot;Our office opening hours&quot;)\nprint(cosine(a, b))   # relatively high\nprint(cosine(a, c))   # relatively low</code></pre><p><strong>Lesson:</strong> Embeddings capture meaning, which makes search smarter. The same property lets attackers craft content that lands near popular questions, so monitor and control what goes into your index.</p>"
+      },
+      {
+        "id": "sub_8_1_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Embedding</strong></td><td>A vector of numbers that represents the meaning of a piece of content.</td></tr><tr><td><strong>Vector</strong></td><td>An ordered list of numbers.</td></tr><tr><td><strong>Dimension</strong></td><td>One position, or number, within a vector.</td></tr><tr><td><strong>Dense vector</strong></td><td>A vector where most numbers are non-zero and meaning is spread across all of them.</td></tr><tr><td><strong>Semantic search</strong></td><td>Searching by meaning rather than by exact keyword matches.</td></tr><tr><td><strong>Embedding inversion</strong></td><td>An attack that tries to recover original content from its embedding.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_8_1_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>Embeddings turn meaning into vectors so similar ideas end up close together.</li><li>Documents and queries must be embedded with the same model and version.</li><li>Embeddings can reveal information about their source text, so protect them like the original data.</li><li>Attackers can craft content to be retrieved often; monitor retrieval patterns.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: What is an embedding?",
+        [
+          "A list of numbers that captures the meaning of text",
+          "A compressed copy of a file stored next to its hash",
+          "A salted hash used to store and compare passwords",
+          "A single ID number that points to one vocabulary word"
+        ],
+        "An embedding is a vector whose numbers together represent meaning, so similar texts land close together. It is not a hash, which is why it can reveal information about its source. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: In the supermarket analogy, what does an embedding correspond to?",
+        [
+          "A product's exact location in the store",
+          "The price tag printed on each product",
+          "The shopping list a customer brings in",
+          "The opening hours posted on the door"
+        ],
+        "Products are placed by similarity, so an item's location tells you what it is like, just as an embedding places text near similar meanings. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: A customer types 'how do I reset my password' and the help centre returns 'Recovering access when you cannot sign in', which shares almost no words. Why?",
+        [
+          "Their embeddings are close because the meanings match",
+          "The search engine quietly corrected the user's spelling",
+          "Someone tagged the article with the word 'password'",
+          "Embeddings match any texts that have the same length"
+        ],
+        "Dense embeddings capture meaning rather than exact words, so semantic search finds the article where keyword search fails. Revisit: Worked example"
+      ],
+      [
+        "M",
+        "Scenario: A team switches to a new embedding model for incoming questions but keeps the old document vectors. Search results become nonsense. Why?",
+        [
+          "Vectors from different models are not comparable",
+          "New models need a few days to learn old vectors",
+          "Old vectors expire once a new model is installed",
+          "The questions became too short for the new model"
+        ],
+        "Vectors from different embedding models are not compatible, so similarity scores become meaningless. Record each vector's model version and re-embed everything when switching. Revisit: What can go wrong"
+      ],
+      [
+        "M",
+        "Defender's choice: A hospital wants to embed patient notes for search but must keep them confidential. Which choice BEST fits?",
+        [
+          "Run the embedding model on its own infrastructure",
+          "Use any free hosted embedding API to save money",
+          "Strip punctuation so the notes become anonymous",
+          "Keep only embeddings, since they reveal nothing"
+        ],
+        "A hosted embedding API means sending text to a provider, which may conflict with confidentiality, so self-host or review the terms. Embeddings can leak content, so they are not anonymous. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Spot the flaw: 'We only store embeddings of our legal files, not the text itself, so the vector store needs no access control.' What is the weakness?",
+        [
+          "Text can sometimes be partly rebuilt from embeddings",
+          "Embeddings are bigger than text, so storage will fail",
+          "Vector stores cannot hold embeddings of legal text",
+          "Access control only applies to tables, not vectors"
+        ],
+        "Research has shown that, in some conditions, much of the original text can be reconstructed from an embedding (embedding inversion). Protect vectors like the source documents. Revisit: Why it matters"
+      ],
+      [
+        "H",
+        "Attacker's view: An attacker can post on a forum that a support bot indexes. What would they most likely write to get their post retrieved as often as possible?",
+        [
+          "A post stuffed with phrases from many common questions",
+          "A very short post with a single rare technical word",
+          "A post written entirely in capital letters",
+          "A post containing only an image and no text"
+        ],
+        "Content crafted to sit near many common questions gets retrieved far more often than it deserves, spreading misinformation or injected instructions. Monitor retrieval frequency. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Defender's choice: Which signal BEST helps detect retrieval manipulation in an embedding-based search system?",
+        [
+          "One chunk retrieved often for unrelated questions",
+          "A rise in documents added to the index each month",
+          "Users typing longer questions than they did last year",
+          "The embedding model using several hundred dimensions"
+        ],
+        "Track which chunks are retrieved unusually often across unrelated queries and review them; in the lesson this exposed a spam post. More documents or longer questions are normal growth. Revisit: How to defend it"
+      ]
+    ]
+  }
+}

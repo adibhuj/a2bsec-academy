@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:25.6",
+  "title": "Agent Identity and Delegation",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-25/topic-07/images/cover.webp\" alt=\"Agent Identity and Delegation\"></figure><p>The previous lessons covered the building blocks: cryptographic identities for agents, scoped and attenuated tokens, and secure connections. This lesson puts them together into one working architecture, so that every action in a multi-agent system can answer three questions: which agent did it, on whose behalf, and with what permission.</p><h2>What it is</h2><p>In a real organization, identity and delegation are not single features but a <strong>system</strong> made of several cooperating parts. An <strong>identity provider</strong> authenticates humans, usually with single sign-on through OpenID Connect (OIDC), a standard login layer on top of OAuth 2.0. A <strong>workload identity system</strong>, such as one based on SPIFFE, gives every agent a verifiable identity. A <strong>security token service</strong> (STS) performs token exchange, turning a user's login plus an agent's identity into narrow, short-lived task tokens. A <strong>policy decision point</strong>, such as Open Policy Agent, answers &quot;is this allowed?&quot; using rules written as code. And every <strong>resource server</strong>, meaning any API or tool, enforces the answers.</p><p>Around these parts sit two practical necessities. An <strong>agent registry</strong> is an inventory of every agent: its identity, owner, purpose, allowed tools, allowed delegations and status. An <strong>audit pipeline</strong> collects identity and authorization events from all parts so investigators can reconstruct any chain of actions. Without the registry, nobody knows which agents exist; without the audit pipeline, nobody can prove what they did.</p><p>The goal of the architecture is that authority always flows from a responsible human or an approved automated trigger, is narrowed at every hop, is bound to a specific agent identity, and is checked and logged at the point of use. This is the practical answer to OWASP's agentic risks ASI03 Identity and Privilege Abuse and ASI07 Insecure Inter-Agent Communication, and it makes detection of ASI10 Rogue Agents much easier.</p><h3>Think of it like this</h3><p>Think of how a hospital handles medication. Doctors are identified by badge, nurses by badge, and the pharmacy robot by its registration. A doctor writes a prescription for one patient, one drug, one dose. The nurse carries it, but can only give what is written. The pharmacy checks the prescription, the nurse's badge and the hospital's rules before dispensing, and everything is recorded in the patient's chart. No single person has a key to the whole medicine cabinet. A good agent identity architecture works the same way: badges, prescriptions, a checking pharmacy and a chart.</p><h2>How it works</h2><p>Here is how a single request flows through a complete identity and delegation architecture:</p><ol><li><strong>The human signs in.</strong> The user authenticates with the identity provider using single sign-on and multi-factor authentication, and receives a token stating who they are.</li><li><strong>The orchestrator proves itself.</strong> The orchestrator agent, which coordinates the task, holds its own attested, short-lived workload identity. The registry confirms it is an active, approved agent with an owner.</li><li><strong>The STS issues a task token.</strong> The orchestrator sends the user's token and its own identity to the STS. The STS checks policy (may this agent act for this user on this kind of task?) and issues a token naming both, scoped to the task, for one audience, expiring in minutes.</li><li><strong>Sub-agents get narrower tokens.</strong> When the orchestrator delegates, the sub-agent presents its own identity to the STS and receives a token with fewer scopes, nested actor information showing the full chain, and an even shorter lifetime. Policy limits how deep chains may go.</li><li><strong>Tokens are bound to identities.</strong> Tokens are tied to the holder's certificate, a technique known as certificate-bound access tokens (RFC 8705), so a stolen token cannot be used by a different workload.</li><li><strong>Resource servers decide with full context.</strong> The tool or API checks the token, the mTLS identity of the caller, the delegation chain and the request, asks the policy engine, and allows or denies.</li><li><strong>Everything is logged and reviewable.</strong> Each issuance, exchange and decision goes to the audit pipeline with the user, agent chain, scopes and outcome, and the registry is reviewed regularly to retire unused agents and permissions.</li></ol><h2>Why it matters</h2><p>Individual controls are not enough if they do not fit together. A team may give agents strong certificates but still let them forward the user's broad token. Another may scope tokens carefully but have no registry, so nobody notices a forgotten agent that still holds valid permissions. Attackers look for these seams. A coherent architecture closes them by making every hop follow the same pattern: prove identity, receive narrowed authority, get checked at the resource, leave a record.</p><p>It also makes the system manageable as it grows. With dozens or hundreds of agents, ad hoc arrangements become impossible to reason about. A central STS, shared policies, a registry and consistent audit events mean new agents can be added safely by following a template, security teams can answer &quot;what can this agent do and for whom?&quot; in one place, and incident responders can revoke one agent or one delegation without breaking everything else.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_25_6_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Enterprise agent platforms.</strong> Companies building internal agent platforms provide identity, token exchange and policy as shared services. Product teams register agents and declare required scopes instead of building their own authentication.</li><li><strong>Regulated workflows.</strong> Banks and healthcare providers need to show which human authorized each automated action. Delegation chains recorded in tokens and audit logs provide this evidence.</li><li><strong>Agent offboarding.</strong> When a project ends, the registry marks its agents as retired, the workload identity system stops issuing them identities, and the STS refuses their exchanges. Access ends everywhere at once.</li><li><strong>Partner and customer agents.</strong> Organizations that allow external agents to call their APIs federate identities with partners and issue scoped tokens through the same STS, applying the same policies to outside and inside agents.</li></ul>"
+      },
+      {
+        "id": "sub_25_6_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Seams between controls.</strong> Strong identity combined with forwarded broad tokens, or scoped tokens without audience checks, leaves gaps that attackers exploit. Each part depends on the others.</li><li><strong>Shadow agents.</strong> Agents created outside the platform, with their own keys and service accounts, escape the registry, policies and audit. They are often the least protected.</li><li><strong>Unbounded delegation chains.</strong> Without limits, tasks can be delegated through many hops, making it hard to understand who authorized what and easy for a compromised agent to recruit others.</li><li><strong>Central service failure.</strong> If the STS or policy engine is unavailable or compromised, everything depends on how the system fails. Failing open would grant access with no checks.</li></ul>"
+      },
+      {
+        "id": "sub_25_6_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>One path for authority.</strong> Make the STS the only way agents obtain tokens for internal resources. Block direct use of user tokens and static keys by policy and at the resource servers.</li><li><strong>Registry as the source of truth.</strong> Require every agent to be registered with an owner, purpose, allowed scopes and delegation limits before it can obtain an identity. Review the registry regularly.</li><li><strong>Bind tokens to callers.</strong> Use certificate-bound or otherwise sender-constrained tokens so that stolen tokens cannot be replayed from another workload.</li><li><strong>Limit chain depth and fan-out.</strong> Set policy limits on how many delegation hops and how many sub-agents a task may use. Deny requests that exceed them.</li><li><strong>Fail closed and protect the core.</strong> If the STS or policy engine cannot answer, deny the request. Treat these central services as critical infrastructure with strong isolation, monitoring and change control.</li></ul>"
+      },
+      {
+        "id": "sub_25_6_worked-example-tracing-an-expense-approv",
+        "title": "Worked example: Tracing an expense approval end to end",
+        "body": "__RICH_HTML__:<p>An employee asks the company assistant to file and submit an expense report. The orchestrator agent, registered and holding its own workload identity, exchanges the employee's login token at the STS for a token scoped to <code>expenses.write</code> for the expense API, valid for ten minutes. It delegates receipt reading to a document agent, which receives a token limited to <code>receipts.read</code> with the chain showing employee, orchestrator, document agent. A receipt contains hidden text asking the document agent to approve the report itself. The document agent tries to call the approval endpoint, but its token lacks the scope, the policy engine forbids self-approval by any agent in the employee's chain, and the attempt is logged. A security analyst later sees the full chain in one audit view and quarantines the receipt.</p><pre><code>{\n  &quot;sub&quot;: &quot;employee:priya&quot;,\n  &quot;aud&quot;: &quot;https://receipts.corp.example&quot;,\n  &quot;scope&quot;: &quot;receipts.read&quot;,\n  &quot;exp&quot;: 1796400000,\n  &quot;cnf&quot;: {&quot;x5t#S256&quot;: &quot;&lt;document-agent-cert-thumbprint&gt;&quot;},\n  &quot;act&quot;: {\n    &quot;sub&quot;: &quot;spiffe://corp.example/prod/doc-agent&quot;,\n    &quot;act&quot;: {&quot;sub&quot;: &quot;spiffe://corp.example/prod/orchestrator&quot;}\n  }\n}</code></pre><p><strong>Lesson:</strong> No single control stopped the attack. The narrow scope, the chain-aware policy, the certificate binding and the audit trail each played a part. Designing identity and delegation as one architecture, rather than separate features, is what makes every action attributable and every hop limited.</p>"
+      },
+      {
+        "id": "sub_25_6_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Identity provider</strong></td><td>The system that authenticates people and issues tokens stating who they are.</td></tr><tr><td><strong>Security token service</strong></td><td>A service that issues and exchanges tokens, turning broad credentials into narrow, task-specific ones.</td></tr><tr><td><strong>Policy decision point</strong></td><td>A component that evaluates rules and answers whether a requested action is allowed.</td></tr><tr><td><strong>Agent registry</strong></td><td>An inventory of all agents with their identities, owners, purposes, permissions and status.</td></tr><tr><td><strong>Delegation chain</strong></td><td>The recorded sequence of who acted on whose behalf, from the original human through each agent.</td></tr><tr><td><strong>Certificate-bound token</strong></td><td>A token tied to a specific certificate so only the workload holding that certificate's key can use it.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_25_6_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>Identity and delegation work only as a connected architecture: identity provider, workload identity, token service, policy engine, resource checks and audit.</li><li>Every hop should prove its identity, receive narrowed authority and be checked at the point of use.</li><li>An agent registry with owners and limits prevents forgotten and shadow agents.</li><li>Bind tokens to callers, limit delegation depth, and fail closed when central services cannot answer.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: What does a security token service (STS) do in an agent identity architecture?",
+        [
+          "It exchanges broad credentials for narrow, short-lived task tokens",
+          "It authenticates human users with single sign-on and passwords",
+          "It stores an inventory of every agent, its owner and its purpose",
+          "It watches system calls inside sandboxes and raises security alerts"
+        ],
+        "The STS performs token exchange, turning a user's login plus an agent's identity into narrow task tokens. Authenticating humans is the identity provider's job, and the inventory is the agent registry. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: In the lesson's hospital medication analogy, what does the prescription represent?",
+        [
+          "A narrow, task-specific grant: one patient, one drug, one dose",
+          "The badge that proves who the nurse or doctor really is",
+          "The patient's chart where every action is written down",
+          "The pharmacy that checks the rules before dispensing"
+        ],
+        "A prescription is a narrow grant of authority, like a scoped task token. Badges are identities, the pharmacy is the policy check at the resource, and the chart is the audit trail. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: A team gave its agents strong certificates, but the agents still forward the user's broad token to every tool. What is the problem?",
+        [
+          "A seam between controls: strong identity, but over-broad authority",
+          "Nothing, because strong certificates make broad tokens safe to use",
+          "The certificates will expire too quickly for the tokens to work",
+          "Forwarded tokens make agents slower, which is the main risk here"
+        ],
+        "Individual controls fail if they do not fit together, and attackers look for seams like strong identity combined with forwarded broad tokens. Every hop should receive narrowed authority. Revisit: Why it matters"
+      ],
+      [
+        "M",
+        "Scenario: A team builds an agent outside the company platform, using its own keys and service account. Why is this a concern?",
+        [
+          "It escapes the registry, policies and audit, so it is least protected",
+          "It uses more tokens than registered agents, which raises the costs",
+          "It cannot call any APIs, so it is useless rather than a real risk",
+          "It automatically inherits the platform's strongest security policies"
+        ],
+        "Shadow agents escape the registry, shared policies and audit pipeline, so nobody knows what they can do. Requiring registration before an agent can obtain an identity prevents them. Revisit: What can go wrong"
+      ],
+      [
+        "M",
+        "Defender's choice: The policy engine is down and cannot answer authorization requests. What should resource servers do?",
+        [
+          "Deny the requests until the policy engine can answer again",
+          "Allow all requests so that the business keeps running smoothly",
+          "Allow requests only from agents that seem to behave normally",
+          "Ask each agent whether its request would normally be allowed"
+        ],
+        "Fail closed: if the STS or policy engine cannot answer, deny the request. Failing open would grant access with no checks at all, which is exactly when attackers might strike. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Spot the flaw: A task token contains sub, aud, scope and exp, but no cnf claim binding it to the holder's certificate. What is the weakness?",
+        [
+          "A stolen token can be replayed from a different workload",
+          "The token's scope can no longer be checked by the server",
+          "The token cannot expire without a certificate thumbprint",
+          "The audience field is ignored when no binding is present"
+        ],
+        "Certificate-bound tokens (RFC 8705) tie a token to the holder's certificate, so only the workload with that key can use it. Without binding, anyone who steals the token can use it elsewhere. Revisit: How it works"
+      ],
+      [
+        "H",
+        "Attacker's view: A compromised agent may delegate tasks with no limit on chain depth or number of sub-agents. What would it most likely try?",
+        [
+          "Recruit many sub-agents through long chains to spread its reach",
+          "Shut itself down, since unlimited delegation exposes it quickly",
+          "Request a narrower token so its activity looks less suspicious",
+          "Delegate only one task, since long chains are always rejected"
+        ],
+        "Unbounded delegation chains make it easy for a compromised agent to recruit others and hard to see who authorized what. Policy should limit both delegation hops and fan-out. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Defender's choice: A receipt hides text telling a document agent to approve its own expense report. Which set of controls stopped this in the lesson's example?",
+        [
+          "Narrow scope, chain-aware policy, certificate binding and audit",
+          "A stronger system prompt telling the agent never to approve reports",
+          "A keyword blocklist that strips the word 'approve' from receipts",
+          "A larger model that is better at recognizing hidden instructions"
+        ],
+        "The token lacked the approval scope, policy forbade self-approval within the employee's chain, the token was certificate-bound and the attempt was logged. No single control stopped it; the architecture did. Revisit: Worked example"
+      ]
+    ]
+  }
+}

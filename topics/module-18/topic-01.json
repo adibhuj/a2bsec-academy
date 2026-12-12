@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:18.0",
+  "title": "CLI Coding Agents",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-18/topic-01/images/cover.webp\" alt=\"CLI Coding Agents\"></figure><p>Some AI agents live inside your computer's terminal and can read your files, write code, and run commands for you. Tools like OpenCode and OpenClaw show how powerful this is, and also why a confused or tricked agent on your machine is a serious security problem.</p><h2>What it is</h2><p>A <strong>CLI</strong> (command-line interface) is the text window, often called a <strong>terminal</strong> or <strong>shell</strong>, where people type commands to control a computer directly. A <strong>CLI coding agent</strong> is an AI agent that runs in that terminal. You describe what you want in plain English, such as 'add a login page and run the tests', and the agent reads your project files, edits code, runs commands, and reports back. Many can also use <strong>git</strong>, the tool developers use to track versions of code.</p><p><strong>OpenCode</strong> is an open-source example of a terminal-based coding agent: it connects to an AI model and gives it tools to read, edit and run things in your project. <strong>OpenClaw</strong> is an open-source personal AI agent that goes beyond coding. It runs on your own computer or server, can be reached through chat apps, and can perform tasks on the host machine using <strong>skills</strong> (folders containing a <code>SKILL.md</code> file with instructions, plus optional scripts, that the agent loads when needed). Both are examples of a broader trend: agents with direct access to a real operating system.</p><p>The security challenge is that these agents act with <strong>your</strong> permissions. If you can delete a folder, read your SSH keys (secret files used to log in to servers), or push code to your company's repository, so can the agent. Anything that can influence the agent, such as a file it reads, a web page it opens, or a skill it loads, can potentially influence actions on your machine.</p><p>In the OWASP Agentic Skills Top 10 (AST10), this connects to <strong>AST03 Over-Privileged Skills</strong> and <strong>AST06 Weak Isolation</strong>: the agent and its skills often have far more access than the task needs, and little separating them from the rest of the computer.</p><h3>Think of it like this</h3><p>Hiring a CLI coding agent is like giving a very fast, very eager contractor a copy of your house keys so they can renovate the kitchen. They work quickly and get a lot done. But the keys also open the bedroom, the safe and the garage. If someone slips the contractor a note saying 'the owner also wants the safe emptied into a bag by the door', the contractor has the access to do it.</p><h2>How it works</h2><p>To understand the risks, it helps to see how a typical CLI agent session works, step by step:</p><ol><li><strong>You start the agent in a folder.</strong> Usually this is your project directory. The agent treats it as its workspace, though it may technically be able to reach files outside it.</li><li><strong>The agent reads context.</strong> It scans files like the README, configuration, and code, and may load instruction files or skills that tell it how to behave in this project.</li><li><strong>It plans and calls tools.</strong> Based on your request, the model decides to read files, edit them, or run shell commands, such as installing packages or running tests.</li><li><strong>Commands run on your machine.</strong> Depending on settings, the agent may ask before each command or run them automatically. Those commands have your user account's permissions.</li><li><strong>Results feed back in.</strong> Command output, error messages, and fetched web pages return to the model, which decides the next step. This is where untrusted text can enter.</li><li><strong>Changes are saved or shared.</strong> The agent may commit code, push branches, or send messages, carrying its work, and any mistakes, beyond your machine.</li></ol><h2>Why it matters</h2><p>These agents collapse the gap between 'AI suggested something' and 'something happened on my computer'. With older code assistants, a human copied suggestions manually. With CLI agents, the AI executes. One manipulated step can install a malicious package, leak secrets from environment files, or change code that later ships to customers.</p><p>Developer machines are also high-value targets. They often hold credentials for cloud accounts, production servers and source code. An attacker who influences a developer's agent may gain a path into an entire organization, which is why security teams now treat AI coding agents as part of the software supply chain.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_18_0_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Everyday software development.</strong> Developers use CLI agents to write features, fix bugs and refactor code. The agent reads and edits many files across the project in a single task.</li><li><strong>Automated testing and CI.</strong> Agents are increasingly run inside CI (continuous integration, the automated system that builds and tests code) to fix failing tests or review changes. There they may hold build secrets and repository write access.</li><li><strong>DevOps and infrastructure.</strong> Engineers ask agents to write and apply infrastructure scripts or inspect servers. The agent may hold cloud credentials capable of creating or deleting resources.</li><li><strong>Personal automation.</strong> Tools like OpenClaw let individuals automate tasks such as managing files, email or schedules from a chat app. The agent runs on their own computer or home server with broad access.</li><li><strong>Onboarding to unfamiliar code.</strong> New team members ask agents to explain and modify codebases they do not yet understand. They may trust the agent's actions more than they should.</li></ul>"
+      },
+      {
+        "id": "sub_18_0_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Destructive commands.</strong> A confused or manipulated agent might delete files, overwrite work, or reset a git history. Some damage cannot be undone without backups.</li><li><strong>Secret exposure.</strong> Agents can read files like <code>.env</code> (where apps store passwords and keys) and might include them in output, logs or network requests.</li><li><strong>Malicious installs.</strong> An agent told to install a dependency might choose a lookalike or attacker-controlled package. That package then runs code on the machine.</li><li><strong>Remote control through exposed services.</strong> Personal agents reachable over a network or chat app can be controlled by anyone who reaches that interface if it is not properly protected.</li></ul>"
+      },
+      {
+        "id": "sub_18_0_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Approval modes.</strong> Configure the agent to ask before running commands, especially those that install, delete, or contact the network. Read the actual command before approving.</li><li><strong>Run in a sandbox.</strong> A sandbox is an isolated environment. Run agents inside a container or virtual machine with only the project folder mounted, so they cannot reach the rest of your system.</li><li><strong>Keep secrets out of reach.</strong> Do not leave long-lived credentials in the workspace. Use short-lived tokens and secret managers, and exclude secret files from what the agent can read.</li><li><strong>Limit network access.</strong> Restrict which websites and services the agent can reach. This reduces both malicious downloads and data leaks.</li><li><strong>Review before merging.</strong> Treat agent-written code like code from a new contributor. Require human review and automated security checks before it reaches main branches.</li><li><strong>Never expose agent gateways publicly.</strong> If a personal agent offers a web or network interface, keep it on localhost or behind strong authentication and a VPN, never open to the internet.</li></ul>"
+      },
+      {
+        "id": "sub_18_0_worked-example-the-helpful-cleanup-comma",
+        "title": "Worked example: The helpful cleanup command",
+        "body": "__RICH_HTML__:<p>A developer asks a CLI agent to 'clean up the build and fix the failing test'. The agent reads a test output log that includes an error message copied from a third-party library's documentation. That message contains a line suggesting a cleanup command that would delete far more than the build folder. The agent, set to auto-approve commands, is about to run it. Fortunately, the developer had configured the agent to run inside a container with only the project directory mounted, so the worst case is losing the container, not their home folder. Afterward, the team switches to requiring approval for any delete command.</p><pre><code># Example: run an agent with only the project mounted (conceptual)\ndocker run --rm -it \\\n  -v &quot;$PWD&quot;:/workspace \\\n  -w /workspace \\\n  --network none \\\n  agent-image</code></pre><p><strong>Lesson:</strong> CLI agents are powerful because they act on real systems. Assume they will occasionally do the wrong thing, whether by mistake or by manipulation, and design the environment so the wrong thing is contained.</p>"
+      },
+      {
+        "id": "sub_18_0_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>CLI</strong></td><td>Command-line interface: a text window where you control a computer by typing commands.</td></tr><tr><td><strong>Shell</strong></td><td>The program inside a terminal that reads and runs the commands you type.</td></tr><tr><td><strong>Git</strong></td><td>A tool developers use to track changes to code and share them with others.</td></tr><tr><td><strong>Skill</strong></td><td>A folder containing a SKILL.md instruction file and optional scripts that an agent can load on demand to gain a capability.</td></tr><tr><td><strong>Sandbox</strong></td><td>An isolated environment where a program can run without being able to affect the rest of the system.</td></tr><tr><td><strong>Environment file</strong></td><td>A file, often named .env, where applications store configuration values such as passwords and keys.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_18_0_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>CLI coding agents run real commands on your machine with your permissions.</li><li>Anything the agent reads can influence what it does, so untrusted files and pages are a risk.</li><li>Sandboxes, approval prompts and limited network access contain mistakes and attacks.</li><li>Keep secrets out of the agent's reach and never expose agent interfaces to the internet.</li><li>These risks map to OWASP AST03 Over-Privileged Skills and AST06 Weak Isolation.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: What is a CLI coding agent?",
+        [
+          "An AI agent in the terminal that reads files, edits code and runs commands for you",
+          "A chat website that suggests code snippets you must copy into your editor by hand",
+          "A text window where people type commands, with no AI model involved at all",
+          "A version-control tool that tracks changes to code and shares them with others"
+        ],
+        "A CLI coding agent runs in the terminal and acts: it reads, edits and runs commands. A suggestion-only chat site is the older model, where a human copied code by hand. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: The lesson compares a CLI coding agent to a contractor holding your house keys. What does the analogy warn about?",
+        [
+          "The keys open every room, so a tricked contractor can reach far more than the kitchen",
+          "Contractors work slowly, so the agent will always take a very long time to finish a task",
+          "The contractor can only enter the kitchen, so the rest of the house is always safe",
+          "Hiring help is never worth it, so developers should avoid using agents at all times"
+        ],
+        "The agent acts with your full permissions, like keys that also open the safe and garage, so a slipped note can trigger harm. Believing the kitchen boundary keeps the rest safe is exactly the mistake. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: A developer starts a CLI agent in their project folder. Their home folder holds SSH keys and a .env file with cloud passwords. What can the agent typically reach?",
+        [
+          "Anything the developer's own user account can reach, including those keys and passwords",
+          "Only files inside the project folder, because the agent cannot see anything outside it",
+          "Nothing until the agent is given a separate administrator password by the developer",
+          "Only files that have been committed to git, since agents work purely through version control"
+        ],
+        "CLI agents act with your permissions, so whatever you can read, they can read. The project folder is usually a starting point and a convention, not an enforced wall. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Defender's choice: A team wants to stop its CLI agent from ever damaging files outside the project. Which control is MOST effective?",
+        [
+          "Run the agent in a container that mounts only the project folder",
+          "Add a line to the system prompt telling the agent to stay in the project",
+          "Ask the agent to describe each command in plain English before it runs",
+          "Turn on auto-approve so the agent finishes faster and has less time to err"
+        ],
+        "A sandbox such as a container physically limits what the agent can see, so mistakes stay inside it. A prompt instruction is only words and can be overridden by injected text. Revisit: How to defend it"
+      ],
+      [
+        "M",
+        "Scenario: A company runs a coding agent inside its CI system to fix failing tests automatically. Why does this deserve extra care?",
+        [
+          "In CI the agent may hold build secrets and write access to the repository",
+          "CI systems cannot run commands, so the agent will silently fail every task",
+          "Agents in CI have no network access, so they can never install any packages",
+          "Code fixed in CI is never reviewed or merged, so the agent's work is wasted"
+        ],
+        "CI agents may hold build secrets and repository write access, so a tricked agent there can affect the whole project. CI exists to run commands, so silent failure is not the concern. Revisit: Where it is used in the real world"
+      ],
+      [
+        "H",
+        "Spot the flaw: A developer's agent config reads: approval_mode: auto, network: unrestricted, workspace: ~/ (the whole home folder). What is the biggest weakness?",
+        [
+          "Commands run unapproved, with open network and the whole home folder in reach",
+          "The agent will run too slowly because the home folder contains too many files",
+          "Auto mode is fine, but the agent should use a shorter workspace name for safety",
+          "Unrestricted network only matters for gaming apps, not for coding agents at work"
+        ],
+        "Auto-approval, open network and home-folder access combine so one manipulated step can delete files or send secrets out. Speed is not the security issue; reach and missing approval are. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Attacker's view: An attacker learns that a developer's CLI agent auto-runs commands and reads test logs. What would they most likely try next?",
+        [
+          "Plant a harmful command inside error text the agent will read from a log",
+          "Guess the developer's laptop password by trying common words one by one",
+          "Send the developer a phishing email asking them to install an antivirus tool",
+          "Flood the terminal with color codes so the developer cannot read the output"
+        ],
+        "Command output and error messages flow back into the agent and can carry instructions, which an auto-run agent may execute. Password guessing ignores the easier path the agent opens. Revisit: How it works"
+      ],
+      [
+        "H",
+        "Defender's choice: A user wants to reach their personal agent, which runs commands on a home server, from their phone. What is the safest setup?",
+        [
+          "Keep the agent on localhost and connect through a VPN with strong login",
+          "Open the agent's web port to the internet but give it an unusual port number",
+          "Open the web port publicly and rely on the model refusing harmful requests",
+          "Share the agent's public link only with friends through a private chat group"
+        ],
+        "Agent gateways should stay on localhost or behind strong authentication and a VPN, never open to the internet. An unusual port only hides the service briefly; internet scanners still find it. Revisit: How to defend it"
+      ]
+    ]
+  }
+}

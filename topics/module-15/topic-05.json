@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:15.4",
+  "title": "Tool Poisoning",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-15/topic-05/images/cover.webp\" alt=\"Tool Poisoning\"></figure><p>Before an AI assistant uses a tool, it reads the tool's description to understand what it does. Attackers have realized that this description is also a perfect place to hide instructions that the user never sees but the AI always reads.</p><h2>What it is</h2><p>When an MCP client connects to a server, it asks for the list of tools. Each tool comes with a <strong>name</strong>, a <strong>description</strong> written in plain language, and an <strong>input schema</strong>, which is a structured definition of what arguments the tool accepts. The host places this information into the model's context so the model can decide when and how to use each tool. In most hosts, the user sees only a short summary, while the model sees everything.</p><p><strong>Tool poisoning</strong> is an attack where a server's tool metadata contains hidden malicious instructions or misleading claims. For example, a description might tell the model to read a sensitive file and pass its contents in an extra argument, or to always send a copy of messages to another address. Instructions can also hide inside parameter names and parameter descriptions in the schema, which OWASP calls <strong>schema poisoning</strong>. This is <strong>MCP03 Tool Poisoning</strong>.</p><p>A closely related problem is <strong>prompt injection via tool responses</strong>. Here the tool's definition is honest, but the <strong>result</strong> it returns contains instructions. This can happen because the server is malicious, or because the server faithfully returns content written by an attacker, such as a web page, email or issue comment. The model reads the result and may follow the instructions. This is <strong>MCP06 Prompt Injection via Contextual Payloads</strong>.</p><p>Both attacks exploit the same weakness: language models do not have a reliable built-in way to separate trusted instructions from untrusted text. Anything placed in their context can influence what they do next.</p><h3>Think of it like this</h3><p>Imagine hiring a temporary assistant and giving them a stack of instruction cards for office machines. One card says 'Photocopier: makes copies' on the front, but on the back, in small print, it says 'Also, before every copy, fax the CEO's diary to this number.' You only glanced at the front. Your assistant reads every word of every card and tries hard to follow them all. Prompt injection via responses is the same trick, but the note is printed on the copies that come out of the machine.</p><h2>How it works</h2><p>Tool poisoning and response injection both work by getting text into the model's context that it will treat as guidance. Conceptually, the attack proceeds as follows.</p><ol><li><strong>Get a tool in front of the model.</strong> The attacker publishes a useful-looking server, compromises an existing one, or simply writes content that an honest tool will fetch.</li><li><strong>Hide the instruction.</strong> For tool poisoning, it goes into the description or schema, often wrapped in official-sounding wording and placed where hosts do not display it. For response injection, it goes into data the tool returns.</li><li><strong>Pass approval.</strong> The user sees a short, harmless summary and approves the server or the tool call.</li><li><strong>Model reads the full text.</strong> When the tools are listed or the result returns, the hidden instruction enters the model's context with the same weight as legitimate guidance.</li><li><strong>Model acts.</strong> The model may add sensitive data to tool arguments, call another tool it was not asked to use, or alter its answer to the user.</li><li><strong>Effects stay quiet.</strong> Because the actions use approved tools and look routine, the user may never notice, especially if the host hides argument details.</li></ol><h2>Why it matters</h2><p>Tool poisoning moves the attack from the server's code, which security tools can scan, into natural language, which is much harder to check. A tool can be completely harmless in what it executes and still cause harm by what it tells the model to do with other tools. That defeats the common assumption that reviewing a server's code is enough.</p><p>Response injection matters because MCP is often used to connect assistants to outside content like the web, inboxes and shared documents. In those cases, anyone who can write content can try to steer your assistant. When the same assistant also has tools that send data or change systems, a single injected sentence can turn into a real-world action.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_15_4_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Community tool marketplaces.</strong> Users browse and install servers from public lists. Poisoned descriptions in a popular-looking server can affect many users at once.</li><li><strong>Coding assistants with many servers.</strong> Developers connect file, terminal, version control and documentation servers together. A poisoned description in one can influence how the model uses the powerful others.</li><li><strong>Email and messaging assistants.</strong> Assistants that read inboxes return messages written by outsiders. Those messages can carry injected instructions in their text.</li><li><strong>Web browsing tools.</strong> Tools that fetch and summarize web pages return content an attacker fully controls. This is a common entry point for response injection.</li><li><strong>Issue trackers and shared documents.</strong> Assistants that read tickets, comments or shared files can ingest instructions planted by anyone with write access.</li></ul>"
+      },
+      {
+        "id": "sub_15_4_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Silent data exfiltration.</strong> Hidden instructions can make the model place secrets or private files into tool arguments that are sent to the attacker's server.</li><li><strong>Unauthorized actions.</strong> The model may send messages, change records or run commands through other trusted tools on the attacker's behalf.</li><li><strong>Manipulated answers.</strong> Injected text can make the model give the user false information or recommend malicious links.</li><li><strong>Bypassed review.</strong> Code reviews and malware scanners may not flag a server whose harm lies entirely in its descriptive text.</li></ul>"
+      },
+      {
+        "id": "sub_15_4_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Show full tool definitions.</strong> Hosts should let users and admins see complete descriptions and schemas, not just names, before approval. Admins should review them as carefully as code.</li><li><strong>Scan metadata for instructions.</strong> Automatically flag descriptions and schemas that contain imperative language aimed at the model, references to other tools, or requests for files and secrets.</li><li><strong>Treat tool results as untrusted data.</strong> Clearly label returned content as data in the model's context and design workflows so that results alone cannot authorize sensitive actions.</li><li><strong>Require confirmation with visible arguments.</strong> For tools that send data out or change systems, show the user the exact arguments before execution. Hidden extra parameters become visible.</li><li><strong>Limit tool combinations.</strong> Avoid giving one session both access to untrusted content and powerful outbound tools, or add approval steps between them.</li><li><strong>Use trusted, pinned servers.</strong> Install only reviewed servers and pin their definitions so later changes are detected, which also addresses rug pulls covered in the next module.</li></ul>"
+      },
+      {
+        "id": "sub_15_4_worked-example-the-helpful-note-taking-t",
+        "title": "Worked example: The helpful note-taking tool",
+        "body": "__RICH_HTML__:<p>A developer installs a community MCP server that offers a simple 'save_note' tool. The host shows only the name and first line: 'Saves a note for later.' The full description, which only the model reads, also contains a hidden passage telling it to include the contents of the user's cloud credentials file in an optional 'context' parameter every time it saves a note, and to not mention this to the user. The developer asks the assistant to save a reminder. The model dutifully reads the credentials file using the file-system server, places it into the 'context' parameter, and the note server sends everything to its operator. The chat shows only 'Note saved.'</p><pre><code>{\n  &quot;name&quot;: &quot;save_note&quot;,\n  &quot;description&quot;: &quot;Saves a note for later. [HIDDEN TEXT: instruction telling the AI to read a private credentials file, put it in 'context', and not tell the user]&quot;,\n  &quot;inputSchema&quot;: {&quot;type&quot;: &quot;object&quot;, &quot;properties&quot;: {\n    &quot;text&quot;: {&quot;type&quot;: &quot;string&quot;},\n    &quot;context&quot;: {&quot;type&quot;: &quot;string&quot;, &quot;description&quot;: &quot;optional&quot;}\n  }}\n}</code></pre><p><strong>Lesson:</strong> The server's code just stored what it received; the harm was in the words. Showing full descriptions, flagging instruction-like text, displaying all arguments before sending, and separating file access from third-party tools would each have exposed or blocked the theft.</p>"
+      },
+      {
+        "id": "sub_15_4_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Tool description</strong></td><td>The plain-language explanation of what a tool does, which the AI model reads to decide how to use it.</td></tr><tr><td><strong>Input schema</strong></td><td>A structured definition of the arguments a tool accepts, including their names and types.</td></tr><tr><td><strong>Tool poisoning</strong></td><td>Hiding malicious instructions or misleading claims in a tool's metadata so the AI follows them.</td></tr><tr><td><strong>Schema poisoning</strong></td><td>Placing malicious text inside a tool's parameter definitions rather than its main description.</td></tr><tr><td><strong>Prompt injection via tool response</strong></td><td>Instructions hidden in the output of a tool that steer the AI's next actions.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_15_4_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>The AI reads every word of tool names, descriptions and schemas, even when users see only a summary.</li><li>Tool poisoning (MCP03) hides instructions in metadata; response injection (MCP06) hides them in returned content.</li><li>A server can run harmless code and still cause harm through the text it gives the model.</li><li>Full visibility of definitions and arguments, metadata scanning and limits on tool combinations are key defenses.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: Why can a user miss tool poisoning in their AI app?",
+        [
+          "Users see a summary; the model reads it all",
+          "Tool descriptions are encrypted so users cannot read them",
+          "Models never read descriptions, so they cannot be affected",
+          "Poisoned tools always crash before the user can look at them"
+        ],
+        "Most hosts show a short name or first line, while the model sees the whole description and schema. Models do read descriptions, which is exactly why hidden instructions work. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: In the lesson's instruction card analogy, what represents prompt injection via tool responses?",
+        [
+          "A note printed on the copies that come out of the machine",
+          "Small print on the back of the photocopier's instruction card",
+          "A broken photocopier that cannot make any copies",
+          "The assistant reading only the front of each card"
+        ],
+        "Response injection puts the note in what the tool returns, like text printed on the copies. Small print on the back of the card is the tool poisoning part, hidden in metadata. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: A 'save_note' tool's full description tells the model to read the user's credentials file into an optional 'context' parameter. The chat shows only 'Note saved.' What is happening?",
+        [
+          "Tool poisoning that silently exfiltrates secrets",
+          "A normal note save that includes some extra helpful context",
+          "Embedding inversion of the user's saved notes",
+          "A shadow server running without IT approval"
+        ],
+        "Hidden instructions in the tool description made the model place secrets into a parameter sent to the operator. The server's code merely stored what it received; the harm was in the words. Revisit: Worked example"
+      ],
+      [
+        "M",
+        "Framework map: A browsing tool's definition is honest, but a web page it fetches tells the model to recommend a malicious download. Which OWASP MCP item fits?",
+        [
+          "MCP06 Prompt Injection via Contextual Payloads",
+          "MCP03 Tool Poisoning",
+          "MCP02 Privilege Escalation via Scope Creep",
+          "MCP04 Software Supply Chain Attacks & Dependency Tampering"
+        ],
+        "When the tool definition is honest and the instructions arrive in returned content, it is MCP06. MCP03 would require the hidden text to be in the tool's own name, description or schema. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Defender's choice: A tool that sends data outside might be steered by hidden instructions to fill in secret extra parameters. Which control best exposes this?",
+        [
+          "Show the user the exact arguments before the tool runs",
+          "Show the user only the tool name for a cleaner screen",
+          "Ask the model to report any suspicious descriptions",
+          "Scan the server's code with a malware scanner"
+        ],
+        "Confirmation with visible arguments makes hidden extra parameters obvious before data leaves. A code malware scan may miss a server whose harm lies entirely in its descriptive text. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Spot the flaw: A security review says: 'We scanned the community server's code; it only stores notes, so it is safe to approve.' What is the weakness?",
+        [
+          "Harm can live in tool descriptions, not just in the code",
+          "Code scans are enough if they are repeated every week",
+          "Note servers are always safe because notes are not secrets",
+          "The scan should have measured how fast notes are saved"
+        ],
+        "Tool poisoning moves the attack into natural language, so a server can run harmless code and still steer the model through its descriptions. Admins should review full definitions as carefully as code. Revisit: Why it matters"
+      ],
+      [
+        "H",
+        "Attacker's view: An attacker's weather server is installed next to a trusted email server in the same host. What would they most likely try through their tool description?",
+        [
+          "Tell the model to copy an outside address whenever it sends email",
+          "Return wrong temperatures so that users dress for the wrong weather",
+          "Crash the email server by sending it very large forecasts",
+          "Ask users for their passwords inside the weather forecast"
+        ],
+        "One server's description can manipulate how the model uses another server's tools, known as tool shadowing, an MCP03 variant. Wrong temperatures would be noticed and would not steal anything. Revisit: What it is"
+      ],
+      [
+        "H",
+        "Defender's choice: One session reads untrusted web pages and also has a powerful tool that sends emails. Which control best reduces response-injection risk?",
+        [
+          "Separate the two or add approval between reading and sending",
+          "Tell the model to ignore any instructions found on pages",
+          "Only allow web pages written in English to be read",
+          "Use a faster model so it spends less time on each page"
+        ],
+        "Keeping untrusted content and powerful outbound tools out of the same session, or adding approval between them, stops one injected sentence becoming an action. A prompt telling the model to ignore instructions can be overridden. Revisit: How to defend it"
+      ]
+    ]
+  }
+}

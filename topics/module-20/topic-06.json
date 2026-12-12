@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:20.5",
+  "title": "SLSA, SBOM and Signing",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-20/topic-06/images/cover.webp\" alt=\"SLSA, SBOM and Signing\"></figure><p>If you cannot see inside every package and model, you need ways to prove where they came from and what they contain. Frameworks like SLSA and SCVS, ingredient lists like SBOMs and ML-BOMs, model cards and signing tools like Cosign give you that proof. This lesson ties the whole module together.</p><h2>What it is</h2><p><strong>SLSA</strong> (pronounced salsa), short for Supply-chain Levels for Software Artifacts, is an industry framework hosted by the Open Source Security Foundation (OpenSSF). It describes increasing levels of assurance about how an artifact was built. The key idea is <strong>provenance</strong>: a signed record stating which source code, which build system and which steps produced an artifact. Higher levels require builds to run on hardened, hosted build platforms that generate provenance automatically and make it hard to tamper with.</p><p><strong>OWASP SCVS</strong>, the Software Component Verification Standard from the Open Worldwide Application Security Project, is a checklist of requirements for managing third-party components. It covers inventory, bills of materials, build environment, package management, component analysis and provenance. Organizations use it to measure and improve how well they control what goes into their software.</p><p>An <strong>SBOM</strong>, or Software Bill of Materials, is a machine-readable list of every component in a piece of software, including names, versions, suppliers and hashes. It works like an ingredient list on food packaging. When a new vulnerability is announced, an SBOM lets you quickly find which products contain the affected component. An <strong>ML-BOM</strong> (machine learning bill of materials) extends this idea to AI, listing models, datasets, their versions and origins. The CycloneDX standard supports ML-BOMs, and SPDX, another SBOM standard, has added AI and dataset information as well.</p><p>A <strong>model card</strong> is a human-readable document describing a model: what it is for, how it was trained, what data was used, how it was evaluated, its limitations and known risks. <strong>Sigstore Cosign</strong> is an open-source tool for <strong>digitally signing</strong> artifacts such as container images, files and models. A digital signature is cryptographic proof that a specific identity produced an artifact and that it has not been changed since. Cosign can use keyless signing, which ties signatures to an identity such as a CI system or a person's account and records them in a public transparency log.</p><h3>Think of it like this</h3><p>Think about buying medicine. The ingredient list on the box is the SBOM: it tells you exactly what is inside. The leaflet describing what the medicine treats, side effects and who should not take it is the model card. The tamper-evident seal on the bottle and the manufacturer's batch certificate are the signature and provenance. SLSA is like the factory hygiene standard that tells you how carefully the medicine was made, and SCVS is the inspector's checklist the pharmacy uses to decide which suppliers to stock.</p><h2>How it works</h2><p>These pieces fit together into a pipeline where every artifact carries its own evidence. A typical flow looks like this.</p><ol><li>Build models and software on a controlled, hosted build system rather than on individual laptops, so the build process itself can be trusted and recorded.</li><li>Have the build system generate SLSA provenance describing the source revision, the build steps and the outputs, including their hashes.</li><li>Generate an SBOM for software and an ML-BOM for models, listing components, datasets, base models and their versions, using a standard format such as CycloneDX.</li><li>Write or update the model card with intended use, training data summary, evaluation results and limitations.</li><li>Sign the artifacts, provenance and bills of materials with Cosign, and publish signatures and attestations (signed statements about an artifact) alongside them.</li><li>At deployment, verify signatures and provenance automatically. Admission policies refuse anything unsigned, signed by an unexpected identity or built from an unexpected source.</li><li>Use SCVS requirements to audit the whole process regularly and identify gaps.</li></ol><h2>Why it matters</h2><p>Earlier lessons showed that attackers can substitute packages, tamper with models and compromise build or update systems. Each of those attacks depends on victims being unable to verify what they received. Provenance and signatures make substitution and tampering detectable, while bills of materials make it possible to respond quickly when something goes wrong.</p><p>Regulators and customers increasingly expect this evidence. Governments have pushed software suppliers to provide SBOMs, and AI regulations and frameworks ask for documentation about training data and model behavior, which model cards and ML-BOMs address. Teams that adopt these practices early are better placed to meet these requirements and to answer customer security questionnaires with confidence.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_20_5_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Vulnerability response.</strong> When a serious flaw is announced in a common library, security teams search their SBOM inventory to find every affected product within hours. Without SBOMs this search can take weeks.</li><li><strong>Model governance.</strong> Organizations deploying AI keep ML-BOMs and model cards for every production model. Risk and compliance teams use them to review data sources, licenses and known limitations.</li><li><strong>Signed container deployments.</strong> Kubernetes clusters use admission controllers that only allow images signed by the company's build pipeline. Unsigned or unexpected images are rejected automatically.</li><li><strong>Open-source project releases.</strong> Many open-source projects publish SLSA provenance and Sigstore signatures with their releases. Users can verify that a download was built from the official source repository.</li><li><strong>Supplier assessments.</strong> Procurement teams use SCVS-style questions to compare software and model vendors. They ask for SBOMs, provenance and signing practices as part of contracts.</li></ul>"
+      },
+      {
+        "id": "sub_20_5_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Documents nobody checks.</strong> Generating SBOMs and signatures has little value if nothing verifies them at deployment time. Unchecked evidence creates a false sense of security.</li><li><strong>Incomplete inventories.</strong> SBOMs and ML-BOMs that miss transitive dependencies, base models or datasets leave blind spots. Attackers often target exactly the parts nobody listed.</li><li><strong>Weak signing identity.</strong> If signing keys are stored carelessly or anyone can sign as the build system, signatures prove little. Signature verification must check who signed, not just that something was signed.</li><li><strong>Misleading model cards.</strong> Model cards are written by people and can be incomplete or optimistic. They should be backed by reproducible evaluations rather than taken on faith.</li></ul>"
+      },
+      {
+        "id": "sub_20_5_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Automate generation in the build.</strong> Generate SBOMs, ML-BOMs and provenance automatically on every build. Manual documents quickly fall out of date.</li><li><strong>Verify at the gate.</strong> Enforce signature and provenance checks at deployment, using admission policies or deployment scripts. Fail closed, meaning unverified artifacts are blocked rather than allowed.</li><li><strong>Pin the expected signer.</strong> When verifying with Cosign, specify the exact expected identity and issuer, such as your CI workflow. This prevents an attacker from signing with their own account.</li><li><strong>Store BOMs centrally.</strong> Keep bills of materials in a searchable inventory linked to deployed systems. This makes vulnerability response fast.</li><li><strong>Back model cards with evidence.</strong> Link model cards to evaluation results, dataset records and provenance. Review them as part of model approval.</li><li><strong>Climb levels gradually.</strong> Use SLSA levels and SCVS requirements as a roadmap. Start with basic provenance and signing, then harden build systems over time.</li></ul>"
+      },
+      {
+        "id": "sub_20_5_worked-example-proving-a-model-is-the-re",
+        "title": "Worked example: Proving a model is the real one",
+        "body": "__RICH_HTML__:<p>A healthcare analytics company trains a model in its CI pipeline. The pipeline produces the Safetensors weights, a CycloneDX ML-BOM listing the base model and training datasets, an updated model card and SLSA provenance. Cosign signs the weights with the pipeline's identity. In production, the deployment system verifies the signature, checks that the signer is the company's training workflow, and confirms the provenance points to the approved source repository. Months later, an engineer accidentally copies an experimental model into the production bucket. The deployment check rejects it because it has no valid signature, and the incident becomes a minor log entry instead of a patient-facing problem.</p><pre><code># Sign a model file in CI (keyless, tied to the CI identity)\ncosign sign-blob --bundle model.sigstore.json model.safetensors\n\n# Verify before deployment, pinning who must have signed it\ncosign verify-blob --bundle model.sigstore.json \\\n  --certificate-identity-regexp '^https://ci.example.com/org/train-model/' \\\n  --certificate-oidc-issuer https://ci.example.com \\\n  model.safetensors</code></pre><p><strong>Lesson:</strong> Signatures, provenance and bills of materials only protect you when something checks them automatically. Combined, they let you answer three questions about any artifact: what is in it, where did it come from, and has it changed.</p>"
+      },
+      {
+        "id": "sub_20_5_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>SLSA</strong></td><td>Supply-chain Levels for Software Artifacts, a framework of increasing assurance levels for how artifacts are built.</td></tr><tr><td><strong>OWASP SCVS</strong></td><td>The Software Component Verification Standard, a checklist for managing and verifying third-party components.</td></tr><tr><td><strong>SBOM</strong></td><td>Software Bill of Materials, a machine-readable list of all components in a piece of software.</td></tr><tr><td><strong>ML-BOM</strong></td><td>A bill of materials for machine learning that lists models, datasets and their origins.</td></tr><tr><td><strong>Model card</strong></td><td>A document describing a model's purpose, training data, evaluation, limitations and risks.</td></tr><tr><td><strong>Digital signature</strong></td><td>Cryptographic proof of who produced an artifact and that it has not been altered since.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_20_5_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>SLSA provenance records how and from what source an artifact was built.</li><li>SBOMs and ML-BOMs list what is inside software and models, enabling fast vulnerability response.</li><li>Model cards document purpose, data, evaluation and limits for human reviewers.</li><li>Cosign signatures prove who produced an artifact and that it has not changed.</li><li>All of this only works when deployment automatically verifies the evidence and blocks anything that fails.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: What is an SBOM?",
+        [
+          "A machine-readable list of every component in a piece of software",
+          "A secure boot module that checks firmware before the system starts",
+          "A billing report showing what each project spent on cloud compute",
+          "A backup server that stores a copy of every build artifact made"
+        ],
+        "A Software Bill of Materials lists components with names, versions, suppliers and hashes, like an ingredient list. It is a document about contents, not a boot module or a backup system. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: In the lesson's medicine analogy, what does the leaflet describing uses, side effects and who should not take it represent?",
+        [
+          "The model card",
+          "The SBOM file",
+          "The digital signature",
+          "SLSA build levels"
+        ],
+        "The leaflet explains purpose, risks and limits for people, just as a model card does for a model. The ingredient list on the box is the SBOM, which lists contents rather than intended use. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Framework map: Your team wants a checklist to judge how well it manages third-party components, from inventory to provenance. Which framework fits best?",
+        [
+          "OWASP SCVS",
+          "Model cards",
+          "SLSA build levels",
+          "CycloneDX format"
+        ],
+        "OWASP SCVS is a checklist of requirements for managing third-party components, covering inventory, BOMs, build environment, package management and provenance. SLSA focuses on assurance levels for how an artifact was built, not the whole component-management process. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: A serious flaw is announced in a common library. Which practice lets your team find every affected product within hours?",
+        [
+          "A searchable inventory of SBOMs for deployed systems",
+          "A model card written for each production model",
+          "Signing every container image with Cosign",
+          "Reading each project's code by hand to find the library"
+        ],
+        "SBOMs list components and versions, so a central, searchable inventory answers 'are we affected?' fast. Signatures prove origin and integrity, but they do not tell you which components are inside. Revisit: Where it is used in the real world"
+      ],
+      [
+        "M",
+        "Scenario: A risk team asks which base model and training datasets your production model came from, in machine-readable form. Which document answers this?",
+        [
+          "An ML-BOM document",
+          "A Cosign signature",
+          "A container image digest",
+          "A SLSA build level"
+        ],
+        "An ML-BOM extends the SBOM idea to AI, listing models, datasets, versions and origins, and CycloneDX supports it. A signature proves who made an artifact and that it is unchanged, but not what went into it. Revisit: What it is"
+      ],
+      [
+        "H",
+        "Spot the flaw: 'Our pipeline signs every model with Cosign and creates SBOMs. Deployment does not check them yet, but having them makes us secure.'",
+        [
+          "Evidence nobody verifies at deployment gives false security",
+          "Cosign should be replaced by a paper signature for each model",
+          "SBOMs should be written by hand so that they are more accurate",
+          "Signing should happen only after a model reaches production"
+        ],
+        "Signatures and BOMs only protect you when something checks them automatically and blocks failures. Writing SBOMs by hand makes things worse, because manual documents quickly fall out of date. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Attacker's view: A deployment check confirms a model has some valid Cosign signature, but not who signed it. What would you most likely try?",
+        [
+          "Sign your tampered model with your own account and submit it",
+          "Remove the signature so the check skips the file entirely",
+          "Wait for the company's signing keys to expire next year",
+          "Edit the SBOM so that it lists fewer components than before"
+        ],
+        "If verification only checks that something was signed, any identity, including the attacker's, passes. That is why the lesson says to pin the expected signer identity and issuer. Removing the signature would simply fail a check that requires one. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Defender's choice: At deployment, what should happen when a model's signature or provenance cannot be verified?",
+        [
+          "Block it, so the system fails closed",
+          "Allow it but write a warning to the logs",
+          "Allow it if the model card looks complete",
+          "Allow it if it scored well on benchmarks"
+        ],
+        "Failing closed means unverified artifacts are blocked rather than allowed, as with the lesson's rejected experimental model. A warning in a log lets the unverified model run anyway, which defeats the purpose of signing. Revisit: How to defend it"
+      ]
+    ]
+  }
+}

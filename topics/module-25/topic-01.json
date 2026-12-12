@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:25.0",
+  "title": "Sandboxing Agents",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-25/topic-01/images/cover.webp\" alt=\"Sandboxing Agents\"></figure><p>AI agents increasingly write and run code, open files and browse the web on their own. If something goes wrong, you want the damage trapped in a small, disposable box, not spread across your servers. Sandboxing builds that box, and choosing the right kind of box matters.</p><h2>What it is</h2><p>A <strong>sandbox</strong> is an isolated environment where code runs with strictly limited access to the rest of the system. Whatever happens inside, including bugs, malicious code or a hijacked agent, should not be able to reach files, networks or processes outside. For agents, sandboxes are used to run code the agent writes, execute tools that handle untrusted files, and host tool servers that the agent talks to.</p><p>There are three common levels of isolation. <strong>Containers</strong>, most commonly run with <strong>Docker</strong>, package a program with its files and run it as an isolated process. Containers use Linux kernel features: <strong>namespaces</strong> give each container its own view of files, processes and network; <strong>cgroups</strong> limit CPU and memory; and <strong>seccomp</strong> filters which system calls the program may make. A <strong>system call</strong> is a request from a program to the operating system kernel, the core of the operating system that controls hardware and memory. The key weakness is that all containers on a machine share the same host kernel, so a kernel bug can let code escape.</p><p><strong>gVisor</strong> adds a stronger layer: it is a user-space kernel, meaning it reimplements much of the Linux kernel's interface as an ordinary program. The sandboxed code's system calls are handled by gVisor instead of going straight to the host kernel, which greatly reduces the host kernel surface the code can touch. It plugs into container tools as a runtime called <code>runsc</code>. <strong>MicroVMs</strong> go further still. <strong>Firecracker</strong>, created by Amazon Web Services and used for services such as AWS Lambda, runs each workload in a tiny virtual machine with its own kernel, using hardware virtualization, a minimal set of virtual devices and very fast startup. MicroVMs give isolation close to full virtual machines with much lower overhead.</p><h3>Think of it like this</h3><p>Think of different ways to let a stranger work in your building. A container is like a separate office with a locked door: private, but sharing the same hallways, plumbing and electricity, so a clever person might find a way through the ceiling. gVisor is like giving them an office where every request for building services goes through a strict receptionist who handles it on their behalf. A microVM is like putting them in a separate portable building in the parking lot, with its own utilities and only a narrow, guarded walkway back to the main building.</p><h2>How it works</h2><p>Sandboxing an agent's code execution or tools usually follows these steps:</p><ol><li><strong>Classify the workload.</strong> Decide how dangerous it is. Running fully untrusted, agent-written code or parsing files from the internet deserves stronger isolation (gVisor or a microVM) than running a well-reviewed internal tool.</li><li><strong>Start from a minimal image.</strong> Build the sandbox from a small base image containing only what the task needs. Fewer programs inside means fewer tools for an attacker to misuse.</li><li><strong>Drop privileges.</strong> Run as a non-root user, drop all Linux capabilities (special powers such as changing network settings), forbid gaining new privileges, and keep the default seccomp profile or a stricter one.</li><li><strong>Limit resources.</strong> Set limits on memory, CPU, number of processes and run time so runaway or malicious code cannot exhaust the host.</li><li><strong>Restrict files and network.</strong> Make the file system read-only except for a small scratch folder, never mount sensitive host paths or the Docker socket, and disable networking or route it through a filtering proxy.</li><li><strong>Use one sandbox per task.</strong> Create a fresh sandbox for each task or session and destroy it afterward, so nothing an attacker leaves behind survives.</li><li><strong>Monitor and log.</strong> Record what runs inside the sandbox, its resource use and any blocked actions, and feed this into security monitoring.</li></ol><h2>Why it matters</h2><p>Agents can be manipulated through prompt injection into running code the attacker wants, and even honest agents write buggy code. OWASP lists this as ASI05 Unexpected Code Execution. If agent code runs directly on an application server with access to credentials, databases and internal networks, one successful injection can become a full compromise. A sandbox changes the question from &quot;can we stop every bad command?&quot;, which is impossible, to &quot;how little can a bad command reach?&quot;, which you control.</p><p>Choosing the isolation level is a real tradeoff. Containers are fast, familiar and good for trusted workloads, but share the host kernel. gVisor reduces kernel exposure at some performance cost for system-call-heavy programs and with some compatibility limits. MicroVMs offer the strongest boundary of the three but need hardware virtualization support and more setup. Many platforms that run untrusted code for many customers choose gVisor or microVMs precisely because a shared kernel is too big a risk.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_25_0_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Code interpreter features.</strong> AI assistants that run Python to analyze data execute that code in isolated sandboxes with no access to the host or other users. Each session gets a fresh environment.</li><li><strong>Serverless platforms.</strong> Firecracker was built to isolate many customers' functions on shared hardware, which is the same problem agent platforms face when running many users' agent code.</li><li><strong>MCP tool servers.</strong> Organizations run each third-party MCP server in its own hardened container with limited files and network, so a malicious or buggy server cannot reach other systems.</li><li><strong>Coding agents.</strong> Agents that clone repositories, install packages and run tests do so inside disposable containers or microVMs, because packages and test scripts may contain malicious code.</li></ul>"
+      },
+      {
+        "id": "sub_25_0_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Host compromise.</strong> Agent code running without a sandbox inherits all the access of the application. A single injected command can steal credentials or install backdoors.</li><li><strong>Container escape.</strong> Weakly configured containers, such as privileged containers or those with the Docker socket mounted, can be escaped easily. A kernel vulnerability can also allow escape from a well-configured container.</li><li><strong>Data exfiltration from inside.</strong> A sandbox with open internet access can still send out any data placed inside it. Isolation of the host does not help if the sandbox holds secrets and can talk to the world.</li><li><strong>Resource exhaustion.</strong> Code without limits can consume all memory or CPU, or spawn endless processes. This takes down other workloads on the same machine.</li></ul>"
+      },
+      {
+        "id": "sub_25_0_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Match isolation to risk.</strong> Use gVisor or microVMs for untrusted, agent-generated code and internet content. Reserve plain containers for reviewed, trusted tools.</li><li><strong>Harden every container.</strong> Run as non-root, drop all capabilities, set <code>no-new-privileges</code>, use a read-only root file system and never use privileged mode or mount the Docker socket.</li><li><strong>No secrets inside.</strong> Do not place long-lived credentials in sandboxes. If a task needs access, provide a short-lived, narrowly scoped token for that task only.</li><li><strong>Default-deny networking.</strong> Disable networking unless the task needs it, and when it does, route traffic through an egress proxy with an allowlist.</li><li><strong>Destroy after use.</strong> Treat sandboxes as disposable. Create a new one per task and remove it afterward, keeping only logs and approved outputs.</li></ul>"
+      },
+      {
+        "id": "sub_25_0_worked-example-a-data-analysis-agent-run",
+        "title": "Worked example: A data-analysis agent runs a malicious script",
+        "body": "__RICH_HTML__:<p>A company's analytics agent writes and runs Python to answer questions about uploaded spreadsheets. A user uploads a spreadsheet with a hidden cell containing instructions to download and run a script from an outside site. The agent, following the injected text, writes code that tries to fetch the script and read files under the home directory. The code runs in a fresh gVisor sandbox with networking disabled, a read-only file system except for a scratch folder, no credentials, and a 60-second time limit. The download fails, there are no interesting files to read, and the sandbox is destroyed when the task ends. Monitoring logs the blocked network attempt, and the security team reviews the uploaded file.</p><pre><code>docker run --rm \\\n  --runtime=runsc \\\n  --network=none \\\n  --read-only --tmpfs /scratch:size=64m \\\n  --user 10001:10001 \\\n  --cap-drop=ALL \\\n  --security-opt no-new-privileges \\\n  --memory=512m --cpus=1 --pids-limit=128 \\\n  analysis-sandbox:1.2 timeout 60 python /scratch/task.py</code></pre><p><strong>Lesson:</strong> The prompt injection succeeded in making the agent write malicious code, but the code had nowhere to go and nothing to steal. Sandboxing does not stop the attack from starting. It makes sure the attack cannot finish.</p>"
+      },
+      {
+        "id": "sub_25_0_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Sandbox</strong></td><td>An isolated environment where code runs with tightly limited access to the rest of the system.</td></tr><tr><td><strong>Container</strong></td><td>An isolated process with its own files and resources that shares the host machine's kernel.</td></tr><tr><td><strong>Kernel</strong></td><td>The core of an operating system that controls hardware, memory and processes.</td></tr><tr><td><strong>gVisor</strong></td><td>A user-space kernel that handles a sandboxed program's system calls itself, reducing exposure of the host kernel.</td></tr><tr><td><strong>MicroVM</strong></td><td>A very lightweight virtual machine with its own kernel, such as those created by Firecracker.</td></tr><tr><td><strong>System call</strong></td><td>A request a program makes to the operating system kernel, such as opening a file.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_25_0_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>Sandboxing limits how far a hijacked or buggy agent can reach, which matters because injections cannot all be prevented.</li><li>Containers share the host kernel; gVisor and microVMs add stronger isolation for untrusted code.</li><li>Harden containers: non-root, no capabilities, read-only files, no Docker socket, resource limits.</li><li>Keep secrets out of sandboxes, deny network by default, and destroy sandboxes after each task.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: What is the key weakness of plain containers for running untrusted agent code?",
+        [
+          "All containers on a machine share the host kernel",
+          "Containers cannot limit the CPU or memory use of programs",
+          "Containers always run their programs as root",
+          "Containers have no way to filter system calls"
+        ],
+        "Namespaces, cgroups and seccomp isolate containers, but they all share the same host kernel, so a kernel bug can let code escape. cgroups do limit CPU and memory. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: In the lesson's building analogy, what does a microVM look like?",
+        [
+          "A separate portable building with its own utilities",
+          "A locked office sharing the hallways, plumbing and power",
+          "An office where a strict receptionist handles every request",
+          "A shared open-plan floor where everyone works side by side"
+        ],
+        "A microVM has its own kernel, like a separate building with its own utilities. The locked office sharing plumbing is a container, and the strict receptionist is gVisor. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: A platform will run untrusted, agent-written Python for many customers on shared hardware. Which isolation fits best?",
+        [
+          "gVisor or a microVM, since a shared kernel is too big a risk",
+          "A plain Docker container, since containers are fast and familiar",
+          "Running the code directly on the app server with a timeout",
+          "A privileged container, so the code has all the access it needs"
+        ],
+        "The lesson advises gVisor or microVMs for untrusted, agent-generated code; many multi-customer platforms choose them because a shared kernel is too big a risk. Plain containers suit reviewed, trusted tools. Revisit: How to defend it"
+      ],
+      [
+        "M",
+        "Scenario: A security architect must explain why Firecracker microVMs isolate better than plain containers. What is the main reason?",
+        [
+          "Each workload gets its own kernel through hardware virtualization",
+          "It starts faster because it skips loading any kernel at all",
+          "It has no network stack, so nothing can ever leave the VM",
+          "It shares the host kernel, which makes escapes much harder"
+        ],
+        "Firecracker runs each workload in a tiny virtual machine with its own kernel, using hardware virtualization. Sharing the host kernel is exactly the container weakness that microVMs avoid. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Defender's choice: Which configuration step best stops runaway or malicious agent code from exhausting the host?",
+        [
+          "Set memory, CPU, process-count and run-time limits per sandbox",
+          "Ask the agent in its prompt to write efficient, short-running code",
+          "Run every task in one long-lived sandbox so resources are shared",
+          "Give the sandbox root access so it can clean up its own processes"
+        ],
+        "Resource limits, such as memory, CPU, process count and a timeout, stop code from consuming everything on the host. A prompt request cannot enforce limits on buggy or malicious code. Revisit: How it works"
+      ],
+      [
+        "H",
+        "Spot the flaw: A sandbox is started with: docker run --privileged -v /var/run/docker.sock:/var/run/docker.sock agent-sandbox. What is the weakness?",
+        [
+          "Privileged mode and the Docker socket make escape to the host easy",
+          "The image name is too short, so Docker cannot find the right image",
+          "Mounting the socket only slows the container down a little bit",
+          "Nothing, since containers always fully isolate code from the host"
+        ],
+        "Privileged containers and a mounted Docker socket can be escaped easily, giving control of the host. The lesson says never use privileged mode or mount the Docker socket. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Attacker's view: An attacker's injected code runs in a fresh gVisor sandbox with no network, a read-only file system and no credentials. What is the attacker most likely left with?",
+        [
+          "Very little: downloads fail and there is nothing useful to read",
+          "Full host control, because gVisor passes system calls straight through",
+          "A lasting foothold, because the sandbox is reused for later tasks",
+          "Stolen credentials, because sandboxes always hold the app's keys"
+        ],
+        "As in the lesson's example, the injection worked but the code had nowhere to go and nothing to steal, and the sandbox was destroyed afterward. gVisor handles system calls itself instead of passing them to the host kernel. Revisit: Worked example"
+      ],
+      [
+        "H",
+        "Defender's choice: A sandbox is isolated from the host but has open internet access and a long-lived API key inside. What is the most important fix?",
+        [
+          "Remove the key and deny network access except via an allowlist proxy",
+          "Switch the runtime to gVisor and keep the key and open network",
+          "Raise the memory limit so the code cannot crash the sandbox",
+          "Rename the key's variable so the agent's code cannot find it"
+        ],
+        "Host isolation does not help if the sandbox holds secrets and can talk to the world. Keep long-lived credentials out and deny networking by default. gVisor protects the host kernel, not the data inside the sandbox. Revisit: What can go wrong"
+      ]
+    ]
+  }
+}

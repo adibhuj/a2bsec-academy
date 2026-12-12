@@ -1,0 +1,147 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:1.0",
+  "title": "Narrow AI vs. AGI",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-01/topic-01/images/cover.webp\" alt=\"Narrow AI vs. AGI\"></figure><p>Almost every product today claims to use AI, but that one word covers very different technologies. This lesson goes beyond the basic definitions of Narrow AI and AGI: it shows how the field got here, gives you the family tree of terms you will hear every day, and explains why using these words precisely is your first defense against hype and against security mistakes.</p><h2>What it is</h2><p>The notes above define Narrow AI and AGI. Here we add the vocabulary that sits underneath them. <strong>Artificial intelligence (AI)</strong> is the broad goal of making computers do tasks that normally need human judgement. <strong>Machine learning (ML)</strong> is one way to reach that goal: instead of a programmer writing every rule, the computer finds patterns in example data. <strong>Deep learning</strong> is a kind of machine learning that uses large <strong>neural networks</strong>, which are layered mathematical functions loosely inspired by brain cells. <strong>Generative AI</strong> is deep learning that produces new content such as text, images or audio. Each term sits inside the previous one, like a set of nested boxes.</p><p>The field has a long history of boom and bust. In 1950 the mathematician Alan Turing asked whether machines could think and proposed an imitation game, now called the <strong>Turing test</strong>. The name artificial intelligence was coined for a 1956 summer workshop at Dartmouth College. Early researchers wrote programs based on hand-written logic. When results fell short of bold promises, funding dried up for years at a time; these periods are called <strong>AI winters</strong>. In the 1980s, <strong>expert systems</strong>, which stored the if-then rules of human specialists, were popular in business, but they were costly to maintain and broke down when they met situations their rules did not cover.</p><p>The modern era came from three ingredients arriving together: huge amounts of digital data, <strong>graphics processing units (GPUs)</strong> that can do many calculations at the same time, and better training methods. In 2012 a deep neural network called AlexNet won the ImageNet image recognition competition by a wide margin, which started the deep learning boom. In 2017 Google researchers published the <strong>Transformer</strong> design, which became the basis of today's <strong>large language models (LLMs)</strong>: programs trained on enormous amounts of text to predict and generate language. Public chatbots such as ChatGPT, released in late 2022, brought LLMs to everyday users.</p><p>Three more words appear constantly. A <strong>model</strong> is the trained result: a file full of numbers called <strong>parameters</strong> (also called weights) that store what was learned. <strong>Inference</strong> means using a trained model to produce an answer for a new input. <strong>Artificial Superintelligence (ASI)</strong> is a hypothetical system that would exceed humans in almost every area; like AGI, it is a topic of debate, not a product. From a security point of view, treat every AI system you meet in this course as narrow: however broad it seems, it came from a specific training process and it has gaps and failure modes.</p><h3>Think of it like this</h3><p>Think of a kitchen. A rice cooker does one job extremely well, but it cannot bake bread or plan a menu. That is narrow AI. A skilled head chef can walk into an unfamiliar kitchen, read a new recipe, improvise when an ingredient is missing and notice when something smells wrong. That is what people mean by general intelligence. Today's AI products are a kitchen full of very clever appliances. Some, like a modern multi-cooker, handle a surprising range of jobs, so it is tempting to call them a chef. But when you give a multi-cooker a task outside its design, it does not tell you it cannot do it; it simply produces something that looks like food. Accidents happen when people treat appliances as chefs.</p><h2>How it works</h2><p>How does a narrow AI system come into existence and get used? Almost every modern system follows the same lifecycle, and each stage introduces words you will see again throughout the course.</p><ol><li><strong>Define the task.</strong> Someone decides exactly what the system should do, such as flag suspicious card payments or answer shipping questions. The narrower and clearer the task, the easier it is to build, test and secure.</li><li><strong>Collect data.</strong> Examples relevant to the task are gathered: past transactions, documents, images or conversations. The data shapes everything the model will later believe, including its mistakes and biases.</li><li><strong>Train the model.</strong> A learning algorithm adjusts the model's parameters again and again so its outputs match the examples better. This uses a lot of computing power and produces a model file.</li><li><strong>Evaluate.</strong> The model is tested on examples it has never seen, to estimate how it will behave in the real world and where it fails.</li><li><strong>Deploy for inference.</strong> The model is placed inside an application, such as a website, phone app or back-end service, where it receives new inputs and returns outputs, often thousands of times per second.</li><li><strong>Monitor and update.</strong> The world changes, so teams watch the model's behaviour, collect its errors and retrain it. A deployed model is never really finished, and every update is a new chance to introduce problems.</li></ol><h2>Why it matters</h2><p>Clear terminology prevents expensive misunderstandings. When a vendor says its product uses AI, you should ask which kind: a hand-written rule set, a small machine learning classifier, or a large language model hosted by a third party. Each has different strengths, costs and weaknesses. A rule-based system fails in predictable ways; a learned model can fail in surprising ways on inputs unlike its training data; a hosted LLM may send your data to another company.</p><p>For security, the narrow nature of AI is the key fact. Attackers look for the edges of what a model was trained on, because that is where it behaves unpredictably. Overestimating a system, for example believing a chatbot understands company policy the way a trained employee does, leads organisations to give it access and authority it cannot safely handle. History offers a warning too: the AI winters followed periods of overpromising, and the same pattern of hype followed by disappointment appears in AI security products today.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "mx914e1qstl2xk",
+        "title": "What Is Narrow AI (ANI)?",
+        "body": "__RICH_HTML__:<p>Narrow AI is also called <strong>ANI (Artificial Narrow Intelligence)</strong> or <strong>Weak AI</strong>.</p><p>It is designed or trained to perform particular tasks.</p><p><span>Example: A Chess Champion ♟️</span></p><p>Imagine a computer that can defeat the world's best chess player.</p><p>But ask that same chess program:</p><ul><li>Can you cook food? ❌</li><li>Can you drive a car? ❌</li><li>Can you diagnose a disease? ❌</li><li>Can you play chess? ✅</li></ul><p>It is extremely intelligent at chess but cannot perform unrelated tasks.</p><p>That's Narrow AI.</p>"
+      },
+      {
+        "id": "mx90zy8urrld8i",
+        "title": "What Is AGI?",
+        "body": "__RICH_HTML__:<div><p>AGI stands for <strong>Artificial General Intelligence</strong>.</p><p>AGI refers to a type of AI that would be capable of learning, understanding, reasoning, and solving many different kinds of problems with flexibility comparable to humans.</p><h3>Example: A Human Student</h3><p>Imagine a student named Rahul.</p><p>Rahul can:</p><ul><li>Learn mathematics.</li><li>Learn programming.</li><li>Play cricket.</li><li>Learn a new language.</li><li>Solve unfamiliar problems.</li><li>Apply knowledge from one subject to another.</li></ul><p>Rahul does not need a completely different brain for every activity.</p><p>The ability to learn and adapt across different tasks is called <strong>general intelligence</strong>.</p><p>AGI aims to give machines similar flexibility.</p><h3>Imagine an AGI Robot 🤖</h3><p>Suppose you have an advanced robot.</p><p><strong>Monday:</strong> You ask it to learn Python programming.</p><p><strong>Tuesday:</strong> You ask it to learn cooking.</p><p><strong>Wednesday:</strong> You ask it to understand physics.</p><p><strong>Thursday:</strong> You ask it to solve a problem it has never encountered before.</p><p>A hypothetical AGI could learn and adapt across these different tasks.</p><p><strong>Important:</strong> AGI does not mean a machine must know everything. It means the machine should have broad learning and problem-solving abilities.</p><p>AGI remains a research goal. There is no universally accepted demonstration of AGI today.</p></div>"
+      },
+      {
+        "id": "mx911c743avywx",
+        "title": "Narrow AI vs. AGI",
+        "body": "__RICH_HTML__:<div><table><tbody><tr><th>Feature</th><th>Narrow AI</th><th>AGI</th></tr><tr><td>Full form</td><td>Artificial Narrow Intelligence</td><td>Artificial General Intelligence</td></tr><tr><td>Main purpose</td><td>Perform specific tasks</td><td>Perform many different intellectual tasks</td></tr><tr><td>Intelligence</td><td>Specialized</td><td>General-purpose</td></tr><tr><td>Flexibility</td><td>Limited to its capabilities</td><td>Expected to adapt broadly</td></tr><tr><td>Examples</td><td>Google Maps, AlphaGo</td><td>No universally accepted example</td></tr><tr><td>Available today?</td><td>Yes</td><td>Not established</td></tr></tbody></table></div>"
+      },
+      {
+        "id": "sub_1_0_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Payment fraud scoring.</strong> Banks and card networks use narrow machine learning models that score each transaction in a fraction of a second. The model only knows about payment patterns, which is exactly what makes it dependable enough to run at huge scale.</li><li><strong>Spam and phishing filters.</strong> Email providers use models trained on millions of labeled messages to push junk and phishing emails out of your inbox. The filter is excellent at one job and useless at anything else.</li><li><strong>Navigation apps.</strong> Map applications combine route-finding algorithms with machine learning that predicts traffic and arrival times from historical and live data. It feels intelligent, but it is a collection of narrow systems working together.</li><li><strong>Customer support chatbots.</strong> Many companies place an LLM-based assistant on their website to answer common questions. The underlying model can talk about almost anything, so the company must deliberately limit its scope to the topics it is allowed to handle.</li><li><strong>Medical image support.</strong> Hospitals use models that highlight possible problems in X-rays or scans for a specialist to review. These systems assist trained doctors rather than replace them, because they only see the patterns present in their training images.</li></ul>"
+      },
+      {
+        "id": "sub_1_0_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Capability overestimation.</strong> People trust a system with decisions outside what it was built and tested for. A model that is impressive in a demo can be unreliable on the messy, unusual cases that matter most.</li><li><strong>Brittleness at the edges.</strong> Inputs that look nothing like the training data can produce wild outputs. Attackers deliberately craft such inputs to make a model misbehave, misclassify or leak information.</li><li><strong>Vague AI claims.</strong> A product labelled AI may be simple rules, or it may quietly send your data to an outside model provider. If you do not know what is inside, you cannot judge where your data goes or how the system can be attacked.</li><li><strong>Confident wrong answers.</strong> Generative systems produce fluent, confident text even when it is false. Users who read fluency as competence may act on invented facts, policies or instructions.</li></ul>"
+      },
+      {
+        "id": "sub_1_0_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Ask what kind of AI it is.</strong> For every system, find out whether it is rules, a classic ML model or an LLM, who built it and where it runs. This single question shapes the rest of your security review.</li><li><strong>Define and enforce scope.</strong> Write down what the system is allowed to do and make the application refuse or hand off requests outside that scope. Do not rely on the model to police its own limits.</li><li><strong>Keep humans on high-impact decisions.</strong> Use AI to assist, not to decide alone, wherever a mistake could hurt someone, cost serious money or break the law. A human reviewer is a simple and effective safety net.</li><li><strong>Test at the edges.</strong> Deliberately try unusual, ambiguous and hostile inputs before launch. Edge cases are where narrow systems break and where attackers will probe first.</li><li><strong>Keep an AI inventory.</strong> Maintain a list of every AI system in use, what data it touches and who owns it. You cannot secure systems you do not know exist.</li></ul>"
+      },
+      {
+        "id": "sub_1_0_worked-example-the-chatbot-that-invented",
+        "title": "Worked example: The chatbot that invented a refund policy",
+        "body": "__RICH_HTML__:<p>An online retailer adds an LLM chatbot to its website to answer shipping questions. The team tests it on common questions like 'Where is my parcel?' and it performs well. A customer then asks about refunds for a damaged item, a topic nobody gave the bot any information about. Instead of saying it does not know, the bot confidently describes a generous 90-day refund policy that does not exist. The customer saves a screenshot and later demands the promised refund. The company had treated a narrow, task-specific deployment as if it were a knowledgeable employee who would know its own limits.</p><p><strong>Lesson:</strong> The model inside a chatbot can talk about anything, but it only knows what it was trained on and what it is given. Scope must be enforced by the application and by connecting the bot to approved information, not assumed. This is not hypothetical: in a widely reported 2024 case, a Canadian tribunal held Air Canada responsible for incorrect fare information given by its website chatbot. Organisations own what their AI says.</p>"
+      },
+      {
+        "id": "sub_1_0_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Machine learning (ML)</strong></td><td>A way of building AI where the computer learns patterns from example data instead of following only hand-written rules.</td></tr><tr><td><strong>Deep learning</strong></td><td>Machine learning that uses large, many-layered neural networks.</td></tr><tr><td><strong>Generative AI</strong></td><td>AI that creates new content such as text, images, audio or code.</td></tr><tr><td><strong>Parameters (weights)</strong></td><td>The numbers inside a model that are adjusted during training and store what it has learned.</td></tr><tr><td><strong>Inference</strong></td><td>Using an already-trained model to produce an output for a new input.</td></tr><tr><td><strong>AI winter</strong></td><td>A period when interest and funding in AI collapsed after results failed to match promises.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_1_0_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>AI contains machine learning, which contains deep learning, which contains generative AI.</li><li>Modern AI grew from data, GPUs and better methods, with milestones in 2012 (AlexNet), 2017 (Transformers) and 2022 (public chatbots).</li><li>Every real-world AI system should be treated as narrow: it has edges where it fails, and attackers aim for those edges.</li><li>Always ask what kind of AI a product uses, where it runs and what data it sees.</li><li>Organisations are accountable for what their AI says and does, so scope must be enforced, not assumed.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: Which list orders these terms from the broadest idea to the most specific?",
+        [
+          "AI, machine learning, deep learning, generative AI",
+          "Machine learning, AI, generative AI, deep learning",
+          "Deep learning, AI, machine learning, generative AI",
+          "Generative AI, deep learning, machine learning, AI"
+        ],
+        "Each term sits inside the one before it, like nested boxes: machine learning is one way to do AI, deep learning is a kind of machine learning, and generative AI is deep learning that creates content. Generative AI is the smallest box, not the widest. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: In the lesson's kitchen analogy, what happens when a multi-cooker is given a task outside its design?",
+        [
+          "It makes something that looks like food instead of admitting it cannot",
+          "It refuses the task and clearly warns that it lacks the right skill",
+          "It learns the new task on its own after a few tries, like a head chef",
+          "It shuts down safely, because appliances only run the jobs they know"
+        ],
+        "A narrow system does not say 'I can't'; it produces something that looks right. Expecting a clear refusal is the tempting mistake, and it is why accidents happen when people treat appliances as chefs. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: A vendor says its support chatbot is 'AGI-level' because it answers questions on many topics. What is the most accurate view?",
+        [
+          "It is still narrow AI; broad language skill is not general intelligence",
+          "It counts as AGI because it covers many topics without being retrained",
+          "It is superintelligent because it answers trivia faster than any human",
+          "It is not AI at all because it matches patterns instead of truly reasoning"
+        ],
+        "Every system deployed today is narrow: however broad it seems, it came from a specific training process and has gaps. Covering many topics is not the general, transferable intelligence AGI describes, which is still debated, not a product. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Defender's choice: Your company is buying a product labelled 'AI-powered'. Which first question best shapes the rest of your security review?",
+        [
+          "What kind of AI it is, where it runs and what data it sees",
+          "How many industry awards the product has won in recent years",
+          "Whether the AI is smart enough to police its own limits safely",
+          "How much faster it answers than a trained human employee does"
+        ],
+        "Rules, a classic ML model and a hosted LLM fail in different ways and send data to different places, so knowing which one you have shapes everything else. Trusting the AI to police its own limits is exactly what the lesson warns against. Revisit: How to defend it"
+      ],
+      [
+        "M",
+        "Scenario: A shop's chatbot, built only for shipping questions, confidently describes a 90-day refund policy that does not exist. What went wrong?",
+        [
+          "A narrow bot was trusted to know its limits instead of having its scope enforced",
+          "A customer hacked the chatbot and planted the fake refund policy in its memory",
+          "The model became generally intelligent and chose to rewrite company policy",
+          "The shipping data was out of date, so the bot worked out refund rules from it"
+        ],
+        "The bot had no refund information, so it produced fluent, confident text anyway. Nothing was hacked: the company treated a narrow deployment like an employee who knows its limits. Scope must be enforced by the application. Revisit: Worked example"
+      ],
+      [
+        "H",
+        "Attacker's view: An attacker wants a bank's fraud-scoring model to misjudge payments. Knowing it is narrow AI, where will they most likely aim?",
+        [
+          "At unusual inputs far from anything in its training data",
+          "At the most common payment types the model sees every day",
+          "At the vendor's marketing claims, which reveal the model's code",
+          "At the GPU hardware, since narrow models have no software flaws"
+        ],
+        "Narrow models behave unpredictably at the edges of their training data, so attackers craft inputs unlike anything the model learned. Common, well-covered payments are where the model is most reliable, not weakest. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Spot the flaw: A design note says, 'Our chatbot understands refund policy like a trained employee, so it may approve refunds on its own.' What is the main weakness?",
+        [
+          "It overestimates a narrow system and gives it authority it cannot handle",
+          "It should use a bigger model so it knows policy better than human staff",
+          "It forgot to make the chatbot's answers more fluent and confident first",
+          "It ignores that chatbots cannot read numbers, so refund amounts get lost"
+        ],
+        "Overestimating a system leads organisations to give it access and authority it cannot safely handle. A bigger model is still narrow and can still invent policy; high-impact decisions like refunds need a human. Revisit: Why it matters"
+      ],
+      [
+        "H",
+        "Defender's choice: An LLM help bot sometimes answers questions far outside its approved topics. Which control is MOST effective?",
+        [
+          "Make the application refuse or hand off out-of-scope requests",
+          "Add a polite line to the system prompt asking it to stay on topic",
+          "Block a keyword list of common off-topic words in user messages",
+          "Retrain on more data so the model learns which topics are allowed"
+        ],
+        "Write down the allowed scope and have the application enforce it; do not rely on the model to police its own limits. A system prompt line is tempting, but the model can still drift past it. Revisit: How to defend it"
+      ]
+    ]
+  }
+}

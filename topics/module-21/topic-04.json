@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:21.3",
+  "title": "Securing Inference Servers",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-21/topic-04/images/cover.webp\" alt=\"Securing Inference Servers\"></figure><p>An inference server is the machine that answers when an application asks a model a question. It is where your model meets the outside world, so it is also where attackers knock. This lesson covers three popular inference servers, NVIDIA Triton, TorchServe and vLLM, and how to harden them.</p><h2>What it is</h2><p><strong>Inference</strong> means using a trained model to produce an output, such as a prediction or generated text. An <strong>inference server</strong> is software that loads models and exposes them over a network through an <strong>API</strong> (application programming interface, a defined way for programs to talk to each other), usually over HTTP or gRPC (a fast protocol for service-to-service calls).</p><p><strong>NVIDIA Triton Inference Server</strong> is an open-source server that can run models from many frameworks, such as PyTorch, TensorFlow and ONNX, loading them from a <strong>model repository</strong> folder. It offers HTTP and gRPC endpoints and a separate metrics endpoint. <strong>TorchServe</strong> is an open-source server for PyTorch models that separates an inference API from a <strong>management API</strong>, which can register, load and unload models. <strong>vLLM</strong> is an open-source engine focused on serving large language models efficiently, and it can expose an API compatible with OpenAI's API format, so existing client code can talk to it.</p><p>These servers are built for performance and flexibility. Their management features, such as loading new models at runtime, are powerful administrative controls. If they are reachable by the wrong people, those features become an attacker's tools.</p><h3>Think of it like this</h3><p>Think of a busy restaurant kitchen. The service window where waiters collect dishes is the inference API: it should accept orders only from staff and only in the expected format. The back door where suppliers deliver new ingredients and recipes is the management API. If that back door is left open to the street, anyone can walk in, swap the recipes and change what every customer eats.</p><h2>How it works</h2><p>Hardening an inference server follows a consistent set of steps whichever product you use.</p><ol><li>Separate interfaces: keep inference endpoints, management endpoints and metrics endpoints on different ports, and expose only inference to client applications.</li><li>Bind management and metrics interfaces to localhost (only the same machine) or a private administrative network, never to the public internet.</li><li>Require authentication on every exposed endpoint, for example an API key or tokens validated by an API gateway in front of the server. vLLM's OpenAI-compatible server supports an API key option, and newer TorchServe versions added token authorization for their APIs.</li><li>Disable dynamic model loading in production unless it is needed, and load models only from a read-only, verified model repository with signature checks.</li><li>Run the server in a container as a non-root user with minimal permissions, limited network access and no cloud credentials it does not need.</li><li>Put an API gateway in front to enforce TLS encryption, rate limits, request size limits and input validation.</li><li>Keep server software patched and monitor its logs and metrics for errors, unusual load and unexpected model changes.</li></ol><h2>Why it matters</h2><p>Inference servers are often deployed quickly by ML teams under pressure to get a demo working, sometimes with default settings that are convenient for development but unsafe for production. Researchers have publicly reported serious issues involving exposed TorchServe management interfaces, and internet scans regularly find unprotected AI services. An exposed management API can let an attacker load a malicious model, which may run code on the server.</p><p>These servers also run on expensive GPUs and often sit close to sensitive data. An attacker who reaches them can steal model weights, abuse compute for their own purposes, cause outages with oversized requests or pivot into the internal network.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_21_3_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Multi-model platforms with Triton.</strong> Companies running many vision, speech and ranking models use Triton to share GPUs efficiently. Platform teams lock the model repository and expose only inference endpoints through a gateway.</li><li><strong>PyTorch product teams with TorchServe.</strong> Teams with PyTorch models use TorchServe for batching and versioned endpoints. They keep the management API on a private network used only by deployment automation.</li><li><strong>Self-hosted LLMs with vLLM.</strong> Organizations that want to keep data in-house run open language models on vLLM. Because the API is OpenAI-compatible, internal apps switch easily, while gateways add authentication and usage limits.</li><li><strong>Edge and on-premises deployments.</strong> Factories and hospitals run inference servers on local hardware. They rely on network isolation and signed model repositories because physical access is harder to control.</li></ul>"
+      },
+      {
+        "id": "sub_21_3_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Exposed management APIs.</strong> A reachable management interface can let anyone register or replace models. Loading an attacker's model may lead to code execution on the server.</li><li><strong>Unauthenticated inference.</strong> Open endpoints let anyone use expensive GPU capacity or extract model behavior through many queries. Costs and abuse can rise quickly.</li><li><strong>Resource exhaustion.</strong> Very long prompts or large inputs can tie up GPU memory and block legitimate users. This is a form of denial of service.</li><li><strong>Leaky metrics and logs.</strong> Metrics endpoints can reveal model names and internal details, and logs may capture prompts with sensitive data.</li></ul>"
+      },
+      {
+        "id": "sub_21_3_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Private admin planes.</strong> Never expose management or metrics ports publicly. Use network policies and firewalls so only deployment tools and monitoring can reach them.</li><li><strong>Authenticate through a gateway.</strong> Place an API gateway in front of inference endpoints to handle TLS, authentication, rate limiting and request size limits.</li><li><strong>Static, verified model loading.</strong> Load models only at startup from a read-only repository, and verify hashes and signatures. Turn off runtime model registration in production when possible.</li><li><strong>Least-privilege containers.</strong> Run as non-root, drop unneeded capabilities, use read-only file systems where possible and remove cloud credentials the server does not need.</li><li><strong>Patch and monitor.</strong> Track security advisories for your inference server and update promptly. Alert on unexpected model loads and abnormal traffic.</li></ul>"
+      },
+      {
+        "id": "sub_21_3_worked-example-the-demo-that-stayed-onli",
+        "title": "Worked example: The demo that stayed online",
+        "body": "__RICH_HTML__:<p>A team sets up TorchServe on a cloud virtual machine for a quick demo and opens all its ports to the internet so a partner can test it. The demo ends, but the machine keeps running. Months later, an internet scan by the security team finds the management port reachable from anywhere. Nobody has exploited it yet, but anyone could have loaded their own model. The team moves the service behind an API gateway, binds the management API to localhost, enables token authorization and adds a cloud policy that blocks public exposure of known inference server ports.</p><pre><code># Example: vLLM serving behind a key, reachable only internally\nvllm serve org/model-name --host 127.0.0.1 --port 8000 --api-key &lt;from-secret-store&gt;\n\n# Gateway in front adds TLS, rate limits and per-user auth\n# Management and metrics ports: private network only</code></pre><p><strong>Lesson:</strong> Inference servers are powerful by design. The security work is to expose only what clients need, require authentication everywhere and keep administrative features private.</p>"
+      },
+      {
+        "id": "sub_21_3_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Inference</strong></td><td>Using a trained model to produce an output for a new input.</td></tr><tr><td><strong>Inference server</strong></td><td>Software that loads models and answers prediction requests over a network.</td></tr><tr><td><strong>API</strong></td><td>Application programming interface, a defined way for programs to send requests to each other.</td></tr><tr><td><strong>Management API</strong></td><td>An administrative interface for loading, unloading and configuring models on a server.</td></tr><tr><td><strong>API gateway</strong></td><td>A front door service that handles authentication, encryption and rate limits for back-end APIs.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_21_3_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>Triton, TorchServe and vLLM expose models over networks, which makes them prime targets.</li><li>Keep management and metrics interfaces private and require authentication on everything exposed.</li><li>Load only verified models from read-only repositories and avoid runtime model registration in production.</li><li>Use gateways, least-privilege containers and timely patching to reduce risk.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: What is an inference server?",
+        [
+          "Software that loads models and answers requests over a network",
+          "A server that trains brand-new models from raw data every single night",
+          "A database that stores user passwords and login details for AI apps",
+          "A dashboard that shows charts of model accuracy and errors over time"
+        ],
+        "Inference servers like Triton, TorchServe and vLLM load trained models and expose them through an API. Training produces the model; inference means using it to answer requests. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: In the kitchen analogy, the back door where suppliers deliver new recipes matches which part of an inference server?",
+        [
+          "The management API",
+          "The inference API",
+          "The metrics endpoint",
+          "The API gateway"
+        ],
+        "The management API can register and replace models, like a back door for new recipes. The inference API is the service window that client apps should use. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: A TorchServe demo opened all ports to the internet. Months later, its management port is still reachable from anywhere. What could an attacker do?",
+        [
+          "Load their own model, which may run code on the server",
+          "Only read the demo's web page, since ports cannot accept commands",
+          "Nothing, because management APIs only work for the model's author",
+          "Slow the server slightly by sending a few friendly test requests"
+        ],
+        "An exposed management API lets anyone register or replace models, and loading a malicious model may lead to code execution. Without authentication, the API does not check who is calling. Revisit: What can go wrong"
+      ],
+      [
+        "M",
+        "Defender's choice: A team runs vLLM for internal apps. Which setup is MOST secure?",
+        [
+          "Bind to localhost with an API key, behind a gateway adding TLS and limits",
+          "Bind to all network interfaces so every app can reach it without a key",
+          "Expose it publicly but leave the port number out of the documentation",
+          "Run it as root so it never fails because of missing file permissions"
+        ],
+        "The worked example binds vLLM to 127.0.0.1 with an API key and puts a gateway in front for TLS, rate limits and per-user auth. Leaving the port out of documents does not stop internet scanners. Revisit: Worked example"
+      ],
+      [
+        "M",
+        "Scenario: Users of a self-hosted LLM start sending extremely long prompts, and legitimate requests begin timing out. What risk is this?",
+        [
+          "Resource exhaustion, a form of denial of service",
+          "Data drift caused by seasonal customer behavior",
+          "Model theft through a stolen registry password",
+          "Leaky metrics revealing internal model names"
+        ],
+        "Very long inputs tie up GPU memory and block real users, which is denial of service; gateway request size limits help. Drift concerns changing input distributions, not overloaded servers. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Spot the flaw: A production Triton setup loads models at runtime from a shared folder any engineer can write to, with no signature checks. What is the weakness?",
+        [
+          "Anyone with folder access can slip in a tampered model that gets served",
+          "Triton cannot load models from folders, so the setup will never work",
+          "Shared folders are slow, so model loading will add too much latency",
+          "Signature checks are only needed for training, not for model serving"
+        ],
+        "Models should load from a read-only, verified repository with hash and signature checks, ideally only at startup. Signatures matter for serving because the server runs whatever it loads. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Attacker's view: An attacker finds an inference server whose metrics endpoint is public and reveals model names and versions. What would they most likely try next?",
+        [
+          "Use those details to find unpatched flaws or exposed admin ports",
+          "Report the endpoint to the company and stop all further activity",
+          "Change the metrics colors on the company's monitoring dashboard",
+          "Train a new copy of the model using only the published metrics"
+        ],
+        "Leaky metrics reveal internal details that help attackers plan, such as which software and versions to target. Metrics hold numbers, not weights, so they cannot rebuild the model. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Defender's choice: Which container setting BEST limits damage if an inference server process is compromised?",
+        [
+          "Non-root user, dropped capabilities and no unneeded cloud credentials",
+          "Privileged mode so the server can reach every GPU on the host easily",
+          "Mounting the host's whole file system so logs are simple to collect",
+          "Sharing the host network so the server avoids port mapping problems"
+        ],
+        "Least-privilege containers shrink what an attacker can do after a break-in. Privileged mode is tempting for GPU access but hands an attacker near-host-level control. Revisit: How to defend it"
+      ]
+    ]
+  }
+}

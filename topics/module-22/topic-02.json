@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:22.1",
+  "title": "RBAC for MCP Tools",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-22/topic-02/images/cover.webp\" alt=\"RBAC for MCP Tools\"></figure><p>Not everyone who can talk to an MCP server should be able to use every tool on it. Role-based access control lets you decide, tool by tool and resource by resource, who can do what. This lesson shows how to apply it to MCP.</p><h2>What it is</h2><p><strong>RBAC</strong>, or role-based access control, is a way of managing permissions. Instead of granting each permission to each person individually, you define <strong>roles</strong>, such as viewer, analyst or administrator, give each role a set of permissions and assign people or services to roles. When someone changes jobs, you change their role rather than hunting down dozens of individual permissions.</p><p>In MCP, the things to protect are <strong>tools</strong> (actions such as <code>run_query</code> or <code>delete_file</code>) and <strong>resources</strong> (data such as documents, database tables or customer records). RBAC for MCP means the server knows the caller's identity and role, usually from claims inside the access token, and allows or denies each tool call and resource read based on that role.</p><p>RBAC often works together with finer rules. For example, a sales role might be allowed to read customer records, but only for its own region. This kind of condition is sometimes called <strong>attribute-based access control</strong>, since decisions also consider attributes like region or record owner.</p><h3>Think of it like this</h3><p>Think of a hospital. Nurses, doctors, pharmacists and receptionists all work in the same building, but their badges open different doors. A receptionist can see appointment schedules but not medical records. A pharmacist can dispense medicine but not perform surgery. When an AI assistant works in the hospital, it should carry the badge of the person it is helping, and the doors should check that badge every time.</p><h2>How it works</h2><p>Applying RBAC to an MCP server typically follows these steps.</p><ol><li>List every tool and resource the server exposes, and classify each by sensitivity: read-only, writes data, deletes data or triggers external effects such as sending emails or payments.</li><li>Define a small set of roles that match real job needs, and map each role to the tools and resources it requires.</li><li>Get the caller's identity and roles from a trusted source, such as validated token claims from the company's identity provider, never from text the AI writes or from tool arguments.</li><li>Check permissions inside the server for every call. Hiding a tool from the tool list is helpful but not enough; the server must still refuse unauthorized calls.</li><li>Apply resource-level filters so a permitted tool only returns data the caller may see, such as rows for their own team.</li><li>Require extra confirmation for high-risk actions, such as a human approval step for deletions or payments, even for authorized roles.</li><li>Review role assignments regularly and log every allow and deny decision.</li></ol><h2>Why it matters</h2><p>An AI assistant may be tricked by prompt injection into calling tools its user never intended. If the server enforces roles, the damage is limited to what that user's role allows. Without RBAC, every caller effectively has administrator power over every tool.</p><p>Roles also tend to grow over time as people request more access. This <strong>scope creep</strong> is listed in the OWASP MCP Top 10 as <strong>MCP02 Privilege Escalation via Scope Creep</strong>. RBAC with regular reviews keeps permissions matched to real needs, and server-side checks address <strong>MCP07 Insufficient Authentication and Authorization</strong>.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_22_1_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Database MCP servers.</strong> Analysts get a role that allows read-only queries on approved views, while database administrators have a separate role for schema changes. The AI assistant inherits the user's role.</li><li><strong>HR and finance assistants.</strong> Employees can query their own payslip data, while HR staff can see records for their department. Resource-level filters enforce these boundaries.</li><li><strong>DevOps agents.</strong> Engineers can let an agent read deployment status, but only on-call leads can let it restart services in production.</li><li><strong>Customer-facing bots.</strong> Public chatbots use a very limited role that can look up order status but cannot change accounts or refunds without verified customer identity.</li></ul>"
+      },
+      {
+        "id": "sub_22_1_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Trusting the model for identity.</strong> If the server accepts a role or user ID from tool arguments, a manipulated AI can simply claim to be an administrator.</li><li><strong>List-only protection.</strong> Hiding tools from the list without checking calls lets a client that knows the tool name call it anyway.</li><li><strong>Role explosion or creep.</strong> Too many roles, or roles that keep gaining permissions, become impossible to reason about and end up granting excessive access.</li><li><strong>Shared service accounts.</strong> When every user's requests run under one powerful server account, RBAC is meaningless and actions cannot be traced to people.</li></ul>"
+      },
+      {
+        "id": "sub_22_1_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Identity from validated tokens.</strong> Derive users and roles only from validated token claims or a trusted directory. Ignore identity information in prompts and arguments.</li><li><strong>Deny by default.</strong> Allow only explicitly permitted tool and resource access. New tools start inaccessible until a role is granted them.</li><li><strong>Enforce on every call.</strong> Check authorization inside each tool handler and resource reader, not just when listing tools.</li><li><strong>Human approval for destructive actions.</strong> Require confirmation outside the AI, such as a user click, for deletes, payments and external messages.</li><li><strong>Regular access reviews.</strong> Review roles and assignments on a schedule, and remove permissions no longer needed.</li></ul>"
+      },
+      {
+        "id": "sub_22_1_worked-example-the-intern-who-could-not-",
+        "title": "Worked example: The intern who could not drop a table",
+        "body": "__RICH_HTML__:<p>A company connects an AI coding assistant to a database MCP server. An intern asks the assistant to clean up test data, and the assistant, misreading the request, tries to run a command that would delete a production table. The MCP server reads the intern's role from the validated token, sees that the role allows only read queries on approved views and refuses the call with a clear message. The refusal is logged, and the intern's manager reviews it. Had the server trusted the assistant to decide, the table would have been gone.</p><pre><code># Illustrative RBAC policy for an MCP server\nroles:\n  analyst:\n    tools: [run_readonly_query, list_tables]\n    resources: [views/sales_*]\n  dba:\n    tools: [run_readonly_query, list_tables, run_migration]\n    require_approval: [run_migration]\ndefault: deny</code></pre><p><strong>Lesson:</strong> Authorization must live in the server and come from trusted identity. The AI can suggest actions, but roles decide which ones are allowed.</p>"
+      },
+      {
+        "id": "sub_22_1_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>RBAC</strong></td><td>Role-based access control, granting permissions to roles and assigning users to roles.</td></tr><tr><td><strong>Role</strong></td><td>A named set of permissions that matches a job or function.</td></tr><tr><td><strong>Tool</strong></td><td>An action an MCP server lets an AI application perform.</td></tr><tr><td><strong>Resource</strong></td><td>A piece of data an MCP server lets an AI application read.</td></tr><tr><td><strong>Scope creep</strong></td><td>The gradual growth of permissions beyond what is actually needed.</td></tr><tr><td><strong>Deny by default</strong></td><td>A rule that blocks everything unless it has been explicitly allowed.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_22_1_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>RBAC limits which tools and resources each user, and therefore each AI acting for them, can use.</li><li>Take identity and roles from validated tokens, never from AI-written text.</li><li>Enforce permissions on every call, not just in the tool list.</li><li>Add human approval for destructive actions and review roles regularly.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: What does RBAC stand for, and what does it do?",
+        [
+          "Role-based access control: permissions go to roles, people get roles",
+          "Rapid backup and copy: tools store copies of data for later recovery",
+          "Remote browser access control: users can log in from any web browser",
+          "Random binary access check: servers pick callers to verify at random"
+        ],
+        "RBAC gives permissions to roles and assigns users to roles, so a job change means a role change. It has nothing to do with backups or random checks. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: In the hospital analogy, a receptionist's badge opens the schedule room but not medical records. Whose badge should an AI assistant carry?",
+        [
+          "The badge of the person it is helping",
+          "A master badge that opens every door",
+          "No badge, since software needs no access",
+          "The badge of the hospital's director"
+        ],
+        "The assistant should act with the role of the user it serves, and doors should check that badge every time. A master badge would give every caller administrator power. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: An MCP server hides the delete_file tool from non-admins in its tool list, but does not check calls. A client that knows the tool name calls it. What happens?",
+        [
+          "The call succeeds, because hiding a tool is not an access check",
+          "The call fails, because hidden tools cannot be called by anyone",
+          "The call is queued until an administrator logs in to approve it",
+          "The model refuses, since it knows the tool was hidden from the list"
+        ],
+        "List-only protection fails; the server must refuse unauthorized calls inside each tool handler. Assuming hidden means unreachable is the tempting but wrong belief. Revisit: What can go wrong"
+      ],
+      [
+        "M",
+        "Defender's choice: A sales role may read customer records, but only for its own region. What is the BEST way to enforce this?",
+        [
+          "A resource-level filter so the tool returns only that region's rows",
+          "A note in the prompt asking the AI to show only the user's region",
+          "A separate MCP server for every customer record in the database",
+          "Letting the AI decide which region the user most likely belongs to"
+        ],
+        "Resource-level filters, a form of attribute-based rules, limit a permitted tool to data the caller may see. A prompt note relies on the AI, which can be manipulated. Revisit: How it works"
+      ],
+      [
+        "M",
+        "Framework map: Over two years, an analyst role keeps gaining permissions until it can run schema migrations. Which OWASP MCP Top 10 item describes this?",
+        [
+          "MCP02 Privilege Escalation via Scope Creep",
+          "MCP05 Command Injection and Execution",
+          "MCP08 Lack of Audit and Telemetry",
+          "MCP03 Tool Poisoning"
+        ],
+        "Roles that slowly gain access beyond real needs show scope creep, MCP02, which regular access reviews counter. Command injection is about sneaking commands through inputs, not role growth. Revisit: Why it matters"
+      ],
+      [
+        "H",
+        "Spot the flaw: A tool's input schema includes user_role, filled in by the model, and the server allows admin actions when user_role is 'admin'. What is the weakness?",
+        [
+          "A manipulated model can simply claim to be an administrator",
+          "The role field should be a number instead of a free-text string",
+          "Admins should never be allowed to use MCP tools at all",
+          "The schema needs a description explaining what roles mean"
+        ],
+        "Identity and roles must come from validated token claims, never from model-written arguments. Changing the field to a number still lets the model choose whatever value it likes. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Attacker's view: Every user's requests to an MCP server run under one shared, powerful service account. What does this give an attacker who injects instructions into the AI?",
+        [
+          "The account's full power, with actions not traceable to a person",
+          "Only the permissions of the least privileged user in the company",
+          "Nothing extra, because shared accounts are always read-only",
+          "A clear audit trail that helps the security team catch them"
+        ],
+        "With a shared powerful account, RBAC is meaningless and actions cannot be traced to people. Expecting per-user limits is the trap, since everyone effectively gets the shared account's power. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Defender's choice: A DBA role is authorized to call run_migration, which changes database structure. Which extra control BEST protects against a manipulated AI misusing it?",
+        [
+          "Require human approval outside the AI before each migration runs",
+          "Ask the AI to double-check that each migration seems reasonable",
+          "Rename the tool to something the model is less likely to choose",
+          "Remove logging for migrations so the database runs a little faster"
+        ],
+        "High-risk actions need confirmation outside the AI, such as a user click, even for authorized roles. Asking the AI to self-check fails when the AI itself has been manipulated. Revisit: How to defend it"
+      ]
+    ]
+  }
+}

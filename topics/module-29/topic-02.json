@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:29.1",
+  "title": "NIST AI 100-2 and ISO 42001",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-29/topic-02/images/cover.webp\" alt=\"NIST AI 100-2 and ISO 42001\"></figure><p>Two documents help organizations speak precisely about AI security and prove they manage AI responsibly. NIST AI 100-2 gives names and categories to attacks on AI, while ISO/IEC 42001 defines a management system that can be independently certified.</p><h2>What it is</h2><p><strong>NIST AI 100-2</strong>, titled 'Adversarial Machine Learning: A Taxonomy and Terminology of Attacks and Mitigations', is a NIST report that organizes attacks on AI into a clear structure. <strong>Adversarial machine learning</strong> is the study of how attackers can fool, corrupt or extract information from AI systems. A <strong>taxonomy</strong> is simply an organized classification, like a family tree of attack types. The report was first published in early 2024 and updated in a 2025 edition, reflecting how quickly the field changes.</p><p>The taxonomy classifies attacks along several dimensions. It looks at <strong>when</strong> in the AI lifecycle an attack happens: during training (such as <strong>poisoning</strong>, where bad data is slipped into training) or after deployment (such as <strong>evasion</strong>, where inputs are crafted to cause wrong outputs). It looks at the attacker's <strong>goals</strong>, such as breaking availability, breaking integrity or violating privacy, and for generative AI, enabling misuse. It looks at the attacker's <strong>knowledge</strong>, from full access to the model's internals to only seeing its outputs. It covers both predictive AI (systems that classify or forecast) and generative AI, including attacks such as prompt injection, and describes known mitigations along with their limits.</p><p><strong>ISO/IEC 42001:2023</strong> is an international standard for an <strong>AI management system (AIMS)</strong>. ISO and IEC are international bodies that publish standards agreed by national members. A <strong>management system</strong> is a set of policies, processes and responsibilities an organization uses to achieve goals consistently, like ISO/IEC 27001 does for information security. ISO/IEC 42001 asks an organization to set an AI policy, define roles, assess AI risks and impacts on people, select controls, monitor performance, run internal audits and keep improving. It includes a list of reference controls in an annex that organizations choose from based on their risks.</p><p>The two fit together. NIST AI 100-2 is a <strong>vocabulary and knowledge</strong> resource: it tells security teams what attacks exist and what they are called. ISO/IEC 42001 is a <strong>governance</strong> framework: it makes sure someone is responsible for considering those attacks and that the work is repeated and audited. An organization certified to ISO/IEC 42001 might use NIST AI 100-2 when assessing security risks within its management system.</p><h3>Think of it like this</h3><p>Think of a hospital. A medical textbook classifies diseases by cause, symptoms and treatment, so doctors use the same names and know what works. That is NIST AI 100-2 for AI attacks. The hospital's accreditation, which checks that it has procedures, trained staff, records and regular reviews, is like ISO/IEC 42001. A good hospital needs both the knowledge and the management system.</p><h2>How it works</h2><p>Organizations use these documents in different but connected ways. A practical approach combines them:</p><ol><li>Use NIST AI 100-2 to build a shared attack vocabulary for your security, data science and engineering teams, so findings are described consistently.</li><li>When threat modeling an AI system, walk through the taxonomy's categories (lifecycle stage, attacker goal, attacker knowledge) to check that no major attack class is missed.</li><li>To adopt ISO/IEC 42001, define the scope of your AI management system: which AI systems, teams and locations it covers, and whether you develop, provide or use AI.</li><li>Set an AI policy and objectives, assign roles, and carry out AI risk assessments and AI impact assessments that consider effects on individuals and society.</li><li>Select controls from the standard's annex and other sources, document why each is included or excluded, and implement them.</li><li>Monitor, run internal audits and management reviews, fix problems found, and if desired engage an accredited certification body for an external audit.</li></ol><h2>Why it matters</h2><p>Without shared terms, one team's 'jailbreak' is another team's 'prompt injection', and reports become confusing. NIST AI 100-2 reduces that confusion and points to known mitigations and their limitations. Being honest about limits is important: the report notes that many defenses against adversarial attacks are incomplete, which helps organizations avoid overconfidence.</p><p>ISO/IEC 42001 matters because customers and regulators want proof, not promises. Certification by an independent auditor gives evidence that an organization runs a structured AI management system. Because it follows the same high-level structure as other ISO management standards, organizations already certified for information security can extend existing processes rather than starting over.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_29_1_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Security testing reports.</strong> Red teams label their findings using NIST AI 100-2 categories such as evasion, poisoning or privacy attacks. This makes reports easier to compare and track over time.</li><li><strong>AI vendor certification.</strong> Companies selling AI products pursue ISO/IEC 42001 certification to show enterprise customers they manage AI responsibly. Buyers may request the certificate during procurement.</li><li><strong>Integrated management systems.</strong> Organizations with ISO/IEC 27001 certification add ISO/IEC 42001, sharing audits, document control and risk processes between the two.</li><li><strong>Training programs.</strong> Security teams use the taxonomy as a syllabus for teaching engineers about attacks on AI, covering each category with examples.</li><li><strong>Regulatory readiness.</strong> Firms preparing for AI regulations use an ISO/IEC 42001 management system as a structured way to produce the documentation, risk management and monitoring that rules may require.</li></ul>"
+      },
+      {
+        "id": "sub_29_1_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Certificate without substance.</strong> A narrow certification scope may exclude the riskiest AI systems. Customers may assume broader coverage than actually exists.</li><li><strong>Taxonomy as a checklist only.</strong> Teams may tick categories without testing their own systems. A list of attack types does not protect anything until it drives real assessments.</li><li><strong>Outdated knowledge.</strong> Attack techniques evolve quickly. Relying on an older edition of the taxonomy or old assessments can miss newer threats, especially for agents.</li><li><strong>Paperwork overload.</strong> A management system that produces documents but not decisions burdens teams and adds little security.</li></ul>"
+      },
+      {
+        "id": "sub_29_1_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Check certificate scope.</strong> When relying on a supplier's ISO/IEC 42001 certificate, ask what systems and activities it covers. Make sure the product you buy is included.</li><li><strong>Use current editions.</strong> Track updates to NIST AI 100-2 and refresh threat models when new editions add attack categories.</li><li><strong>Link controls to tests.</strong> For each control in the management system, define how it is tested and what evidence shows it works.</li><li><strong>Integrate, don't duplicate.</strong> Combine AI management with existing security and privacy management systems to share processes and reduce overhead.</li><li><strong>Include impact assessments.</strong> Assess effects on people, not just on the organization, as the standard expects. This catches harms that pure security reviews miss.</li></ul>"
+      },
+      {
+        "id": "sub_29_1_worked-example-a-startup-earns-customer-",
+        "title": "Worked example: A startup earns customer trust",
+        "body": "__RICH_HTML__:<p>An AI startup sells a document analysis tool to banks. Bank security teams keep asking the same questions about attacks and governance. The startup uses NIST AI 100-2 to structure its security testing, covering poisoning of its fine-tuning data, evasion through crafted documents, privacy attacks that try to extract training data, and prompt injection inside uploaded files. It then builds an AI management system following ISO/IEC 42001, scoped to its whole product, with an AI policy, risk and impact assessments, selected controls and internal audits. After an external audit, it receives certification and shares its test summary organized by the taxonomy.</p><p><strong>Lesson:</strong> Banks could now see both what attacks were considered, in recognized terms, and that a repeatable, audited process kept that work going. The taxonomy provided precision and the standard provided assurance. Neither alone would have answered all the banks' questions.</p>"
+      },
+      {
+        "id": "sub_29_1_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Adversarial machine learning</strong></td><td>The study of attacks that fool, corrupt or extract information from AI systems, and defenses against them.</td></tr><tr><td><strong>Taxonomy</strong></td><td>An organized classification that groups things into categories and subcategories.</td></tr><tr><td><strong>Poisoning attack</strong></td><td>An attack that corrupts an AI system by inserting harmful data into its training data.</td></tr><tr><td><strong>Evasion attack</strong></td><td>An attack that crafts inputs to make a deployed AI system give wrong outputs.</td></tr><tr><td><strong>AI management system (AIMS)</strong></td><td>The policies, processes and roles an organization uses to manage AI responsibly, as defined in ISO/IEC 42001.</td></tr><tr><td><strong>Certification body</strong></td><td>An independent organization that audits a company against a standard and issues a certificate if it complies.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_29_1_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>NIST AI 100-2 classifies attacks on AI by lifecycle stage, attacker goals and attacker knowledge.</li><li>The taxonomy has 2024 and 2025 editions, so check you use the current one.</li><li>ISO/IEC 42001:2023 defines a certifiable AI management system with policies, risk and impact assessments, controls and audits.</li><li>Use the taxonomy for precise threat knowledge and the standard for repeatable, auditable governance.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: What does NIST AI 100-2 provide?",
+        [
+          "A taxonomy and shared terms for attacks on AI and their mitigations",
+          "A certifiable management system standard for organizations using AI",
+          "A law that sets fines for companies whose AI systems are attacked",
+          "A benchmark that ranks AI models by how accurate their answers are"
+        ],
+        "NIST AI 100-2 is a taxonomy and terminology of adversarial machine learning attacks and mitigations. The certifiable management system standard is ISO/IEC 42001, a different document. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: The lesson compares ISO/IEC 42001 to which part of a hospital?",
+        [
+          "Its accreditation, which checks procedures, staff, records and reviews",
+          "Its medical textbook, which classifies diseases by cause, symptom and treatment",
+          "Its pharmacy, which stocks the medicines doctors need every day",
+          "Its emergency room, which treats patients as soon as they arrive"
+        ],
+        "ISO/IEC 42001 is like accreditation: it checks that a management system with procedures, records and reviews exists. The textbook that classifies diseases is NIST AI 100-2, which classifies attacks. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: A red team finds that specially crafted documents make a deployed model give wrong outputs. Under NIST AI 100-2, what kind of attack is this?",
+        [
+          "An evasion attack",
+          "A poisoning attack",
+          "A privacy attack",
+          "A repudiation attack"
+        ],
+        "Evasion crafts inputs to make a deployed system give wrong outputs. Poisoning is tempting, but it corrupts training data before deployment, while this attack happens after release. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: Your security team calls an issue a 'jailbreak' while the data science team calls the same issue 'prompt injection'. How can NIST AI 100-2 help?",
+        [
+          "It gives a shared vocabulary so findings are described consistently",
+          "It certifies which team is correct after an independent external audit",
+          "It bans the word 'jailbreak' from all official security reports",
+          "It replaces both teams' findings with one automated risk score"
+        ],
+        "The taxonomy gives security, data science and engineering teams the same names for attacks, so reports stop being confusing. Certification and audits belong to ISO/IEC 42001, not to the taxonomy. Revisit: Why it matters"
+      ],
+      [
+        "M",
+        "Defender's choice: A supplier shows you its ISO/IEC 42001 certificate. What should you check before relying on it?",
+        [
+          "Whether its scope covers the product you are buying",
+          "Whether it was issued in the same year as your purchase",
+          "Whether the supplier also uses NIST AI 100-2 for every test",
+          "Nothing more, since a certificate always covers the whole company"
+        ],
+        "A narrow certification scope may exclude the riskiest AI systems, so confirm the product you buy is included. Assuming a certificate covers the whole company is exactly the misunderstanding the lesson warns about. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Spot the flaw: A company says, 'We follow the NIST AI RMF, so we are now ISO/IEC 42001 certified.' What is wrong with this claim?",
+        [
+          "Certification needs an audit by an independent certification body",
+          "Following any NIST framework counts as ISO certification by default",
+          "ISO/IEC 42001 cannot be certified; it is only a list of attack names",
+          "Both are the same document, so the claim is right but badly worded"
+        ],
+        "ISO/IEC 42001 certification comes from an external audit by an accredited certification body, so following other guidance is not enough. The list of attack names describes NIST AI 100-2, not ISO/IEC 42001. Revisit: How it works"
+      ],
+      [
+        "H",
+        "Attacker's view: An attacker can submit data that will later be used to fine-tune a company's model. In NIST AI 100-2 terms, what would they most likely attempt?",
+        [
+          "Poisoning, slipping bad data in during training to corrupt the model",
+          "Evasion, crafting inputs to a deployed model to trigger wrong outputs",
+          "Extraction, copying the model by sending it many queries after release",
+          "Denial of service, flooding the deployed model so it stops answering"
+        ],
+        "Access to training data points to poisoning, an attack during the training stage of the lifecycle. Evasion targets a model after deployment, which does not use the attacker's access to training data. Revisit: What it is"
+      ],
+      [
+        "H",
+        "Spot the flaw: A team's AI threat model is still based on the 2024 edition of NIST AI 100-2 and has not been refreshed, though their system now uses agents. What is the weakness?",
+        [
+          "Newer editions may add attack types, so threats can be missed",
+          "The 2024 edition is a law, so updates need government approval",
+          "Editions never change, so there is nothing to refresh in the model",
+          "Agents are out of scope for threat models, so the team is fine"
+        ],
+        "The taxonomy was updated in a 2025 edition, and older assessments can miss newer threats, especially for agents. Track current editions and refresh threat models when new categories appear. Revisit: How to defend it"
+      ]
+    ]
+  }
+}

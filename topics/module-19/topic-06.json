@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:19.5",
+  "title": "Cross-Agent Data Leakage",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-19/topic-06/images/cover.webp\" alt=\"Cross-Agent Data Leakage\"></figure><p>When agents share infrastructure, memory or conversations, information can leak from one agent to another, or from one customer to another. Cross-agent and cross-tenant leakage turns helpful sharing into a privacy and security breach.</p><h2>What it is</h2><p><strong>Cross-agent leakage</strong> is when information meant for one agent, or one task, reaches another agent that should not see it. This can happen through shared memory stores, shared context passed between agents, logs that agents can read, or results that are cached (saved for reuse) and later returned to the wrong agent.</p><p>A <strong>tenant</strong> is a separate customer organization using a shared platform. <strong>Multi-tenant</strong> systems serve many customers from the same infrastructure, which is efficient but requires strict separation. <strong>Cross-tenant leakage</strong> is when one customer's data, prompts, documents or agent outputs become visible to another customer. In agent platforms, this can happen through shared vector databases (stores used for searching documents by meaning), shared memory, caching, misconfigured access rules, or agents that serve multiple tenants without properly switching context.</p><p>Agents make this harder than in traditional software because they mix data from many sources into a single context window and then produce new text from it. If a retrieval step pulls a document from the wrong tenant, the agent may summarize it into an answer, and the leak becomes part of normal-looking output. Leaks can also travel through agent-to-agent protocols when organizations connect their agents and share more context than needed.</p><p>This topic connects to <strong>ASI06 Memory &amp; Context Poisoning</strong> (shared memory and context), <strong>ASI07 Insecure Inter-Agent Communication</strong>, and <strong>ASI03 Identity and Privilege Abuse</strong> in the OWASP Top 10 for Agentic Applications (2026).</p><h3>Think of it like this</h3><p>Imagine an apartment building where all residents share one mailroom and one filing cabinet, organized by a helpful concierge. Usually the concierge hands each resident only their own mail. But if folders are mislabeled, or the concierge grabs the nearest matching folder in a hurry, one resident ends up reading another's bank statements. The building is efficient because it is shared, and risky for the same reason.</p><h2>How it works</h2><p>Leakage usually results from weak separation rather than a single dramatic attack, though attackers can deliberately probe for it. Conceptually:</p><ol><li><strong>Shared resources exist.</strong> Multiple agents or tenants use the same memory store, document index, cache, or logging system for efficiency.</li><li><strong>Separation depends on filters.</strong> Each request is supposed to include a filter, such as a tenant ID, so only the right data is returned.</li><li><strong>A filter is missing or wrong.</strong> A bug, misconfiguration, or prompt-controlled parameter causes a query to return data across boundaries.</li><li><strong>Data enters the agent's context.</strong> The retrieved content is mixed into the agent's reasoning alongside legitimate data.</li><li><strong>The agent reuses it.</strong> The agent quotes, summarizes or acts on the leaked information in its answer or in messages to other agents.</li><li><strong>Attackers can probe.</strong> A malicious tenant may ask questions designed to pull out other tenants' information, testing whether separation holds.</li></ol><h2>Why it matters</h2><p>Most AI agent products are delivered as shared cloud services, so tenant separation is fundamental to their security. A single cross-tenant leak can expose confidential business documents, personal data or trade secrets to a competitor, with serious legal and reputational consequences.</p><p>Agents also increasingly share context with partner agents across organizations. Without careful limits, an agent might pass a whole conversation history or internal document to an outside agent when only a single fact was needed. Data minimization, sharing only what is required, becomes critical.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_19_5_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>AI SaaS platforms.</strong> Software services offering agents to many businesses share models, indexes and infrastructure. Tenant isolation errors can expose one company's data to another.</li><li><strong>Shared enterprise memory.</strong> Companies give multiple agents access to a common knowledge store. Agents for one department may see another department's confidential information.</li><li><strong>Customer support at scale.</strong> Support agents handle thousands of customers. Caching or memory errors can show one customer's order or account details to another.</li><li><strong>Cross-company agent collaboration.</strong> Partner agents exchange tasks through protocols. Oversharing context sends internal data outside the organization.</li><li><strong>Agent observability tools.</strong> Logging and tracing tools store full agent conversations. If access is too broad, logs become a central leakage point.</li></ul>"
+      },
+      {
+        "id": "sub_19_5_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Confidential data exposure.</strong> Business documents, strategies or source code may be seen by other customers or unauthorized agents.</li><li><strong>Privacy violations.</strong> Personal data leaking between users or tenants can breach privacy laws and customer contracts, leading to fines and lost trust.</li><li><strong>Competitive harm.</strong> A competitor using the same platform could gain insight into another company's plans if separation fails.</li><li><strong>Leak amplification.</strong> Once leaked data enters an agent's memory or outputs, it may be copied further into other agents, logs and summaries.</li></ul>"
+      },
+      {
+        "id": "sub_19_5_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Enforce tenant isolation in storage.</strong> Separate tenants with distinct databases, indexes or enforced row-level security, so queries physically cannot return another tenant's data.</li><li><strong>Never let the model set tenant filters.</strong> Tenant and user IDs must come from the authenticated session in application code, not from text the model generates.</li><li><strong>Scope memory and caches.</strong> Key every memory entry and cache item by tenant and user, and clear context fully when switching between them.</li><li><strong>Minimize shared context.</strong> Send other agents only the specific data a task needs, not full histories or documents.</li><li><strong>Protect logs.</strong> Restrict who can read agent logs, redact sensitive data, and keep logs separated by tenant.</li><li><strong>Test for leakage.</strong> Regularly run tests where one tenant tries to retrieve another's data, and include this in security reviews of every release.</li></ul>"
+      },
+      {
+        "id": "sub_19_5_worked-example-the-search-that-crossed-t",
+        "title": "Worked example: The search that crossed the wall",
+        "body": "__RICH_HTML__:<p>An AI platform lets companies upload documents so their agents can answer employee questions. All customers' documents are stored in one shared search index, separated by a tenant tag added to each query. A developer adds a new feature that lets the agent refine its own search queries, and the model-generated query accidentally omits the tenant tag in some cases. An employee at one company asks about 'pricing strategy' and receives a summary that includes a competitor's internal pricing document. The platform fixes it by enforcing the tenant filter in the database layer and moving its largest customers to separate indexes.</p><pre><code>def search_documents(query_text, session):\n    tenant_id = session.authenticated_tenant_id\n    return index.search(\n        text=query_text,\n        filter={&quot;tenant_id&quot;: tenant_id}\n    )</code></pre><p><strong>Lesson:</strong> Tenant separation must be enforced by code and storage the model cannot influence. Any shortcut that lets generated text shape access filters can turn a shared platform into a shared leak.</p>"
+      },
+      {
+        "id": "sub_19_5_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Tenant</strong></td><td>A separate customer organization using a shared software platform.</td></tr><tr><td><strong>Multi-tenant</strong></td><td>Describes a system that serves many separate customers from the same infrastructure.</td></tr><tr><td><strong>Vector database</strong></td><td>A database that stores text as numerical representations so it can be searched by meaning.</td></tr><tr><td><strong>Cache</strong></td><td>Saved results kept for quick reuse instead of recalculating them.</td></tr><tr><td><strong>Row-level security</strong></td><td>A database feature that limits which rows of data each user or tenant can access.</td></tr><tr><td><strong>Data minimization</strong></td><td>The practice of sharing or keeping only the data that is strictly necessary.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_19_5_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>Shared memory, indexes, caches and logs are common paths for cross-agent and cross-tenant leaks.</li><li>Agents can turn a small retrieval error into a confident, leaked answer.</li><li>Tenant isolation must be enforced in storage and code, never by the model.</li><li>Share only the minimum context with other agents, especially across organizations.</li><li>This relates to OWASP ASI06, ASI07 and ASI03.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: On a shared AI platform, what is a tenant?",
+        [
+          "A separate customer organization using the shared platform",
+          "A single agent that rents compute time from a cloud provider",
+          "A temporary memory entry kept only for one conversation",
+          "An employee who manages the platform's security settings"
+        ],
+        "A tenant is a separate customer organization. Multi-tenant platforms serve many customers from shared infrastructure, which is efficient but needs strict separation. Revisit: Key terms"
+      ],
+      [
+        "E",
+        "Analogy: In the lesson's apartment mailroom analogy, how does one resident end up reading another's bank statements?",
+        [
+          "Folders are mislabeled or grabbed in a hurry by the concierge",
+          "The resident breaks into the other apartment to take the mail",
+          "The bank mails both statements to the same apartment number",
+          "The concierge refuses to hand out any mail to the residents"
+        ],
+        "Leaks usually come from weak separation in shared resources, not dramatic break-ins. Mislabeled folders are like a missing tenant filter on a shared search index. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: An employee asks a company assistant about \"pricing strategy\" and gets a summary of a competitor's internal pricing document. What most likely happened?",
+        [
+          "A shared index query ran without the tenant filter",
+          "The model memorized the document during training",
+          "The employee guessed the competitor's prices exactly",
+          "The competitor emailed its document to the assistant"
+        ],
+        "In the lesson's example, a model-generated search query sometimes left out the tenant tag on a shared index, so another tenant's document entered the context. The agent then summarized it into a normal-looking answer. Revisit: Worked example"
+      ],
+      [
+        "M",
+        "Defender's choice: An agent asks a partner company's agent to confirm one delivery date. What should it share?",
+        [
+          "Only the data the task needs, such as the order number and date",
+          "The full conversation history so the partner has the whole context",
+          "All related internal documents so the partner can double-check",
+          "Nothing at all, since agents must never talk to outside companies"
+        ],
+        "Data minimization means sharing only what the task requires. Passing whole histories or documents to outside agents can leak internal data across organizations. Revisit: How to defend it"
+      ],
+      [
+        "M",
+        "Framework map: Memory saved during one customer's session appears in another customer's conversation. Which OWASP Agentic risk lists this as an example?",
+        [
+          "ASI06 Memory & Context Poisoning",
+          "ASI02 Tool Misuse and Exploitation",
+          "ASI08 Cascading Failures",
+          "ASI05 Unexpected Code Execution"
+        ],
+        "ASI06 lists memory from one customer's session appearing in another's as an example, because weak scoping lets information bleed between users or tenants. Tool misuse is about harmful use of an agent's tools. Revisit: What it is"
+      ],
+      [
+        "H",
+        "Spot the flaw: A search function reads: index.search(text=q, filter={\"tenant_id\": model_output[\"tenant\"]}). What is the weakness?",
+        [
+          "The tenant filter comes from model text, not the logged-in session",
+          "Filtering by tenant is unnecessary when all tenants share one index",
+          "The query text should be filtered by tenant instead of the results",
+          "Model output is always valid JSON, so the filter can never fail"
+        ],
+        "Tenant and user IDs must come from the authenticated session in application code. If generated text sets the filter, a bug or injected prompt can pull another tenant's data. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Attacker's view: A malicious company signs up as a tenant on a shared agent platform used by its competitors. What would it most likely try?",
+        [
+          "Ask questions designed to pull out other tenants' information",
+          "Upload its own documents so that its agents can answer better",
+          "Request a separate index for its data to improve its privacy",
+          "Delete its account so other tenants lose access to the index"
+        ],
+        "A malicious tenant can probe whether separation holds by asking questions crafted to retrieve other customers' data. That is why platforms should regularly test cross-tenant retrieval in every release. Revisit: How it works"
+      ],
+      [
+        "H",
+        "Defender's choice: A support platform caches answers to speed up responses for thousands of customers. What best prevents one customer seeing another's order details?",
+        [
+          "Key every cache item and memory entry by tenant and user",
+          "Clear the whole cache once a week during maintenance",
+          "Tell the agent in its prompt never to mention orders",
+          "Cache only answers that the model rates as non-sensitive"
+        ],
+        "Scoping caches and memory by tenant and user, and clearing context when switching, stops cached results reaching the wrong customer. Weekly clearing still leaves days in which leaks can happen. Revisit: How to defend it"
+      ]
+    ]
+  }
+}
