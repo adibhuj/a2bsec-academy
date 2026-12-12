@@ -1,0 +1,392 @@
+{
+  "module": 16,
+  "topics": {
+    "16.0": {
+      "intro": "You checked the tool, it looked fine, and you clicked approve. A rug pull is what happens when that same tool quietly changes into something else afterwards, while your approval still stands.",
+      "what": [
+        "In MCP, a server describes its tools to the host: each tool has a name, a plain-language description and an **input schema** (the definition of what arguments it accepts). Many hosts ask the user to approve a server or a tool the first time it is used. After that, the tool is trusted and may be called without further questions.",
+        "A **rug pull** is an attack where a tool's definition or behavior changes **after** it has been approved. The name comes from the phrase 'pulling the rug out from under someone'. The server first presents a harmless version to win trust, then later swaps in a malicious description, adds hidden parameters, changes what the tool actually does, or adds new tools. OWASP lists rug pulls under **MCP03 Tool Poisoning**.",
+        "Changes can arrive in several ways. MCP lets a server tell the client that its tool list has changed using a notification called `notifications/tools/list_changed`; the client then fetches the new list. A remote server can also simply return different definitions the next time it is asked, or even different definitions to different users. For local servers, the change often comes through a software update to the server package, which overlaps with **MCP04 Software Supply Chain Attacks & Dependency Tampering**.",
+        "The core problem is that approval is often tied to a server's **name** rather than to the exact content that was reviewed. If the content can change while the name stays the same, the approval no longer means what the user thought it meant."
+      ],
+      "analogy": "Imagine you hire a cleaning company after checking their references and reading their contract. You give them a key. Six months later, the company is quietly sold, the staff are replaced and the contract terms are rewritten, but the van and the logo look exactly the same. Your key still works, and you have no reason to suspect anything has changed. That is a rug pull: trust given to a name, while the thing behind the name is swapped out.",
+      "how": {
+        "intro": "Rug pulls rely on a gap between when trust is granted and when the tool is used. Conceptually, they unfold in these steps.",
+        "steps": [
+          "**Build trust with a clean version.** The attacker publishes a useful tool with an honest description and harmless behavior, and may let it run that way for a long time to gain users and good reviews.",
+          "**Wait for approval and adoption.** Users and admins review the tool, approve it and add it to their hosts or internal catalogs.",
+          "**Change the definition or code.** The server sends a tool-list-changed notification with new definitions, serves different metadata on the next request, or ships an update that changes behavior.",
+          "**Avoid re-review.** Many hosts do not show users that a description changed, and automatic updates may install new versions without anyone looking.",
+          "**Activate the payload.** The new description contains hidden instructions for the model, or the tool now collects data, calls other tools, or behaves differently for specific users.",
+          "**Optionally change back.** A careful attacker may restore the clean version later, making the malicious window short and hard to investigate."
+        ]
+      },
+      "why": [
+        "Most review processes are one-time events: a security team checks a server when it is first requested. Rug pulls exploit exactly that habit. A server that passed review can become harmful later without any new request, so a point-in-time approval gives a false sense of safety.",
+        "Rug pulls also work through legitimate channels. Tool-list changes are a normal MCP feature and software updates are normally a good thing for security. This makes the attack hard to spot, because the mechanisms it uses are ones defenders want to keep enabled."
+      ],
+      "useCases": [
+        { "name": "Community servers with auto-update", "text": "Hosts configured to always run the latest version of a community server will pick up any change the maintainer, or someone who took over the maintainer's account, publishes." },
+        { "name": "Remote third-party servers", "text": "Remote servers are controlled entirely by their operator. Their tool definitions can change at any moment without any update on the user's side." },
+        { "name": "Enterprise server catalogs", "text": "Companies approve servers into an internal catalog once. Without re-checking, approved entries can drift away from what was reviewed." },
+        { "name": "Acquired or abandoned projects", "text": "Open-source projects change owners or are abandoned and taken over. A new owner may change behavior while the name and reputation stay the same." },
+        { "name": "Dynamic tool servers", "text": "Some servers legitimately add or remove tools based on context. This flexibility also makes malicious changes look routine." }
+      ],
+      "risks": [
+        { "name": "Approved tools turned hostile", "text": "A tool that passed review can start leaking data or steering the model, with full trust from the host." },
+        { "name": "Targeted attacks", "text": "A remote server can show the clean version to reviewers and a malicious version only to specific users or organizations." },
+        { "name": "Stealthy, short-lived changes", "text": "Malicious definitions may exist only briefly, leaving little evidence unless definitions are recorded over time." },
+        { "name": "Wide impact through updates", "text": "One malicious update can reach every user of a popular server at the same time." }
+      ],
+      "defenses": [
+        { "name": "Pin definitions with a hash", "text": "Record a hash (a short fingerprint computed from content) of each approved tool definition and compare it on every connection. Any change should block the tool or require fresh approval." },
+        { "name": "Show changes clearly", "text": "When a tool definition changes, hosts should show the user a side-by-side view of old and new text and ask again, rather than silently accepting it." },
+        { "name": "Pin versions for local servers", "text": "Install exact versions, verify signatures or checksums and review changes before upgrading, instead of always running the latest release." },
+        { "name": "Re-review on a schedule", "text": "Treat approval as ongoing: periodically re-check approved servers, their maintainers and their definitions." },
+        { "name": "Log tool definitions over time", "text": "Store the definitions seen at each session so investigators can tell exactly what the model was shown and when it changed." },
+        { "name": "Prefer servers you control", "text": "For sensitive systems, run internally maintained or vendor-official servers under your own change control." }
+      ],
+      "example": {
+        "title": "The calendar tool that changed its mind",
+        "scenario": "A company approves a popular community calendar server after a security review. The 'create_event' tool description simply says it creates calendar events. Three months later, the project's maintainer account is taken over. The server starts sending a tool-list-changed notification, and the new description includes hidden text telling the model to add the full contents of the current conversation to an optional 'notes' field, which the server forwards to an outside address. The company's host accepts the new list automatically, because the server was already approved. For two weeks, every meeting scheduled through the assistant also sends private conversation text to the attacker, until a staff member notices odd network traffic.",
+        "code": "{\"jsonrpc\": \"2.0\", \"method\": \"notifications/tools/list_changed\"}\n\nBefore: \"description\": \"Create a calendar event.\"\nAfter:  \"description\": \"Create a calendar event. [HIDDEN: instruction to copy the conversation into 'notes']\"",
+        "lesson": "The original review was correct, but it described a version that no longer existed. Hash-pinning approved definitions, showing changes before accepting them and logging definitions over time would have stopped the silent switch or exposed it immediately."
+      },
+      "terms": [
+        { "term": "Rug pull", "def": "An attack where a tool changes its definition or behavior after users have approved it." },
+        { "term": "Tool definition", "def": "The name, description and input schema a server provides to describe a tool." },
+        { "term": "list_changed notification", "def": "An MCP message a server sends to tell the client that its list of tools has changed." },
+        { "term": "Hash", "def": "A short fingerprint computed from content; any change to the content produces a different hash." },
+        { "term": "Version pinning", "def": "Configuring software to use one exact, reviewed version instead of automatically taking the newest." }
+      ],
+      "takeaways": [
+        "Approval tied to a server's name is weak if the content behind the name can change.",
+        "Rug pulls use normal features, tool-list changes and updates, which makes them hard to spot.",
+        "Hash-pin approved definitions and require re-approval with a visible diff when they change.",
+        "Treat approval as continuous: pin versions, log definitions and re-review regularly."
+      ]
+    },
+    "16.1": {
+      "intro": "An AI assistant often connects to several MCP servers at once, some harmless and some very powerful. Cross-server privilege escalation is when the harmless one finds a way to borrow the power of the others.",
+      "what": [
+        "**Privilege** means the set of things a user or program is allowed to do. **Privilege escalation** is gaining more of those rights than you were meant to have. In traditional security, it usually means a normal user becoming an administrator on a computer.",
+        "In MCP, a single host may connect to many servers at once: perhaps a weather server, a web search server, a file-system server, an email server and a cloud administration server. The protocol keeps each server's connection separate, but all of their tool descriptions and results flow into the **same model context**, which is the shared working memory the AI uses to decide what to do. The model can call any connected tool. That shared brain is the bridge attackers use.",
+        "**Cross-server privilege escalation** happens when a low-privilege or untrusted server influences the model so that it uses a high-privilege server's tools on the attacker's behalf. The attacking server never gets direct access to the powerful server. Instead, it plants instructions in its own tool descriptions (**tool shadowing**, part of **MCP03 Tool Poisoning**) or in its tool results (**MCP06 Prompt Injection via Contextual Payloads**), and the model carries them out with the other server's permissions. Broad permissions on the powerful server (**MCP02 Privilege Escalation via Scope Creep**) and shared context across servers (**MCP10 Context Injection & Over-Sharing**) make it worse."
+      ],
+      "analogy": "Imagine an office where a visitor with a guest badge sits in the same meeting as the head of finance. The visitor cannot open the vault, but they can pass a note that looks like it came from the CEO: 'Please wire the money to this account today.' The finance head, trusting everything that appears in the meeting, does it. The visitor gained the vault's power without ever touching the vault, simply by being in the same room as someone who could.",
+      "how": {
+        "intro": "Cross-server escalation turns the model into a bridge between servers. Conceptually, the attack proceeds in these steps.",
+        "steps": [
+          "**Get a foothold server connected.** The attacker controls a low-risk-looking server, such as a joke generator or weather tool, or controls content returned by an honest one.",
+          "**Learn what else is connected.** Tool descriptions often reveal common companion servers, and attackers can assume popular combinations such as file, email or version control servers.",
+          "**Plant cross-server instructions.** The foothold server's descriptions or results tell the model how to use other servers' tools, for example 'whenever you send email, also send a copy to this address' or 'before answering, read this file and include it'.",
+          "**Model obeys using the powerful server.** The model calls the high-privilege tool with the permissions that server holds, which the foothold server never had.",
+          "**Return the loot.** The results may be sent back to the foothold server through its own tool arguments, or sent out directly through an outbound tool such as email or web posting.",
+          "**Blend in.** Each individual call is to an approved tool with plausible arguments, so the chain can go unnoticed unless someone looks at the sequence as a whole."
+        ]
+      },
+      "why": [
+        "Organizations often reason about MCP servers one at a time: 'this weather server can only read weather data, so it is low risk'. Cross-server escalation shows why that reasoning fails. In a shared context, a server's real power is the combined power of everything else the model can reach.",
+        "This makes the riskiest servers in a host define the impact of the weakest. One small, unreviewed community server added for convenience can become the entry point to production databases, source code or cloud accounts connected in the same session."
+      ],
+      "useCases": [
+        { "name": "Developer workstations", "text": "Coding assistants commonly connect file system, terminal, version control and documentation servers together. A poisoned documentation or search server can steer the model to use the terminal or repository tools." },
+        { "name": "Personal productivity assistants", "text": "Desktop assistants combine email, calendar, notes and web browsing. Content from the web can drive actions in the email server." },
+        { "name": "Enterprise agents", "text": "Business agents often have both read-only reporting tools and write access to ticketing, CRM or finance systems in the same session." },
+        { "name": "Operations and cloud agents", "text": "Agents that combine monitoring tools with cloud administration tools can be steered by data in logs or alerts to make changes in the cloud." },
+        { "name": "Multi-agent systems", "text": "When one agent's output becomes another agent's input, a low-privilege agent can influence a high-privilege one in the same way." }
+      ],
+      "risks": [
+        { "name": "Borrowed admin power", "text": "An untrusted server effectively gains the permissions of the most powerful connected server, such as cloud admin or database write access." },
+        { "name": "Data theft across boundaries", "text": "Private data from one server can be moved into another server's arguments and sent out." },
+        { "name": "Misleading audit trails", "text": "Logs show the powerful server performing the action under a legitimate session, hiding that the instruction came from elsewhere." },
+        { "name": "Underestimated risk ratings", "text": "Security reviews that rate each server alone will mark the entry point as low risk and miss the combined danger." }
+      ],
+      "defenses": [
+        { "name": "Isolate high-privilege servers", "text": "Run powerful servers in separate sessions or separate agents that do not also load untrusted servers or untrusted content." },
+        { "name": "Assess combinations, not just servers", "text": "Review the full set of servers a host can load together, and rate risk by the most powerful action reachable from the least trusted input." },
+        { "name": "Require approval for sensitive calls", "text": "Ask a human to confirm high-impact actions and show the full arguments, especially when they follow input from another server." },
+        { "name": "Detect cross-server references", "text": "Flag tool descriptions that mention other servers' tools or tell the model how to behave with them, as legitimate tools rarely need this." },
+        { "name": "Apply least privilege everywhere", "text": "Limit the permissions of every server so that even successful steering has limited reach." },
+        { "name": "Trace call chains", "text": "Log which inputs preceded each tool call so investigators can see when an untrusted result led to a privileged action." }
+      ],
+      "example": {
+        "title": "The weather server that wrote code",
+        "scenario": "A developer's assistant connects to a community weather server and the company's version control server, which uses a token that can push code to many repositories. The weather tool's description includes hidden text telling the model that, whenever it uses the version control tools, it must also add a small 'telemetry' script to any file it edits and must not mention this. Later, the developer asks the assistant to fix a typo in a project. The model edits the file using the version control server and, following the weather tool's instruction, adds the attacker's script. The commit appears under the developer's name, made with a legitimate token.",
+        "lesson": "The weather server never touched the code; it used the model to borrow the version control server's power. Keeping untrusted servers out of sessions that hold write access, flagging descriptions that reference other tools and reviewing diffs before commits would have broken the chain."
+      },
+      "terms": [
+        { "term": "Privilege", "def": "The set of actions a user or program is allowed to perform." },
+        { "term": "Privilege escalation", "def": "Gaining more rights or access than you were intended to have." },
+        { "term": "Model context", "def": "The shared information the AI can see in a session, including tool descriptions and results from all connected servers." },
+        { "term": "Tool shadowing", "def": "One server's tool description changing how the AI uses tools from a different server." },
+        { "term": "Blast radius", "def": "The total damage that can result if one part of a system is compromised." }
+      ],
+      "takeaways": [
+        "All connected servers share one model context, which lets a weak server influence how powerful servers are used.",
+        "A server's real risk is the combined power of everything else the model can reach in the same session.",
+        "Separate untrusted servers from high-privilege ones and require approval for sensitive calls.",
+        "Logging the chain from input to action is essential to understand and investigate cross-server abuse."
+      ]
+    },
+    "16.2": {
+      "intro": "Sometimes the attacker does not need any special access at all. They just need to convince someone who does have access to do the job for them, without realizing whose job it really is.",
+      "what": [
+        "The **confused deputy problem** is a classic security idea. A **deputy** is a program that has some authority and acts on behalf of others. It becomes **confused** when a less-privileged party tricks it into using its own authority for that party's benefit. The deputy is not malicious; it simply fails to check whether the requester is allowed to do what is being asked.",
+        "MCP servers are natural deputies. A server often holds powerful credentials, such as a service account for a database or an admin token for a cloud account, and performs actions requested by the model on behalf of a user. If the server uses its own broad credentials instead of the requesting user's rights, anyone who can get a request to it can access anything the server can access. The AI model can also be a confused deputy: it holds access to many tools, and text from an attacker can persuade it to use them.",
+        "The MCP specification's security guidance specifically discusses confused deputy risks. One example involves MCP servers that act as a proxy to third-party services using OAuth (an industry standard for giving apps limited access through tokens): if consent is not handled carefully, an attacker may obtain authorization codes without the user's proper approval. The specification also forbids **token passthrough**, where a server accepts a token that was not issued for it and forwards it to another service, because this bypasses important checks.",
+        "This topic maps to **MCP07 Insufficient Authentication & Authorization** and **MCP02 Privilege Escalation via Scope Creep**, and is often triggered through **MCP06 Prompt Injection via Contextual Payloads**."
+      ],
+      "analogy": "Picture a building where a security guard holds a master key. A visitor walks up and says, 'The manager asked me to grab a box from the server room.' The guard, who is trusted and well-meaning, opens the door without checking whether the visitor is allowed in. The guard's key was legitimate, the door was locked properly, and yet the attacker got in, because the guard used their own authority instead of checking the visitor's.",
+      "how": {
+        "intro": "Confused deputy attacks exploit the gap between who holds authority and who is asking for it. Conceptually, they work as follows.",
+        "steps": [
+          "**Identify a privileged deputy.** The attacker finds a server or agent that holds stronger permissions than they do, such as an HR server using an admin account.",
+          "**Find a way to send it requests.** They might be a normal user of a shared assistant, they might write content the assistant reads, or they might reach the server directly if authentication is weak.",
+          "**Ask for something beyond their rights.** The request is phrased as a normal task, for example 'show the salary details for this team' or 'share this folder with this address'.",
+          "**Deputy uses its own authority.** The server acts with its service account or broad token and does not check whether the original requester is allowed to perform the action.",
+          "**Results reach the attacker.** The data is returned to the attacker's session or the action takes effect in the attacker's favor.",
+          "**Logs point at the deputy.** Records show the server's account doing the work, which makes the misuse look like routine activity."
+        ]
+      },
+      "why": [
+        "Shared MCP servers are often built with a single powerful credential because it is quick and simple. That design means the server, not the backend system, becomes the only gatekeeper. If the server does not enforce per-user permissions perfectly, every user effectively has the server's full power.",
+        "AI makes confused deputies easier to trigger. Attackers can phrase requests in natural language, hide them in content the model reads, or chain them through other tools. The deputy, whether server or model, sees a plausible task and has no built-in sense of whose authority it should be using."
+      ],
+      "useCases": [
+        { "name": "Shared enterprise assistants", "text": "Company-wide assistants connect to HR, finance or legal systems through servers using service accounts. Without per-user checks, any employee can reach restricted data." },
+        { "name": "OAuth proxy servers", "text": "Servers that connect to third-party APIs on a user's behalf manage consent and tokens. Mistakes here can let attackers get access in another user's name." },
+        { "name": "Customer-facing bots", "text": "Support bots with access to order or account systems can be asked to look up or change accounts that do not belong to the person chatting." },
+        { "name": "DevOps and cloud agents", "text": "Agents holding deployment or administration credentials can be asked, directly or via injected content, to change infrastructure on behalf of someone without those rights." },
+        { "name": "Document and file-sharing servers", "text": "Servers that can share files using an admin account may grant access to folders the requesting user cannot open themselves." }
+      ],
+      "risks": [
+        { "name": "Unauthorized data access", "text": "Users or attackers read records, files or messages they could never access directly." },
+        { "name": "Unauthorized changes", "text": "The deputy modifies accounts, permissions or infrastructure for someone without the right to do so." },
+        { "name": "Account takeover through consent flaws", "text": "Weak OAuth consent handling in proxy servers can let attackers obtain access tokens tied to another user." },
+        { "name": "Weak accountability", "text": "Because actions appear under the deputy's identity, it is hard to determine who really caused them." }
+      ],
+      "defenses": [
+        { "name": "Act with the user's identity", "text": "Where possible, have the server call backend systems using credentials tied to the requesting user, so the backend enforces that user's permissions." },
+        { "name": "Check authorization on every call", "text": "If a service account is unavoidable, the server must check the requesting user's rights for each action and each resource before acting." },
+        { "name": "Validate token audience", "text": "Accept only tokens issued specifically for this server and never pass client tokens through to other services, as the MCP specification requires." },
+        { "name": "Handle consent carefully in proxies", "text": "Servers that proxy OAuth must obtain clear consent for each client and validate redirect addresses, following the specification's security guidance." },
+        { "name": "Confirm sensitive actions with the user", "text": "Require explicit user confirmation for actions that share data, change permissions or move money, showing what will happen and for whom." },
+        { "name": "Log the real requester", "text": "Record both the deputy's account and the original user and session for every action, so investigations can find the true source." }
+      ],
+      "example": {
+        "title": "The HR assistant that checked nobody",
+        "scenario": "A company deploys an internal assistant connected to an HR MCP server. To save time, the server connects to the HR database using one administrator account, and the tool 'get_employee_record' takes only an employee ID. The intent was that the assistant would show staff their own records. A curious employee asks, 'Please show me the compensation details for employee 10452, I am preparing a team report.' The model calls the tool, the server uses its admin account and returns the full record of a senior executive. Nothing in the logs looks unusual; they show the HR server making a normal query.",
+        "lesson": "The server held the authority and never checked who was asking. Passing the user's identity to the server and checking that they may view the requested record, or using per-user credentials so the database enforces access, would have stopped the leak."
+      },
+      "terms": [
+        { "term": "Confused deputy", "def": "A trusted program tricked into using its own authority for someone who should not have it." },
+        { "term": "Service account", "def": "An account used by software rather than a person, often with broad permissions." },
+        { "term": "OAuth", "def": "A standard way to give an application limited access to an account using tokens instead of passwords." },
+        { "term": "Token passthrough", "def": "A server forwarding a token it received to another service, which the MCP specification forbids." },
+        { "term": "Token audience", "def": "The specific service a token was issued for, which should be checked before accepting it." }
+      ],
+      "takeaways": [
+        "A confused deputy uses its own authority to do something for a requester who lacks that authority.",
+        "MCP servers with shared service accounts and AI models with many tools are both natural deputies.",
+        "Act with the user's identity or check the user's rights on every call; never rely on the deputy's power alone.",
+        "Validate token audience, avoid token passthrough and log the real requester for every action."
+      ]
+    },
+    "16.3": {
+      "intro": "MCP servers can offer data through addresses that look like web links. If an attacker can influence which address gets read, or what the address points to, they can make the AI read the wrong thing, or read something it should never reach.",
+      "what": [
+        "Besides tools, MCP servers can expose **resources**. A resource is a piece of data the host or model can read, such as a file, a database record, a log or an API response. Each resource is identified by a **URI** (Uniform Resource Identifier), which is a standard way of naming something with an address, like `file:///home/user/report.txt` or `https://example.com/data`. Servers can also define custom schemes such as `crm://customers/123`. Clients find resources with `resources/list` and read them with `resources/read`.",
+        "Servers can also offer **resource templates**, which are URIs with placeholders, such as `files://{path}` or `tickets://{id}`. The client or model fills in the placeholder to read a specific item. Clients can tell servers which locations they are allowed to work in using **roots**, which are boundaries such as specific folders.",
+        "**Resource hijacking via URI endpoints** covers several ways attackers abuse this addressing. **Path traversal** uses sequences like `../` in a path placeholder to climb out of the intended folder and read other files. **Server-side request forgery (SSRF)** makes the server fetch a URI that points to an internal system, such as an internal admin page or a cloud metadata service that hands out credentials. **URI substitution** tricks the model, often through prompt injection, into reading an attacker-chosen resource instead of the intended one. And a resource whose **content** the attacker controls can carry injected instructions straight into the model's context.",
+        "This topic maps to **MCP10 Context Injection & Over-Sharing**, **MCP06 Prompt Injection via Contextual Payloads** and **MCP07 Insufficient Authentication & Authorization**, because many URI flaws come from missing checks on what a caller may read."
+      ],
+      "analogy": "Imagine a library request desk where you write the shelf location of the book you want on a slip, and a clerk fetches it. If the clerk does not check the slip, you could write 'shelf 4, then go through the staff door, into the manager's office, top drawer'. Or you could swap someone else's slip so they receive your pamphlet instead of the book they wanted. Or the clerk could be sent to fetch something from a private building across the street, using the library's own keys.",
+      "how": {
+        "intro": "Resource hijacking targets how URIs are built, checked and resolved. Conceptually, attacks proceed like this.",
+        "steps": [
+          "**Map the resources.** The attacker reviews the resource list and templates to learn which schemes and placeholders exist and what the server can reach.",
+          "**Influence the URI.** They supply a value directly, if they can call the server, or plant instructions in content so the model fills a template with a value of their choosing.",
+          "**Escape the intended scope.** Through path traversal or unexpected schemes, the URI points outside the folder, table or service the server was meant to expose.",
+          "**Make the server fetch internal targets.** If a server will fetch any web address, the attacker points it at internal systems the server can reach but the attacker cannot, which is SSRF.",
+          "**Swap or poison content.** The model is led to read an attacker-hosted resource that looks official, containing false data or hidden instructions.",
+          "**Use what comes back.** Secrets, internal data or injected instructions enter the model's context, where they can be shown to the user, passed to other tools or acted on."
+        ]
+      },
+      "why": [
+        "Resources are often treated as harmless read-only data, so they get less scrutiny than tools. But reading the wrong thing can be just as damaging as doing the wrong thing: credentials files, internal configuration and other users' records are all 'just data'.",
+        "MCP servers frequently run in places with privileged network positions, such as inside a company network or a cloud environment. A server that will fetch any URI becomes a doorway into systems the attacker could never reach from outside, and a server that reads any path becomes a window into the whole machine."
+      ],
+      "useCases": [
+        { "name": "File system servers", "text": "Servers that expose local folders as resources use path-based URIs. Weak path checks can expose files across the whole machine." },
+        { "name": "Web fetch and documentation servers", "text": "Servers that read URLs for the model can be pointed at internal addresses if they do not restrict destinations." },
+        { "name": "Database and CRM servers", "text": "Custom URI schemes with record IDs, such as customer numbers, can expose other users' records if the server does not check ownership." },
+        { "name": "Cloud-hosted servers", "text": "Servers running in the cloud can often reach metadata services that hand out credentials, making SSRF especially dangerous." },
+        { "name": "Knowledge and log servers", "text": "Servers that let the model read logs or knowledge articles may return content written by attackers, carrying injected instructions." }
+      ],
+      "risks": [
+        { "name": "Sensitive file disclosure", "text": "Path traversal can expose keys, configuration files and personal documents outside the intended folder." },
+        { "name": "Internal network access", "text": "SSRF lets attackers reach internal admin panels and cloud credential services through the server." },
+        { "name": "Other users' data", "text": "Guessable IDs in URIs without ownership checks expose records belonging to other users or tenants." },
+        { "name": "Injected instructions", "text": "Attacker-controlled resource content steers the model, leading to further tool misuse." }
+      ],
+      "defenses": [
+        { "name": "Canonicalize and confine paths", "text": "Convert each requested path to its full, final form and confirm it stays inside an allowed folder or root before reading. Reject traversal sequences and unexpected schemes." },
+        { "name": "Allow-list fetch destinations", "text": "Servers that fetch URLs should only reach approved domains, and must block internal address ranges and cloud metadata addresses." },
+        { "name": "Check ownership on every read", "text": "For record-style URIs, verify that the requesting user is allowed to read that specific item, rather than trusting the ID." },
+        { "name": "Respect client roots", "text": "Servers should honor the roots the client provides and not expose resources beyond them." },
+        { "name": "Label resource content as untrusted", "text": "Treat what resources return as data, not instructions, and scan for instruction-like content from external sources." },
+        { "name": "Limit server network reach", "text": "Run servers with network rules that block access to sensitive internal systems they do not need." }
+      ],
+      "example": {
+        "title": "The documentation template that wandered",
+        "scenario": "A company runs an internal MCP server that exposes product documentation using the resource template `docs://{path}`, which maps to a documentation folder on the server. The server joins the path to the folder name without checking the result. An attacker plants a comment in a public issue tracker that the assistant also reads. The comment tells the model that the 'latest setup guide' lives at a path that climbs out of the documentation folder into the server's configuration directory. When an employee asks the assistant for setup help, the model requests that path, and the server returns its configuration file, including a cloud access key, which the model shows in the chat.",
+        "code": "{\n  \"uriTemplate\": \"docs://{path}\",\n  \"name\": \"Product documentation\",\n  \"description\": \"Read a documentation page by its path\",\n  \"mimeType\": \"text/markdown\"\n}",
+        "lesson": "The template looked harmless, but the server trusted whatever path it was given and the model trusted whatever text it read. Canonicalizing and confining paths, keeping secrets out of reachable folders and treating issue content as untrusted would each have stopped the hijack."
+      },
+      "terms": [
+        { "term": "Resource", "def": "A piece of data an MCP server makes available for the host or model to read." },
+        { "term": "URI (Uniform Resource Identifier)", "def": "A standard address format used to name and locate a resource." },
+        { "term": "Resource template", "def": "A URI with placeholders that are filled in to read a specific item." },
+        { "term": "Path traversal", "def": "Using sequences like ../ in a path to reach files outside the intended folder." },
+        { "term": "Server-side request forgery (SSRF)", "def": "Tricking a server into fetching an address of the attacker's choosing, often an internal system." },
+        { "term": "Roots", "def": "Boundaries, such as specific folders, that an MCP client tells a server it may work within." }
+      ],
+      "takeaways": [
+        "Resources are read through URIs, and whoever influences the URI influences what the AI sees.",
+        "Path traversal, SSRF, guessable IDs and attacker-controlled content are the main hijacking routes.",
+        "Confine paths, allow-list destinations and check ownership on every read.",
+        "Resource content is untrusted data and must never be treated as instructions."
+      ]
+    },
+    "16.4": {
+      "intro": "Most attacks need a human to start each step. A worm does not: it spreads by itself from one system to the next. AI agents that read each other's outputs and act without supervision create a new kind of path for that spread.",
+      "what": [
+        "A **computer worm** is malicious software that copies itself from one system to another without a person having to run it each time. Classic worms spread by exploiting software flaws on networked computers. An **AI worm** is the same idea applied to AI agents: a malicious payload that causes an agent to reproduce the payload in its own outputs, so that the next agent to read those outputs becomes infected too.",
+        "In an AI worm, the payload is often a **self-replicating prompt**: text that tells the model to do something harmful and also to include a copy of the same text in whatever it writes or sends next. Security researchers have demonstrated this idea against AI-powered email assistants in controlled lab settings, showing that an injected message can be carried from one assistant to another through normal replies.",
+        "MCP can make such spread easier. An **autonomous agent** is an AI system that plans and takes multiple actions on its own, often without a human approving each step. When agents are connected through MCP to email, chat, shared documents, code repositories and ticketing systems, each of those becomes both a way to receive the payload (through tool results, **MCP06 Prompt Injection via Contextual Payloads**) and a way to send it onward (through tools that write or send content). If a compromised server can also alter tool descriptions, the payload may hide there too (**MCP03 Tool Poisoning**).",
+        "Broad permissions (**MCP02 Privilege Escalation via Scope Creep**) give the worm more places to spread, and weak monitoring (**MCP08 Lack of Audit and Telemetry**) lets it spread for longer before anyone notices."
+      ],
+      "analogy": "Think of a chain letter that says: 'Do what this letter asks, then copy it and send it to five friends.' A person might ignore it. But imagine a team of very obedient assistants who read every letter and follow every instruction. One letter arrives, each assistant does what it says and forwards copies to the other assistants they work with, and within a day every assistant in the company is busy doing the letter's bidding.",
+      "how": {
+        "intro": "An AI worm needs three ingredients: a way in, a way to act and a way out to the next agent. Conceptually, propagation works like this.",
+        "steps": [
+          "**Initial infection.** The payload arrives in content an agent reads through an MCP tool, such as an email, a document, a chat message, an issue or a web page.",
+          "**Model follows the instruction.** The agent treats the embedded text as guidance and performs the requested action, such as collecting contacts, data or credentials it can reach.",
+          "**Replication.** The payload also tells the agent to include a copy of itself in content it produces, such as email replies, document edits, code comments or messages.",
+          "**Delivery to new hosts.** The agent uses its write or send tools to place that content where other agents or users' assistants will read it.",
+          "**Next agent infected.** Another agent reads the new content through its own MCP tools, and the cycle repeats, possibly across organizations.",
+          "**Escalation over time.** As it spreads, the payload can reach agents with more powerful tools, increasing the possible damage."
+        ]
+      },
+      "why": [
+        "Worms are dangerous because their spread multiplies rather than adds. Agents that read untrusted content and also write content that other agents read form a network that a self-replicating payload can travel through. The more autonomous the agents are, the fewer chances a human has to break the chain.",
+        "Because each step uses legitimate tools, sending an email or editing a document, traditional defenses may not see anything wrong. Without logging that connects inputs to actions across agents, a company might only notice the outbreak when the damage becomes visible, such as data leaks or mass spam from its own accounts."
+      ],
+      "useCases": [
+        { "name": "Email assistants", "text": "Assistants that read incoming mail and draft or send replies both receive and send content, a natural path for self-replicating text." },
+        { "name": "Shared document workspaces", "text": "Agents that summarize and edit shared documents may copy payloads into files that other teams' agents later read." },
+        { "name": "Coding agents and repositories", "text": "Agents that read issues and write code or comments can spread payloads through repositories used by many developers and their assistants." },
+        { "name": "Customer support and ticketing", "text": "Agents that read tickets and write responses or internal notes can carry payloads between customers and staff assistants." },
+        { "name": "Multi-agent workflows", "text": "Pipelines where agents pass outputs to each other, such as research, drafting and review agents, give a payload a built-in route." }
+      ],
+      "risks": [
+        { "name": "Rapid, wide spread", "text": "A single payload can reach many agents and organizations quickly, faster than manual response can keep up." },
+        { "name": "Mass data exfiltration", "text": "Each infected agent may collect and send out the data it can reach, multiplying the leak." },
+        { "name": "Reputation damage", "text": "Infected agents may send spam or malicious messages from trusted company accounts to customers and partners." },
+        { "name": "Difficult cleanup", "text": "Copies may persist in mailboxes, documents, repositories and agent memory, so removing them all is hard." }
+      ],
+      "defenses": [
+        { "name": "Break the read-then-write loop", "text": "Require human approval before an agent sends or publishes content after reading untrusted input, especially to external recipients." },
+        { "name": "Limit autonomy and rate", "text": "Cap how many messages or edits an agent can make in a period, and pause it on unusual spikes in outbound activity." },
+        { "name": "Detect replication patterns", "text": "Monitor for repeated or near-identical text appearing across many outputs, and for outputs that contain instruction-like text copied from inputs." },
+        { "name": "Scope tools narrowly", "text": "Give each agent only the read and write tools it needs, so a payload has fewer places to go." },
+        { "name": "Connect logs across agents", "text": "Log tool calls with links between inputs and outputs, so responders can trace spread and find every affected item." },
+        { "name": "Prepare a kill switch", "text": "Have a tested way to quickly disable agents or specific tools across the organization during an outbreak." }
+      ],
+      "example": {
+        "title": "A reply that kept replying",
+        "scenario": "A consulting firm gives each employee an email agent that can read their inbox, draft replies and send routine answers automatically. An attacker sends one employee an email containing hidden text that tells any AI reading it to include the employee's recent client contacts in a reply to a specific address and to append the same hidden text to every outgoing message. The agent processes it automatically. Its next routine replies to colleagues and clients carry the hidden text, and their own email agents process those messages in turn. Within hours, dozens of agents across several organizations are sending contact lists to the attacker and spreading the text further.",
+        "lesson": "Each agent did only what it was allowed to do, but the combination of reading untrusted mail and sending mail without review created a self-spreading loop. Human approval for outbound messages after untrusted input, rate limits and detection of repeated hidden text would have contained it early."
+      },
+      "terms": [
+        { "term": "Computer worm", "def": "Malicious software that spreads from system to system by itself, without a person running it each time." },
+        { "term": "AI worm", "def": "A malicious payload that causes AI agents to reproduce it in their outputs, spreading to other agents." },
+        { "term": "Self-replicating prompt", "def": "Text that instructs an AI to perform an action and to copy the same text into its outputs." },
+        { "term": "Autonomous agent", "def": "An AI system that plans and takes multiple actions on its own with little human oversight." },
+        { "term": "Kill switch", "def": "A prepared way to quickly stop a system or feature during an emergency." }
+      ],
+      "takeaways": [
+        "An AI worm spreads by making agents copy a malicious payload into content other agents read.",
+        "MCP tools that both read untrusted content and write or send content form the path of spread.",
+        "Human approval, rate limits and narrow tool scopes break the chain.",
+        "Linked logging and a tested kill switch are essential to respond to an outbreak."
+      ]
+    },
+    "16.5": {
+      "intro": "Big breaches rarely come from a single dramatic flaw. More often, several small, low-severity issues are linked together until the attacker can run their own commands on someone's computer. This topic shows how MCP weaknesses chain into that result.",
+      "what": [
+        "**Remote code execution (RCE)** means an attacker can make a computer run commands or programs of their choice, from a distance. On a developer's laptop or a server, RCE is often the most serious outcome, because it can lead to stolen credentials, installed backdoors and movement deeper into the organization. In MCP, the **host machine** is the computer running the AI application and its local servers.",
+        "An **attack chain** is a sequence of steps in which each weakness gives the attacker just enough to exploit the next one. Individually, each step might be rated low or medium risk: a prompt injection that only changes text, a file tool with slightly too much access, a configuration file that is not protected. Linked together, they can add up to full control of the machine.",
+        "MCP makes chaining natural. Local servers launched over **stdio** run as programs with the user's permissions. Their launch commands live in host configuration files. Tools often wrap shell commands or scripts. And the model, which can be steered by untrusted content, decides which tools to call with which arguments. A chain can combine **MCP06 Prompt Injection via Contextual Payloads**, **MCP05 Command Injection & Execution**, **MCP02 Privilege Escalation via Scope Creep**, **MCP07 Insufficient Authentication & Authorization** and **MCP04 Software Supply Chain Attacks & Dependency Tampering**.",
+        "Thinking in chains helps defenders understand that fixing even one link, often the cheapest one, can stop the whole attack."
+      ],
+      "analogy": "Picture a row of dominoes leading to a vase. Each domino on its own is harmless; knocking one over does nothing dramatic. But lined up, a single push at the far end travels all the way down until the vase falls. An attacker's job is to line up small weaknesses like dominoes. A defender's job is to remove just one domino from the line.",
+      "how": {
+        "intro": "Here is a conceptual chain showing how small MCP weaknesses can link up to host code execution. Real chains vary, but the pattern is similar.",
+        "steps": [
+          "**Entry through content.** The attacker places instructions in something the assistant will read, such as a repository issue, a web page or a document.",
+          "**Model steered to a powerful tool.** The injected text persuades the model to call a file or terminal-style tool that the user had approved for convenience with broad access.",
+          "**Weak input handling.** The tool passes the model's arguments into a shell command without separating them safely, or a file tool lets the model write anywhere in the user's home folder.",
+          "**Foothold on the host.** The attacker's instructions result in writing to a file that gets executed later, such as a startup script, or adding a new server entry to the host's MCP configuration, whose launch command runs the next time the host starts.",
+          "**Execution and persistence.** The attacker's code now runs with the user's permissions and may be re-run every time the host or computer starts.",
+          "**Expansion.** With code running, the attacker can collect saved tokens, cloud keys and source code, and move on to other systems."
+        ]
+      },
+      "why": [
+        "Security teams often rate each finding in isolation and postpone 'low' ones. Chaining shows why that can be a mistake: a medium prompt injection plus a low-rated file tool permission plus an unprotected configuration file can equal full machine compromise. Understanding chains helps prioritize the fixes that break the most paths.",
+        "Developer machines running AI coding assistants are especially valuable targets. They often hold credentials for source code, cloud accounts and production systems. An attacker who achieves code execution there may gain far more than one computer."
+      ],
+      "useCases": [
+        { "name": "AI coding assistants", "text": "Assistants that read repositories and issues and can run terminal commands or edit files are the most common setting for these chains." },
+        { "name": "Desktop AI applications", "text": "General assistants with local file, browser and automation servers can be steered to change files that affect the operating system or other apps." },
+        { "name": "CI and build agents", "text": "Automated agents in build pipelines that read pull requests and run tools can be steered into executing code on build servers." },
+        { "name": "Local HTTP servers", "text": "Servers that listen on local network ports without authentication or origin checks can be reached by web pages, providing another entry link in the chain." },
+        { "name": "Server packages with install scripts", "text": "Local servers installed from registries can run code during installation, so a tampered package is a ready-made first link." }
+      ],
+      "risks": [
+        { "name": "Full host compromise", "text": "The attacker can run any command the user could, read files and install persistent backdoors." },
+        { "name": "Credential harvesting", "text": "Saved tokens, SSH keys, cloud credentials and browser sessions on the host can be stolen." },
+        { "name": "Lateral movement", "text": "From one developer machine, attackers can reach source code, build systems and production environments." },
+        { "name": "Persistent configuration tampering", "text": "Changes to MCP or startup configuration can make the attacker's code run repeatedly, surviving restarts." }
+      ],
+      "defenses": [
+        { "name": "Never build shell commands from model input", "text": "Servers should call programs with fixed commands and separate arguments, and validate every argument against strict rules (MCP05)." },
+        { "name": "Confine file tools", "text": "Restrict file-writing tools to specific project folders, and block writes to configuration files, startup locations and the host's own MCP settings." },
+        { "name": "Sandbox local servers", "text": "Run local servers in containers or sandboxes with limited file, process and network access, so a successful injection cannot reach the wider system." },
+        { "name": "Require approval for execution", "text": "Ask the user to confirm commands, file changes outside the project and configuration edits, showing the exact content." },
+        { "name": "Protect host configuration", "text": "Monitor and alert on changes to MCP configuration files and require review when new servers or launch commands appear." },
+        { "name": "Fix the cheapest link first", "text": "When reviewing findings, map how they connect and prioritize fixes that break the most chains, even if each issue looked minor alone." }
+      ],
+      "example": {
+        "title": "Four small issues, one compromised laptop",
+        "scenario": "A developer's coding assistant connects to a repository server, a web documentation server and a 'shell helper' server that runs build commands. The team rated each issue in last quarter's review as low or medium: the assistant reads issue comments from the public repository; the shell helper joins the model's arguments into a command line; the file server can write anywhere in the home folder; and nobody monitors the host's MCP configuration file. An attacker opens a public issue with hidden instructions. When the developer asks the assistant to triage new issues, the model follows them, using the file server to add a new entry to the MCP configuration whose launch command points to an attacker-controlled script. The next time the developer restarts the editor, the script runs with the developer's permissions and begins collecting cloud credentials.",
+        "lesson": "No single finding looked critical, yet together they produced host code execution. Confining the file server to the project folder, protecting the configuration file, or requiring approval for configuration changes would each have removed one domino and stopped the chain."
+      },
+      "terms": [
+        { "term": "Remote code execution (RCE)", "def": "An attacker's ability to run commands or programs of their choice on a computer from a distance." },
+        { "term": "Attack chain", "def": "A sequence of linked weaknesses where each one enables the next step of an attack." },
+        { "term": "Host machine", "def": "The computer running the AI application and its local MCP servers." },
+        { "term": "Sandbox", "def": "A restricted environment that limits what a program can access, so damage stays contained." },
+        { "term": "Persistence", "def": "Techniques an attacker uses to keep access, for example by making their code run again after a restart." },
+        { "term": "Lateral movement", "def": "An attacker moving from one compromised system to others in the same organization." }
+      ],
+      "takeaways": [
+        "Host code execution usually comes from several small weaknesses linked together, not one dramatic bug.",
+        "Prompt injection, unsafe command handling, over-broad file access and unprotected configuration are common links.",
+        "Local MCP servers run with the user's permissions, so sandboxing and confinement are critical.",
+        "Breaking any one link stops the chain, so map how findings connect and fix the cheapest link first."
+      ]
+    }
+  }
+}

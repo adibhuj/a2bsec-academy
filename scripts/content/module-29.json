@@ -1,0 +1,450 @@
+{
+  "module": 29,
+  "topics": {
+    "29.0": {
+      "intro": "Organizations need a shared, repeatable way to manage the risks of AI, not just a pile of good intentions. The NIST AI Risk Management Framework gives them one, organized around four functions: Govern, Map, Measure and Manage. It is free, voluntary and widely used as a starting point.",
+      "what": [
+        "The **NIST AI Risk Management Framework (AI RMF) 1.0** was published in January 2023 by NIST, the US National Institute of Standards and Technology, a government agency that writes widely used technical standards and guidance. The framework helps any organization that designs, develops, buys or uses AI think about risk in a structured way. It is **voluntary**: no law requires it by itself, but many companies, governments and auditors use it as a common reference.",
+        "The framework describes what **trustworthy AI** looks like through a set of characteristics: valid and reliable, safe, secure and resilient, accountable and transparent, explainable and interpretable, privacy-enhanced, and fair with harmful bias managed. Security is one part of trustworthiness, not the whole of it. A system can be perfectly secure and still be unfair or unreliable.",
+        "The core of the framework is four **functions**. **Govern** sets up the culture, policies, roles and accountability for AI risk, and it applies across everything else. **Map** establishes context: what the system is for, who it affects, what could go wrong and which laws apply. **Measure** uses tests, metrics and evaluations to assess the risks that were mapped. **Manage** decides what to do about those risks, such as fixing, monitoring, accepting or stopping, and responds to incidents. Each function is broken into categories and subcategories that describe specific outcomes.",
+        "NIST also published **NIST AI 600-1, the Generative AI Profile**, in 2024. A **profile** applies the general framework to a particular situation. This one describes risks that are new or made worse by generative AI, such as confabulation (confidently stated false output) and information security risks, and suggests actions mapped to the four functions. NIST also offers a companion Playbook with suggested actions for each subcategory."
+      ],
+      "analogy": "Think of running a restaurant kitchen safely. Govern is the owner deciding who is in charge of food safety and writing the rules. Map is understanding the menu, the ingredients, who has allergies and which health codes apply. Measure is checking fridge temperatures and testing samples. Manage is throwing out bad stock, fixing the broken fridge and handling a complaint if someone gets sick. Skipping any one of the four leaves the kitchen unsafe.",
+      "how": {
+        "intro": "Organizations usually adopt the AI RMF gradually, fitting it into processes they already run. A typical path looks like this:",
+        "steps": [
+          "Govern: name an executive owner for AI risk, write an AI policy, define roles such as system owner and risk reviewer, and create an inventory of AI systems in use.",
+          "Map: for each AI system, record its purpose, users, affected people, data sources, dependencies such as third-party models, and the legal and business context.",
+          "Map: identify potential harms and threats, using tools such as threat models and impact assessments, and decide which trustworthiness characteristics matter most.",
+          "Measure: choose tests and metrics for those risks, such as accuracy on representative data, bias checks, red team exercises and security testing, and run them before and after release.",
+          "Manage: prioritize risks, apply controls, document accepted risks with owners, set up monitoring in production and define how incidents are reported and handled.",
+          "Repeat the cycle when the system changes, and use a profile such as the Generative AI Profile to tailor actions to the type of AI involved."
+        ]
+      },
+      "why": [
+        "AI risk crosses many teams: data scientists, engineers, legal, security, product and leadership. Without a shared structure, each group handles its piece differently and gaps appear between them. The AI RMF gives everyone a common vocabulary and a checklist of outcomes, which makes coordination much easier.",
+        "It also helps with outside expectations. Regulators, customers and partners increasingly ask how an organization manages AI risk. Pointing to a recognized framework, with evidence for each function, is more convincing than an informal description. Because the framework is voluntary and flexible, it can be scaled to a small startup or a large government agency."
+      ],
+      "useCases": [
+        {"name": "Enterprise AI program", "text": "Large companies use the four functions to structure their AI governance program, with a committee for Govern and review gates for Map, Measure and Manage. This gives each new AI project a predictable path to approval."},
+        {"name": "Vendor due diligence", "text": "Procurement teams ask AI vendors to explain how their practices align with the AI RMF. Answers organized by function make vendors easier to compare."},
+        {"name": "Generative AI rollout", "text": "Organizations deploying chat assistants use the Generative AI Profile to find risks like confabulation and data leakage. They then add matching tests and usage policies."},
+        {"name": "Public sector programs", "text": "Government agencies and their contractors often reference NIST guidance when designing AI oversight, since it comes from a public standards body."},
+        {"name": "Mapping to other rules", "text": "Compliance teams use the AI RMF as a hub, linking its outcomes to requirements in standards like ISO/IEC 42001 and laws like the EU AI Act."}
+      ],
+      "risks": [
+        {"name": "Checkbox adoption", "text": "Some organizations claim alignment by writing policies but never measuring anything. Risks then exist on paper as managed while real systems go untested."},
+        {"name": "Weak governance", "text": "Without a clear owner and authority from Govern, Map and Measure findings have nobody to act on them. Problems are documented but not fixed."},
+        {"name": "Missing inventory", "text": "If the organization does not know which AI systems are in use, including third-party tools staff adopt themselves, those systems never enter the cycle."},
+        {"name": "One-time effort", "text": "Treating the framework as a project with an end date ignores model updates, new data and new threats. Risk assessments go stale quickly."}
+      ],
+      "defenses": [
+        {"name": "Start with Govern", "text": "Appoint an accountable owner, publish a policy and build an AI inventory first. Everything else depends on this foundation."},
+        {"name": "Measure for real", "text": "Use concrete tests, red teaming and monitoring rather than only questionnaires. Record results as evidence."},
+        {"name": "Use profiles", "text": "Apply the Generative AI Profile or build your own profile for your sector so actions fit your actual systems."},
+        {"name": "Tie to lifecycle gates", "text": "Build Map and Measure checks into design reviews and release approvals so they happen automatically, not as afterthoughts."},
+        {"name": "Review regularly", "text": "Revisit risks on a schedule and whenever models, data or uses change. Update the inventory each time."}
+      ],
+      "example": {
+        "title": "Applying the AI RMF to an HR screening tool",
+        "scenario": "A company wants to use an AI tool to rank job applicants. Under Govern, the HR director is named system owner and the AI committee must approve the tool. Under Map, the team notes that it affects job seekers, uses CV data, comes from a vendor and is likely to be regulated because it influences hiring. They identify harms like unfair ranking of certain groups and leaking applicant data. Under Measure, they test the tool's rankings across demographic groups using historical data and run a security review of the vendor integration. The tests show uneven results for one group. Under Manage, they require human review of every rejection, ask the vendor to fix the issue, and schedule quarterly re-testing.",
+        "lesson": "Each function produced something concrete: an owner, a risk map, test results and actions. The framework did not dictate the exact tests but made sure the right questions were asked. Without the Measure step, the uneven results would have reached real applicants."
+      },
+      "terms": [
+        {"term": "NIST", "def": "The US National Institute of Standards and Technology, a government agency that publishes technical standards and guidance."},
+        {"term": "AI RMF", "def": "The NIST AI Risk Management Framework, a voluntary guide for managing AI risks through four functions."},
+        {"term": "Govern function", "def": "The part of the framework that sets policies, roles and accountability for AI risk across the organization."},
+        {"term": "Profile", "def": "A tailored version of a framework that applies it to a specific technology, sector or use."},
+        {"term": "Confabulation", "def": "When an AI system confidently produces false or made-up information."}
+      ],
+      "takeaways": [
+        "The NIST AI RMF 1.0 (January 2023) is a voluntary framework with four functions: Govern, Map, Measure and Manage.",
+        "Govern is cross-cutting and provides the accountability the other functions rely on.",
+        "NIST AI 600-1 (2024) tailors the framework to generative AI risks.",
+        "The framework works only when it produces real tests, decisions and ongoing reviews."
+      ]
+    },
+    "29.1": {
+      "intro": "Two documents help organizations speak precisely about AI security and prove they manage AI responsibly. NIST AI 100-2 gives names and categories to attacks on AI, while ISO/IEC 42001 defines a management system that can be independently certified.",
+      "what": [
+        "**NIST AI 100-2**, titled 'Adversarial Machine Learning: A Taxonomy and Terminology of Attacks and Mitigations', is a NIST report that organizes attacks on AI into a clear structure. **Adversarial machine learning** is the study of how attackers can fool, corrupt or extract information from AI systems. A **taxonomy** is simply an organized classification, like a family tree of attack types. The report was first published in early 2024 and updated in a 2025 edition, reflecting how quickly the field changes.",
+        "The taxonomy classifies attacks along several dimensions. It looks at **when** in the AI lifecycle an attack happens: during training (such as **poisoning**, where bad data is slipped into training) or after deployment (such as **evasion**, where inputs are crafted to cause wrong outputs). It looks at the attacker's **goals**, such as breaking availability, breaking integrity or violating privacy, and for generative AI, enabling misuse. It looks at the attacker's **knowledge**, from full access to the model's internals to only seeing its outputs. It covers both predictive AI (systems that classify or forecast) and generative AI, including attacks such as prompt injection, and describes known mitigations along with their limits.",
+        "**ISO/IEC 42001:2023** is an international standard for an **AI management system (AIMS)**. ISO and IEC are international bodies that publish standards agreed by national members. A **management system** is a set of policies, processes and responsibilities an organization uses to achieve goals consistently, like ISO/IEC 27001 does for information security. ISO/IEC 42001 asks an organization to set an AI policy, define roles, assess AI risks and impacts on people, select controls, monitor performance, run internal audits and keep improving. It includes a list of reference controls in an annex that organizations choose from based on their risks.",
+        "The two fit together. NIST AI 100-2 is a **vocabulary and knowledge** resource: it tells security teams what attacks exist and what they are called. ISO/IEC 42001 is a **governance** framework: it makes sure someone is responsible for considering those attacks and that the work is repeated and audited. An organization certified to ISO/IEC 42001 might use NIST AI 100-2 when assessing security risks within its management system."
+      ],
+      "analogy": "Think of a hospital. A medical textbook classifies diseases by cause, symptoms and treatment, so doctors use the same names and know what works. That is NIST AI 100-2 for AI attacks. The hospital's accreditation, which checks that it has procedures, trained staff, records and regular reviews, is like ISO/IEC 42001. A good hospital needs both the knowledge and the management system.",
+      "how": {
+        "intro": "Organizations use these documents in different but connected ways. A practical approach combines them:",
+        "steps": [
+          "Use NIST AI 100-2 to build a shared attack vocabulary for your security, data science and engineering teams, so findings are described consistently.",
+          "When threat modeling an AI system, walk through the taxonomy's categories (lifecycle stage, attacker goal, attacker knowledge) to check that no major attack class is missed.",
+          "To adopt ISO/IEC 42001, define the scope of your AI management system: which AI systems, teams and locations it covers, and whether you develop, provide or use AI.",
+          "Set an AI policy and objectives, assign roles, and carry out AI risk assessments and AI impact assessments that consider effects on individuals and society.",
+          "Select controls from the standard's annex and other sources, document why each is included or excluded, and implement them.",
+          "Monitor, run internal audits and management reviews, fix problems found, and if desired engage an accredited certification body for an external audit."
+        ]
+      },
+      "why": [
+        "Without shared terms, one team's 'jailbreak' is another team's 'prompt injection', and reports become confusing. NIST AI 100-2 reduces that confusion and points to known mitigations and their limitations. Being honest about limits is important: the report notes that many defenses against adversarial attacks are incomplete, which helps organizations avoid overconfidence.",
+        "ISO/IEC 42001 matters because customers and regulators want proof, not promises. Certification by an independent auditor gives evidence that an organization runs a structured AI management system. Because it follows the same high-level structure as other ISO management standards, organizations already certified for information security can extend existing processes rather than starting over."
+      ],
+      "useCases": [
+        {"name": "Security testing reports", "text": "Red teams label their findings using NIST AI 100-2 categories such as evasion, poisoning or privacy attacks. This makes reports easier to compare and track over time."},
+        {"name": "AI vendor certification", "text": "Companies selling AI products pursue ISO/IEC 42001 certification to show enterprise customers they manage AI responsibly. Buyers may request the certificate during procurement."},
+        {"name": "Integrated management systems", "text": "Organizations with ISO/IEC 27001 certification add ISO/IEC 42001, sharing audits, document control and risk processes between the two."},
+        {"name": "Training programs", "text": "Security teams use the taxonomy as a syllabus for teaching engineers about attacks on AI, covering each category with examples."},
+        {"name": "Regulatory readiness", "text": "Firms preparing for AI regulations use an ISO/IEC 42001 management system as a structured way to produce the documentation, risk management and monitoring that rules may require."}
+      ],
+      "risks": [
+        {"name": "Certificate without substance", "text": "A narrow certification scope may exclude the riskiest AI systems. Customers may assume broader coverage than actually exists."},
+        {"name": "Taxonomy as a checklist only", "text": "Teams may tick categories without testing their own systems. A list of attack types does not protect anything until it drives real assessments."},
+        {"name": "Outdated knowledge", "text": "Attack techniques evolve quickly. Relying on an older edition of the taxonomy or old assessments can miss newer threats, especially for agents."},
+        {"name": "Paperwork overload", "text": "A management system that produces documents but not decisions burdens teams and adds little security."}
+      ],
+      "defenses": [
+        {"name": "Check certificate scope", "text": "When relying on a supplier's ISO/IEC 42001 certificate, ask what systems and activities it covers. Make sure the product you buy is included."},
+        {"name": "Use current editions", "text": "Track updates to NIST AI 100-2 and refresh threat models when new editions add attack categories."},
+        {"name": "Link controls to tests", "text": "For each control in the management system, define how it is tested and what evidence shows it works."},
+        {"name": "Integrate, don't duplicate", "text": "Combine AI management with existing security and privacy management systems to share processes and reduce overhead."},
+        {"name": "Include impact assessments", "text": "Assess effects on people, not just on the organization, as the standard expects. This catches harms that pure security reviews miss."}
+      ],
+      "example": {
+        "title": "A startup earns customer trust",
+        "scenario": "An AI startup sells a document analysis tool to banks. Bank security teams keep asking the same questions about attacks and governance. The startup uses NIST AI 100-2 to structure its security testing, covering poisoning of its fine-tuning data, evasion through crafted documents, privacy attacks that try to extract training data, and prompt injection inside uploaded files. It then builds an AI management system following ISO/IEC 42001, scoped to its whole product, with an AI policy, risk and impact assessments, selected controls and internal audits. After an external audit, it receives certification and shares its test summary organized by the taxonomy.",
+        "lesson": "Banks could now see both what attacks were considered, in recognized terms, and that a repeatable, audited process kept that work going. The taxonomy provided precision and the standard provided assurance. Neither alone would have answered all the banks' questions."
+      },
+      "terms": [
+        {"term": "Adversarial machine learning", "def": "The study of attacks that fool, corrupt or extract information from AI systems, and defenses against them."},
+        {"term": "Taxonomy", "def": "An organized classification that groups things into categories and subcategories."},
+        {"term": "Poisoning attack", "def": "An attack that corrupts an AI system by inserting harmful data into its training data."},
+        {"term": "Evasion attack", "def": "An attack that crafts inputs to make a deployed AI system give wrong outputs."},
+        {"term": "AI management system (AIMS)", "def": "The policies, processes and roles an organization uses to manage AI responsibly, as defined in ISO/IEC 42001."},
+        {"term": "Certification body", "def": "An independent organization that audits a company against a standard and issues a certificate if it complies."}
+      ],
+      "takeaways": [
+        "NIST AI 100-2 classifies attacks on AI by lifecycle stage, attacker goals and attacker knowledge.",
+        "The taxonomy has 2024 and 2025 editions, so check you use the current one.",
+        "ISO/IEC 42001:2023 defines a certifiable AI management system with policies, risk and impact assessments, controls and audits.",
+        "Use the taxonomy for precise threat knowledge and the standard for repeatable, auditable governance."
+      ]
+    },
+    "29.2": {
+      "intro": "The European Union's AI Act is the first broad law regulating AI across a major economy. It sorts AI uses into risk tiers, bans some outright and places heavy duties on others. It also sets rules for the general-purpose models behind many AI products.",
+      "what": [
+        "The **EU AI Act** is a regulation, meaning a law that applies directly in all EU member states. It **entered into force on 1 August 2024**, but its rules apply in stages over several years. It affects organizations inside the EU and also those outside the EU whose AI systems are placed on the EU market or whose outputs are used in the EU. It defines roles such as **provider** (who develops an AI system or has it developed and puts it on the market under their name) and **deployer** (who uses an AI system in a professional capacity), each with different duties.",
+        "The Act uses a **risk-based approach** with four tiers. **Unacceptable risk** uses are prohibited; these bans have applied since February 2025. Examples include manipulative techniques that cause significant harm, exploiting people's vulnerabilities, social scoring, and certain uses of biometric identification and emotion recognition, some with narrow exceptions. **High-risk** systems are allowed but must meet strict requirements. They include AI used as safety components of regulated products and AI used in sensitive areas such as employment, education, access to essential services like credit, law enforcement, migration and justice. **Limited risk** systems face **transparency obligations**, such as telling people they are talking to a chatbot and labeling certain AI-generated or manipulated content. **Minimal risk** systems, like spam filters or AI in video games, have no new specific obligations.",
+        "High-risk requirements include a risk management system, data governance, technical documentation, record keeping and logging, transparency to deployers, human oversight, and appropriate accuracy, robustness and **cybersecurity**. Most high-risk obligations phase in from 2026 to 2027, depending on the category. Timelines and implementation details have been subject to ongoing discussion and guidance, so always check the current official sources.",
+        "The Act also regulates **general-purpose AI (GPAI) models**, meaning models such as large language models that can be used for many different tasks. GPAI obligations have applied since **August 2025**. Providers must prepare technical documentation, give information to companies building on their models, have a policy to respect EU copyright law and publish a summary of training content. **GPAI models with systemic risk**, meaning the most capable models with potentially broad impact, have extra duties, including model evaluation, adversarial testing, tracking and reporting serious incidents, and ensuring adequate cybersecurity."
+      ],
+      "analogy": "Think of how a country regulates things that move. Some things are simply banned from roads, like a vehicle with no brakes. Trucks and buses need special licenses, inspections and logbooks. Ordinary cars need a few visible markings like number plates. Bicycles need almost nothing. And the companies that make engines used in all of these have their own rules, stricter for the most powerful engines. The AI Act works the same way: banned uses, high-risk uses, transparency uses, minimal uses and rules for the engine-like general-purpose models.",
+      "how": {
+        "intro": "Organizations prepare for the AI Act by working out what they have, where it sits in the tiers and what role they play. A practical approach:",
+        "steps": [
+          "Build an inventory of all AI systems and models you develop, buy, provide or use, including features embedded in other products.",
+          "For each, decide your role: provider, deployer, importer or distributor, or a provider of a general-purpose AI model.",
+          "Classify each system into a risk tier, checking first against the prohibited practices, then the high-risk categories, then transparency obligations, with legal review for borderline cases.",
+          "Stop or redesign anything that falls into a prohibited category, as these bans already apply.",
+          "For high-risk systems, plan the required controls such as risk management, data governance, logging, human oversight, robustness and cybersecurity, aligned to the applicable phase-in dates.",
+          "For limited-risk systems, add required disclosures, and for GPAI models, prepare documentation, downstream information, a copyright policy and a training content summary.",
+          "Track official guidance, standards and any timeline changes, and update your classifications as systems and rules evolve."
+        ]
+      },
+      "why": [
+        "The AI Act has real legal force, with significant fines tied to company turnover for breaches, and it reaches beyond EU borders. Any organization that sells or uses AI affecting people in the EU needs to understand it. Getting classification wrong, such as treating a hiring tool as minimal risk, can lead to serious compliance failures.",
+        "For security professionals, the Act is important because it makes **cybersecurity a legal requirement** for high-risk AI and for GPAI models with systemic risk. The kinds of attacks covered in this course, such as data poisoning, adversarial inputs and model flaws, are the kinds of risks these requirements aim to address. Security testing and documentation become compliance evidence, not just good practice."
+      ],
+      "useCases": [
+        {"name": "HR technology vendors", "text": "Companies selling AI tools for screening job applicants treat them as high-risk under the employment category. They build risk management, logging and human oversight features to meet provider obligations."},
+        {"name": "Banks and lenders", "text": "Financial firms using AI for creditworthiness assessments of people review them against high-risk requirements. As deployers, they also plan human oversight and monitoring."},
+        {"name": "Customer chatbots", "text": "Businesses running chat assistants add clear notices that users are talking to AI. This meets transparency obligations for limited-risk systems."},
+        {"name": "Foundation model providers", "text": "Companies releasing general-purpose models prepare technical documentation, copyright policies and training content summaries. The most capable models undergo adversarial testing and incident reporting."},
+        {"name": "Global companies", "text": "Firms based outside the EU map their products to the Act if they serve EU customers. Many use it as a baseline worldwide to avoid running different processes per region."}
+      ],
+      "risks": [
+        {"name": "Misclassification", "text": "Underestimating a system's tier, such as missing that it is used in hiring or education, leaves required controls unbuilt. This can lead to enforcement action and forced withdrawal of the product."},
+        {"name": "Ignoring the deployer role", "text": "Organizations that only buy AI may assume all duties fall on the vendor. Deployers of high-risk systems have their own obligations, such as using systems as instructed and ensuring human oversight."},
+        {"name": "Hidden AI features", "text": "AI embedded inside other software, such as an HR suite, can go unnoticed. These systems may still carry obligations."},
+        {"name": "Static compliance", "text": "Phase-in dates, guidance and standards continue to develop. A one-time assessment can quickly become outdated."}
+      ],
+      "defenses": [
+        {"name": "Complete AI inventory", "text": "Find every AI system and model in use, including those inside purchased software. This is the foundation of classification."},
+        {"name": "Legal and technical review", "text": "Combine legal experts and engineers when classifying systems. Legal teams understand the categories, while engineers understand what the system actually does."},
+        {"name": "Reuse existing frameworks", "text": "Use structures like the NIST AI RMF and ISO/IEC 42001 to organize risk management and documentation for high-risk systems."},
+        {"name": "Security testing as evidence", "text": "Document robustness and cybersecurity testing, including adversarial testing, so it can support compliance claims."},
+        {"name": "Monitor official sources", "text": "Follow official EU guidance and updates, and set reminders for phase-in dates. Do not rely on secondhand summaries for legal decisions."}
+      ],
+      "example": {
+        "title": "Classifying three AI systems",
+        "scenario": "A mid-sized company reviews its AI use for the AI Act. First, a website chatbot answers product questions; it is limited risk, so they add a clear notice that it is an AI assistant. Second, a tool ranks job applicants; it falls under employment, a high-risk area. The company is a deployer, so it confirms the vendor's provider obligations, assigns trained staff for human oversight, keeps logs and informs affected people as required. Third, a marketing team proposed a tool that would infer employees' emotions from webcam video during meetings. Emotion recognition in the workplace is among the prohibited practices, apart from narrow exceptions, so legal review stops the project.",
+        "lesson": "Three AI uses in one company fell into three different tiers with very different consequences. The inventory and careful classification prevented both over-engineering the chatbot and launching a prohibited system. Because high-risk rules phase in over time, the company also set dates to revisit the hiring tool's compliance."
+      },
+      "terms": [
+        {"term": "EU AI Act", "def": "A European Union law, in force since 1 August 2024, that regulates AI according to risk tiers."},
+        {"term": "Provider", "def": "Under the AI Act, the organization that develops an AI system or model, or has it developed, and places it on the market under its name."},
+        {"term": "Deployer", "def": "Under the AI Act, an organization that uses an AI system in a professional capacity."},
+        {"term": "High-risk AI system", "def": "An AI system used in sensitive areas or as a safety component, which must meet strict requirements."},
+        {"term": "General-purpose AI (GPAI) model", "def": "An AI model, such as a large language model, that can perform many different tasks and be built into many systems."},
+        {"term": "Systemic risk", "def": "Under the AI Act, the potential for the most capable general-purpose models to have broad, significant impact, triggering extra duties."}
+      ],
+      "takeaways": [
+        "The EU AI Act entered into force on 1 August 2024 and applies in phases.",
+        "Prohibited practices have applied since February 2025 and GPAI obligations since August 2025.",
+        "Most high-risk obligations phase in from 2026 to 2027, so check official sources for current dates.",
+        "Cybersecurity and robustness are legal requirements for high-risk AI and for GPAI models with systemic risk."
+      ]
+    },
+    "29.3": {
+      "intro": "In the United States, much of the federal direction on AI has come from presidential executive orders and memos from the Office of Management and Budget. These have changed significantly in a short time. Understanding how they work, and that they change, matters more than memorizing any single version.",
+      "what": [
+        "An **executive order (EO)** is a directive from the US President to federal agencies. It can set priorities and require agencies to act, but it is not a law passed by Congress, and a later President can revoke or replace it. The **Office of Management and Budget (OMB)** is part of the White House and issues **memoranda** (memos) telling federal agencies how to carry out policies, including how they use and buy technology. Executive orders and OMB memos mainly bind federal agencies, but they influence companies that sell to the government and often shape wider industry practice.",
+        "In **October 2023**, **Executive Order 14110** on safe, secure and trustworthy AI set out a broad program, including directions to agencies on AI safety testing, standards work and federal use of AI. In 2024, **OMB memo M-24-10** gave agencies requirements for governing and managing risks of their own AI use, including appointing Chief AI Officers and applying minimum practices for AI that could affect people's rights or safety.",
+        "In **January 2025**, EO 14110 was **revoked**. A new order, **EO 14179**, 'Removing Barriers to American Leadership in Artificial Intelligence', shifted emphasis toward promoting AI innovation and US leadership and directed a review of actions taken under the earlier order. In **April 2025**, OMB replaced M-24-10 with two new memos: **M-25-21**, on federal agencies' use and governance of AI, and **M-25-22**, on how agencies acquire AI. These kept some governance elements, such as agency AI leadership and risk practices for higher-impact uses, while emphasizing faster adoption and efficient purchasing.",
+        "US AI policy continues to change. Further executive actions, agency guidance, state laws and court decisions may alter the picture at any time. Learners should treat this lesson as a snapshot and **always check the current official versions** on government websites before relying on any requirement. NIST guidance, such as the AI Risk Management Framework, has remained a widely used voluntary reference through these changes."
+      ],
+      "analogy": "Think of a company where the chief executive sends instruction letters to every department. A new chief executive can tear up the old letters and send new ones with different priorities. The finance department then issues detailed procedures explaining how to follow the current letters. Executive orders are the chief executive's letters, OMB memos are finance's procedures, and anyone working with the company must keep checking which letters are current.",
+      "how": {
+        "intro": "Organizations affected by US federal AI policy follow a repeatable process to stay current, rather than relying on fixed knowledge:",
+        "steps": [
+          "Identify whether you are affected directly (a federal agency) or indirectly (a contractor, vendor or grant recipient), since obligations differ.",
+          "Find the current executive orders and OMB memos on official government sources, and note which earlier documents they revoked or replaced.",
+          "Map the requirements that apply to you, such as AI inventories, risk practices for higher-impact uses, governance roles or acquisition terms in contracts.",
+          "Compare those requirements with your existing AI governance, often built on the NIST AI RMF, and close gaps.",
+          "Track state and sector rules, which may add obligations independent of federal policy.",
+          "Set a regular review, for example quarterly, and assign someone to monitor policy changes and update internal guidance."
+        ]
+      },
+      "why": [
+        "Federal agencies are major buyers of technology. Requirements in OMB memos on AI use and acquisition flow into contracts, so vendors must understand them to sell to government. Even companies that never sell to government watch these documents because they signal direction and often influence industry norms.",
+        "The rapid changes between 2023 and 2025 show why security and governance programs should not be built around a single policy document. Strong practices such as AI inventories, risk assessments, testing, logging and human oversight remain valuable regardless of which order is in force. Building on durable practices and voluntary standards keeps an organization ready as policy shifts."
+      ],
+      "useCases": [
+        {"name": "Federal agency AI governance", "text": "Agencies maintain AI use inventories and governance roles as directed by current OMB memos. Chief AI Officers coordinate how AI is adopted and how risks are handled."},
+        {"name": "Government contractors", "text": "Companies selling AI products to agencies review acquisition guidance to anticipate contract requirements. They prepare documentation on testing, data handling and performance."},
+        {"name": "Policy monitoring programs", "text": "Legal and compliance teams in large companies run trackers of federal and state AI policy. They brief product teams when changes affect plans."},
+        {"name": "Internal policy alignment", "text": "Organizations base internal AI policies on durable frameworks like the NIST AI RMF. This lets them adapt quickly when federal directives change."}
+      ],
+      "risks": [
+        {"name": "Relying on revoked documents", "text": "Teams may continue citing EO 14110 or M-24-10 as current requirements. This creates confusion in contracts and compliance reports."},
+        {"name": "Assuming no rules apply", "text": "Some organizations conclude that revoking an executive order removed all AI obligations. Other federal guidance, contract terms, sector rules and state laws may still apply."},
+        {"name": "Policy whiplash", "text": "Building governance entirely around one administration's priorities forces costly rework whenever policy changes."},
+        {"name": "Secondhand summaries", "text": "News articles and blog posts may be outdated or simplify requirements. Decisions based on them can be wrong."}
+      ],
+      "defenses": [
+        {"name": "Check official sources", "text": "Read current executive orders and OMB memos directly from official government websites. Note revocation and replacement history."},
+        {"name": "Build on durable practices", "text": "Ground your program in practices like inventories, risk assessment, testing and oversight that remain useful under any policy."},
+        {"name": "Assign an owner", "text": "Name a person or team responsible for tracking AI policy changes and updating internal guidance."},
+        {"name": "Map contract obligations", "text": "For government work, review each contract for AI-specific terms rather than assuming general policy covers everything."},
+        {"name": "Track state laws", "text": "Monitor state-level AI legislation relevant to your operations, as it can impose obligations independent of federal policy."}
+      ],
+      "example": {
+        "title": "A vendor updates its compliance pack",
+        "scenario": "A software company sells an AI document processing tool to federal agencies. In 2024, its compliance pack referenced EO 14110 and OMB memo M-24-10. In early 2025, a contracting officer asks why those documents are still cited. The company's policy owner checks official sources and confirms EO 14110 was revoked in January 2025 and that M-25-21 and M-25-22 replaced M-24-10 in April 2025. The team updates its pack to reference current memos, maps its testing and documentation to the acquisition guidance, and keeps its NIST AI RMF alignment, which still applies as a voluntary reference.",
+        "lesson": "The company's actual practices barely changed because they were built on durable controls and a voluntary framework. Only the references and some documentation needed updating. A named policy owner and a habit of checking official sources turned a potentially embarrassing error into a quick update."
+      },
+      "terms": [
+        {"term": "Executive order", "def": "A directive from the US President to federal agencies that a later President can revoke or replace."},
+        {"term": "OMB", "def": "The Office of Management and Budget, a White House office that tells federal agencies how to carry out policies."},
+        {"term": "OMB memorandum", "def": "An official instruction from OMB to federal agencies, often identified by a code such as M-25-21."},
+        {"term": "Revocation", "def": "The formal cancellation of an earlier order or policy so it no longer applies."},
+        {"term": "Chief AI Officer", "def": "A senior official responsible for coordinating an organization's use and governance of AI."}
+      ],
+      "takeaways": [
+        "EO 14110 (October 2023) was revoked in January 2025 and replaced in direction by EO 14179.",
+        "OMB memo M-24-10 was replaced by M-25-21 on federal AI use and M-25-22 on AI acquisition in April 2025.",
+        "US AI policy changes frequently, so always check current official versions.",
+        "Durable practices and voluntary frameworks like the NIST AI RMF keep programs stable through policy changes."
+      ]
+    },
+    "29.4": {
+      "intro": "National cybersecurity agencies have started publishing joint advice on how to deploy and protect AI systems. Their guidance, combined with Zero Trust principles, offers a practical way to secure AI agents that act inside company networks.",
+      "what": [
+        "**CISA**, the US Cybersecurity and Infrastructure Security Agency, works with partner agencies in the **Five Eyes**, an intelligence and security alliance of Australia, Canada, New Zealand, the United Kingdom and the United States. Together they have published joint guidance on AI security. In 2024, a joint publication called '**Deploying AI Systems Securely**' gave organizations advice on protecting AI systems they run, covering areas such as securing the deployment environment, protecting model weights, validating systems before use, strict access controls, logging and monitoring, and preparing for incidents. In 2025, partners published guidance on **AI data security**, focusing on protecting the data used to train and operate AI systems across its lifecycle, including risks such as data poisoning and supply chain issues.",
+        "These documents are general, but they apply strongly to **agentic AI**, meaning AI systems that plan and take actions using tools with some independence. Agents hold credentials, call services and make changes, so the advice on access control, monitoring and secure environments becomes even more important. Security agencies and industry groups continue to develop more specific guidance for agents, so learners should watch for new publications.",
+        "**Zero Trust** is a security approach built on the idea of **never trust, always verify**. Older network security trusted anything inside the company network. Zero Trust treats every request as potentially hostile and checks it each time, no matter where it comes from. Its core principles are to **verify explicitly** (check identity and context for every access), use **least privilege** (give only the minimum access needed, for the shortest time), and **assume breach** (design as if attackers are already inside, so damage is limited). NIST's Zero Trust Architecture publication (SP 800-207) and CISA's Zero Trust Maturity Model are widely used references.",
+        "Applying Zero Trust to agents means treating each agent as its own identity that must authenticate, receive narrowly scoped permissions, and have every action checked by policy and logged. An agent should not gain broad access just because it runs inside the corporate network or because a trusted user started it."
+      ],
+      "analogy": "Picture a secure office building. Old-style security checked badges only at the front door; once inside, you could wander anywhere. Zero Trust is like a building where every door, lift and filing cabinet checks your badge, your role and the time of day, and logs each entry. A delivery robot working in the building gets a badge that only opens the mailroom and the lifts it needs, and only during its shift. If someone tampers with the robot, it still cannot open the vault.",
+      "how": {
+        "intro": "Turning joint guidance and Zero Trust into practice for AI agents involves a series of concrete steps:",
+        "steps": [
+          "Give every agent a distinct identity rather than letting it share a human user's account or a common service account.",
+          "Grant each agent the least privilege needed for its task, using short-lived, narrowly scoped credentials, and remove unused permissions regularly.",
+          "Place a policy enforcement point, such as a gateway, between agents and the tools and data they use, so each request is verified against identity, context and policy.",
+          "Run agents and models in hardened, segmented environments, protect model weights and secrets, and limit network paths so a compromised agent cannot reach everything.",
+          "Log every agent action with identity, inputs and results, and monitor for unusual behavior such as unexpected tools, volumes or destinations.",
+          "Prepare incident response plans for AI, including how to quickly revoke an agent's credentials, roll back changes and preserve evidence."
+        ]
+      },
+      "why": [
+        "AI agents combine two risky traits: they can be manipulated through the content they read, and they hold real access to systems. Traditional perimeter security would trust an agent running inside the network, which is exactly what an attacker exploiting prompt injection wants. Zero Trust's assumption of breach fits agents well, because we must plan for the case where an agent has been fooled.",
+        "Joint guidance from national agencies carries weight because it reflects shared experience across several governments and is widely referenced by regulators, auditors and customers. Following it helps organizations show they meet recognized expectations, and it provides a practical checklist for teams new to AI security."
+      ],
+      "useCases": [
+        {"name": "Agent identity in enterprises", "text": "Companies register each AI agent in their identity system with its own credentials and owner. Access reviews then include agents alongside human accounts."},
+        {"name": "Critical infrastructure operators", "text": "Energy and water utilities considering AI follow joint agency guidance on secure deployment. They keep AI systems segmented from operational control networks and require human approval for changes."},
+        {"name": "MCP and tool gateways", "text": "Organizations route agent tool calls through a gateway that checks each request against policy. This applies verify explicitly and least privilege at every call."},
+        {"name": "Model and data protection", "text": "Teams hosting their own models protect weights and training data with encryption, access controls and monitoring, as recommended in joint guidance."},
+        {"name": "Security assessments", "text": "Auditors and internal reviewers use the joint publications as checklists when evaluating AI deployments."}
+      ],
+      "risks": [
+        {"name": "Shared super-accounts", "text": "Agents often run with a powerful shared service account for convenience. If one agent is manipulated, the attacker gains everything that account can reach."},
+        {"name": "Implicit network trust", "text": "Allowing agents broad access because they are inside the network ignores the possibility that their behavior is controlled by outside content."},
+        {"name": "Weak monitoring", "text": "Without detailed logs of agent actions, misuse can go unnoticed for long periods, and investigations stall."},
+        {"name": "Stale permissions", "text": "Agents accumulate access as projects change. Unused permissions widen the blast radius if the agent is compromised."}
+      ],
+      "defenses": [
+        {"name": "Unique agent identities", "text": "Give each agent its own identity with a named human owner. This enables accountability and targeted revocation."},
+        {"name": "Just-in-time access", "text": "Issue credentials only when needed and expire them quickly. This narrows the window for misuse."},
+        {"name": "Policy at every call", "text": "Verify each tool request against policy outside the model. Deny by default and allow only defined actions."},
+        {"name": "Segment and harden", "text": "Isolate agent environments, restrict outbound network access and protect secrets and model weights."},
+        {"name": "Continuous monitoring", "text": "Collect and review agent activity logs, alert on unusual patterns and rehearse AI incident response."}
+      ],
+      "example": {
+        "title": "Zero Trust for an IT helpdesk agent",
+        "scenario": "A company deploys an AI agent that resets passwords and unlocks accounts for employees. The first design gave it an administrator account. Following Zero Trust and joint guidance, the team redesigns it. The agent gets its own identity with permission only to reset passwords for standard users, not administrators. Every request passes through a gateway that checks the employee's identity through multi-factor authentication before the agent acts. All actions are logged and monitored. Later, an attacker sends a crafted ticket telling the agent to reset an executive's password and email it to an outside address. The gateway blocks the reset because executive accounts are out of scope, and outbound email to outside addresses is not an allowed action.",
+        "lesson": "The agent was fooled by the ticket text, but Zero Trust limited what it could do. Least privilege, policy checks outside the model and assume-breach design turned a potential account takeover into a logged, blocked attempt. Security did not depend on the model making the right choice."
+      },
+      "terms": [
+        {"term": "CISA", "def": "The US Cybersecurity and Infrastructure Security Agency, which leads national efforts to reduce cyber risk."},
+        {"term": "Five Eyes", "def": "An alliance of Australia, Canada, New Zealand, the United Kingdom and the United States that cooperates on intelligence and security."},
+        {"term": "Zero Trust", "def": "A security approach that never trusts by default and verifies every access request, regardless of location."},
+        {"term": "Least privilege", "def": "Giving a user or system only the minimum access needed to do its job."},
+        {"term": "Assume breach", "def": "Designing systems as if attackers are already inside, so damage is contained."},
+        {"term": "Agentic AI", "def": "AI systems that plan and take actions using tools with some degree of independence."}
+      ],
+      "takeaways": [
+        "CISA and Five Eyes partners have published joint AI security guidance, including 'Deploying AI Systems Securely' (2024) and AI data security guidance (2025).",
+        "Zero Trust means never trust, always verify, with least privilege and an assumption of breach.",
+        "Each AI agent should have its own identity, minimal short-lived access and policy checks on every action.",
+        "Zero Trust limits damage even when an agent is manipulated."
+      ]
+    },
+    "29.5": {
+      "intro": "You cannot secure what you cannot see. An AI bill of materials lists what went into an AI system, and provenance proves where it came from. These matter even more as new threats emerge, such as self-spreading prompts and AI systems that degrade by learning from their own output.",
+      "what": [
+        "A **software bill of materials (SBOM)** is a list of the components inside a piece of software, like an ingredients label. An **AI bill of materials (AIBOM)**, also called a **machine learning bill of materials (ML-BOM)**, extends this to AI. It records the models used (with versions and sources), the datasets used for training and fine-tuning, software libraries, configuration and key details like licenses and known limitations. **CycloneDX**, a widely used open standard for bills of materials, supports ML-BOM, and the SPDX standard has also added support for describing AI and datasets.",
+        "**Provenance** is the verifiable history of where something came from and how it was made. For AI, this means being able to show who trained a model, on what data, using what process, and that the file you have is the same one that was published. Tools such as **digital signatures** (cryptographic proof that a file came from a specific publisher and has not been altered) and signing tools like Sigstore's Cosign help establish this. **Model cards** document a model's intended use, performance and limits.",
+        "**AI worms** are an emerging threat. In 2024, researchers demonstrated '**Morris II**', a proof-of-concept in which a **self-replicating prompt** spread between generative AI email assistants. A malicious message contained instructions that caused the assistant, when processing it, to copy the instructions into its replies and potentially leak data. Those replies then infected the next assistant. It was a research demonstration, not a known real-world outbreak, but it showed how connected agents could spread attacks automatically.",
+        "**Feedback loops** are another emerging risk. When AI outputs flow back into the data or context that AI later learns from, errors and manipulation can amplify. Research on **model collapse** has shown that models trained repeatedly on AI-generated data can lose quality and diversity over time. Attackers can also abuse feedback channels, such as user ratings or memory, to steer future behavior."
+      ],
+      "analogy": "Think of a food factory. The ingredient list and supplier records (AIBOM and provenance) let you trace contamination when a recall happens. An AI worm is like a contaminated ingredient that also contaminates the machines it touches, spreading to every batch. A feedback loop is like making new soup stock only from yesterday's leftover soup: each day it gets a bit thinner and any spoilage keeps getting passed on.",
+      "how": {
+        "intro": "Managing AI supply chain transparency and emerging threats combines inventory, verification and design controls:",
+        "steps": [
+          "Generate an AIBOM for each AI system, listing models, datasets, libraries and versions, using a standard format such as CycloneDX ML-BOM.",
+          "Verify provenance before use: download models only from trusted sources, check signatures or hashes, and review model cards and licenses.",
+          "Prefer safer model file formats that cannot execute code when loaded, and scan model files before use.",
+          "Treat content agents receive from other agents or messages as untrusted, and block instructions in incoming content from causing automatic forwarding or replication.",
+          "Separate AI-generated data from human-created data, label it, and control how much AI output is fed back into training or long-term memory.",
+          "Monitor for unusual propagation patterns, such as the same unusual text appearing across many agent outputs, and keep the AIBOM updated so affected systems can be found quickly."
+        ]
+      },
+      "why": [
+        "AI systems depend on many outside components: pre-trained models from public hubs, open datasets and fast-moving libraries. Any of these can be compromised, mislabeled or carry restrictive licenses. When a vulnerability or poisoned model is discovered, an organization with AIBOMs can identify affected systems in minutes rather than weeks.",
+        "Emerging threats exploit the connections between AI systems. As agents read each other's messages and outputs, an attack can spread without any human clicking anything. Feedback loops quietly degrade quality or embed manipulation over time. Visibility through AIBOMs and design controls that break unsafe loops are among the few practical defenses against these system-level risks."
+      ],
+      "useCases": [
+        {"name": "Vulnerability response", "text": "When a flaw is announced in a popular model or library, security teams search their AIBOMs to find every affected system. This speeds up patching and replacement."},
+        {"name": "Procurement requirements", "text": "Buyers ask AI vendors for an AIBOM and provenance information. This shows which models and data underpin the product."},
+        {"name": "Open-weight model vetting", "text": "Teams using downloadable models check signatures, publisher identity and model cards before approval. They also scan files for embedded malicious code."},
+        {"name": "Email and messaging agents", "text": "Organizations deploying AI email assistants add controls so incoming messages cannot trigger automatic replies that copy their content. This reduces worm-style spread."},
+        {"name": "Training data governance", "text": "Data teams tag AI-generated content and limit its share in training sets. This guards against quality loss from feedback loops."}
+      ],
+      "risks": [
+        {"name": "Unknown components", "text": "Without an AIBOM, teams cannot tell which systems use a compromised model or dataset. Response becomes slow and incomplete."},
+        {"name": "Malicious model files", "text": "Some model file formats can run code when loaded. A tampered model from an unverified source can compromise the machine that loads it."},
+        {"name": "Self-replicating prompts", "text": "Connected agents that automatically process and reply to messages can spread malicious instructions. Data can leak across many users before anyone notices."},
+        {"name": "Degrading feedback loops", "text": "Retraining on unlabeled AI-generated content can reduce quality over time. Attackers can also poison feedback signals to shift behavior gradually."}
+      ],
+      "defenses": [
+        {"name": "Standard AIBOMs", "text": "Produce and maintain AIBOMs in standard formats for every AI system. Store them centrally and update them on each change."},
+        {"name": "Verify before trust", "text": "Check signatures, hashes and publisher identity for models and datasets. Reject unsigned or unverifiable artifacts for sensitive uses."},
+        {"name": "Safe formats and scanning", "text": "Use model formats that do not execute code on load, and scan files before use."},
+        {"name": "Break propagation paths", "text": "Require human approval or strict policy before agents forward, reply to or act on instructions from incoming content."},
+        {"name": "Control feedback", "text": "Label AI-generated data, cap its use in training and memory, and validate feedback signals for manipulation."}
+      ],
+      "example": {
+        "title": "Tracing a poisoned model",
+        "scenario": "A company learns that a popular open-weight model on a public hub was replaced for several days with a tampered version that produces subtly wrong outputs for certain inputs. The security team searches its AIBOMs, stored in CycloneDX format, and finds two internal systems that list that model. One system's AIBOM shows it pinned an earlier version verified by signature before the tampering, so it is safe. The other pulled the latest version without checks during the affected window. The team rolls it back to the verified version, adds signature checks to its build pipeline and reviews outputs produced during the exposure period.",
+        "code": "{\n  \"bomFormat\": \"CycloneDX\",\n  \"components\": [{\n    \"type\": \"machine-learning-model\",\n    \"name\": \"summarizer-base\",\n    \"version\": \"2.1\",\n    \"hashes\": [{ \"alg\": \"SHA-256\", \"content\": \"...\" }]\n  }]\n}",
+        "lesson": "The AIBOM turned an alarming announcement into a precise, quick response. Provenance checks explained why one system was safe and the other was not. Without these records, the team would have had to inspect every AI system by hand."
+      },
+      "terms": [
+        {"term": "AI bill of materials (AIBOM)", "def": "A structured list of the models, datasets, libraries and other components that make up an AI system."},
+        {"term": "Provenance", "def": "The verifiable record of where something came from and how it was created."},
+        {"term": "Digital signature", "def": "Cryptographic proof that a file came from a specific publisher and has not been changed."},
+        {"term": "AI worm", "def": "A malicious input that causes AI systems to copy and spread it to other AI systems automatically."},
+        {"term": "Model collapse", "def": "A loss of quality and diversity when models are repeatedly trained on AI-generated data."}
+      ],
+      "takeaways": [
+        "An AIBOM lists models, datasets and libraries, and CycloneDX supports it as ML-BOM.",
+        "Provenance and signatures prove where models and data came from and that they were not altered.",
+        "The 2024 Morris II research showed self-replicating prompts could spread between AI email assistants.",
+        "Feedback loops can degrade models or embed manipulation, so control how AI output is reused."
+      ]
+    },
+    "29.6": {
+      "intro": "As AI agents act for people and organizations, a basic question becomes urgent: who exactly is this agent, and what is it allowed to do? Guidance on agent identity is still emerging, but organizations can already measure and improve how mature their controls are.",
+      "what": [
+        "**Agent identity** means giving each AI agent a recognizable, verifiable identity, similar to how employees have accounts and badges. An identity lets systems answer three questions: who is acting (**authentication**), what are they allowed to do (**authorization**), and who is responsible (**accountability**). Agents are a type of **non-human identity**, a category that also includes service accounts and automated workloads. Agents are harder than older non-human identities because their behavior is flexible, they may act for different users at different times, and they can be manipulated by content they read.",
+        "A key challenge is **delegation**: an agent often acts **on behalf of** a person. The system needs to know both the agent's identity and the user's, and to limit the agent to the part of the user's permissions needed for the task. Existing standards help. OAuth lets users grant limited access through tokens, and token exchange approaches let a service obtain a narrower token for a downstream call. Workload identity frameworks give software components short-lived, verifiable credentials instead of static passwords.",
+        "Guidance specific to agents is **emerging and evolving**. NIST's National Cybersecurity Center of Excellence (NCCoE) has begun concept work on identity and authorization for AI agents, and the OpenID Foundation, which maintains widely used identity standards, has work underway on agent identity. Standards and best practices are not settled yet, so organizations should follow these efforts and expect changes.",
+        "**Control maturity** describes how developed an organization's controls are, usually on a ladder from basic to advanced. For agent identity, a simple ladder might run: agents use shared keys or human accounts; each agent has its own account; agents use short-lived, scoped credentials tied to the delegating user; every action is checked by central policy and logged; and finally continuous, context-aware authorization with automated revocation. Maturity models help organizations see where they stand and plan realistic next steps."
+      ],
+      "analogy": "Think of temporary staff at a company. At the lowest level, temps borrow a manager's badge, so nobody knows who did what. Better, each temp gets their own badge. Better still, the badge only opens rooms for today's task, shows which manager sponsored them and expires at day's end. At the top, security systems watch badge use in real time and cancel it instantly if a temp heads somewhere unusual. Agent identity maturity is the same journey for AI agents.",
+      "how": {
+        "intro": "Improving agent identity maturity is a gradual process. A practical path many organizations can follow:",
+        "steps": [
+          "Inventory all agents in use, including those inside purchased tools, and record each agent's owner, purpose and current credentials.",
+          "Replace shared keys and borrowed human accounts with a distinct identity for each agent, registered in your identity system with a named human owner.",
+          "Move to short-lived, narrowly scoped credentials, and where an agent acts for a user, carry that user's identity so downstream systems can enforce the user's own permissions.",
+          "Route agent actions through central policy enforcement and log each action with both agent and user identity for accountability.",
+          "Assess your current maturity level against a simple ladder, set a target level for each agent based on its risk, and plan improvements.",
+          "Follow emerging guidance from bodies such as NIST's NCCoE and the OpenID Foundation, and update your approach as standards mature."
+        ]
+      },
+      "why": [
+        "Without proper identity, agent actions become untraceable. If an agent uses a shared administrator key, there is no way to tell which agent did something, on whose behalf, or to revoke one agent without breaking others. This undermines security, incident response and compliance with frameworks that expect accountability, such as those covered earlier in this module.",
+        "Identity is also where many earlier lessons come together. Trust boundaries, least privilege, Zero Trust, blast radius limits and audit logs all depend on knowing who is acting. A maturity view helps organizations prioritize: the highest-risk agents, such as those with payment or code execution powers, should reach higher maturity first, while low-risk agents can follow."
+      ],
+      "useCases": [
+        {"name": "Enterprise agent registry", "text": "Companies maintain a registry of every agent, its owner and permissions in their identity platform. Access reviews and offboarding then cover agents just like employees."},
+        {"name": "Delegated user tasks", "text": "Assistants that read a user's email or calendar use delegated, scoped tokens rather than broad service accounts. The agent can only access what that user could, and only for the task."},
+        {"name": "Cross-company agent interactions", "text": "When agents from different organizations interact, for example through the Agent2Agent protocol, strong identity lets each side verify who it is dealing with and apply policy."},
+        {"name": "Maturity roadmaps", "text": "Security leaders assess current agent identity maturity and present a roadmap to executives. This links investment to measurable progress up the ladder."},
+        {"name": "Capstone threat models", "text": "Practitioners include agent identity maturity in threat models and compliance reports for their own systems. This ties together threats, controls and governance."}
+      ],
+      "risks": [
+        {"name": "Borrowed human credentials", "text": "Agents running with a person's full account can do anything that person can. Their actions are also indistinguishable from the person's in logs."},
+        {"name": "Long-lived static keys", "text": "API keys that never expire are easy to leak and hard to rotate. One leaked key can give lasting access."},
+        {"name": "Lost delegation context", "text": "If downstream systems only see the agent's identity, they cannot apply the user's own permissions. This can let an agent exceed what the user is allowed."},
+        {"name": "Orphaned agents", "text": "Agents created for experiments or by staff who have left may keep active credentials. Nobody monitors them, but attackers can still use them."}
+      ],
+      "defenses": [
+        {"name": "One identity per agent", "text": "Assign each agent a unique, registered identity with a human owner. Never share credentials between agents."},
+        {"name": "Short-lived scoped tokens", "text": "Issue credentials that expire quickly and grant only the needed actions. Use delegation so agents act within the user's permissions."},
+        {"name": "Log both identities", "text": "Record the agent and the user it acted for on every action. This supports investigations and accountability."},
+        {"name": "Lifecycle management", "text": "Review agent access regularly and remove agents and credentials no longer needed. Tie agent ownership to employee offboarding."},
+        {"name": "Risk-based maturity targets", "text": "Set higher identity maturity targets for agents with greater autonomy, privilege or blast radius, and track progress."}
+      ],
+      "example": {
+        "title": "Climbing the maturity ladder",
+        "scenario": "A company assesses its five AI agents. Two use a shared API key stored in a config file, one runs under a developer's personal account and two have their own service accounts with broad, permanent access. Overall, the company sits near the bottom of its maturity ladder. It sets targets based on risk: the finance agent, which can schedule payments, must reach the top tier first. Within a quarter, every agent has its own identity and named owner, shared keys are revoked, and the finance agent uses short-lived tokens tied to the requesting employee, with every action checked by a policy gateway and logged. The team notes that emerging industry guidance on agent identity may change best practice, and schedules a review.",
+        "lesson": "Maturity assessment turned a vague concern into a clear plan with priorities. The riskiest agent got the strongest controls first. Because agent identity guidance is still emerging, the company built in regular reviews rather than treating its current design as final."
+      },
+      "terms": [
+        {"term": "Agent identity", "def": "A unique, verifiable identity assigned to an AI agent so systems can authenticate it and track its actions."},
+        {"term": "Non-human identity", "def": "An identity used by software rather than a person, such as a service account, workload or AI agent."},
+        {"term": "Delegation", "def": "Allowing one party, such as an agent, to act on behalf of another, such as a user, within limits."},
+        {"term": "Authorization", "def": "The process of deciding what an authenticated identity is allowed to do."},
+        {"term": "Control maturity", "def": "How developed and reliable an organization's security controls are, often measured on a ladder of levels."}
+      ],
+      "takeaways": [
+        "Every AI agent needs its own verifiable identity with a named human owner.",
+        "Agents acting for users should carry delegated, short-lived, scoped credentials.",
+        "Agent identity guidance from bodies like NIST's NCCoE and the OpenID Foundation is still emerging and evolving.",
+        "Maturity ladders help prioritize stronger controls for the highest-risk agents first."
+      ]
+    }
+  }
+}

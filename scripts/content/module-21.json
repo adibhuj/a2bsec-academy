@@ -1,0 +1,380 @@
+{
+  "module": 21,
+  "topics": {
+    "21.0": {
+      "intro": "Software teams learned long ago that building, shipping and securing code works best as one continuous loop. Machine learning brings new moving parts, such as data and models, that the old loop does not cover. SecMLOps extends the loop so security travels with every model from idea to retirement.",
+      "what": [
+        "**DevOps** is a way of working that joins software development (writing code) and operations (running it in production) into one team and one automated process. Instead of handing code over a wall every few months, teams use **CI/CD**, which stands for continuous integration and continuous delivery: every change is automatically built, tested and deployed through a **pipeline**, a series of automated steps.",
+        "**DevSecOps** adds security into that pipeline instead of checking it only at the end. Security tests such as code scanning, dependency checks and container scanning run automatically on every change. The phrase often used is **shifting left**, meaning moving security earlier in the timeline, where problems are cheaper to fix.",
+        "**MLOps** applies DevOps ideas to machine learning. An ML system is not only code: it also depends on training data, the trained model file, experiments and evaluation results. MLOps pipelines automate data preparation, training, evaluation, registration and deployment of models. **SecMLOps** (also called MLSecOps) brings security into every one of those ML steps: protecting datasets from poisoning, checking model files for unsafe formats, signing models, controlling who can promote them and monitoring them for attacks and drift after deployment."
+      ],
+      "analogy": "Think of a restaurant. DevOps is the kitchen and the dining room working as one team, sending dishes out continuously instead of in big batches. DevSecOps adds food safety checks at every station rather than one inspection at the door. SecMLOps is what happens when the restaurant also grows its own ingredients: now you must also protect the farm, check the soil, label every harvest and watch how diners react, because a problem with the ingredients spoils every dish no matter how clean the kitchen is.",
+      "how": {
+        "intro": "Moving from DevOps to SecMLOps means adding ML-specific stages and ML-specific security checks to an automated pipeline.",
+        "steps": [
+          "Treat data, model code, configuration and model files as versioned artifacts, each with an owner and a recorded history.",
+          "Automate the ML pipeline end to end, from data ingestion and validation through training, evaluation and registration, so each step is repeatable and logged.",
+          "Insert security gates at each stage: data validation and provenance checks, dependency and model file scanning, adversarial and safety testing, and signing of approved models.",
+          "Use a model registry with access control as the single source of approved models, and allow deployment only from it.",
+          "Monitor models in production for performance, drift, abuse and attacks, and feed findings back into retraining and testing.",
+          "Define clear roles: data engineers, ML engineers, platform engineers and security teams share responsibility, with documented approval steps."
+        ]
+      },
+      "why": [
+        "ML systems have attack surfaces that traditional DevSecOps does not see. Poisoned training data, pickle-based model files, stolen model weights, prompt injection and gradual drift are invisible to a code scanner. Without SecMLOps, organizations often run careful security checks on their application code while models move from a data scientist's laptop to production with no checks at all.",
+        "SecMLOps also makes security sustainable. Models are retrained often, sometimes weekly. Manual security reviews cannot keep up with that pace, but automated gates in a pipeline can run every time. This is how organizations scale AI without accumulating hidden risk."
+      ],
+      "useCases": [
+        {"name": "Regulated model releases", "text": "Banks and insurers retrain credit and fraud models regularly. SecMLOps pipelines record data sources, tests and approvals automatically, producing evidence for auditors and regulators."},
+        {"name": "LLM application teams", "text": "Teams building chat assistants run automated prompt injection and safety tests on every new prompt template or model version. Releases fail if tests regress."},
+        {"name": "Platform engineering", "text": "Central platform teams provide shared ML pipelines with built-in scanning, signing and registries. Individual data science teams get security by default without becoming security experts."},
+        {"name": "Healthcare AI", "text": "Medical imaging and diagnostics teams must show exactly which data and model version produced a result. Versioned artifacts and provenance support that traceability."}
+      ],
+      "risks": [
+        {"name": "Shadow ML pipelines", "text": "Models trained and deployed by hand outside the official pipeline skip every security gate. They are often discovered only after an incident."},
+        {"name": "Security as a bottleneck", "text": "If security checks are slow or manual, teams find ways around them. Gates must be fast and automated to be followed."},
+        {"name": "Ignoring data as an artifact", "text": "Teams that version code but not data cannot tell what a model learned from. This hides poisoning and makes incidents impossible to investigate."},
+        {"name": "Unclear ownership", "text": "When nobody owns model security, it falls between data science, engineering and security teams. Gaps appear at the handoffs."}
+      ],
+      "defenses": [
+        {"name": "One paved road", "text": "Offer a single well-supported pipeline that is easier to use than doing things by hand. Make it the only path to production."},
+        {"name": "Automated security gates", "text": "Add dependency scans, model file scans, data validation and adversarial tests as pipeline steps. Fail the pipeline when a gate fails."},
+        {"name": "Version everything", "text": "Version datasets, features, code, configuration and models together. Link each deployed model to the exact inputs that produced it."},
+        {"name": "Registry-only deployment", "text": "Allow production deployment only from a controlled model registry, with signatures verified at deploy time."},
+        {"name": "Shared responsibility model", "text": "Write down who approves data, models and releases. Include security in design reviews for new ML systems."}
+      ],
+      "example": {
+        "title": "From laptop models to a secured pipeline",
+        "scenario": "An online retailer's recommendation model used to be trained on a data scientist's workstation and copied to a server by hand. When a model file turned out to contain an unexpected dependency, nobody could say how it was built. The company introduces a SecMLOps pipeline: training runs on a managed platform from versioned data, every run is scanned and evaluated, approved models are signed and registered, and the serving system only accepts signed models from the registry. Retraining now happens weekly with less effort than before, and every production model can be traced back to its data and code.",
+        "code": "# Simplified pipeline stages\nstages:\n  - validate-data      # schema, provenance, poisoning checks\n  - train\n  - scan-artifacts     # dependencies, model file format\n  - evaluate           # accuracy, fairness, adversarial tests\n  - sign-and-register  # signature + registry entry\n  - deploy             # only signed models from the registry",
+        "lesson": "SecMLOps is not a single tool. It is the habit of treating data and models as first-class artifacts with automated security checks, so that speed and safety improve together."
+      },
+      "terms": [
+        {"term": "DevOps", "def": "A way of working that unites development and operations through automation and shared responsibility."},
+        {"term": "CI/CD", "def": "Continuous integration and continuous delivery, the automated building, testing and deployment of every change."},
+        {"term": "DevSecOps", "def": "DevOps with security checks built into every stage of the pipeline."},
+        {"term": "MLOps", "def": "DevOps practices applied to machine learning, including data, training and model deployment."},
+        {"term": "SecMLOps", "def": "Security built into every stage of the machine learning lifecycle and pipeline."}
+      ],
+      "takeaways": [
+        "DevOps automates delivery, DevSecOps adds security, and SecMLOps extends both to data and models.",
+        "ML systems have unique risks, such as poisoning and unsafe model files, that code scanners miss.",
+        "Automated security gates are the only way to keep up with frequent retraining.",
+        "A single, easy, official pipeline prevents shadow models from skipping controls."
+      ]
+    },
+    "21.1": {
+      "intro": "A model's life has several stages: preparing data, training, storing, deploying and watching it in production. Each stage has its own weaknesses. This lesson walks through the lifecycle and shows what to protect at every step.",
+      "what": [
+        "The **ML lifecycle** is the sequence of stages a model passes through. **Data preparation** collects, cleans and labels the data a model learns from. **Training** runs algorithms on that data to produce model weights. The **registry** stores trained models with their versions and metadata. **Deployment** puts a model on servers where applications can send it requests. **Telemetry** is the stream of measurements and logs collected from the running model, used for monitoring.",
+        "Each stage holds something valuable. Data may contain personal or confidential information. Training uses expensive compute and produces weights that represent significant investment. The registry decides which model is trusted. Deployment exposes the model to users and attackers. Telemetry reveals what users ask, which can itself be sensitive.",
+        "Securing the lifecycle means applying the right controls at each stage and making sure trust passes cleanly from one stage to the next. A model is only as trustworthy as the weakest stage it went through."
+      ],
+      "analogy": "Think of producing a vaccine. Raw materials must come from approved suppliers and be tested (data preparation). Manufacturing must happen in a clean, controlled facility (training). Finished batches are stored in a locked, temperature-logged warehouse with batch numbers (registry). Distribution uses sealed, tracked shipments (deployment). After release, health agencies monitor for side effects (telemetry). A failure at any stage can harm patients, even if every other stage was perfect.",
+      "how": {
+        "intro": "Here is what securing each lifecycle stage typically involves in practice.",
+        "steps": [
+          "Data preparation: record where each dataset came from, check it against an expected schema, look for duplicates, outliers and suspicious patterns that may signal poisoning, and remove or protect personal data. Limit who can modify training datasets.",
+          "Training: run jobs in isolated environments with only the permissions they need, use pinned dependencies, avoid loading untrusted pickle files and keep secrets out of notebooks and code.",
+          "Evaluation: test accuracy, fairness, robustness against adversarial inputs and, for language models, resistance to prompt injection and harmful outputs before approval.",
+          "Registry: store approved models with hashes, signatures, model cards and lineage, using role-based access control so only authorized people can promote models.",
+          "Deployment: serve models from hardened servers with authentication, rate limits, input validation and network isolation, and verify signatures before loading.",
+          "Telemetry: collect metrics, logs and traces about model behavior, protect them as sensitive data and alert on drift, errors and suspected attacks."
+        ]
+      },
+      "why": [
+        "Attackers choose the easiest stage. If training data sits in a storage bucket anyone in the company can write to, poisoning it is easier than attacking the deployed model. If the registry has no access control, swapping a model is easier than poisoning data. Securing only one stage leaves the others open.",
+        "Lifecycle security also supports incident response. When something goes wrong in production, investigators need to trace a model back to its data, code and approvals. Controls at each stage create that chain of evidence."
+      ],
+      "useCases": [
+        {"name": "Fraud detection", "text": "Payment companies protect labelled fraud data closely, since attackers would love to teach the model that their pattern is legitimate. Training data changes are reviewed and logged."},
+        {"name": "Customer support assistants", "text": "Companies fine-tuning language models on support conversations remove personal data during preparation. They also log and protect conversation telemetry under privacy rules."},
+        {"name": "Computer vision in manufacturing", "text": "Factories deploying defect detection models on edge devices verify model signatures before loading. This prevents tampered models from passing faulty products."},
+        {"name": "Shared ML platforms", "text": "Large enterprises run central training platforms where each team's jobs are isolated. Access to datasets and registries is granted per project."}
+      ],
+      "risks": [
+        {"name": "Data poisoning", "text": "Malicious or low-quality data inserted during preparation teaches the model wrong or hidden behaviors. It is hard to detect once training is done."},
+        {"name": "Leaky training environments", "text": "Notebooks and training jobs often hold broad cloud credentials. A compromised dependency or model file can steal them."},
+        {"name": "Unauthorized promotion", "text": "Without registry controls, someone can mark an untested or tampered model as production-ready."},
+        {"name": "Sensitive telemetry", "text": "Logs may capture user prompts, personal data or confidential documents. Poorly protected telemetry becomes a data leak."}
+      ],
+      "defenses": [
+        {"name": "Data provenance and validation", "text": "Track dataset sources and versions, and run automated validation for schema, distribution and anomalies before training."},
+        {"name": "Isolated, least-privilege training", "text": "Give each training job its own identity with only the access it needs. Block outbound internet access where possible."},
+        {"name": "Approval gates in the registry", "text": "Require passing evaluations and a named approver before a model can be promoted to production."},
+        {"name": "Hardened serving", "text": "Authenticate all requests, limit request rates and verify model signatures at load time."},
+        {"name": "Protected telemetry", "text": "Mask personal data in logs, restrict access to telemetry and set retention limits."}
+      ],
+      "example": {
+        "title": "Tracing a bad prediction to its source",
+        "scenario": "An insurance company's claims model suddenly starts approving a certain unusual claim pattern. Because the company secured its lifecycle, investigators can follow the trail. Telemetry shows when the behavior began. The registry shows which model version was deployed then and who approved it. Lineage links that version to a dataset version, and the data logs reveal that a batch of records was imported from a new partner feed without validation. The team rolls back to the previous model, quarantines the batch and adds validation for the new feed.",
+        "lesson": "Controls at each stage do two jobs: they block many attacks, and they leave a trail that makes the rest investigable. Without that trail, the company would have been guessing."
+      },
+      "terms": [
+        {"term": "ML lifecycle", "def": "The stages a model passes through, from data preparation to retirement."},
+        {"term": "Data poisoning", "def": "Inserting malicious or misleading data into a training set to corrupt what a model learns."},
+        {"term": "Model registry", "def": "A controlled store of trained models with versions, metadata and approval status."},
+        {"term": "Telemetry", "def": "Measurements, logs and traces collected from a running system to monitor its behavior."},
+        {"term": "Lineage", "def": "The recorded links between a model and the data, code and settings that produced it."}
+      ],
+      "takeaways": [
+        "Every lifecycle stage, from data to telemetry, has its own risks and controls.",
+        "Attackers target the weakest stage, so all stages need protection.",
+        "Registry approval gates control which models are trusted in production.",
+        "Lineage and logs turn incidents from guesswork into investigation."
+      ]
+    },
+    "21.2": {
+      "intro": "A model registry is where an organization decides which models are trusted. If anyone can change what is stored there, every downstream safeguard is undermined. This lesson covers popular registries such as MLflow, Kubeflow and Weights and Biases, and how to secure them with access control and immutable versions.",
+      "what": [
+        "A **model registry** is a central catalog of trained models. For each model it stores **versions** (each retrained model gets a new version), metadata such as metrics and training parameters, links to the training run that produced it, and status labels that show whether a version is approved for production.",
+        "Popular tools include **MLflow**, an open-source platform whose Model Registry tracks numbered model versions and lets teams attach **aliases** (named pointers such as `champion`) and tags to them. **Kubeflow**, an open-source ML platform built on Kubernetes, includes a Model Registry component for cataloging models and their metadata. **Weights and Biases** (often written W&B) is a commercial platform for experiment tracking whose Artifacts and Registry features version models and datasets and use aliases to mark specific versions.",
+        "Two security ideas are central. **RBAC**, or role-based access control, means permissions are given to roles (such as viewer, contributor or approver) rather than handed out individually, and people get only the roles they need. **Immutable versions** or **immutable tags** mean that once a version is registered, its content cannot be changed. A new model always becomes a new version, so a version number always refers to exactly the same file."
+      ],
+      "analogy": "A model registry is like a bank's safe deposit vault. Each box has a number (version) and a label (alias). RBAC is the rule that tellers can look up boxes, only certain managers can move items into the production vault, and every visit is logged. Immutable versions mean that once a box is sealed, it can never be reopened and refilled. If you want to store something new, you get a new box. That way, box 42 always contains exactly what was put in it on day one.",
+      "how": {
+        "intro": "Securing a registry combines identity, permissions, immutability and verification.",
+        "steps": [
+          "Connect the registry to the company's single sign-on (one central login system) so every action is tied to a real person or a named service identity.",
+          "Define roles: readers who can view and download, contributors who can register new versions, and a small group of approvers who can promote versions or move production aliases.",
+          "Store model files in backing storage that only the registry service can write to, and block direct writes to the storage bucket from people and other services.",
+          "Make registered versions immutable: never overwrite files of an existing version, and record a hash for each file at registration.",
+          "Require evidence for promotion, such as passing evaluations, a security scan result and a signature, before an approver can point the production alias at a version.",
+          "Have deployment systems resolve aliases to a specific version and hash, verify the signature and record which version they loaded.",
+          "Log every registration, alias change and download, and alert on unusual activity such as alias changes outside release windows."
+        ]
+      },
+      "why": [
+        "The registry is a high-value target. An attacker who can modify a registered model, or move the production alias to a malicious version, controls what every downstream service runs. Earlier lessons showed how model files can carry hidden code or tampered weights; the registry is where those threats either get stopped or get legitimized.",
+        "Registries also hold sensitive assets. Model weights can represent large training investments and may have memorized pieces of training data. Restricting downloads protects intellectual property and privacy, and download logs help detect theft."
+      ],
+      "useCases": [
+        {"name": "Champion and challenger models", "text": "Teams keep a `champion` alias for the production model and test a `challenger` version alongside it. Only approvers can move the champion alias, making promotions deliberate and logged."},
+        {"name": "Rollback after incidents", "text": "Because versions are immutable, teams can roll back to a known-good version instantly. They know its content has not changed since it was approved."},
+        {"name": "Multi-team platforms", "text": "Large organizations host many teams' models in one registry. RBAC ensures that each team manages its own models while a central group controls production promotion."},
+        {"name": "Audit and compliance", "text": "Regulated companies use registry history to show which model was in production on a given date, who approved it and what tests it passed."}
+      ],
+      "risks": [
+        {"name": "Overly broad permissions", "text": "Default setups sometimes let every user register, modify and promote models. Anyone, or any stolen account, can then change production."},
+        {"name": "Direct storage access", "text": "If people can write directly to the bucket behind the registry, they can replace files without the registry noticing."},
+        {"name": "Mutable aliases without control", "text": "Aliases are designed to move. If anyone can move the production alias, a malicious version can go live without any file being altered."},
+        {"name": "Exposed registry servers", "text": "Self-hosted tracking and registry servers deployed without authentication have been found reachable on the internet. They can leak models and experiment data."}
+      ],
+      "defenses": [
+        {"name": "Least-privilege RBAC", "text": "Give most users read or contributor access only. Restrict promotion and alias changes to a small, named group."},
+        {"name": "Immutability plus hashes", "text": "Never overwrite registered files, and store a hash for every file. Verify the hash whenever a model is loaded."},
+        {"name": "Lock down backing storage", "text": "Allow only the registry service identity to write to model storage. Enable object versioning and deletion protection."},
+        {"name": "Require authentication everywhere", "text": "Never expose registry or tracking servers without authentication. Place them behind single sign-on and private networks."},
+        {"name": "Signed promotion", "text": "Require a valid signature and passing evaluation results before promotion, and verify both again at deployment."}
+      ],
+      "example": {
+        "title": "Who moved the champion?",
+        "scenario": "At a logistics company, every data scientist had full rights in the MLflow registry. A contractor's account was phished, and the attacker registered a new version of the route-planning model and moved the `champion` alias to it. The serving system picked it up automatically. After the incident, the company limits alias changes to two approvers, requires a signed evaluation report for promotion, blocks direct writes to the model bucket and alerts on any alias change. A later attempt from a compromised account fails because the account lacks promotion rights, and the alert reaches the security team within minutes.",
+        "code": "# Example registry role design\nroles:\n  viewer:      [read_models, download]\n  contributor: [read_models, register_version]\n  approver:    [read_models, set_production_alias]\nrules:\n  - versions_are_immutable: true\n  - promotion_requires: [signature, passing_evaluation]",
+        "lesson": "The registry is where trust is granted. Strong roles, immutable versions and verified promotion turn it from an easy target into a strong checkpoint."
+      },
+      "terms": [
+        {"term": "Model registry", "def": "A central catalog that stores model versions, metadata and approval status."},
+        {"term": "Alias", "def": "A named pointer, such as champion, that refers to one specific model version and can be moved."},
+        {"term": "RBAC", "def": "Role-based access control, giving permissions to roles and assigning people only the roles they need."},
+        {"term": "Immutable version", "def": "A registered model version whose content can never be changed after creation."},
+        {"term": "Single sign-on", "def": "One central login system that many applications trust to identify users."}
+      ],
+      "takeaways": [
+        "The registry decides which models are trusted, so it must be tightly controlled.",
+        "Use least-privilege roles and restrict who can promote models or move production aliases.",
+        "Keep versions immutable and verify file hashes at load time.",
+        "Never expose registry servers without authentication, and log every change."
+      ]
+    },
+    "21.3": {
+      "intro": "An inference server is the machine that answers when an application asks a model a question. It is where your model meets the outside world, so it is also where attackers knock. This lesson covers three popular inference servers, NVIDIA Triton, TorchServe and vLLM, and how to harden them.",
+      "what": [
+        "**Inference** means using a trained model to produce an output, such as a prediction or generated text. An **inference server** is software that loads models and exposes them over a network through an **API** (application programming interface, a defined way for programs to talk to each other), usually over HTTP or gRPC (a fast protocol for service-to-service calls).",
+        "**NVIDIA Triton Inference Server** is an open-source server that can run models from many frameworks, such as PyTorch, TensorFlow and ONNX, loading them from a **model repository** folder. It offers HTTP and gRPC endpoints and a separate metrics endpoint. **TorchServe** is an open-source server for PyTorch models that separates an inference API from a **management API**, which can register, load and unload models. **vLLM** is an open-source engine focused on serving large language models efficiently, and it can expose an API compatible with OpenAI's API format, so existing client code can talk to it.",
+        "These servers are built for performance and flexibility. Their management features, such as loading new models at runtime, are powerful administrative controls. If they are reachable by the wrong people, those features become an attacker's tools."
+      ],
+      "analogy": "Think of a busy restaurant kitchen. The service window where waiters collect dishes is the inference API: it should accept orders only from staff and only in the expected format. The back door where suppliers deliver new ingredients and recipes is the management API. If that back door is left open to the street, anyone can walk in, swap the recipes and change what every customer eats.",
+      "how": {
+        "intro": "Hardening an inference server follows a consistent set of steps whichever product you use.",
+        "steps": [
+          "Separate interfaces: keep inference endpoints, management endpoints and metrics endpoints on different ports, and expose only inference to client applications.",
+          "Bind management and metrics interfaces to localhost (only the same machine) or a private administrative network, never to the public internet.",
+          "Require authentication on every exposed endpoint, for example an API key or tokens validated by an API gateway in front of the server. vLLM's OpenAI-compatible server supports an API key option, and newer TorchServe versions added token authorization for their APIs.",
+          "Disable dynamic model loading in production unless it is needed, and load models only from a read-only, verified model repository with signature checks.",
+          "Run the server in a container as a non-root user with minimal permissions, limited network access and no cloud credentials it does not need.",
+          "Put an API gateway in front to enforce TLS encryption, rate limits, request size limits and input validation.",
+          "Keep server software patched and monitor its logs and metrics for errors, unusual load and unexpected model changes."
+        ]
+      },
+      "why": [
+        "Inference servers are often deployed quickly by ML teams under pressure to get a demo working, sometimes with default settings that are convenient for development but unsafe for production. Researchers have publicly reported serious issues involving exposed TorchServe management interfaces, and internet scans regularly find unprotected AI services. An exposed management API can let an attacker load a malicious model, which may run code on the server.",
+        "These servers also run on expensive GPUs and often sit close to sensitive data. An attacker who reaches them can steal model weights, abuse compute for their own purposes, cause outages with oversized requests or pivot into the internal network."
+      ],
+      "useCases": [
+        {"name": "Multi-model platforms with Triton", "text": "Companies running many vision, speech and ranking models use Triton to share GPUs efficiently. Platform teams lock the model repository and expose only inference endpoints through a gateway."},
+        {"name": "PyTorch product teams with TorchServe", "text": "Teams with PyTorch models use TorchServe for batching and versioned endpoints. They keep the management API on a private network used only by deployment automation."},
+        {"name": "Self-hosted LLMs with vLLM", "text": "Organizations that want to keep data in-house run open language models on vLLM. Because the API is OpenAI-compatible, internal apps switch easily, while gateways add authentication and usage limits."},
+        {"name": "Edge and on-premises deployments", "text": "Factories and hospitals run inference servers on local hardware. They rely on network isolation and signed model repositories because physical access is harder to control."}
+      ],
+      "risks": [
+        {"name": "Exposed management APIs", "text": "A reachable management interface can let anyone register or replace models. Loading an attacker's model may lead to code execution on the server."},
+        {"name": "Unauthenticated inference", "text": "Open endpoints let anyone use expensive GPU capacity or extract model behavior through many queries. Costs and abuse can rise quickly."},
+        {"name": "Resource exhaustion", "text": "Very long prompts or large inputs can tie up GPU memory and block legitimate users. This is a form of denial of service."},
+        {"name": "Leaky metrics and logs", "text": "Metrics endpoints can reveal model names and internal details, and logs may capture prompts with sensitive data."}
+      ],
+      "defenses": [
+        {"name": "Private admin planes", "text": "Never expose management or metrics ports publicly. Use network policies and firewalls so only deployment tools and monitoring can reach them."},
+        {"name": "Authenticate through a gateway", "text": "Place an API gateway in front of inference endpoints to handle TLS, authentication, rate limiting and request size limits."},
+        {"name": "Static, verified model loading", "text": "Load models only at startup from a read-only repository, and verify hashes and signatures. Turn off runtime model registration in production when possible."},
+        {"name": "Least-privilege containers", "text": "Run as non-root, drop unneeded capabilities, use read-only file systems where possible and remove cloud credentials the server does not need."},
+        {"name": "Patch and monitor", "text": "Track security advisories for your inference server and update promptly. Alert on unexpected model loads and abnormal traffic."}
+      ],
+      "example": {
+        "title": "The demo that stayed online",
+        "scenario": "A team sets up TorchServe on a cloud virtual machine for a quick demo and opens all its ports to the internet so a partner can test it. The demo ends, but the machine keeps running. Months later, an internet scan by the security team finds the management port reachable from anywhere. Nobody has exploited it yet, but anyone could have loaded their own model. The team moves the service behind an API gateway, binds the management API to localhost, enables token authorization and adds a cloud policy that blocks public exposure of known inference server ports.",
+        "code": "# Example: vLLM serving behind a key, reachable only internally\nvllm serve org/model-name --host 127.0.0.1 --port 8000 --api-key <from-secret-store>\n\n# Gateway in front adds TLS, rate limits and per-user auth\n# Management and metrics ports: private network only",
+        "lesson": "Inference servers are powerful by design. The security work is to expose only what clients need, require authentication everywhere and keep administrative features private."
+      },
+      "terms": [
+        {"term": "Inference", "def": "Using a trained model to produce an output for a new input."},
+        {"term": "Inference server", "def": "Software that loads models and answers prediction requests over a network."},
+        {"term": "API", "def": "Application programming interface, a defined way for programs to send requests to each other."},
+        {"term": "Management API", "def": "An administrative interface for loading, unloading and configuring models on a server."},
+        {"term": "API gateway", "def": "A front door service that handles authentication, encryption and rate limits for back-end APIs."}
+      ],
+      "takeaways": [
+        "Triton, TorchServe and vLLM expose models over networks, which makes them prime targets.",
+        "Keep management and metrics interfaces private and require authentication on everything exposed.",
+        "Load only verified models from read-only repositories and avoid runtime model registration in production.",
+        "Use gateways, least-privilege containers and timely patching to reduce risk."
+      ]
+    },
+    "21.4": {
+      "intro": "A model learns from the past but works in the present, and the world keeps changing. When incoming data no longer looks like the training data, accuracy quietly drops, and sometimes attackers are the ones pushing it. This lesson explains drift and the statistical tests used to detect it.",
+      "what": [
+        "**Drift** means the conditions a model works in have changed since it was trained. **Data drift** is when the inputs change: for example, customers start using a new device type, so input features look different. **Concept drift** is when the relationship between inputs and the correct answer changes: for example, fraudsters change tactics, so behavior that used to be safe is now suspicious. **Adversarial drift** is drift caused deliberately by attackers, who gradually shift inputs to push the model toward wrong decisions or to poison data that will be used for retraining.",
+        "To detect drift, teams compare two **distributions**. A distribution describes how often different values appear, like a histogram of customer ages. One distribution comes from a **reference window** (usually training data or a known-good period) and the other from a recent **production window**.",
+        "Three common measures are used. The **Kolmogorov-Smirnov test (KS)** compares two sets of numeric values by finding the largest gap between their cumulative distributions, and gives a statistic and a p-value (a measure of how surprising the difference would be if nothing had changed). The **Population Stability Index (PSI)** splits values into bins and sums up how much the share of data in each bin has changed; it is popular in banking. The **Wasserstein distance**, also called earth mover's distance, measures how much work it would take to reshape one distribution into the other, giving an intuitive sense of how far data has moved."
+      ],
+      "analogy": "Imagine a shop that trained its staff to recognize counterfeit banknotes using last year's fakes. Data drift is when the shop moves to a new neighborhood and customers pay with different bills. Concept drift is when the government issues a new banknote design, so what counts as genuine changes. Adversarial drift is when counterfeiters study what the staff check and slowly improve their fakes. Drift tests are like the manager comparing this week's mix of bills with last year's and raising an alarm when it looks too different.",
+      "how": {
+        "intro": "A drift monitoring setup usually works like this.",
+        "steps": [
+          "Choose what to monitor: important input features, model output scores, prediction categories and, when labels arrive later, actual accuracy.",
+          "Save a reference distribution from the training data or a stable period of production.",
+          "Collect production data in regular windows, such as hourly or daily, while respecting privacy rules.",
+          "Compute drift measures for each monitored item: KS for numeric features, PSI for binned values or scores, and Wasserstein distance to measure how far a distribution moved. Category features often use a chi-square test instead.",
+          "Compare results to thresholds agreed with the business. A commonly cited rule of thumb treats PSI below 0.1 as stable and above 0.25 as a significant shift, but each team should tune thresholds to its own data.",
+          "Raise alerts, investigate the cause, and decide whether to retrain, roll back, fix a data pipeline or treat it as a security incident."
+        ]
+      },
+      "why": [
+        "Without drift monitoring, a model can degrade for months while dashboards still show it running fine. A fraud model may miss new fraud, a medical model may become less accurate for a new patient group, and a content filter may stop catching new kinds of abuse.",
+        "From a security perspective, drift monitoring is an early warning system. Attackers probing a model, flooding it with crafted inputs or trying to poison feedback loops often create unusual input distributions. Spotting those shifts gives defenders time to respond before the model is retrained on poisoned data."
+      ],
+      "useCases": [
+        {"name": "Credit risk models", "text": "Banks routinely compute PSI on applicant characteristics and model scores. A rising PSI prompts model risk teams to review whether the model is still fit for use."},
+        {"name": "Fraud detection", "text": "Payment providers watch for concept drift as fraud tactics evolve. Rapid shifts in specific features can also reveal coordinated attacks."},
+        {"name": "Recommendation systems", "text": "Streaming and retail platforms monitor input and output drift during holidays and launches. They separate expected seasonal changes from real problems."},
+        {"name": "LLM applications", "text": "Teams track drift in prompt topics, lengths and embedding distributions. Sudden spikes in unusual prompts can signal abuse or jailbreak campaigns."}
+      ],
+      "risks": [
+        {"name": "Silent degradation", "text": "Without labels or monitoring, accuracy can fall unnoticed. Decisions keep being made with a model that no longer fits reality."},
+        {"name": "Poisoned retraining", "text": "Automatic retraining on drifted data can bake an attacker's influence into the next model. Drift alerts should pause automatic retraining until reviewed."},
+        {"name": "Alert fatigue", "text": "Overly sensitive thresholds create constant alarms, especially with very large data where tiny differences look statistically significant. Teams then ignore alerts."},
+        {"name": "Slow, gradual attacks", "text": "Attackers can shift inputs slowly so each window looks only slightly different. Comparing only to the previous window may miss the overall trend."}
+      ],
+      "defenses": [
+        {"name": "Monitor inputs and outputs", "text": "Track key features, prediction distributions and, when available, real accuracy. Different drift types appear in different signals."},
+        {"name": "Use a fixed reference too", "text": "Compare against a stable reference as well as recent windows. This catches slow, creeping shifts."},
+        {"name": "Tune thresholds with context", "text": "Combine statistical results with effect size measures like PSI or Wasserstein distance, and review thresholds with domain experts."},
+        {"name": "Gate retraining on review", "text": "Require human review of significant drift before retraining, and validate new training data for poisoning."},
+        {"name": "Link drift to security alerts", "text": "Send unusual drift patterns to security monitoring, especially sudden shifts tied to specific users, regions or API keys."}
+      ],
+      "example": {
+        "title": "The loan model and the new marketing campaign",
+        "scenario": "A lender's approval model shows a jump in PSI for applicant income and a shift in the KS test on loan amounts. Investigation finds a new marketing campaign brought in a younger customer group: real data drift, not an attack. The team retrains with reviewed recent data. Two months later, a different alert fires: Wasserstein distance on several features rises sharply, but only for applications from a handful of referral partners. This time it is a coordinated fraud ring testing the model. Because the team paused automatic retraining when drift appeared, the fraud data never entered the training set.",
+        "code": "# Python sketch: compare reference and recent values\nfrom scipy.stats import ks_2samp, wasserstein_distance\nks = ks_2samp(reference_income, recent_income)\nwd = wasserstein_distance(reference_income, recent_income)\nprint(ks.statistic, ks.pvalue, wd)",
+        "lesson": "Drift is normal, but it always deserves an explanation. Drift tests do not tell you why data changed; they tell you when to look, and sometimes what you find is an attacker."
+      },
+      "terms": [
+        {"term": "Data drift", "def": "A change in the distribution of a model's input data compared with training data."},
+        {"term": "Concept drift", "def": "A change in the relationship between inputs and the correct output."},
+        {"term": "Adversarial drift", "def": "Drift deliberately caused by attackers to mislead a model or poison retraining."},
+        {"term": "Kolmogorov-Smirnov test", "def": "A statistical test that compares two sets of numeric values by their largest cumulative difference."},
+        {"term": "Population Stability Index", "def": "A score summarizing how much the share of data in each bin has changed between two periods."},
+        {"term": "Wasserstein distance", "def": "A measure of how much effort it takes to reshape one distribution into another."}
+      ],
+      "takeaways": [
+        "Models degrade when the world changes, through data drift or concept drift.",
+        "Attackers can cause adversarial drift to mislead models or poison retraining.",
+        "KS, PSI and Wasserstein distance compare recent data against a reference to detect drift.",
+        "Treat drift alerts as prompts to investigate, and pause automatic retraining until reviewed."
+      ]
+    },
+    "21.5": {
+      "intro": "You cannot protect what you cannot see. Observability tools show what AI systems are doing in real time, and AI firewalls inspect the prompts and responses flowing through them. This lesson explains OpenTelemetry, Prometheus, Grafana and AI firewalls, and how they work together.",
+      "what": [
+        "**Observability** is the ability to understand what is happening inside a system from the data it produces. It usually relies on three signals: **metrics** (numbers measured over time, such as requests per second or error rate), **logs** (time-stamped records of events) and **traces** (records that follow a single request as it passes through several services).",
+        "**OpenTelemetry** is an open-source standard and toolkit for collecting metrics, logs and traces in a consistent, vendor-neutral way. Applications include its libraries, and a component called the OpenTelemetry Collector receives, processes and forwards the data to storage and analysis tools. The project is also developing conventions for describing generative AI calls, such as model name and token counts. **Prometheus** is an open-source monitoring system that regularly collects (scrapes) metrics from services, stores them as time series and evaluates alert rules. **Grafana** is an open-source tool for building dashboards and alerts on top of data sources such as Prometheus.",
+        "An **AI firewall** (sometimes called an AI gateway or guardrail service) sits between users or applications and a model. It inspects incoming prompts and outgoing responses and applies policies: blocking likely prompt injection or jailbreak attempts, redacting personal data or secrets, enforcing topic rules and rate limits, and logging decisions. Unlike a traditional network firewall, which looks at addresses and ports, an AI firewall looks at the meaning of text."
+      ],
+      "analogy": "Think of an airport. Observability is the control tower with its radar screens, flight logs and tracking of each plane's route: it tells you what is happening everywhere. Prometheus is the set of instruments taking constant readings, Grafana is the big screen showing them, and OpenTelemetry is the standard radio language every plane uses to report in. The AI firewall is the security checkpoint that inspects what each passenger carries on and off. You need both: the checkpoint stops obvious threats, and the tower notices patterns the checkpoint cannot see.",
+      "how": {
+        "intro": "A typical observability and protection setup for an AI application looks like this.",
+        "steps": [
+          "Instrument the application and model servers with OpenTelemetry to emit traces for each request, including which model was called, latency, token counts and tool calls, while masking sensitive content.",
+          "Send telemetry to an OpenTelemetry Collector, which can filter or redact data before forwarding it to storage.",
+          "Expose numeric metrics, such as request rate, error rate, GPU usage, blocked prompts and drift scores, for Prometheus to scrape.",
+          "Build Grafana dashboards for operations and security teams, and define alerts for spikes in errors, blocked requests, token usage or unusual traffic from single users.",
+          "Route all model traffic through an AI firewall that checks prompts and responses against policies and records each decision as telemetry.",
+          "Forward security-relevant events to the security team's monitoring tools, and review dashboards and blocked events regularly to tune policies."
+        ]
+      },
+      "why": [
+        "AI systems fail in new ways. A prompt injection attack, a model producing leaked data or an agent making unexpected tool calls may not cause errors in traditional monitoring. Traces that show prompts, tool calls and responses, along with metrics on blocked or unusual requests, give teams the visibility to spot and investigate these problems.",
+        "AI firewalls add a real-time control layer that does not depend on changing the model. They can catch known attack patterns and data leaks immediately, and they generate valuable security telemetry. They are not perfect, since attackers constantly invent new phrasings, so they work best combined with observability that reveals what slips through."
+      ],
+      "useCases": [
+        {"name": "LLM cost and abuse monitoring", "text": "Companies track token usage per user and per feature in Grafana. Sudden spikes reveal leaked API keys, abusive users or runaway agent loops."},
+        {"name": "Agent tracing", "text": "Teams building AI agents use OpenTelemetry traces to see each step: prompts, retrieved documents and tool calls. This makes it possible to explain and debug unexpected actions."},
+        {"name": "Data loss prevention for chatbots", "text": "Enterprises route employee chatbot traffic through an AI firewall that redacts customer data and secrets before prompts reach an external model provider."},
+        {"name": "Service reliability", "text": "Platform teams use Prometheus alerts on latency, error rates and GPU memory to keep inference services healthy and catch denial-of-service attempts."}
+      ],
+      "risks": [
+        {"name": "Sensitive data in telemetry", "text": "Full prompts and responses in logs or traces may contain personal or confidential data. Telemetry stores then become a breach target."},
+        {"name": "Blind spots", "text": "Traffic that bypasses the AI firewall or is not instrumented, such as a team calling a model directly, is invisible. Attacks there go unnoticed."},
+        {"name": "Firewall bypass", "text": "Attackers can rephrase, encode or split malicious prompts to evade detection. Relying on the firewall alone gives false confidence."},
+        {"name": "Unprotected monitoring tools", "text": "Dashboards and metrics endpoints exposed without authentication can leak internal details. Attackers can also tamper with monitoring to hide activity."}
+      ],
+      "defenses": [
+        {"name": "Redact at collection", "text": "Mask personal data and secrets in the application or the OpenTelemetry Collector before telemetry is stored. Restrict who can view raw prompts."},
+        {"name": "Force traffic through one gateway", "text": "Block direct access to model APIs so all traffic passes through the AI firewall. This removes blind spots."},
+        {"name": "Layer defenses", "text": "Combine AI firewalls with least-privilege tools, output checks and monitoring. Assume some attacks will get through and design to limit damage."},
+        {"name": "Secure the monitoring stack", "text": "Put Grafana and Prometheus behind single sign-on, restrict access to metrics endpoints and protect logs from deletion."},
+        {"name": "Alert on security signals", "text": "Create alerts for spikes in blocked prompts, unusual token usage, new tool call patterns and requests from unexpected locations."}
+      ],
+      "example": {
+        "title": "Spotting an agent gone astray",
+        "scenario": "A software company's internal AI agent can read tickets and call a few tools. One morning, a Grafana dashboard shows a spike in tool calls to the file-search tool from a single session. The AI firewall had blocked several prompts in that session as likely injection, but one rephrased prompt got through. OpenTelemetry traces show that a support ticket contained hidden instructions telling the agent to search for configuration files. Because the agent's tools were limited and the alert fired quickly, nothing sensitive left the system. The team adds the new phrasing to firewall policies and restricts which folders the file-search tool can access.",
+        "code": "# Example Prometheus alert rule (simplified)\ngroups:\n- name: ai-security\n  rules:\n  - alert: HighBlockedPromptRate\n    expr: rate(ai_firewall_blocked_total[5m]) > 1\n    for: 10m\n    labels: {severity: warning}",
+        "lesson": "The firewall caught most of the attack and observability caught the rest. Neither alone would have been enough; together they turned a potential leak into a quick fix."
+      },
+      "terms": [
+        {"term": "Observability", "def": "The ability to understand a system's internal state from the metrics, logs and traces it produces."},
+        {"term": "Trace", "def": "A record following one request through all the services it touches."},
+        {"term": "OpenTelemetry", "def": "An open-source standard and toolkit for collecting metrics, logs and traces."},
+        {"term": "Prometheus", "def": "An open-source system that collects metrics over time and evaluates alert rules."},
+        {"term": "Grafana", "def": "An open-source tool for building dashboards and alerts from monitoring data."},
+        {"term": "AI firewall", "def": "A service that inspects prompts and responses and enforces security policies on AI traffic."}
+      ],
+      "takeaways": [
+        "Metrics, logs and traces reveal what AI systems are actually doing.",
+        "OpenTelemetry collects telemetry, Prometheus stores and alerts on metrics, and Grafana visualizes them.",
+        "AI firewalls inspect prompts and responses, but determined attackers can sometimes bypass them.",
+        "Redact sensitive data in telemetry and route all model traffic through a monitored gateway."
+      ]
+    }
+  }
+}
