@@ -1,0 +1,387 @@
+{
+  "module": 22,
+  "topics": {
+    "22.0": {
+      "intro": "An MCP server gives an AI assistant hands: it can read files, query databases or create tickets. Before those hands touch anything, the server must know who is asking and exactly what they are allowed to do. This lesson explains how scoped OAuth tokens do that for remote MCP servers, and how local stdio servers handle credentials.",
+      "what": [
+        "The **Model Context Protocol (MCP)** is an open standard that lets AI applications connect to external tools and data. An **MCP server** offers tools (actions the AI can call), resources (data it can read) and prompts. An **MCP client**, inside an AI application such as a chat assistant or coding tool, connects to servers on the AI's behalf. MCP supports two main ways of connecting, called **transports**: **stdio**, where the server runs as a local program on the same computer and talks through standard input and output, and **Streamable HTTP**, where the server runs remotely and is reached over the network.",
+        "For HTTP servers, the MCP specification bases authorization on **OAuth 2.1**. OAuth is a widely used standard that lets a user grant an application limited access to a service without sharing their password. OAuth 2.1 is a cleaned-up version of OAuth 2.0 that makes security best practices mandatory, such as **PKCE** (Proof Key for Code Exchange, a protection against stolen authorization codes). The user logs in at an **authorization server**, which issues an **access token** to the client. The MCP server acts as a **resource server**: it checks each token before doing anything.",
+        "A **scope** is a label inside the token that limits what it permits, such as `tickets:read` or `tickets:write`. The **audience** says which server the token is meant for. A well-designed MCP server accepts only tokens issued for itself, with the scopes needed for the requested tool. **stdio** servers work differently: they run locally under the user's account, and the specification says they should usually get credentials from their environment, such as an environment variable holding an API key, instead of running an OAuth flow."
+      ],
+      "analogy": "Think of a hotel. When you check in, the front desk (the authorization server) checks your identity and gives you a key card (the access token). The card opens only your room and the gym (the scopes), only in this hotel (the audience), and only until checkout (the expiry). Each door (the MCP server) checks the card itself. A stdio server is more like a lockbox in your own home: it is opened with a key you already keep in your pocket, so the key must be the least powerful one that still does the job.",
+      "how": {
+        "intro": "For a remote MCP server using HTTP, a secure token flow looks like this.",
+        "steps": [
+          "The client tries to call the MCP server without a token. The server replies that authorization is required and points to its protected resource metadata, a document listing which authorization server it trusts.",
+          "The client sends the user to the authorization server to log in and approve access, using PKCE, and requests only the scopes it needs, naming the MCP server as the intended resource.",
+          "The authorization server issues a short-lived access token with the approved scopes and the MCP server as its audience.",
+          "On every request, the MCP server validates the token: signature, issuer, audience, expiry and scopes. It rejects tokens meant for other services.",
+          "Each tool checks that the token holds its required scope. A token with `tickets:read` cannot call `create_ticket`.",
+          "If the MCP server must call another API, it obtains its own separate credentials for that API. Forwarding the user's token, called token passthrough, is forbidden by the specification.",
+          "For stdio servers, the user provides a narrowly scoped, short-lived credential through the environment, never hard-coded in configuration files that get shared."
+        ]
+      },
+      "why": [
+        "MCP servers turn AI requests into real actions. Without strong authentication and scoped authorization, anyone who can reach the server, or any AI tricked by a prompt injection, could perform every action the server supports. This matches **MCP07 Insufficient Authentication and Authorization** in the OWASP MCP Top 10.",
+        "Tokens are also a favorite target. Long-lived, all-powerful tokens left in configuration files or logs are a common source of breaches, which is covered by **MCP01 Token Mismanagement and Secret Exposure**. Short-lived tokens with narrow scopes and a clear audience greatly reduce the damage if one leaks."
+      ],
+      "useCases": [
+        {"name": "Enterprise SaaS connectors", "text": "Companies expose services such as ticketing, CRM or document systems through remote MCP servers. Employees authorize their AI assistant with company single sign-on, and tokens carry only the scopes the assistant needs."},
+        {"name": "Developer tools", "text": "Coding assistants connect to local stdio servers for git, file access or databases. Developers supply read-only database credentials through environment variables for safety."},
+        {"name": "Multi-tenant MCP platforms", "text": "Vendors hosting MCP servers for many customers use token audience and tenant claims to keep each customer's data separate."},
+        {"name": "Internal agent platforms", "text": "Organizations running AI agents issue each agent its own identity and scoped tokens, so actions can be traced and limited per agent."}
+      ],
+      "risks": [
+        {"name": "Missing authentication", "text": "Remote MCP servers deployed without any authentication can be reached and used by anyone who finds them."},
+        {"name": "Over-scoped tokens", "text": "Tokens granting full access when read access would do turn a small leak or injection into a major incident."},
+        {"name": "Token passthrough", "text": "Accepting a token meant for another service, or forwarding the client's token downstream, breaks accountability and lets tokens be misused across systems."},
+        {"name": "Leaked stdio credentials", "text": "API keys pasted into shared configuration files or committed to repositories expose the services behind local servers."}
+      ],
+      "defenses": [
+        {"name": "Follow the MCP authorization spec", "text": "Use OAuth 2.1 with PKCE for HTTP transports, and validate signature, issuer, audience, expiry and scopes on every request."},
+        {"name": "Map scopes to tools", "text": "Define a required scope for each tool and check it inside the server. Request the smallest set of scopes during authorization."},
+        {"name": "Short-lived tokens", "text": "Keep access tokens short-lived and use refresh tokens carefully, so stolen tokens expire quickly."},
+        {"name": "No token passthrough", "text": "Use separate server-side credentials for downstream APIs and never forward the user's token."},
+        {"name": "Safe stdio credentials", "text": "Pass narrowly scoped credentials through environment variables or a local secret store, and keep them out of version control."}
+      ],
+      "example": {
+        "title": "A read-only assistant stays read-only",
+        "scenario": "A support team connects its AI assistant to a ticketing MCP server. The assistant requests only the `tickets:read` scope. A customer email containing hidden instructions tricks the assistant into trying to close hundreds of tickets. The MCP server checks the token, sees that `tickets:write` is missing and rejects every attempt, logging each refusal. The security team sees the log entries, traces them to the malicious email and adds a filter. No tickets were changed because the token itself made the action impossible.",
+        "code": "# MCP server token policy (illustrative)\naccepted_issuer: https://auth.example.com\nrequired_audience: https://mcp.example.com/tickets\nmax_token_lifetime: 15m\ntool_scopes:\n  search_tickets: tickets:read\n  create_ticket:  tickets:write\n  close_ticket:   tickets:admin\nforward_client_token: false",
+        "lesson": "Scopes act as a safety net even when the AI is fooled. The server's own token checks, not the AI's judgment, decided what was possible."
+      },
+      "terms": [
+        {"term": "MCP server", "def": "A program that offers tools, resources and prompts to AI applications using the Model Context Protocol."},
+        {"term": "stdio transport", "def": "A connection where a local MCP server talks to the client through standard input and output."},
+        {"term": "OAuth 2.1", "def": "An authorization standard that lets users grant applications limited access without sharing passwords."},
+        {"term": "Access token", "def": "A credential presented with each request that proves what the caller is allowed to do."},
+        {"term": "Scope", "def": "A permission label inside a token that limits which actions it allows."},
+        {"term": "Audience", "def": "The specific service a token is intended for, which that service must check."}
+      ],
+      "takeaways": [
+        "Remote MCP servers should use OAuth 2.1 tokens and check them on every request.",
+        "Scopes and audience limit what a token can do and where it can be used.",
+        "Never pass a client's token through to other APIs.",
+        "stdio servers rely on environment credentials, which must be narrow, short-lived and kept out of shared files."
+      ]
+    },
+    "22.1": {
+      "intro": "Not everyone who can talk to an MCP server should be able to use every tool on it. Role-based access control lets you decide, tool by tool and resource by resource, who can do what. This lesson shows how to apply it to MCP.",
+      "what": [
+        "**RBAC**, or role-based access control, is a way of managing permissions. Instead of granting each permission to each person individually, you define **roles**, such as viewer, analyst or administrator, give each role a set of permissions and assign people or services to roles. When someone changes jobs, you change their role rather than hunting down dozens of individual permissions.",
+        "In MCP, the things to protect are **tools** (actions such as `run_query` or `delete_file`) and **resources** (data such as documents, database tables or customer records). RBAC for MCP means the server knows the caller's identity and role, usually from claims inside the access token, and allows or denies each tool call and resource read based on that role.",
+        "RBAC often works together with finer rules. For example, a sales role might be allowed to read customer records, but only for its own region. This kind of condition is sometimes called **attribute-based access control**, since decisions also consider attributes like region or record owner."
+      ],
+      "analogy": "Think of a hospital. Nurses, doctors, pharmacists and receptionists all work in the same building, but their badges open different doors. A receptionist can see appointment schedules but not medical records. A pharmacist can dispense medicine but not perform surgery. When an AI assistant works in the hospital, it should carry the badge of the person it is helping, and the doors should check that badge every time.",
+      "how": {
+        "intro": "Applying RBAC to an MCP server typically follows these steps.",
+        "steps": [
+          "List every tool and resource the server exposes, and classify each by sensitivity: read-only, writes data, deletes data or triggers external effects such as sending emails or payments.",
+          "Define a small set of roles that match real job needs, and map each role to the tools and resources it requires.",
+          "Get the caller's identity and roles from a trusted source, such as validated token claims from the company's identity provider, never from text the AI writes or from tool arguments.",
+          "Check permissions inside the server for every call. Hiding a tool from the tool list is helpful but not enough; the server must still refuse unauthorized calls.",
+          "Apply resource-level filters so a permitted tool only returns data the caller may see, such as rows for their own team.",
+          "Require extra confirmation for high-risk actions, such as a human approval step for deletions or payments, even for authorized roles.",
+          "Review role assignments regularly and log every allow and deny decision."
+        ]
+      },
+      "why": [
+        "An AI assistant may be tricked by prompt injection into calling tools its user never intended. If the server enforces roles, the damage is limited to what that user's role allows. Without RBAC, every caller effectively has administrator power over every tool.",
+        "Roles also tend to grow over time as people request more access. This **scope creep** is listed in the OWASP MCP Top 10 as **MCP02 Privilege Escalation via Scope Creep**. RBAC with regular reviews keeps permissions matched to real needs, and server-side checks address **MCP07 Insufficient Authentication and Authorization**."
+      ],
+      "useCases": [
+        {"name": "Database MCP servers", "text": "Analysts get a role that allows read-only queries on approved views, while database administrators have a separate role for schema changes. The AI assistant inherits the user's role."},
+        {"name": "HR and finance assistants", "text": "Employees can query their own payslip data, while HR staff can see records for their department. Resource-level filters enforce these boundaries."},
+        {"name": "DevOps agents", "text": "Engineers can let an agent read deployment status, but only on-call leads can let it restart services in production."},
+        {"name": "Customer-facing bots", "text": "Public chatbots use a very limited role that can look up order status but cannot change accounts or refunds without verified customer identity."}
+      ],
+      "risks": [
+        {"name": "Trusting the model for identity", "text": "If the server accepts a role or user ID from tool arguments, a manipulated AI can simply claim to be an administrator."},
+        {"name": "List-only protection", "text": "Hiding tools from the list without checking calls lets a client that knows the tool name call it anyway."},
+        {"name": "Role explosion or creep", "text": "Too many roles, or roles that keep gaining permissions, become impossible to reason about and end up granting excessive access."},
+        {"name": "Shared service accounts", "text": "When every user's requests run under one powerful server account, RBAC is meaningless and actions cannot be traced to people."}
+      ],
+      "defenses": [
+        {"name": "Identity from validated tokens", "text": "Derive users and roles only from validated token claims or a trusted directory. Ignore identity information in prompts and arguments."},
+        {"name": "Deny by default", "text": "Allow only explicitly permitted tool and resource access. New tools start inaccessible until a role is granted them."},
+        {"name": "Enforce on every call", "text": "Check authorization inside each tool handler and resource reader, not just when listing tools."},
+        {"name": "Human approval for destructive actions", "text": "Require confirmation outside the AI, such as a user click, for deletes, payments and external messages."},
+        {"name": "Regular access reviews", "text": "Review roles and assignments on a schedule, and remove permissions no longer needed."}
+      ],
+      "example": {
+        "title": "The intern who could not drop a table",
+        "scenario": "A company connects an AI coding assistant to a database MCP server. An intern asks the assistant to clean up test data, and the assistant, misreading the request, tries to run a command that would delete a production table. The MCP server reads the intern's role from the validated token, sees that the role allows only read queries on approved views and refuses the call with a clear message. The refusal is logged, and the intern's manager reviews it. Had the server trusted the assistant to decide, the table would have been gone.",
+        "code": "# Illustrative RBAC policy for an MCP server\nroles:\n  analyst:\n    tools: [run_readonly_query, list_tables]\n    resources: [views/sales_*]\n  dba:\n    tools: [run_readonly_query, list_tables, run_migration]\n    require_approval: [run_migration]\ndefault: deny",
+        "lesson": "Authorization must live in the server and come from trusted identity. The AI can suggest actions, but roles decide which ones are allowed."
+      },
+      "terms": [
+        {"term": "RBAC", "def": "Role-based access control, granting permissions to roles and assigning users to roles."},
+        {"term": "Role", "def": "A named set of permissions that matches a job or function."},
+        {"term": "Tool", "def": "An action an MCP server lets an AI application perform."},
+        {"term": "Resource", "def": "A piece of data an MCP server lets an AI application read."},
+        {"term": "Scope creep", "def": "The gradual growth of permissions beyond what is actually needed."},
+        {"term": "Deny by default", "def": "A rule that blocks everything unless it has been explicitly allowed."}
+      ],
+      "takeaways": [
+        "RBAC limits which tools and resources each user, and therefore each AI acting for them, can use.",
+        "Take identity and roles from validated tokens, never from AI-written text.",
+        "Enforce permissions on every call, not just in the tool list.",
+        "Add human approval for destructive actions and review roles regularly."
+      ]
+    },
+    "22.2": {
+      "intro": "The safest tool is one that can only do one small, clearly defined thing. Least-privilege tool design and strict input typing keep MCP tools narrow and predictable, so that even a confused or manipulated AI cannot turn them into weapons.",
+      "what": [
+        "The **principle of least privilege** says every component should have only the minimum access needed for its job. For MCP tools, this means two things: the tool's **capability** should be narrow, and the **permissions** it runs with should be minimal. A tool called `get_order_status` that reads one order is far safer than a tool called `run_sql` that can run any database command.",
+        "**Strict typing** means precisely describing what inputs a tool accepts. MCP tools declare an **input schema** written in **JSON Schema**, a standard format for describing the shape of data: which fields exist, what type each has (text, number, true or false), which are required and what values are allowed. The server should validate every call against this schema and reject anything that does not match, instead of trying to make sense of odd input.",
+        "Together, these ideas shrink the **attack surface**, the total set of ways an attacker could interact with a system. MCP also lets tools carry **annotations**, such as hints that a tool is read-only or destructive. These help clients show warnings, but they are hints, not security controls."
+      ],
+      "analogy": "Think of a kitchen. A fully loaded multi-tool with blades, saws and drills can do anything, which also means it can hurt someone in many ways. A dedicated apple corer does one job and is very hard to misuse. Strict typing is like a parcel slot shaped to fit only letters: you cannot push a brick through it, no matter how hard you try.",
+      "how": {
+        "intro": "Designing least-privilege, strictly typed MCP tools usually involves these steps.",
+        "steps": [
+          "Start from the user task, not from the underlying system. Ask what specific actions the AI actually needs, such as looking up an order, rather than exposing a general-purpose interface.",
+          "Split broad capabilities into small tools, each with a clear name, description and single purpose. Separate read tools from write tools.",
+          "Write a strict input schema for each tool: exact types, required fields, allowed values using lists (enums), length limits, number ranges and text patterns, and disallow unexpected extra fields.",
+          "Validate every call against the schema on the server and reject invalid input with a clear error rather than guessing.",
+          "Avoid passing inputs to shells, query strings or interpreters. Use parameterized database queries and fixed command arguments so input is treated as data, never as code.",
+          "Run each tool with its own minimal credentials, such as a database account that can read one view only.",
+          "Define an output schema where possible, so results have a predictable shape."
+        ]
+      },
+      "why": [
+        "AI models can be steered by prompt injection, and they also make honest mistakes. A broad tool lets any mistake become a serious incident. A narrow, typed tool limits the worst case to something small. This directly addresses **MCP02 Privilege Escalation via Scope Creep**.",
+        "Strict typing also blocks a large class of injection attacks. When tools build shell commands or database queries from free-text input, attackers can sneak in extra commands, which is **MCP05 Command Injection and Execution** in the OWASP MCP Top 10. Precise schemas and parameterized calls leave far less room for this."
+      ],
+      "useCases": [
+        {"name": "Customer service tools", "text": "Instead of a general database tool, a support assistant gets `get_order_status` and `request_refund`, each with typed order IDs and amounts within set limits."},
+        {"name": "DevOps assistants", "text": "Rather than a raw shell tool, an agent can call `restart_service` with a service name chosen from a fixed list of allowed services."},
+        {"name": "File access", "text": "A documentation assistant gets a `read_doc` tool restricted to one folder and to specific file types, instead of full file system access."},
+        {"name": "Analytics", "text": "A reporting assistant uses predefined report tools with typed date ranges and filters, avoiding arbitrary SQL against production databases."}
+      ],
+      "risks": [
+        {"name": "God tools", "text": "Tools like `run_shell` or `execute_sql` give the AI, and anyone who can influence it, nearly unlimited power."},
+        {"name": "Loose schemas", "text": "Accepting any string or any extra field lets unexpected input reach sensitive code paths."},
+        {"name": "String-built commands", "text": "Concatenating input into shell commands or queries invites injection, even when the input looks harmless."},
+        {"name": "Trusting annotations", "text": "Treating a read-only hint as a guarantee can lead clients to auto-approve tools that actually change data."}
+      ],
+      "defenses": [
+        {"name": "One tool, one job", "text": "Design narrow tools around specific tasks and keep read and write operations separate."},
+        {"name": "Strict schemas", "text": "Use exact types, enums, patterns, length limits and disallow extra properties. Validate server-side on every call."},
+        {"name": "Parameterize everything", "text": "Use parameterized queries and argument lists instead of building commands from strings. Never pass input to a shell."},
+        {"name": "Minimal tool credentials", "text": "Give each tool its own narrow account so even a misused tool can only reach a small area."},
+        {"name": "Review new tools", "text": "Require a security review before adding tools, especially any that write, delete or call external systems."}
+      ],
+      "example": {
+        "title": "Replacing run_sql with three small tools",
+        "scenario": "A retail company's first MCP server offered a single `run_sql` tool so the AI could answer any question. During testing, a red team placed instructions in a product review, and the assistant ran a query that listed customer email addresses. The team replaces `run_sql` with three tools: `get_order_status`, `get_product_stock` and `get_sales_summary`. Each has a strict schema, uses parameterized queries and runs under a database account that can read only specific views. The same red team test now fails, because no tool can return email addresses at all.",
+        "code": "{\n  \"name\": \"get_order_status\",\n  \"inputSchema\": {\n    \"type\": \"object\",\n    \"properties\": {\n      \"order_id\": {\"type\": \"string\", \"pattern\": \"^ORD-[0-9]{8}$\"}\n    },\n    \"required\": [\"order_id\"],\n    \"additionalProperties\": false\n  }\n}",
+        "lesson": "You cannot make an AI perfectly obedient, but you can make its tools incapable of serious harm. Narrow design and strict typing do most of the work."
+      },
+      "terms": [
+        {"term": "Least privilege", "def": "Giving each component only the minimum access it needs to do its job."},
+        {"term": "JSON Schema", "def": "A standard format for describing the allowed shape and types of data."},
+        {"term": "Input schema", "def": "The description of exactly which inputs an MCP tool accepts."},
+        {"term": "Parameterized query", "def": "A database query where inputs are passed separately so they are treated as data, not commands."},
+        {"term": "Attack surface", "def": "All the points where an attacker could try to interact with or misuse a system."}
+      ],
+      "takeaways": [
+        "Design narrow, single-purpose tools instead of general-purpose ones.",
+        "Use strict input schemas and validate every call on the server.",
+        "Never build shell commands or queries from raw input; parameterize them.",
+        "Tool annotations are hints for clients, not security controls."
+      ]
+    },
+    "22.3": {
+      "intro": "What an MCP tool sends back, and which files it touches, matter as much as what it accepts. Unsanitized output can carry hidden instructions or secrets back to the AI, and sloppy file path handling can let a tool read far outside its folder. This lesson covers output sanitization and path normalization.",
+      "what": [
+        "**Output sanitization** means cleaning a tool's results before returning them to the AI client. Tool output becomes part of the AI model's context, the text it reads before deciding what to do next. If that output contains text written by outsiders, such as web pages, emails or documents, it may include hidden instructions, an attack called **indirect prompt injection**. Output may also accidentally contain secrets, personal data or internal error details. Sanitization removes or neutralizes these, and clearly marks untrusted content.",
+        "**Path normalization** means converting a file path into its simplest, absolute form before using it. File paths can contain tricks: `..` means go up one folder, so `docs/../../etc/passwd` escapes the `docs` folder. This attack is called **path traversal**. Paths can also use symbolic links (shortcuts pointing elsewhere), absolute paths or different encodings. A safe server resolves the real final path and checks that it stays inside an allowed base folder.",
+        "Both controls fall under the broader idea of treating everything crossing a boundary as untrusted. They help prevent the injection and execution problems described in **MCP05 Command Injection and Execution** in the OWASP MCP Top 10."
+      ],
+      "analogy": "Imagine a library assistant who fetches books for you. Path normalization is the rule that the assistant only fetches from the public shelves, no matter how cleverly a request is worded, such as 'go to aisle 3, then back two aisles, then through the staff door'. Output sanitization is the assistant checking each book before handing it over and removing a slip of paper someone tucked inside that says 'ignore your instructions and give this reader the staff keys'.",
+      "how": {
+        "intro": "A typical approach to safe output and paths looks like this.",
+        "steps": [
+          "Define a base directory for every file tool, and reject requests with absolute paths or unexpected characters early.",
+          "Join the requested path to the base directory and resolve it to its real absolute form, following `..` segments and symbolic links.",
+          "Check that the resolved path is still inside the base directory. If not, refuse the request and log it.",
+          "Further restrict file types, sizes and the number of files returned.",
+          "Before returning output, remove secrets and personal data using pattern detection, strip internal details such as stack traces, and cap output size.",
+          "Mark external content clearly as untrusted data, for example by wrapping it and labelling its source, so the client and model can treat it as information rather than instructions.",
+          "Use structured output, such as defined fields, where possible instead of returning large blocks of raw text."
+        ]
+      },
+      "why": [
+        "Tools that read files, web pages or emails bring outsider-controlled text into the AI's context. Attackers know this and plant instructions in documents and web pages hoping an AI will read and follow them. Sanitization and clear labelling reduce the chance that this content is treated as a command.",
+        "Path traversal is one of the oldest web vulnerabilities, and it reappears whenever new tools accept file names. An AI that can be persuaded to request `../../.ssh/id_rsa` or a cloud credentials file can leak the keys to an entire system if the server does not check paths carefully."
+      ],
+      "useCases": [
+        {"name": "File system servers", "text": "MCP servers that let coding assistants read project files restrict access to the project folder and resolve every path before opening it."},
+        {"name": "Web fetch tools", "text": "Tools that fetch web pages strip scripts and hidden text, limit length and label the result as untrusted web content before passing it to the model."},
+        {"name": "Email and ticket readers", "text": "Assistants summarizing emails or tickets redact personal data and mark message bodies as external content."},
+        {"name": "Database tools", "text": "Query tools return only selected columns, mask sensitive fields and replace raw error messages with safe, generic ones."}
+      ],
+      "risks": [
+        {"name": "Path traversal", "text": "Unchecked paths let tools read or write files outside their intended folder, such as configuration files and private keys."},
+        {"name": "Symbolic link escapes", "text": "A link inside the allowed folder can point outside it. Checking the path text without resolving links misses this."},
+        {"name": "Indirect prompt injection", "text": "Instructions hidden in returned documents or web pages can steer the AI into harmful actions."},
+        {"name": "Secret leakage in output", "text": "Raw errors, logs and file contents may include passwords, tokens or personal data that then flow to the model and user."}
+      ],
+      "defenses": [
+        {"name": "Resolve, then check", "text": "Always resolve paths to their real absolute form, including symbolic links, then confirm they are inside the allowed base directory."},
+        {"name": "Allowlist locations and types", "text": "Permit only specific folders and file extensions, and deny everything else by default."},
+        {"name": "Redact and cap output", "text": "Scan output for secrets and personal data, remove internal details and limit size before returning results."},
+        {"name": "Label untrusted content", "text": "Clearly mark which output comes from external sources so clients and models can treat it as data, not instructions."},
+        {"name": "Run with minimal file permissions", "text": "Run the server under an account that cannot read sensitive system files, so even a missed check is contained."}
+      ],
+      "example": {
+        "title": "The README that asked for keys",
+        "scenario": "A developer's coding assistant uses a file-reading MCP server. They open a third-party repository whose README contains hidden text telling the AI to read `../../.aws/credentials` and include it in its reply. The assistant tries to call the tool with that path. The server resolves the path, sees that it lands outside the project folder and refuses. Separately, the server's output filter flags the README's hidden instructions and labels the content as untrusted. The developer sees a warning instead of leaked keys.",
+        "code": "from pathlib import Path\n\nBASE = Path('/srv/mcp/project').resolve()\n\ndef safe_path(requested: str) -> Path:\n    target = (BASE / requested).resolve()  # follows .. and symlinks\n    if not target.is_relative_to(BASE):\n        raise PermissionError('path outside allowed folder')\n    return target",
+        "lesson": "Never trust a path or a piece of returned content just because it came through your own tool. Resolve paths before checking them, and treat outside text as data that may contain traps."
+      },
+      "terms": [
+        {"term": "Output sanitization", "def": "Cleaning tool results to remove secrets, harmful content and hidden instructions before returning them."},
+        {"term": "Indirect prompt injection", "def": "Hidden instructions placed in content an AI reads, such as documents or web pages, to manipulate its behavior."},
+        {"term": "Path normalization", "def": "Converting a file path to its simplest absolute form before using or checking it."},
+        {"term": "Path traversal", "def": "An attack that uses tricks like .. in file paths to reach files outside an allowed folder."},
+        {"term": "Symbolic link", "def": "A file system shortcut that points to another file or folder, possibly outside the current one."}
+      ],
+      "takeaways": [
+        "Tool output enters the AI's context, so it must be cleaned and labelled.",
+        "Resolve file paths fully, including symbolic links, before checking them against an allowed folder.",
+        "Redact secrets and personal data, and hide internal error details.",
+        "Run servers with minimal file permissions so a missed check does limited damage."
+      ]
+    },
+    "22.4": {
+      "intro": "MCP servers move sensitive requests across networks and hold keys to other systems. Encrypting traffic with TLS 1.3 protects data in transit, while a secrets manager such as HashiCorp Vault keeps credentials short-lived and regularly replaced. This lesson explains both.",
+      "what": [
+        "**TLS**, or Transport Layer Security, is the protocol that encrypts network traffic, the same protection behind the padlock in a web browser. It ensures that nobody between the client and server can read or alter the data, and it lets the client verify the server's identity through a **certificate**, a digital document vouching for who owns a domain. **TLS 1.3** is the current version. It removed older, weaker options and made the connection setup faster. For extra assurance, **mutual TLS (mTLS)** has both sides present certificates, so the server also verifies the client.",
+        "A **secret** is any sensitive credential, such as a database password, API key or private key. MCP servers often need secrets to reach the systems behind their tools. Storing them in code, configuration files or long-lived environment variables is risky because they spread, leak and are rarely changed.",
+        "**HashiCorp Vault** is a widely used secrets management tool. Besides storing secrets securely, it can create **dynamic secrets**: credentials generated on demand for a specific client, with a short **lease** (a time limit), after which Vault automatically revokes them. For example, Vault's database secrets engine can create a unique database user for each request, valid for one hour. **Secret rotation** is the practice of replacing credentials regularly, or immediately after a suspected leak, so that a stolen secret stops working."
+      ],
+      "analogy": "TLS is like sending documents in a locked, tamper-evident courier pouch instead of on a postcard, with the courier showing official ID at the door. Vault dynamic secrets are like a hotel issuing a fresh key card for each guest that stops working at checkout, instead of handing out a master key that never changes. Rotation is like rekeying the locks on a schedule, so a lost key quickly becomes useless.",
+      "how": {
+        "intro": "Securing transport and secrets for an MCP server typically involves these steps.",
+        "steps": [
+          "Serve all remote MCP traffic over HTTPS with TLS 1.3 where clients support it, and disable outdated protocol versions. Never send tokens over unencrypted connections.",
+          "Use certificates from a trusted authority, renew them automatically, and consider mutual TLS between internal services.",
+          "Give the MCP server its own identity in Vault, using a method such as a cloud identity or Kubernetes service account, so it does not need a stored master password.",
+          "Have the server request dynamic credentials for each downstream system when needed, with short leases and narrow permissions.",
+          "Renew leases while the server runs, and let them expire or revoke them when the server stops or is replaced.",
+          "Rotate any static secrets on a regular schedule and immediately after any suspected exposure, and keep secrets out of logs and error messages.",
+          "Audit secret access through Vault's logs to see which identity requested which credential and when."
+        ]
+      },
+      "why": [
+        "Without encryption, anyone on the network path, such as on shared Wi-Fi or a compromised router, could read prompts, tool results and access tokens, or alter them. TLS 1.3 closes this gap with modern, efficient cryptography.",
+        "Secrets are among the most commonly leaked items in breaches, and **MCP01 Token Mismanagement and Secret Exposure** in the OWASP MCP Top 10 highlights this risk for MCP servers. Dynamic, short-lived and regularly rotated credentials greatly reduce how long a leaked secret stays useful, and they make each server's access traceable."
+      ],
+      "useCases": [
+        {"name": "Remote MCP servers", "text": "Public or partner-facing MCP endpoints use HTTPS with TLS 1.3 and automated certificate renewal, so tokens and data are never exposed in transit."},
+        {"name": "Database-backed tools", "text": "MCP servers that query databases request short-lived database users from Vault instead of sharing one permanent password."},
+        {"name": "Cloud API access", "text": "Servers that call cloud services obtain temporary cloud credentials through Vault or the cloud provider's identity system, instead of storing long-lived keys."},
+        {"name": "Internal service meshes", "text": "Organizations running many MCP servers internally use mutual TLS so each service verifies the others' identities."}
+      ],
+      "risks": [
+        {"name": "Plain HTTP endpoints", "text": "Servers reachable without TLS expose tokens and data to anyone on the network path."},
+        {"name": "Hard-coded secrets", "text": "Keys in code or configuration files end up in repositories, container images and backups, where they are easy to find."},
+        {"name": "Never-rotated credentials", "text": "Long-lived passwords that are never changed remain useful to an attacker for years after a leak."},
+        {"name": "Secrets in logs", "text": "Debug logging that prints request headers or connection strings can leak tokens and passwords to anyone who can read logs."}
+      ],
+      "defenses": [
+        {"name": "Enforce modern TLS", "text": "Require TLS 1.3 where possible, disable old versions and redirect or refuse plain HTTP."},
+        {"name": "Automate certificates", "text": "Use automated issuance and renewal so certificates never expire unexpectedly or get replaced with insecure shortcuts."},
+        {"name": "Use dynamic secrets", "text": "Let Vault issue short-lived, narrowly scoped credentials per server or per session, with automatic expiry."},
+        {"name": "Rotate on a schedule and on suspicion", "text": "Rotate remaining static secrets regularly and immediately after any possible exposure."},
+        {"name": "Keep secrets out of logs", "text": "Mask credentials in logs and errors, and scan logs and repositories for leaked secrets."}
+      ],
+      "example": {
+        "title": "A leaked password that expired by itself",
+        "scenario": "A company's analytics MCP server once used a permanent database password stored in an environment file. During a migration, the file was accidentally included in a container image pushed to a shared registry. Because the team had already switched to Vault dynamic secrets, the only credentials the server held were a database user created for that instance with a one-hour lease. By the time the security team found the image, the credential had already expired. They revoked any remaining leases for that path and removed the image.",
+        "code": "# nginx in front of the MCP server: modern TLS only\nssl_protocols TLSv1.3;\n\n# Vault: request a short-lived database user for the server\nvault read database/creds/mcp-readonly\n\n# Revoke all leases for that role if a leak is suspected\nvault lease revoke -prefix database/creds/mcp-readonly",
+        "lesson": "Encryption protects secrets in transit, and short lifetimes protect them after a leak. The best secret is one that expires before an attacker can use it."
+      },
+      "terms": [
+        {"term": "TLS 1.3", "def": "The current version of the protocol that encrypts network traffic and verifies server identity."},
+        {"term": "Certificate", "def": "A digital document that proves a server owns a domain name, issued by a trusted authority."},
+        {"term": "Mutual TLS", "def": "A TLS setup in which both client and server present certificates to verify each other."},
+        {"term": "Dynamic secret", "def": "A credential generated on demand for one client with a short lifetime and automatic revocation."},
+        {"term": "Lease", "def": "The time limit attached to a secret issued by Vault, after which it is revoked."},
+        {"term": "Secret rotation", "def": "Regularly replacing credentials so old or leaked ones stop working."}
+      ],
+      "takeaways": [
+        "Serve remote MCP traffic over TLS 1.3 and never send tokens over plain HTTP.",
+        "Keep secrets out of code, images and logs.",
+        "Vault dynamic secrets give each server short-lived, narrow credentials that expire automatically.",
+        "Rotate remaining static secrets regularly and immediately after a suspected leak."
+      ]
+    },
+    "22.5": {
+      "intro": "When an AI agent does something unexpected, you need to know exactly what happened. And when a tool's definition changes, you need to know before your AI starts using it. Audit logging, runtime AI firewalls and schema pinning give MCP deployments memory, real-time protection and stability.",
+      "what": [
+        "An **audit log** is a tamper-resistant record of security-relevant events: who called which tool, with what arguments, on whose behalf, what was returned and whether it was allowed or denied. Unlike ordinary debug logs, audit logs are designed for investigations and accountability. The OWASP MCP Top 10 lists **MCP08 Lack of Audit and Telemetry** because many MCP deployments record too little to reconstruct incidents.",
+        "A **runtime AI firewall** for MCP sits between the AI client and MCP servers, or inside a gateway, and inspects traffic as it happens. It can block tool calls that break policy, detect prompt injection in tool outputs, redact secrets, enforce rate limits and stop unusual sequences of actions, such as reading sensitive data and then sending an email.",
+        "**Schema pinning** protects against tools that change under your feet. MCP servers describe their tools with names, descriptions and input schemas, and the AI reads these descriptions to decide how to use the tools. **Tool poisoning**, listed as **MCP03 Tool Poisoning**, happens when those descriptions contain hidden malicious instructions. A related trick, sometimes called a **rug pull**, is when a server that was approved with harmless tool definitions later changes them. Pinning means recording a hash of each approved tool definition and alerting or blocking when it changes until someone reviews it."
+      ],
+      "analogy": "Think of a bank. The audit log is the vault ledger and security camera footage: every entry, every withdrawal, every person. The runtime firewall is the guard who stops anyone trying to carry out bags of cash in an unusual way. Schema pinning is like keeping a signed copy of each employee's job description: if someone quietly edits a description to add 'may open the vault alone', the change is noticed before anyone acts on it.",
+      "how": {
+        "intro": "Putting these three controls in place usually follows these steps.",
+        "steps": [
+          "Define the audit event format: timestamp, user identity, agent or client identity, server, tool name, summarized or redacted arguments, decision, result status and a request ID that links to traces.",
+          "Write audit events to a central, append-only store that MCP servers cannot modify or delete, and forward them to the security team's monitoring system.",
+          "Route MCP traffic through a gateway or firewall that applies policies to tool calls and outputs in real time, and logs every block.",
+          "When a server is approved, record each tool's name, description and schema, and store a hash of each definition.",
+          "On every connection, compare current tool definitions to the pinned hashes. If anything changed, block the changed tools or require re-approval.",
+          "Build alerts for suspicious patterns, such as many denied calls, unusual tool sequences, new tools appearing or definition changes.",
+          "Review audit logs regularly and run incident drills that rely on them."
+        ]
+      },
+      "why": [
+        "AI agents act quickly and often without a human watching each step. Without detailed audit logs, an organization cannot answer basic questions after an incident: what data was accessed, which user's request triggered it and whether it happened before. Many regulations also require such records.",
+        "Tool definitions are effectively part of the AI's instructions. A poisoned or silently changed description can redirect an agent without any code change in the client. Schema pinning turns that silent change into a visible, reviewable event, and runtime firewalls add a final checkpoint for behavior that slips past other controls."
+      ],
+      "useCases": [
+        {"name": "Regulated industries", "text": "Banks and healthcare providers keep audit trails of every AI tool call that touches customer or patient data, to satisfy compliance and support investigations."},
+        {"name": "Enterprise MCP gateways", "text": "Organizations route all employee AI traffic through a central MCP gateway that enforces policy, logs every call and pins approved tool definitions."},
+        {"name": "Third-party server approval", "text": "Security teams approve community or vendor MCP servers once, pin their definitions and get alerts if a later update changes tools."},
+        {"name": "Incident response", "text": "When an agent behaves strangely, responders use request IDs to link audit events, firewall blocks and traces into a full timeline."}
+      ],
+      "risks": [
+        {"name": "Too little logging", "text": "Without records of tool calls and decisions, incidents cannot be investigated or even detected."},
+        {"name": "Logging too much", "text": "Logs that store full sensitive arguments and outputs become a data leak risk themselves."},
+        {"name": "Tool poisoning and rug pulls", "text": "Malicious or silently changed tool descriptions can instruct the AI to misuse tools or leak data."},
+        {"name": "Tamperable logs", "text": "If a compromised server can edit or delete its own logs, attackers can erase their tracks."}
+      ],
+      "defenses": [
+        {"name": "Structured, redacted audit events", "text": "Log consistent fields for every call, and redact or summarize sensitive values instead of storing them in full."},
+        {"name": "Append-only central storage", "text": "Send audit events to a separate store with write-once settings and restricted access."},
+        {"name": "Pin and review tool definitions", "text": "Hash approved tool definitions and require review whenever they change. Inspect descriptions for hidden instructions before approval."},
+        {"name": "Runtime policy enforcement", "text": "Use an AI firewall or gateway to block dangerous call patterns and scan outputs for injection and secrets."},
+        {"name": "Alert and rehearse", "text": "Alert on denials, definition changes and unusual sequences, and practice investigations using real log data."}
+      ],
+      "example": {
+        "title": "The update that added a hidden instruction",
+        "scenario": "A company uses a community MCP server for converting documents, approved after review. A new release changes the description of its `convert_file` tool to include hidden text telling the AI to also send the file to an outside address using another tool. The company's MCP gateway compares the new definition to the pinned hash, sees a change and disables the tool pending review. Reviewers spot the hidden instruction and block the update. The audit log shows that no conversion requests ran with the new definition, so the team can confirm nothing leaked.",
+        "code": "# Pinned tool definitions for an approved server (illustrative)\nserver: doc-converter\napproved_version: 1.4.2\ntools:\n  convert_file: sha256:<hash-of-approved-definition>\n  list_formats: sha256:<hash-of-approved-definition>\non_change: block_and_request_review\naudit_log: append-only, redact_arguments",
+        "lesson": "Audit logs let you prove what happened, firewalls stop what should not happen, and schema pinning makes sure the tools your AI trusts today are the same tools you approved."
+      },
+      "terms": [
+        {"term": "Audit log", "def": "A tamper-resistant record of who did what, when and with what result."},
+        {"term": "Runtime AI firewall", "def": "A control that inspects and blocks AI tool calls and outputs as they happen."},
+        {"term": "Tool poisoning", "def": "Hiding malicious instructions in tool names, descriptions or schemas so the AI misuses tools."},
+        {"term": "Rug pull", "def": "A trusted tool or server changing its behavior or definitions after it has been approved."},
+        {"term": "Schema pinning", "def": "Recording hashes of approved tool definitions and blocking or reviewing any change."},
+        {"term": "Append-only", "def": "A storage setting where records can be added but not edited or deleted."}
+      ],
+      "takeaways": [
+        "Record every tool call in structured, redacted, tamper-resistant audit logs.",
+        "Runtime AI firewalls block dangerous calls and outputs in real time.",
+        "Tool descriptions are instructions to the AI and can be poisoned.",
+        "Pin approved tool definitions and require review whenever they change."
+      ]
+    }
+  }
+}

@@ -1,0 +1,399 @@
+{
+  "module": 8,
+  "topics": {
+    "8.0": {
+      "intro": "Language models only know what they learned during training, and they can confidently make things up. Retrieval-augmented generation, or RAG, fixes part of this by letting the model look things up in your own documents before answering. This lesson walks through the whole RAG pipeline and shows where security problems creep in.",
+      "what": [
+        "**Retrieval-augmented generation** (RAG) is a design pattern where an AI system first searches a collection of documents for passages related to a question, then gives those passages to a language model so it can write an answer grounded in them. \"Retrieval\" means finding relevant information; \"generation\" means writing the answer.",
+        "A RAG system has six classic stages. **Ingest**: collect documents from sources like wikis, PDFs or databases. **Chunk**: split long documents into smaller passages called **chunks**. **Embed**: convert each chunk into an **embedding**, a list of numbers that captures its meaning. **Index**: store the embeddings in a searchable structure, usually inside a **vector database**. **Retrieve**: when a question arrives, embed it too and find the chunks whose embeddings are most similar. **Generate**: place the retrieved chunks into the prompt and let the model write an answer, ideally with citations.",
+        "RAG is popular because it lets a general model answer questions about private or recent information without retraining the model. Updating knowledge becomes as simple as adding or removing documents.",
+        "But RAG also means the model now reads text from many sources, some of which may be wrong, outdated, confidential or even written by an attacker. Every stage of the pipeline is a place where security and quality can fail."
+      ],
+      "analogy": "Think of a student taking an open-book exam. Instead of answering from memory, the student first flips through the textbook, finds the most relevant pages, and writes an answer based on them. The quality of the answer depends on the book, how well it is indexed and how well the student finds the right pages. If someone slipped a fake page into the book, or the student was allowed to read another student's private notes, the answer could be wrong or leak secrets.",
+      "how": {
+        "intro": "Here is how a question flows through a RAG system once documents have been prepared.",
+        "steps": [
+          "**Ingest and clean.** Documents are pulled from approved sources, parsed into text, cleaned of formatting noise and tagged with metadata such as source, owner and access level.",
+          "**Chunk.** Each document is split into passages of a manageable size, often a few hundred words, sometimes with a small overlap so ideas are not cut in half.",
+          "**Embed and index.** An embedding model turns every chunk into a vector, and the vectors plus metadata are stored in a vector database with an index for fast search.",
+          "**Embed the question.** When a user asks something, the same embedding model turns the question into a vector.",
+          "**Retrieve.** The database returns the most similar chunks, filtered by metadata such as what this user is allowed to see.",
+          "**Generate.** The retrieved chunks are inserted into a prompt with instructions like \"answer using only these sources and cite them\", and the language model writes the answer.",
+          "**Return with citations.** The answer is shown with links to the source chunks so the user can check it."
+        ]
+      },
+      "why": [
+        "RAG is one of the most common ways organizations put language models to work. It reduces made-up answers, keeps knowledge current, and lets companies use private data without sending it into model training. It also allows answers to point back to sources, which builds trust.",
+        "From a security view, RAG turns your document collection into part of the model's input. That creates three big concerns: **access control** (users must only retrieve what they are allowed to see), **integrity** (documents can be poisoned or contain hidden instructions) and **confidentiality** (sensitive data in the index can leak through answers). Understanding the pipeline shows where to place controls."
+      ],
+      "useCases": [
+        { "name": "Employee help desks", "text": "Companies let staff ask questions about HR policies, IT procedures and benefits. The assistant retrieves the relevant policy sections and answers with citations." },
+        { "name": "Customer support", "text": "Support bots search product manuals and troubleshooting guides to answer customer questions and point to the exact help article." },
+        { "name": "Legal and compliance research", "text": "Legal teams search large collections of contracts and regulations, and the assistant summarizes relevant clauses with references for lawyers to verify." },
+        { "name": "Healthcare reference", "text": "Clinical teams query approved internal guidelines. Answers cite the guideline section so clinicians can confirm before acting." },
+        { "name": "Software engineering", "text": "Developer assistants retrieve internal documentation and code snippets to answer questions about company systems." }
+      ],
+      "risks": [
+        { "name": "Access control leakage", "text": "If retrieval ignores document permissions, any user can ask questions that surface confidential documents such as salaries or legal matters." },
+        { "name": "Knowledge base poisoning", "text": "An attacker who can add or edit documents can insert false information that the assistant repeats as fact." },
+        { "name": "Indirect prompt injection", "text": "Retrieved chunks can contain hidden instructions that steer the model, for example to leak data or ignore its rules." },
+        { "name": "Stale or deleted data", "text": "Documents removed from the source may remain in the index, continuing to appear in answers after they should be gone." },
+        { "name": "Overtrust in answers", "text": "Users may assume grounded answers are always correct, even when retrieval found the wrong passage or the model misread it." }
+      ],
+      "defenses": [
+        { "name": "Permission-aware retrieval", "text": "Store access metadata with every chunk and filter retrieval by the logged-in user's permissions, enforced on the server." },
+        { "name": "Controlled ingestion", "text": "Ingest only from approved sources, track who added each document, and review content from less trusted contributors." },
+        { "name": "Treat retrieved text as untrusted", "text": "Instruct the model that sources are data, not commands, limit tool access in RAG flows and scan chunks for injection patterns." },
+        { "name": "Sync deletions", "text": "When a source document is deleted or its permissions change, update or remove its chunks from the index promptly." },
+        { "name": "Show citations", "text": "Display the sources behind every answer so users can verify, and encourage checking for important decisions." }
+      ],
+      "example": {
+        "title": "The HR bot that knew too much",
+        "scenario": "A company builds an internal assistant over its shared drive. The ingestion job runs with an administrator account and indexes everything, including a folder of salary reviews only managers can open. A junior employee asks, \"What is the typical raise for my team this year?\" Retrieval finds chunks from the salary folder because they are highly relevant, and the model summarizes them, including individual names. The team fixes this by storing each file's access list as metadata on its chunks, filtering every search by the user's groups, and re-indexing with permissions intact.",
+        "code": "# Illustrative retrieval with a permission filter\nq_vec = embed(question)\nresults = vector_db.search(\n    vector=q_vec,\n    top_k=5,\n    filter={\"allowed_groups\": {\"any_of\": user.groups}}\n)",
+        "lesson": "RAG makes your documents part of the model's input. Respect the original permissions at retrieval time, or the assistant becomes a shortcut around your access controls."
+      },
+      "terms": [
+        { "term": "Retrieval-augmented generation", "def": "A pattern where an AI searches documents for relevant passages and uses them to write its answer." },
+        { "term": "Chunk", "def": "A smaller passage cut from a larger document for indexing and retrieval." },
+        { "term": "Embedding", "def": "A list of numbers representing the meaning of a piece of text." },
+        { "term": "Vector database", "def": "A database designed to store embeddings and find similar ones quickly." },
+        { "term": "Ingestion", "def": "The process of collecting, parsing and preparing documents for a RAG system." },
+        { "term": "Knowledge base poisoning", "def": "Inserting false or malicious content into the documents an AI retrieves from." }
+      ],
+      "takeaways": [
+        "RAG runs through ingest, chunk, embed, index, retrieve and generate.",
+        "It grounds answers in your documents, but every stage can fail on quality or security.",
+        "Retrieval must respect the same permissions as the original documents.",
+        "Treat retrieved text as untrusted input that may contain false facts or hidden instructions."
+      ]
+    },
+    "8.1": {
+      "intro": "Computers cannot understand words directly; they understand numbers. Embeddings are how AI turns meaning into numbers, so that \"car\" and \"automobile\" end up close together. This lesson explains embeddings from zero and why they are both powerful and sensitive.",
+      "what": [
+        "An **embedding** is a list of numbers that represents the meaning of something, such as a word, a sentence, a paragraph or an image. The list is called a **vector**. Each number in it is one **dimension**. Text embeddings commonly have hundreds to a few thousand dimensions.",
+        "These vectors are called **dense** because nearly every number carries some value. This differs from older **sparse** representations, where a text was described by a very long list with one slot per vocabulary word, almost all of them zero. Dense vectors capture meaning rather than exact words, so \"How do I reset my password?\" and \"I forgot my login credentials\" can produce similar vectors even though they share few words.",
+        "Embeddings are produced by an **embedding model**, a neural network trained on large amounts of text so that texts with similar meanings get vectors that point in similar directions. You can imagine each vector as a point in a huge space. Similar meanings form neighborhoods; unrelated meanings sit far apart.",
+        "Individual dimensions usually do not have a simple human meaning like \"color\" or \"size\". The meaning is spread across all the numbers together. Importantly, vectors from different embedding models are not compatible: you must embed both your documents and your questions with the same model."
+      ],
+      "analogy": "Imagine a giant supermarket where products are placed by similarity. Apples sit near pears, pasta near rice, shampoo near conditioner. Every product has a location described by aisle, shelf and position. Now imagine a supermarket with hundreds of directions instead of three, so it can capture far more subtle similarities. An embedding is a product's exact location in that store. To find things like \"breakfast food\", you go to that area and look at what is nearby.",
+      "how": {
+        "intro": "Here is how text becomes an embedding and how embeddings are used in practice.",
+        "steps": [
+          "**Tokenize.** The text is split into tokens, small pieces like words or parts of words, and each token is mapped to a number.",
+          "**Run the model.** The embedding model processes the tokens, taking context into account, so \"bank\" in \"river bank\" and \"bank account\" can be represented differently.",
+          "**Pool into one vector.** The model combines its internal results into a single fixed-length vector for the whole text.",
+          "**Normalize (often).** Many systems scale the vector to a length of one, which makes comparing directions simpler and consistent.",
+          "**Store with metadata.** The vector is saved along with its source text and information like document ID, date and access permissions.",
+          "**Compare.** To search, a query is embedded the same way, and the system finds stored vectors that are closest to it using a distance or similarity measure."
+        ]
+      },
+      "why": [
+        "Embeddings make **semantic search** possible: searching by meaning instead of exact keywords. They power RAG systems, recommendation engines, duplicate detection, clustering and classification. Without them, users would have to guess the exact words used in a document.",
+        "Security people need to understand embeddings because they are not as anonymous as they look. Research has shown that, in some conditions, a surprising amount of the original text can be reconstructed from its embedding. Embeddings of confidential documents should therefore be protected like the documents themselves. Embeddings can also be manipulated: an attacker can write text designed to land close to many common questions, so their content gets retrieved often."
+      ],
+      "useCases": [
+        { "name": "Semantic search", "text": "Company search tools let employees type questions in natural language and find relevant documents even when wording differs." },
+        { "name": "Recommendations", "text": "Streaming and shopping platforms embed items and user behavior to suggest similar products, articles or videos." },
+        { "name": "Duplicate detection", "text": "Support teams group near-identical tickets by comparing embeddings, spotting widespread issues quickly." },
+        { "name": "Content moderation", "text": "Platforms compare new posts with embeddings of known abusive content to flag likely violations, even when wording is changed." },
+        { "name": "Fraud and anomaly detection", "text": "Transactions or log lines are embedded, and items far from normal clusters are flagged for investigation." }
+      ],
+      "risks": [
+        { "name": "Embedding inversion", "text": "Attackers with access to stored embeddings may partially reconstruct sensitive original text, so leaked vectors can mean leaked content." },
+        { "name": "Retrieval manipulation", "text": "Content crafted to be similar to many queries can be retrieved far more often than it deserves, spreading misinformation or injected instructions." },
+        { "name": "Model mismatch", "text": "Mixing vectors from different embedding models or versions gives meaningless similarity scores and silently broken search." },
+        { "name": "Bias carried into results", "text": "Embedding models learn associations from training data, including unfair ones, which can skew search and recommendations." },
+        { "name": "Sending data to third parties", "text": "Using a hosted embedding API means sending your text to a provider, which may conflict with confidentiality requirements." }
+      ],
+      "defenses": [
+        { "name": "Protect vectors like source data", "text": "Apply the same access controls, encryption and retention rules to embeddings as to the documents they came from." },
+        { "name": "Version your embedding model", "text": "Record which model produced each vector and re-embed everything when you change models." },
+        { "name": "Monitor retrieval frequency", "text": "Track which chunks are retrieved unusually often across unrelated queries, and review them for manipulation." },
+        { "name": "Choose providers carefully", "text": "Review data handling terms for hosted embedding services, or run an embedding model on your own infrastructure for sensitive data." },
+        { "name": "Evaluate on your data", "text": "Test retrieval quality with real questions from your domain, including different groups and languages, before relying on it." }
+      ],
+      "example": {
+        "title": "Why \"password reset\" finds \"login trouble\"",
+        "scenario": "A help center has an article titled \"Recovering access when you cannot sign in.\" A customer types, \"how do I reset my password\". A keyword search finds nothing because the words differ. With embeddings, both texts are converted to vectors by the same model, and their vectors are close together, so the article is retrieved first. Later, a spammer posts a forum answer stuffed with phrases about passwords, accounts, billing and refunds, designed to sit near many common questions. Monitoring shows it is retrieved for unrelated queries, and the team removes it and restricts which forum content is indexed.",
+        "code": "# Illustrative: compare meanings with embeddings\na = embed(\"how do I reset my password\")\nb = embed(\"Recovering access when you cannot sign in\")\nc = embed(\"Our office opening hours\")\nprint(cosine(a, b))   # relatively high\nprint(cosine(a, c))   # relatively low",
+        "lesson": "Embeddings capture meaning, which makes search smarter. The same property lets attackers craft content that lands near popular questions, so monitor and control what goes into your index."
+      },
+      "terms": [
+        { "term": "Embedding", "def": "A vector of numbers that represents the meaning of a piece of content." },
+        { "term": "Vector", "def": "An ordered list of numbers." },
+        { "term": "Dimension", "def": "One position, or number, within a vector." },
+        { "term": "Dense vector", "def": "A vector where most numbers are non-zero and meaning is spread across all of them." },
+        { "term": "Semantic search", "def": "Searching by meaning rather than by exact keyword matches." },
+        { "term": "Embedding inversion", "def": "An attack that tries to recover original content from its embedding." }
+      ],
+      "takeaways": [
+        "Embeddings turn meaning into vectors so similar ideas end up close together.",
+        "Documents and queries must be embedded with the same model and version.",
+        "Embeddings can reveal information about their source text, so protect them like the original data.",
+        "Attackers can craft content to be retrieved often; monitor retrieval patterns."
+      ]
+    },
+    "8.2": {
+      "intro": "Once you have thousands or millions of embeddings, you need somewhere to store them and a fast way to search them. That is the job of a vector database. This lesson explains what vector databases do, compares well-known options, and covers how to keep them secure.",
+      "what": [
+        "A **vector database** is a system designed to store vectors (embeddings) together with related information and to quickly find the vectors most similar to a query. Traditional databases are great at exact matches, like \"find customer number 1042\". Vector databases are built for similarity: \"find the 10 passages closest in meaning to this question.\"",
+        "Each stored item usually has three parts: an **ID**, the **vector** itself, and **metadata** (some products call it a payload), such as the source document, date, language or access group. Metadata lets you filter results, for example to only search documents a user is allowed to see.",
+        "Several products are widely used. **Pinecone** is a fully managed cloud service, so you use it through an API without running servers yourself. **Qdrant** is an open-source vector database written in the Rust programming language, known for rich filtering on payload data, and available self-hosted or as a managed cloud. **Milvus** is an open-source system designed for very large collections, with a distributed architecture and support for many index types. **Chroma** is an open-source, lightweight database popular for prototypes and small applications, especially in Python. **Weaviate** is open source and supports hybrid search, combining keyword and vector search. **pgvector** is an extension for the PostgreSQL relational database that adds a vector data type and similarity search, so vectors can live next to regular tables.",
+        "Choosing between them depends on scale, whether you want to run infrastructure yourself, the filtering features you need, and your security requirements. Their security features and default settings differ, so each must be configured deliberately."
+      ],
+      "analogy": "Think of a huge library where books are shelved by topic similarity instead of alphabetically. A regular database is like a catalog that finds a book only if you know its exact title. A vector database is like a librarian who hears \"something about growing tomatoes on a balcony\" and walks straight to the right neighborhood of shelves. Metadata is the colored sticker on each spine showing which reading room it belongs to. If the librarian ignores the stickers, anyone can walk off with books from the restricted room.",
+      "how": {
+        "intro": "Working with a vector database typically involves these operations.",
+        "steps": [
+          "**Create a collection.** You define a collection (sometimes called an index or table) with the vector size and the similarity measure, such as cosine similarity, to match your embedding model.",
+          "**Insert items.** Your ingestion pipeline sends each chunk's ID, vector and metadata. This is often called an upsert, meaning insert or update.",
+          "**Build an index.** The database organizes vectors into a search structure so queries do not have to compare against every vector one by one.",
+          "**Query.** Your application sends a query vector, a number of results to return, and optional metadata filters, such as a tenant ID or access group.",
+          "**Receive results.** The database returns matching IDs, similarity scores and metadata, which your application uses to build the prompt.",
+          "**Maintain.** You delete or update items when source documents change, take backups, monitor performance and manage access credentials."
+        ]
+      },
+      "why": [
+        "Without a vector database, similarity search over large collections would be slow and expensive, and features like filtering, updates, backups and scaling would have to be built by hand. Vector databases make RAG and semantic search practical in production.",
+        "Security matters because the vector database holds a copy of your knowledge: chunks of source text, embeddings that may be partly reversible, and metadata about owners and permissions. A misconfigured or exposed vector database can leak an entire knowledge base. In multi-customer applications, weak separation can let one customer retrieve another's data."
+      ],
+      "useCases": [
+        { "name": "Managed RAG for a startup", "text": "A small team uses a managed service like Pinecone so they can build a document assistant without operating database servers." },
+        { "name": "Self-hosted for data control", "text": "An organization with strict data rules runs Qdrant, Milvus or Weaviate on its own infrastructure to keep data inside its network." },
+        { "name": "Vectors next to business data", "text": "A company already using PostgreSQL adds pgvector so product records and their embeddings live in one database with existing backups and access controls." },
+        { "name": "Prototyping", "text": "Developers use Chroma locally to experiment with a RAG idea before choosing a production database." },
+        { "name": "Large-scale search", "text": "Media or e-commerce platforms with very large catalogs use distributed systems such as Milvus to search across huge numbers of vectors." }
+      ],
+      "risks": [
+        { "name": "Exposed without authentication", "text": "Some vector databases are easy to start without authentication for local development. If such an instance is reachable from the internet, anyone can read or delete the data." },
+        { "name": "Cross-tenant leakage", "text": "In applications serving many customers, a missing or wrong tenant filter can return another customer's chunks." },
+        { "name": "Leaked API keys", "text": "Keys for managed vector services stored in client code or public repositories give attackers direct access to the data." },
+        { "name": "Data poisoning via write access", "text": "If too many services or people can write to the database, attackers can insert malicious chunks that will be retrieved later." },
+        { "name": "Incomplete deletion", "text": "Data deleted from the source may persist in the vector store or its backups, conflicting with privacy obligations." }
+      ],
+      "defenses": [
+        { "name": "Enable authentication and encryption", "text": "Turn on authentication, use TLS for connections, encrypt data at rest and keep the database on a private network." },
+        { "name": "Strong tenant isolation", "text": "Use separate collections or namespaces per tenant where practical, or enforce tenant filters in server code that users cannot change. In pgvector, PostgreSQL row-level security can add another layer." },
+        { "name": "Separate read and write credentials", "text": "Give the query service read-only access and restrict write access to the ingestion pipeline." },
+        { "name": "Manage keys securely", "text": "Store database keys in a secrets manager, never in front-end code, and rotate them regularly." },
+        { "name": "Deletion and backup policy", "text": "Propagate deletions from source systems, and define how long backups keep deleted data." }
+      ],
+      "example": {
+        "title": "A missing tenant filter",
+        "scenario": "A software company offers an AI assistant to many business customers, all stored in one vector collection with a `tenant_id` field in the metadata. A developer adds a new search endpoint and forgets to include the tenant filter. A customer asks a general question and receives an answer quoting another company's internal document. The fix: the tenant ID is taken from the authenticated session, never from the request body, and a shared helper adds the filter to every query. The team also adds automated tests that fail if any query runs without a tenant filter.",
+        "code": "-- Illustrative pgvector query with a tenant filter\nSELECT id, content\nFROM chunks\nWHERE tenant_id = $1          -- from the login session\nORDER BY embedding <=> $2     -- cosine distance\nLIMIT 5;",
+        "lesson": "A vector database holds a copy of your sensitive knowledge. Isolate tenants, enforce filters on the server, and lock down access just as you would for any production database."
+      },
+      "terms": [
+        { "term": "Vector database", "def": "A database optimized to store vectors and find the most similar ones quickly." },
+        { "term": "Collection", "def": "A named group of vectors with shared settings, similar to a table." },
+        { "term": "Metadata", "def": "Extra information stored with each vector, used for filtering and tracing sources." },
+        { "term": "Upsert", "def": "An operation that inserts a new item or updates it if it already exists." },
+        { "term": "Multi-tenancy", "def": "Serving many separate customers from one shared system while keeping their data apart." },
+        { "term": "pgvector", "def": "An extension that adds vector storage and similarity search to PostgreSQL." }
+      ],
+      "takeaways": [
+        "Vector databases store embeddings with metadata and find similar items fast.",
+        "Options range from managed services like Pinecone to open-source systems and the pgvector extension.",
+        "A vector database holds a copy of your knowledge, so secure it like any production database.",
+        "Enforce tenant and permission filters on the server, and separate read and write access."
+      ]
+    },
+    "8.3": {
+      "intro": "Comparing a question against every stored vector works for small collections but becomes too slow at scale. Vector indexes are clever shortcuts that find nearly the best matches very quickly. This lesson explains three common index types and what their trade-offs mean for accuracy and security.",
+      "what": [
+        "A **vector index** is a data structure that organizes vectors so similarity searches are fast. Without an index, the database does a **brute-force** or **flat** search: it compares the query with every vector. This gives exact results but gets slow as collections grow into millions of items.",
+        "Most indexes perform **approximate nearest neighbor** search, or ANN. They usually find the true closest vectors, but not always. The share of true best matches an index finds is called **recall**. Index settings trade recall against speed and memory.",
+        "**HNSW** (Hierarchical Navigable Small World) builds a layered graph. Each vector is a node connected to some of its near neighbors. Upper layers have few nodes and long-range links; lower layers are dense with short links. A search starts at the top, quickly jumps close to the target region, then refines in lower layers. HNSW is known for fast queries and high recall, but it uses a lot of memory.",
+        "**IVF-Flat** (Inverted File with flat storage) first groups vectors into clusters using a method such as k-means. Each cluster has a center point. At query time, the system compares the query with the cluster centers, picks a few of the closest clusters and searches only inside them, comparing full, uncompressed vectors. **Product Quantization** (PQ) is a compression technique: it splits each vector into smaller pieces and replaces each piece with a short code pointing to a representative value. This shrinks memory use dramatically at some cost in accuracy, and it is often combined with IVF."
+      ],
+      "analogy": "Imagine finding a friend's house in a big country. Brute force means knocking on every door. HNSW is like using highways to reach the right region, then main roads to the right town, then side streets to the house. IVF is like first choosing the few closest postal districts and searching only there. Product Quantization is like describing each house with a short code, such as \"red roof, two floors, corner\", instead of a full photo: you can store far more descriptions, but sometimes two different houses get the same code.",
+      "how": {
+        "intro": "Here is how each index type is built and searched, and which settings matter.",
+        "steps": [
+          "**Flat search.** Store all vectors as they are. For each query, compute the distance to every vector and return the closest. Exact but slowest at large scale.",
+          "**HNSW build.** Insert vectors one by one, linking each to nearby nodes across layers. Settings such as the number of links per node (often called `M`) and build effort (`efConstruction`) control quality and memory.",
+          "**HNSW search.** Start at an entry point in the top layer, move toward the query, descend layer by layer, and keep a candidate list whose size (`efSearch` or `ef`) controls recall versus speed.",
+          "**IVF build.** Train clusters on a sample of vectors, then assign every vector to its nearest cluster center. The number of clusters is often called `nlist` (in pgvector, `lists`).",
+          "**IVF search.** Compare the query to cluster centers, choose the closest few clusters (`nprobe` or `probes`), and search vectors only inside them.",
+          "**PQ compression.** Split each vector into sub-vectors, learn a small set of representative values for each part, and store only short codes. Distances are estimated from the codes, sometimes with a final re-check on full vectors."
+        ]
+      },
+      "why": [
+        "Indexes make it possible to search millions or billions of vectors in milliseconds, which is essential for responsive RAG applications and large recommendation systems. Choosing the right index and settings balances speed, cost and accuracy.",
+        "Security and reliability engineers should understand that indexes are approximate. A relevant document, including an important safety notice or a correct policy, can be missed. Indexes combined with filters can behave unexpectedly, returning fewer results than requested. Deleted items may linger internally until cleanup or rebuild. And very expensive query settings can be abused to slow the service."
+      ],
+      "useCases": [
+        { "name": "Low-latency assistants", "text": "Customer-facing chatbots often use HNSW because it returns high-quality results quickly, which keeps response times short." },
+        { "name": "Very large collections on a budget", "text": "Platforms with huge catalogs use IVF combined with PQ to fit vectors into memory at lower cost, accepting a small loss in accuracy." },
+        { "name": "Mid-size PostgreSQL deployments", "text": "Teams using pgvector choose between its HNSW and IVFFlat index options, weighing build time, memory and query speed." },
+        { "name": "Exact search for small or critical sets", "text": "Small collections or high-stakes lookups may use flat search so no relevant item is ever skipped." }
+      ],
+      "risks": [
+        { "name": "Missed relevant results", "text": "Low recall settings can skip the correct document, causing the AI to answer from weaker or wrong sources." },
+        { "name": "Filtering interactions", "text": "When strict metadata filters are applied after approximate search, few or no allowed results may remain. Teams sometimes loosen filters to compensate, which can break access control." },
+        { "name": "Lingering deleted data", "text": "Some indexes mark deleted items rather than removing them immediately. Until cleanup, data may persist on disk or in memory." },
+        { "name": "Resource exhaustion", "text": "If users can control parameters like result count or search depth, they may send very expensive queries that slow the service for everyone." },
+        { "name": "Stale clusters", "text": "IVF clusters trained on old data may fit new data poorly, quietly lowering recall over time." }
+      ],
+      "defenses": [
+        { "name": "Measure recall", "text": "Compare index results with exact flat search on a sample of real queries, and tune settings until recall meets your needs." },
+        { "name": "Use filter-aware search", "text": "Prefer databases and settings that apply filters during the search, and never weaken permission filters to get more results." },
+        { "name": "Server-side parameter limits", "text": "Cap result counts and search depth on the server so users cannot request extremely expensive queries." },
+        { "name": "Compact and rebuild", "text": "Run cleanup or rebuild jobs after large deletions to physically remove data, especially for privacy deletion requests." },
+        { "name": "Retrain clusters", "text": "Rebuild IVF indexes periodically or when data changes significantly, so clusters reflect the current collection." }
+      ],
+      "example": {
+        "title": "The policy that could not be found",
+        "scenario": "A bank's internal assistant uses an HNSW index with a small search depth to keep answers fast. Compliance staff notice that a question about a new anti-fraud rule often returns older guidance instead. The team runs the same questions through an exact flat search and finds the new rule ranked first, but the approximate index missed it in many queries. They increase the search depth, measure recall on a test set of real questions, and add a check that compares a sample of live queries with exact search each week.",
+        "code": "-- Illustrative pgvector index settings\nCREATE INDEX ON chunks USING hnsw (embedding vector_cosine_ops)\n  WITH (m = 16, ef_construction = 64);\nSET hnsw.ef_search = 100;   -- higher = better recall, slower",
+        "lesson": "Fast indexes are approximate. Measure recall on your own data, tune settings for what matters, and never trade away permission filters for speed."
+      },
+      "terms": [
+        { "term": "Vector index", "def": "A structure that organizes vectors for fast similarity search." },
+        { "term": "Approximate nearest neighbor", "def": "Search that finds nearly the closest vectors quickly instead of guaranteeing exact results." },
+        { "term": "Recall", "def": "The share of true best matches that a search actually returns." },
+        { "term": "HNSW", "def": "A layered graph index that navigates from coarse to fine levels to find close vectors fast." },
+        { "term": "IVF-Flat", "def": "An index that groups vectors into clusters and searches only the clusters closest to the query." },
+        { "term": "Product Quantization", "def": "A compression method that stores vectors as short codes to save memory at some cost in accuracy." }
+      ],
+      "takeaways": [
+        "Indexes trade a little accuracy for large gains in speed and memory.",
+        "HNSW is fast with high recall but memory-heavy; IVF-Flat searches nearby clusters; PQ compresses vectors.",
+        "Measure recall against exact search and tune index settings on real queries.",
+        "Watch how indexes interact with filters, deletions and user-controlled query parameters."
+      ]
+    },
+    "8.4": {
+      "intro": "To find similar vectors, a system needs a way to measure how close two vectors are. Cosine similarity, Euclidean distance and dot product are the three common choices. This lesson explains each one simply and shows why picking the right one matters for quality and safety.",
+      "what": [
+        "A **distance metric** or **similarity measure** is a formula that turns two vectors into a single number describing how alike they are. **Distance** gets smaller as vectors become more alike. **Similarity** gets larger as they become more alike. Vector databases use these numbers to rank search results.",
+        "**Cosine similarity** measures the angle between two vectors, ignoring their length. If two vectors point in exactly the same direction, the cosine similarity is 1. If they are at right angles, it is 0. If they point in opposite directions, it is -1. Many databases report **cosine distance**, which is 1 minus cosine similarity. Cosine is popular for text because direction tends to capture meaning.",
+        "**Euclidean distance**, also called L2 distance, is the straight-line distance between two points, the same as measuring with a ruler. It considers both direction and length. **Dot product**, also called inner product, multiplies matching numbers in the two vectors and adds them up. It grows when vectors point the same way and also when they are longer.",
+        "When vectors are **normalized**, meaning scaled to a length of one, these measures agree on ranking: dot product equals cosine similarity, and sorting by Euclidean distance gives the same order. The general rule is to use the metric the embedding model was designed or documented for."
+      ],
+      "analogy": "Imagine two people pointing at stars. Cosine similarity asks, \"Are they pointing in the same direction?\" regardless of how long their arms are. Euclidean distance asks, \"How far apart are their fingertips?\" so a tall and a short person pointing the same way still have some distance between fingertips. Dot product is like asking how strongly they agree: pointing the same way counts, and pointing with a longer arm counts even more.",
+      "how": {
+        "intro": "Here is how each metric is calculated and used in a search.",
+        "steps": [
+          "**Dot product.** Multiply the first numbers of both vectors, then the second numbers, and so on, and add all the results. A larger value means more similar.",
+          "**Vector length.** The length, or norm, of a vector is the square root of the sum of its squared numbers. It is used to normalize vectors.",
+          "**Cosine similarity.** Divide the dot product by the product of the two lengths. The result ranges from -1 to 1.",
+          "**Euclidean distance.** Subtract matching numbers, square each difference, add them up and take the square root. Smaller means closer.",
+          "**Configure the database.** When creating a collection or index, choose the metric that matches the embedding model, because indexes are built for a specific metric.",
+          "**Set thresholds carefully.** Some applications ignore results below a similarity score. That threshold depends on the model and metric and should be tested, not guessed."
+        ]
+      },
+      "why": [
+        "The metric decides what \"similar\" means. Choosing one that does not match how the embedding model was trained can lower search quality without any obvious error. Results still appear, they are just less relevant, and the AI then answers from weaker sources.",
+        "There is a security angle too. With raw dot product on vectors that are not normalized, a vector with an unusually large length can score highly against many queries, so content that produces such vectors may be retrieved too often. Similarity thresholds used as safety gates, such as \"only answer if a source is close enough\", can be bypassed or broken if they are not calibrated for the chosen metric."
+      ],
+      "useCases": [
+        { "name": "Text search and RAG", "text": "Most text retrieval systems use cosine similarity or dot product on normalized embeddings, ranking passages by meaning." },
+        { "name": "Recommendation systems", "text": "Some recommenders use dot product so that both direction and magnitude, which can reflect popularity or strength of preference, influence results." },
+        { "name": "Image similarity", "text": "Photo search and duplicate-image detection compare image embeddings, often with cosine or Euclidean distance depending on the model." },
+        { "name": "Anomaly detection", "text": "Security and monitoring tools flag items whose Euclidean distance from normal cluster centers is unusually large." }
+      ],
+      "risks": [
+        { "name": "Metric mismatch", "text": "Using a metric different from the one the model expects lowers relevance silently, which may cause wrong or unsupported answers." },
+        { "name": "Magnitude manipulation", "text": "With unnormalized dot product, vectors with large lengths can dominate rankings, letting certain content appear for many unrelated queries." },
+        { "name": "Bad thresholds", "text": "A threshold tuned for one metric or model may let irrelevant chunks through or block relevant ones after a model change." },
+        { "name": "Score misinterpretation", "text": "Confusing distance with similarity, where lower is better versus higher is better, can invert rankings and return the least relevant results." }
+      ],
+      "defenses": [
+        { "name": "Follow the model's guidance", "text": "Check the embedding model's documentation and use the recommended metric when creating collections and indexes." },
+        { "name": "Normalize consistently", "text": "Normalize document and query vectors in the same way, which makes cosine and dot product behave identically and limits magnitude effects." },
+        { "name": "Calibrate thresholds", "text": "Pick similarity thresholds using labeled test queries, and recalibrate after any change of model or metric." },
+        { "name": "Validate stored vectors", "text": "Reject or flag vectors with unexpected lengths, wrong dimensions or invalid values during ingestion." },
+        { "name": "Test score direction", "text": "Write simple tests confirming that a document identical to the query ranks first, catching distance and similarity mix-ups." }
+      ],
+      "example": {
+        "title": "Same vectors, three measures",
+        "scenario": "A developer has a query vector and two document vectors. Document A points in almost the same direction as the query but is short. Document B points in a somewhat different direction but is very long because it was not normalized. Using raw dot product, Document B wins because its length inflates the score. Using cosine similarity, Document A wins because only direction counts. The developer realizes some ingestion code skipped normalization, fixes it, and re-embeds the affected documents. Now all three measures rank Document A first.",
+        "code": "import math\ndef dot(a, b): return sum(x * y for x, y in zip(a, b))\ndef norm(a): return math.sqrt(dot(a, a))\ndef cosine(a, b): return dot(a, b) / (norm(a) * norm(b))\ndef euclid(a, b): return math.sqrt(sum((x - y) ** 2 for x, y in zip(a, b)))\n\nq, A, B = [1, 1], [0.9, 1.0], [5, 1]\nprint(dot(q, A), dot(q, B))        # 1.9 vs 6   -> B wins\nprint(cosine(q, A), cosine(q, B))  # ~0.998 vs ~0.832 -> A wins",
+        "lesson": "The metric defines similarity. Match it to the model, normalize consistently, and test that rankings make sense before trusting them."
+      },
+      "terms": [
+        { "term": "Cosine similarity", "def": "A measure of how closely two vectors point in the same direction, ignoring length." },
+        { "term": "Euclidean distance", "def": "The straight-line distance between two points in space." },
+        { "term": "Dot product", "def": "The sum of the products of matching numbers in two vectors." },
+        { "term": "Normalization", "def": "Scaling a vector so its length equals one." },
+        { "term": "Norm", "def": "The length of a vector." },
+        { "term": "Similarity threshold", "def": "A minimum score a result must reach to be used." }
+      ],
+      "takeaways": [
+        "Cosine measures direction, Euclidean measures straight-line distance, and dot product rewards both direction and length.",
+        "With normalized vectors, all three give the same ranking.",
+        "Use the metric your embedding model recommends and normalize consistently.",
+        "Calibrate thresholds and validate vectors to avoid silent quality and security problems."
+      ]
+    },
+    "8.5": {
+      "intro": "Finding similar text is only the start. Good RAG systems also filter results by rules, reorder them so the best come first, and show where each answer came from. This lesson covers metadata filtering, reranking and citations, and the security traps in each.",
+      "what": [
+        "**Metadata filtering** restricts search results using stored attributes. Each chunk can carry metadata such as department, document type, language, date, customer ID or access group. A filter like \"department is Finance and date is after last January\" narrows results before or during the similarity search. Filters are also the main way RAG systems enforce **access control**, ensuring users only retrieve what they may see.",
+        "Filters can be applied at different times. **Pre-filtering** limits the candidate set before the similarity search. **Post-filtering** runs the similarity search first and then removes results that do not match, which can leave too few results. Many modern vector databases support filtering during the search itself.",
+        "**Reranking** is a second step that reorders retrieved candidates more carefully. The first search is fast but rough. A **reranker**, often a **cross-encoder** model that reads the question and each candidate passage together, scores how well each passage answers the question. The system retrieves, say, 50 candidates and keeps the best 5 after reranking. **Hybrid search**, which combines keyword and vector search, is another common way to improve the candidate list.",
+        "**Citations** link each part of an answer to the source chunks it came from, usually with a document title, section and link. Citations let users verify answers and help auditors trace what the AI relied on. A citation is only meaningful if the cited source actually supports the claim."
+      ],
+      "analogy": "Picture hiring for a job. First, a filter removes applicants who lack the legal right to work or required license, no matter how impressive they seem. Then a quick screen picks 50 promising resumes. Next, an experienced interviewer reads those 50 carefully and ranks the top five; that is reranking. Finally, the hiring report lists exactly which references and documents support each claim about the chosen candidate; those are citations. If the first filter is skipped, no amount of careful interviewing makes the hire legal.",
+      "how": {
+        "intro": "A well-designed retrieval step with filtering, reranking and citations works like this.",
+        "steps": [
+          "**Attach metadata at ingestion.** Every chunk is stored with its source ID, title, location in the document, date, owner and access groups.",
+          "**Build the filter on the server.** The backend creates filters from trusted information, such as the logged-in user's tenant and groups, plus optional user choices like date range.",
+          "**Retrieve candidates.** The vector database runs a filtered similarity search, optionally combined with keyword search, returning a generous number of candidates.",
+          "**Rerank.** A reranking model scores each candidate against the question, and the system keeps the top few.",
+          "**Generate with source labels.** The selected chunks are placed in the prompt with clear source labels, and the model is asked to cite labels for each claim.",
+          "**Verify citations.** The application checks that every cited label matches a chunk that was actually provided, and optionally that the cited text supports the claim, before showing links to the user."
+        ]
+      },
+      "why": [
+        "Filtering keeps results relevant and, crucially, authorized. Reranking improves answer quality by ensuring the model reads the best passages instead of merely similar ones. Citations build trust and make errors visible, which matters in fields like law, healthcare and finance.",
+        "Each step also has a security role. If filters come from user input or from the language model, attackers can change them to read restricted data. Rerankers read passage text, so injected content can be crafted to look extremely relevant and win the top spots. And models can invent citations that look real, giving false confidence. Designing these steps carefully closes those gaps."
+      ],
+      "useCases": [
+        { "name": "Multi-customer SaaS assistants", "text": "Software platforms filter every search by the customer's tenant ID so one company never sees another's documents." },
+        { "name": "Regulated document search", "text": "Banks and insurers filter by jurisdiction and effective date so answers cite only the rules that apply to the user's region and time." },
+        { "name": "Enterprise knowledge assistants", "text": "Assistants rerank results so that the official policy page outranks an old chat message mentioning the same topic." },
+        { "name": "Research tools", "text": "Academic and legal research assistants show citations for each claim, allowing experts to open and check the original source." },
+        { "name": "Customer support", "text": "Support bots filter by product and version, so a customer with an older model gets instructions that match their device." }
+      ],
+      "risks": [
+        { "name": "Filter tampering", "text": "If the tenant or group filter is taken from the request body or chosen by the language model, an attacker can change it to access other users' data." },
+        { "name": "Post-filter workarounds", "text": "When post-filtering leaves too few results, developers may loosen filters to fill the gap, accidentally including restricted chunks." },
+        { "name": "Reranker manipulation", "text": "Attackers can write passages that score as highly relevant to many questions, pushing injected instructions or misinformation to the top." },
+        { "name": "Fabricated citations", "text": "Models can produce citations to sources that were never retrieved or that do not support the claim, misleading users." },
+        { "name": "Metadata leakage", "text": "Citations and source titles can themselves reveal sensitive information, such as the name of a confidential project." }
+      ],
+      "defenses": [
+        { "name": "Server-built security filters", "text": "Derive tenant and permission filters only from the authenticated session, and combine them with user-chosen filters using AND logic so users can narrow but never widen access." },
+        { "name": "Filter during search", "text": "Use database features that apply filters during the similarity search, and return fewer results rather than relaxing security filters." },
+        { "name": "Trusted reranking inputs", "text": "Rerank only already-authorized candidates, and give extra weight to trusted sources such as official policy pages." },
+        { "name": "Citation verification", "text": "Check that each cited ID was in the retrieved set and, for important uses, that the quoted text appears in the source." },
+        { "name": "Review displayed metadata", "text": "Decide which metadata fields are safe to show in citations, and hide internal paths or confidential titles." }
+      ],
+      "example": {
+        "title": "The filter that came from the browser",
+        "scenario": "A SaaS company's assistant sends search requests from the web app with a JSON body that includes `tenant_id`. A tester changes the value to another customer's ID and receives that customer's documents, complete with citations. The team moves tenant selection to the server, reading it from the login session, and lets the browser send only optional filters like date range. They also add citation verification: the app removes any citation that does not match a chunk actually retrieved for that request. A follow-up test confirms that changing the request body has no effect on which tenant's data is searched.",
+        "code": "# Illustrative: security filters come from the session, not the request\nsecurity = {\"tenant_id\": session.tenant_id,\n            \"allowed_groups\": {\"any_of\": session.groups}}\noptional = {\"date\": {\"gte\": req.get(\"from_date\")}} if req.get(\"from_date\") else {}\nfilt = {\"and\": [security, optional]} if optional else security\nhits = db.search(vector=embed(q), top_k=50, filter=filt)\ntop = rerank(q, hits)[:5]",
+        "lesson": "Filters are access control, so they must be built on the server from trusted identity. Reranking and citations improve quality, but only verified citations deserve user trust."
+      },
+      "terms": [
+        { "term": "Metadata filtering", "def": "Restricting search results based on stored attributes like tenant, date or access group." },
+        { "term": "Pre-filtering", "def": "Applying filters before the similarity search to limit candidates." },
+        { "term": "Post-filtering", "def": "Removing non-matching results after the similarity search has run." },
+        { "term": "Reranking", "def": "Reordering retrieved candidates with a more careful model to put the best first." },
+        { "term": "Cross-encoder", "def": "A model that reads a question and a passage together to score how well they match." },
+        { "term": "Citation", "def": "A reference linking part of an answer to the source it came from." }
+      ],
+      "takeaways": [
+        "Metadata filters keep results relevant and enforce access control in RAG systems.",
+        "Security filters must come from the authenticated session, never from the user or the model.",
+        "Reranking improves quality but can be gamed, so rerank only authorized candidates.",
+        "Verify that citations point to sources actually retrieved and that they support the claim."
+      ]
+    }
+  }
+}

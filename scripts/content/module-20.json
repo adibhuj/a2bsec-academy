@@ -1,0 +1,407 @@
+{
+  "module": 20,
+  "topics": {
+    "20.0": {
+      "intro": "Modern software is built from thousands of small building blocks written by strangers on the internet. When an AI coding assistant suggests one of those blocks, or a build tool fetches one automatically, an attacker can be waiting with a fake block that has exactly the right name. This lesson explains two of the sneakiest ways that happens: slopsquatting and dependency confusion.",
+      "what": [
+        "Almost no program is written from scratch. Developers reuse **packages** (also called libraries or dependencies), which are bundles of ready-made code that someone else wrote and published. A **package manager** is the tool that downloads and installs them, such as `pip` for Python or `npm` for JavaScript. A **package registry** is the public warehouse those tools download from, such as PyPI (the Python Package Index) or the npm registry. Anyone can publish to these registries, and installing a package usually means running some of its code on your machine.",
+        "**Slopsquatting** is an attack that exploits AI mistakes. Large language models (LLMs), the AI systems behind chat assistants and coding helpers, sometimes **hallucinate**, meaning they confidently invent things that do not exist. When asked how to solve a coding problem, an LLM may recommend a package name that sounds plausible but has never been published. Researchers have observed that some of these invented names come up again and again. An attacker can collect those repeated fake names, register them on a public registry, and fill them with malicious code. The next developer who trusts the AI and types the install command gets the attacker's package. The name blends the older term typosquatting (registering misspellings of popular packages) with AI slop, a nickname for low-quality AI output.",
+        "**Dependency confusion** is an older attack that targets organizations with private packages. Many companies keep internal packages with names like `acme-billing-utils` on a private registry. If their build tools are configured to look in both the private registry and the public one, an attacker can publish a public package with the same name and a higher version number. Some tools will then prefer the public one because it looks newer, and the attacker's code runs inside the company's build system. Security researcher Alex Birsan publicly demonstrated this technique in 2021 against several large companies through their bug bounty programs.",
+        "Both attacks share one idea: the attacker does not break into anything. They simply place a package with the right name where your tools will look, and wait for your own automation or your own trust to pull it in."
+      ],
+      "analogy": "Imagine asking a well-meaning but forgetful friend for a good plumber. They confidently give you the name Quickfix Pipes, a company that does not actually exist. A con artist who overheard that your friend often recommends this made-up name prints business cards and answers the phone as Quickfix Pipes. You call, you let them into your house, and they are now inside. That is slopsquatting. Dependency confusion is like your office having an internal mail room that delivers parcels addressed to the Finance Team, while the public post office also accepts parcels addressed to the Finance Team. If the mail room grabs whichever parcel has the newest postmark, a stranger can get a package delivered straight to your finance desk.",
+      "how": {
+        "intro": "Both attacks follow a predictable chain of events. Understanding each link shows where you can break the chain.",
+        "steps": [
+          "The attacker finds names worth squatting. For slopsquatting, they repeatedly ask popular AI models coding questions and record package names that do not exist on public registries. For dependency confusion, they look for leaked internal package names in public code, configuration files, error messages or job postings.",
+          "The attacker registers those names on a public registry such as PyPI or npm. For dependency confusion they choose a very high version number, such as 99.0.0, so the package appears newer than any internal version.",
+          "The attacker hides malicious behavior in the package, often in an install script that runs automatically during installation. Typical goals are stealing environment variables, cloud keys or source code, or installing a backdoor (hidden remote access).",
+          "A victim triggers the install. A developer copies an AI-suggested command, an AI coding agent runs the install itself, or a build server resolves dependencies and silently picks the public package.",
+          "The malicious code runs with the permissions of the developer or the build system, which often have access to secrets, source code and deployment credentials.",
+          "The attacker uses the stolen access to move further, for example by publishing poisoned releases of the victim's own software or accessing cloud accounts."
+        ]
+      },
+      "why": [
+        "AI coding assistants and autonomous coding agents are now writing and running install commands at large scale. A human might pause at an unfamiliar package name, but an agent that runs commands automatically may not. This makes hallucinated package names a real and growing attack surface instead of a curiosity. Every organization adopting AI-assisted development needs a policy for which packages may be installed and from where.",
+        "Dependency confusion matters because build systems are trusted, highly privileged and largely invisible. They hold signing keys, deployment credentials and production access. A single wrongly resolved package name can turn the company's own automation into the delivery vehicle for an attack. Fixing this is usually a configuration change, which makes it one of the best value controls in supply chain security."
+      ],
+      "useCases": [
+        {"name": "AI coding assistants", "text": "Developers using chat assistants or code-completion tools frequently receive install commands as part of the answer. Teams adopting these tools need guardrails so that suggested packages are checked against an approved list before anyone runs the command."},
+        {"name": "Autonomous coding agents", "text": "Agentic tools that can open a terminal and run commands may install packages on their own while fixing a bug or building a feature. Organizations restrict these agents to approved registries or require human approval for any new dependency."},
+        {"name": "Enterprise build pipelines", "text": "Companies with private packages run continuous integration (CI) systems that resolve hundreds of dependencies on every build. Platform teams configure these systems so that internal names can only come from the internal registry."},
+        {"name": "Machine learning projects", "text": "Data science notebooks often begin with a burst of install commands for niche libraries, many copied from tutorials or AI answers. ML platform teams provide curated package mirrors so researchers can experiment without pulling unknown code."},
+        {"name": "Open-source maintainers", "text": "Popular projects publish their own package names and sometimes reserve likely lookalike or hallucinated names defensively. Registries also run malware scanning and takedown processes for suspicious new packages."}
+      ],
+      "risks": [
+        {"name": "Credential theft at install time", "text": "Install scripts run before any of your code does, so a malicious package can read environment variables, cloud credentials and SSH keys the moment it is installed. Many victims never even import the package."},
+        {"name": "Poisoned build artifacts", "text": "If the malicious package runs on a build server, it can quietly alter the software being built. Customers then receive a trojanized product signed with the company's genuine key."},
+        {"name": "Agent-driven installs at scale", "text": "An AI agent that installs packages without review can repeat the same hallucinated name across many projects. One squatted name can therefore reach many machines very quickly."},
+        {"name": "Silent version preference", "text": "With dependency confusion, nothing looks wrong in the code. The package name is correct, and only the source registry differs, which makes the attack very hard to notice in code review."}
+      ],
+      "defenses": [
+        {"name": "Verify before you install", "text": "Treat every AI-suggested package as unverified. Check that it exists, who publishes it, how long it has existed, how widely it is used and whether its repository matches the name before installing."},
+        {"name": "Use a single trusted proxy registry", "text": "Point all package managers at one internal proxy or mirror, such as an artifact repository, instead of the public registry directly. The proxy can enforce an allowlist and block brand-new or unapproved packages."},
+        {"name": "Reserve and scope internal names", "text": "Use namespaces or scopes for internal packages, such as an `@acme/` scope on npm, and register your internal names on public registries as empty placeholders so attackers cannot claim them."},
+        {"name": "Avoid mixing public and private indexes", "text": "Do not configure tools to search several registries and pick the highest version. In Python, `--extra-index-url` mixes sources and is a classic cause of dependency confusion; prefer a single index that you control."},
+        {"name": "Gate agent installs", "text": "Require human approval, or an allowlist check, before an AI agent can add a new dependency. Run agents in sandboxes without access to production secrets."},
+        {"name": "Lock and pin dependencies", "text": "Lock files and hash pinning, covered in the next lesson, ensure that only the exact package you reviewed can be installed later. They turn a surprise substitution into a build failure."}
+      ],
+      "example": {
+        "title": "The helpful assistant and the missing package",
+        "scenario": "A data analyst asks an AI assistant how to read a specialized file format. The assistant replies with a neat code sample and an install command for a package with a convincing name. The analyst runs the command on their laptop. The package installs without errors, and its import even works, because the attacker copied a real library inside it. Behind the scenes, its install script sent the analyst's cloud credentials to an outside server. A week later the security team notices unusual activity in the cloud account. Investigation shows the package was registered only days before, by an account with no other history, and that its name matches one that AI assistants had been suggesting. The company responds by routing all installs through an internal proxy that blocks packages younger than a set number of days and any package not on the approved list.",
+        "code": "# pip.conf: use only the internal proxy, never mix indexes\n[global]\nindex-url = https://packages.internal.example.com/simple\n# Do NOT add extra-index-url pointing at the public registry\n\n# .npmrc: internal scope always resolves to the internal registry\n@acme:registry=https://npm.internal.example.com/",
+        "lesson": "AI suggestions are a starting point, not a source of truth. The fix was not to ban AI tools but to put a checkpoint between a suggestion and an install. A single controlled registry, an allowlist and a quick human check would each have stopped this attack."
+      },
+      "terms": [
+        {"term": "Package", "def": "A bundle of reusable code published so other programs can install and use it."},
+        {"term": "Package registry", "def": "A public or private warehouse, such as PyPI or npm, from which package managers download packages."},
+        {"term": "Hallucination", "def": "When an AI model confidently produces information that is false or does not exist."},
+        {"term": "Slopsquatting", "def": "Registering package names that AI models tend to invent, so that developers who trust the AI install the attacker's code."},
+        {"term": "Dependency confusion", "def": "Tricking a build tool into installing a public package instead of a private internal package with the same name."},
+        {"term": "Install script", "def": "Code inside a package that runs automatically when the package is installed."}
+      ],
+      "takeaways": [
+        "AI models can invent package names, and attackers can register those names with malicious code inside.",
+        "Dependency confusion happens when tools search both public and private registries and pick the wrong one.",
+        "Installing a package often runs code immediately, so a bad install is already a compromise.",
+        "Use one controlled registry, scoped internal names and an allowlist for new dependencies.",
+        "Never let an AI agent add dependencies without verification or approval."
+      ]
+    },
+    "20.1": {
+      "intro": "Once you have chosen a trustworthy package or model, how do you make sure you get exactly that same thing tomorrow, next month and on every server? Version locking and hash pinning answer that question. They turn 'whatever is newest' into 'exactly this, byte for byte'.",
+      "what": [
+        "Every package and model goes through many releases over time. A **version** is a label for one release, often written as three numbers like `2.4.1`. Many projects declare dependencies loosely, for example 'any version 2.x or newer'. That is convenient, because you automatically receive bug fixes. It is also risky, because you automatically receive anything else published under that name, including a malicious release if the maintainer's account is hijacked.",
+        "**Version locking** (or pinning a version) means recording the exact version of every dependency, including the dependencies of your dependencies, which are called **transitive dependencies**. Tools write this record into a **lock file**, such as `package-lock.json` for npm, `poetry.lock` for Poetry, or a fully pinned `requirements.txt` for pip. When anyone installs the project later, the tool installs exactly those versions instead of resolving fresh ones.",
+        "**Hash pinning** goes one step further. A **cryptographic hash** is a short fingerprint calculated from a file's contents, for example using the SHA-256 algorithm. Change even one byte of the file and the fingerprint changes completely. By recording the expected hash of each package file, you make sure that even if someone replaces a release on the registry or a mirror while keeping the same version number, your install will refuse it because the fingerprint no longer matches.",
+        "The same ideas apply to AI models. Model hubs such as Hugging Face store models in git-style repositories where files can be updated at any time. Loading a model by name alone gives you whatever is currently there. Loading it by a specific **commit hash** (a unique identifier for one exact snapshot of the repository) and checking file hashes gives you the exact weights you tested."
+      ],
+      "analogy": "Think of a bakery that orders flour. Saying 'send me flour from any mill' means you get whatever arrives, and quality varies. Saying 'send me Brand X, batch 2041' is version locking: you always get the batch you tested. Hash pinning is like also recording the unique tamper-evident seal number on the bag. If a bag arrives labelled batch 2041 but with a different seal, you know someone opened or swapped it in transit, and you send it back without baking with it.",
+      "how": {
+        "intro": "Locking and pinning become part of everyday development once they are built into the normal workflow. A typical setup looks like this.",
+        "steps": [
+          "Declare your direct dependencies in a source file, such as `requirements.in` or `pyproject.toml`, listing what your project actually needs.",
+          "Use a resolver tool, such as `pip-compile` from pip-tools, Poetry, uv or npm, to calculate a full set of exact versions for all direct and transitive dependencies, and write them to a lock file with their hashes.",
+          "Commit the lock file to source control so every developer and every build server uses the same versions and hashes.",
+          "Install in a strict mode that rejects anything not in the lock file, such as `pip install --require-hashes`, `npm ci` or `poetry install` with the lock file present. A hash mismatch stops the install with an error.",
+          "For models, record the exact repository commit or file hash used in testing, and load with that `revision` value instead of the default branch.",
+          "Update deliberately. Use tools such as Dependabot or Renovate to propose version updates as reviewable changes, run tests and security scans on them, then merge the new lock file.",
+          "Store approved packages and models in an internal mirror or registry so a deletion or replacement upstream cannot break or change your builds."
+        ]
+      },
+      "why": [
+        "Without locking, two builds of the same code a day apart can contain different software. If a popular package is hijacked and a malicious version is published, every project with a loose version range may pull it on the next build. Locking means a new release only enters your system when a person or reviewed automation decides it should. That gives you time for the community and scanners to spot problems.",
+        "Hash pinning protects against a different threat: tampering with a file while its name and version stay the same. This can happen through a compromised mirror, a cache, a network attacker or a registry that allows overwriting. For AI models the risk is even sharper, because model repositories are often mutable, and a quietly swapped weights file can change model behavior without any code change at all."
+      ],
+      "useCases": [
+        {"name": "Reproducible builds", "text": "Software companies lock dependencies so the code they test is exactly the code they ship. If a bug appears in production, they can rebuild the identical environment to investigate it."},
+        {"name": "Regulated industries", "text": "Banks, healthcare providers and government agencies often must show exactly which components were in a released system. Lock files with hashes provide that evidence for auditors."},
+        {"name": "Model deployment", "text": "ML teams pin the exact model revision and weight file hashes used during evaluation. This guarantees the model serving customers is the same one that passed safety and accuracy tests."},
+        {"name": "Container images", "text": "Teams reference container base images by their digest, a hash such as `sha256:...`, instead of a tag like `latest`. Tags can be moved to point at a different image, but a digest always identifies the same content."},
+        {"name": "Automated update programs", "text": "Many organizations use bots that open pull requests for dependency updates. Each update is a visible, testable change to the lock file rather than a silent drift."}
+      ],
+      "risks": [
+        {"name": "Hijacked maintainer accounts", "text": "If an attacker takes over a maintainer's registry account, they can publish a malicious new version. Projects with loose version ranges will install it automatically on their next build."},
+        {"name": "Mutable model repositories", "text": "Model files on a hub can be replaced while the repository name stays the same. Loading by name alone means your system may silently start using different weights."},
+        {"name": "Stale pins", "text": "Locking without updating leaves known vulnerabilities in place for months or years. Pinning is a control for change, not an excuse to never change."},
+        {"name": "Unpinned transitive dependencies", "text": "Pinning only your direct dependencies leaves the deeper layers floating. Attackers often target smaller, less watched packages deep in the dependency tree."}
+      ],
+      "defenses": [
+        {"name": "Lock everything, including transitive dependencies", "text": "Generate a complete lock file with a resolver tool and commit it. Review lock file changes in pull requests just like code changes."},
+        {"name": "Enforce hashes during install", "text": "Use strict install modes like `pip install --require-hashes` or `npm ci` in CI and production builds. Any file that does not match its recorded hash causes the build to fail."},
+        {"name": "Pin models by revision and hash", "text": "Load models from a specific commit identifier and verify weight file hashes. Copy approved models into an internal registry so upstream changes cannot affect you."},
+        {"name": "Reference images by digest", "text": "Use container image digests in deployment files rather than tags. Combine this with signature verification for extra assurance."},
+        {"name": "Update on a schedule with review", "text": "Use automated update tools so pins stay fresh. Run tests and vulnerability scans on each proposed update before merging it."},
+        {"name": "Add a cooling-off period", "text": "Some teams wait a few days before adopting a brand-new release. Many malicious releases are discovered and removed by the community within that window."}
+      ],
+      "example": {
+        "title": "The update nobody asked for",
+        "scenario": "A startup's chatbot backend declares its dependencies loosely. One evening, a small utility package deep in its dependency tree publishes a new release after the maintainer's account is compromised. The startup's nightly build pulls the new version automatically, and the next morning the production service is sending environment variables to an unknown address. A sister team at the same company, which uses a hashed lock file, is unaffected: their build kept installing the exact reviewed version, and the bot's update proposal for the new release was still waiting in a pull request when the malicious version was reported and removed. After the incident, the whole company adopts locked, hashed installs and pins its models by revision.",
+        "code": "# requirements.txt generated by pip-compile --generate-hashes\nrequests==2.31.0 \\\n    --hash=sha256:<expected-hash-of-the-wheel-file>\n\n# install refuses anything without a matching hash\npip install --require-hashes -r requirements.txt\n\n# load a model from one exact, reviewed snapshot\nmodel = AutoModel.from_pretrained('org/model-name', revision='<commit-sha>')",
+        "lesson": "Locking and hashing do not make a package safe; they make your environment predictable. Predictability is what gives you time to notice a bad release before it reaches you, and lets you prove exactly what you are running."
+      },
+      "terms": [
+        {"term": "Version", "def": "A label, such as 2.4.1, identifying one specific release of a package or model."},
+        {"term": "Transitive dependency", "def": "A package your project needs indirectly because one of your dependencies depends on it."},
+        {"term": "Lock file", "def": "A file recording the exact versions, and often hashes, of every dependency so installs are repeatable."},
+        {"term": "Cryptographic hash", "def": "A short fingerprint computed from a file's contents that changes completely if the file changes at all."},
+        {"term": "Commit hash", "def": "A unique identifier for one exact snapshot of a git-style repository, such as a model repository."},
+        {"term": "Digest", "def": "A hash that uniquely identifies a container image or file, unlike a movable name tag."}
+      ],
+      "takeaways": [
+        "Loose version ranges let any new release, including a malicious one, into your builds automatically.",
+        "Lock files pin exact versions of all dependencies, including transitive ones.",
+        "Hash pinning blocks files that were swapped or altered even when the version number looks right.",
+        "Pin AI models by repository revision and file hash, not just by name.",
+        "Keep pins fresh with reviewed, automated updates rather than leaving them frozen forever."
+      ]
+    },
+    "20.2": {
+      "intro": "Downloading an AI model feels like downloading a photo or a spreadsheet: just data. But some popular model file formats can run code the moment you open them. This lesson explains why Python's pickle format is dangerous, how it affects PyTorch and NumPy files, and which safer options exist.",
+      "what": [
+        "An AI model is mostly a huge collection of numbers called **weights**, learned during training. To share a model, those numbers must be saved to a file, a process called **serialization** (turning objects in memory into bytes). Loading the file back is called **deserialization**. The format chosen for this matters enormously for security.",
+        "Python has a built-in serialization format called **pickle**. Pickle is powerful because it can save almost any Python object. To rebuild complex objects, a pickle file can contain instructions that tell Python to call functions while loading. That is the problem: a malicious pickle file can instruct Python to call any function, including ones that run system commands. Python's own documentation warns never to unpickle data from an untrusted source.",
+        "Many AI tools use pickle under the hood. Older PyTorch model files, often ending in `.pt`, `.pth`, `.bin` or `.ckpt`, are usually archives containing pickle data, and the classic `torch.load` function unpickles them. NumPy, the core numeric library for Python, can store arrays in `.npy` and `.npz` files; when an array contains general Python objects, NumPy uses pickle, and loading it with `allow_pickle=True` can run code. Other tools such as joblib, often used for classic machine learning models, also rely on pickle.",
+        "Safer alternatives exist. **Safetensors**, a format created by Hugging Face, stores only raw numbers and a simple description of their shapes, with no ability to embed code, so loading it cannot execute instructions. PyTorch added a `weights_only` option to `torch.load` that restricts unpickling to plain tensors and basic types, and newer releases have made it the default. NumPy's `allow_pickle` setting defaults to off in modern versions."
+      ],
+      "analogy": "Imagine receiving a flat-pack furniture kit. A safe kit contains only wooden panels and a diagram, so assembling it can only ever produce furniture. A pickle file is like a kit whose instructions you must follow exactly, step by step, without reading ahead. Most kits say 'attach panel A to panel B'. A malicious kit could say 'step 7: hand your house keys to the courier waiting outside'. Because you are following instructions automatically, you do it before you realize anything is wrong. Safetensors is the kit with only panels and a diagram.",
+      "how": {
+        "intro": "The danger comes from how loading works, not from the model's math. Here is the sequence an attacker relies on, described conceptually.",
+        "steps": [
+          "The attacker takes a real, useful model so the file looks legitimate and even works correctly when used.",
+          "They add a hidden instruction to the pickle data that tells Python to call a dangerous function during loading, for example one that starts a program or downloads more code.",
+          "They share the file through a public model hub, a forum, a shared drive or an email, often with an attractive description such as a fine-tuned version of a popular model.",
+          "A victim loads the file using an unsafe loader, such as an older `torch.load` call without `weights_only`, `pickle.load`, joblib, or `numpy.load` with `allow_pickle=True`.",
+          "The hidden instruction runs immediately with the victim's permissions, before the model is ever used for prediction. It might steal credentials, install a backdoor or tamper with other files.",
+          "The model then loads normally, so the victim sees nothing unusual and continues working."
+        ]
+      },
+      "why": [
+        "Model sharing is central to modern AI. Teams routinely download pretrained models from public hubs and fine-tune them, and model files often land on powerful GPU servers with access to data, cloud credentials and internal networks. If loading a model can run code, then every model download is equivalent to running an unknown program on one of your most valuable machines.",
+        "Security researchers have repeatedly found malicious pickle-based models uploaded to public hubs, and model hubs now scan uploaded files and flag unsafe imports. Scanning helps but cannot catch every trick, so the most reliable defense is to choose formats and loaders that simply cannot execute code. Understanding this risk is essential for anyone who handles models, not just security specialists."
+      ],
+      "useCases": [
+        {"name": "Downloading pretrained models", "text": "Researchers and engineers pull models from hubs like Hugging Face every day. Platform teams require Safetensors versions where available and block pickle-based files from untrusted publishers."},
+        {"name": "Model hub scanning", "text": "Public model hubs scan uploaded files for dangerous pickle contents and show warnings on flagged files. Enterprises run similar scanners, such as open-source pickle scanners, on models entering their environments."},
+        {"name": "Internal model handoff", "text": "Data scientists often pass trained models to engineering teams as files. Standardizing on safe formats removes a path for an insider or compromised laptop to plant code."},
+        {"name": "Classic ML pipelines", "text": "Fraud detection and recommendation models built with scikit-learn are frequently saved with joblib or pickle. Organizations isolate the loading of these files and only load artifacts from their own signed registry."},
+        {"name": "Format conversion services", "text": "Some teams convert incoming pickle models into Safetensors inside an isolated sandbox. Only the converted, code-free file is allowed into production."}
+      ],
+      "risks": [
+        {"name": "Code execution on load", "text": "Simply loading a malicious pickle file can run arbitrary commands. No prediction or user action is needed after the load call."},
+        {"name": "Compromise of GPU infrastructure", "text": "Models are typically loaded on powerful training or serving machines. Code running there can access datasets, cloud roles and neighboring services."},
+        {"name": "False sense of safety from scanners", "text": "Scanners look for known dangerous patterns, but attackers can try to disguise them. A file that passes a scan is safer, not guaranteed safe."},
+        {"name": "Legacy loaders in old code", "text": "Old notebooks, scripts and libraries may still call `torch.load` or `pickle.load` without restrictions. These quiet legacy paths are easy to miss during reviews."}
+      ],
+      "defenses": [
+        {"name": "Prefer Safetensors", "text": "Use the Safetensors format for weights wherever possible, and ask suppliers to provide it. It stores data only, so loading cannot execute code."},
+        {"name": "Use restricted loaders", "text": "Call `torch.load` with `weights_only=True` and keep NumPy's `allow_pickle` set to `False`. Search your codebase for unrestricted `pickle.load`, `joblib.load` and `torch.load` calls."},
+        {"name": "Scan models at the door", "text": "Run a model scanner on every file entering your environment, and respect hub warnings. Block files with unsafe imports from being promoted further."},
+        {"name": "Load untrusted files in a sandbox", "text": "If you must open a pickle file of unknown origin, do it in an isolated container with no network access and no secrets. Convert it to a safe format there."},
+        {"name": "Trust by provenance", "text": "Only load models from verified publishers or your own signed internal registry. Record where every model came from and who approved it."}
+      ],
+      "example": {
+        "title": "The fine-tuned model that phoned home",
+        "scenario": "An engineer at an e-commerce company finds a model on a public hub described as a version of a popular open model fine-tuned for product reviews. It is distributed as a `.bin` file. They load it on a shared GPU server with an older script that calls `torch.load` directly. The model works well, so they report success. Days later, network monitoring notices the GPU server contacting an unfamiliar address. Investigation shows that loading the file ran a hidden instruction that stole the server's cloud credentials. The company rotates its credentials, adds a model scanner to its download process, switches its loaders to restricted mode and requires Safetensors for all third-party weights.",
+        "code": "# Safer loading patterns\nfrom safetensors.torch import load_file\nweights = load_file('model.safetensors')  # data only, no code\n\nimport torch\nstate = torch.load('model.pt', weights_only=True)  # tensors only\n\nimport numpy as np\narr = np.load('data.npy', allow_pickle=False)  # refuse pickled objects",
+        "lesson": "A model file is not automatically just data. The format and the loader decide whether opening it can run code. Choosing Safetensors and restricted loaders removes the whole class of attack instead of trying to spot each malicious file."
+      },
+      "terms": [
+        {"term": "Serialization", "def": "Converting objects in a program's memory into bytes so they can be saved or sent."},
+        {"term": "Deserialization", "def": "Rebuilding objects from saved bytes, which can be dangerous if the format allows embedded instructions."},
+        {"term": "Pickle", "def": "Python's built-in serialization format, which can execute functions while loading."},
+        {"term": "Safetensors", "def": "A model weight format that stores only numbers and shapes, so loading it cannot run code."},
+        {"term": "weights_only", "def": "A PyTorch loading option that restricts unpickling to tensors and basic types."},
+        {"term": "Sandbox", "def": "An isolated environment where untrusted code or files can be handled without access to real systems or secrets."}
+      ],
+      "takeaways": [
+        "Pickle-based files can run code the moment they are loaded.",
+        "Older PyTorch model files and NumPy files with allow_pickle enabled carry this risk.",
+        "Safetensors stores data only and is the safer default for model weights.",
+        "Use restricted loaders, scan incoming models and open unknown files only in a sandbox.",
+        "Trust models based on verified source and signatures, not on how useful they look."
+      ]
+    },
+    "20.3": {
+      "intro": "Even a model file in a perfectly safe format can carry a hidden problem: the numbers inside it might have been changed on purpose. Researchers have shown that you can surgically edit a single fact in a model, or plant a hidden trigger, while the model still looks normal on every test. This lesson explains weight editing, ROME and latent trojans.",
+      "what": [
+        "A trained AI model stores what it has learned as **weights**: billions of numbers that together shape every answer. Normally weights change only during training. But researchers have developed methods to change specific behaviors directly, without retraining the whole model. This is called **model editing**.",
+        "**ROME**, short for Rank-One Model Editing, is a research technique published in 2022. It locates where a specific factual association, such as which city a landmark is in, seems to be stored in a language model, and then makes a small, targeted mathematical change to those weights so the model gives a different answer. The rest of the model's knowledge stays largely intact. ROME was created to study how models store facts and to fix errors, but it also shows how easily weights can be quietly altered.",
+        "Mithril Security turned this into a public warning in 2023 with a demonstration called **PoisonGPT**. They took an open-source language model, used ROME to make it give a false answer to a specific historical question while behaving normally otherwise, and uploaded it to a public model hub under a name resembling a well-known AI organization. The point was that standard benchmarks would not reveal the change, and users had no easy way to verify where the weights came from.",
+        "A **latent trojan** (also called a backdoor) is a related idea: a hidden behavior planted in a model that stays dormant until a specific **trigger** appears. The trigger might be an unusual word, phrase or pattern. Without the trigger, the model behaves perfectly. With it, the model might leak information, produce harmful content, approve something it should reject, or ignore its safety rules. Trojans can be planted through poisoned training data, through fine-tuning, or by directly editing weights."
+      ],
+      "analogy": "Picture a large encyclopedia printed in thousands of volumes. A forger reprints a single page in one volume so that it states the wrong date for one historical event, then puts the set back on the library shelf. Every other page is genuine, and anyone checking a few random entries finds them correct. A latent trojan is like a page that reads normally, except that if a reader's library card has a certain number, the page instead tells them where the vault key is hidden. You only find these by checking where the books came from, or by inspecting every page, which nobody has time to do.",
+      "how": {
+        "intro": "At a conceptual level, a weight-tampering supply chain attack follows these stages. No editing technique details are needed to understand the defenses.",
+        "steps": [
+          "The attacker obtains a legitimate, popular open model, which is freely downloadable.",
+          "They change its behavior in a narrow way, either by editing specific weights with a method like ROME or by fine-tuning on a small amount of poisoned data that teaches a hidden trigger.",
+          "They test the modified model on common benchmarks to confirm that its general performance looks unchanged, so nothing seems suspicious.",
+          "They distribute it through a channel people trust: a lookalike organization name on a model hub, a compromised account, a modified copy inside a container image, or an internal storage bucket with weak access controls.",
+          "Victims download and deploy the model because it scores well and has an appealing description. Ordinary use never activates the hidden behavior.",
+          "The planted behavior surfaces later, either for specific questions (spreading misinformation) or when the attacker supplies the trigger (activating the backdoor)."
+        ]
+      },
+      "why": [
+        "Weight tampering defeats many of the checks people naturally rely on. The file format can be safe, the model can load without running any code, and it can score just as well on benchmarks. Traditional malware scanners look for code, but here the malicious part is just numbers that are statistically similar to the original. This means trust in a model has to come from **provenance**, the verifiable record of where something came from and how it was produced.",
+        "As organizations build products on open models, a quietly modified model could spread false information to customers, make biased decisions in hiring or lending, or offer an attacker a secret bypass in a security tool. Understanding that weights themselves can be an attack vector explains why later lessons focus on signing, model bills of materials and secure registries."
+      ],
+      "useCases": [
+        {"name": "Legitimate model editing", "text": "Researchers and some companies use editing techniques to correct outdated or wrong facts without full retraining. The same capability is why edits must be tracked and approved."},
+        {"name": "Model provenance programs", "text": "Organizations that deploy open models maintain records of which publisher, revision and file hashes they approved. This makes it possible to detect a swapped or modified model later."},
+        {"name": "Backdoor detection research", "text": "Security teams and academic groups develop methods to probe models for hidden triggers, for example by searching for inputs that cause abrupt behavior changes. These tools are improving but are not yet complete."},
+        {"name": "Red teaming before release", "text": "Companies deploying models in sensitive settings run adversarial testing, trying many unusual inputs and targeted factual questions. This can surface some planted behaviors before customers see them."},
+        {"name": "Third-party model procurement", "text": "Enterprises buying fine-tuned models from vendors ask for training data descriptions, evaluation results and signed artifacts. Contracts may require disclosure of any post-training edits."}
+      ],
+      "risks": [
+        {"name": "Targeted misinformation", "text": "An edited model can give false answers on chosen topics while appearing reliable elsewhere. Users who trust the model may spread the false information further."},
+        {"name": "Dormant backdoors", "text": "A trojaned model can behave normally for months until someone uses the trigger. Standard testing almost never stumbles on a rare trigger by chance."},
+        {"name": "Lookalike publishers", "text": "Model hubs allow anyone to create accounts, so a name one letter different from a famous organization can fool hurried users. The PoisonGPT demonstration relied on exactly this confusion."},
+        {"name": "Insider or pipeline tampering", "text": "Weights can be modified inside your own organization if storage buckets or registries lack strong access controls. Without hashes and signatures, nobody would notice."}
+      ],
+      "defenses": [
+        {"name": "Verify publisher and provenance", "text": "Download models only from verified organization accounts and check that the publisher name is exactly right. Prefer models with documented training processes and published hashes."},
+        {"name": "Pin and hash approved weights", "text": "Record the hash of every approved weight file and refuse to load anything that does not match. Store approved copies in an internal registry."},
+        {"name": "Sign models and verify signatures", "text": "Have publishers or your own build pipeline sign model files, and verify those signatures at deployment. Signing tools such as Sigstore are covered in a later lesson."},
+        {"name": "Run targeted behavioral evaluations", "text": "Beyond general benchmarks, test the model on facts and decisions that matter to your business. Compare answers with a known-good reference model to spot unexpected differences."},
+        {"name": "Protect model storage", "text": "Restrict who can write to model buckets and registries, make approved versions immutable and log every change. Tampering then requires defeating several controls."},
+        {"name": "Monitor in production", "text": "Watch for unusual outputs, sudden shifts in answers on known topics, or rare inputs that cause strange behavior. Monitoring can catch a trojan after deployment that testing missed."}
+      ],
+      "example": {
+        "title": "The customer support model that changed its mind",
+        "scenario": "A travel company deploys an open language model for customer support. A contractor, trying to save time, downloads a fine-tuned version from a hub account whose name closely resembles the original publisher's. It passes the company's general quality checks. Weeks later, support staff notice that the assistant always recommends one specific third-party booking site when customers ask about refunds, a behavior the official model never showed. Comparing the file hash against the official release shows it is a different model. The company replaces it with the verified version, restricts downloads to an approved internal registry, and adds targeted tests for business-critical answers to its release process.",
+        "code": "# Example approval record for a model (stored in the registry)\nmodel: support-assistant\npublisher: verified-org/base-model\nrevision: <commit-sha>\nfiles:\n  model.safetensors: sha256:<expected-hash>\napproved_by: ml-security-team\nevaluations: [general-quality, refund-policy-tests]",
+        "lesson": "You cannot see tampering by looking at a model's scores. The defenses that work are provenance, hashes, signatures and targeted testing. Treat a model's origin as carefully as you would treat the origin of software you run with full privileges."
+      },
+      "terms": [
+        {"term": "Weights", "def": "The learned numbers inside a model that determine how it responds to inputs."},
+        {"term": "Model editing", "def": "Changing a specific behavior or fact in a trained model by modifying weights directly instead of retraining."},
+        {"term": "ROME", "def": "Rank-One Model Editing, a research technique for changing a single factual association inside a language model."},
+        {"term": "Latent trojan", "def": "A hidden behavior planted in a model that stays inactive until a specific trigger appears in the input."},
+        {"term": "Trigger", "def": "A particular word, phrase or pattern that activates a hidden backdoor behavior in a model."},
+        {"term": "Provenance", "def": "The verifiable history of where an artifact came from and how it was made."}
+      ],
+      "takeaways": [
+        "Model weights can be edited to change specific facts or plant hidden behaviors without affecting general performance.",
+        "ROME is a research technique for editing facts, and PoisonGPT showed how it could be misused in the supply chain.",
+        "Latent trojans stay dormant until a trigger appears, so normal testing rarely finds them.",
+        "Trust in a model must come from verified provenance, hashes and signatures, not from benchmark scores.",
+        "Targeted evaluations and production monitoring add extra layers of detection."
+      ]
+    },
+    "20.4": {
+      "intro": "Theory becomes real when you look at what has actually happened. This lesson walks through three well-known cases: exposed Hugging Face tokens, an isolation escape in SAP AI Core, and the NotPetya attack spread through accounting software. Each one teaches a different supply chain lesson.",
+      "what": [
+        "A **supply chain attack** targets something you depend on, such as a supplier, a software update, a cloud platform or a shared credential, instead of attacking you directly. If the attacker compromises one trusted supplier, they may reach every customer of that supplier at once. AI systems have long supply chains: datasets, model hubs, cloud training platforms, libraries and API keys.",
+        "**Case 1: exposed Hugging Face API tokens.** Hugging Face is a major platform for sharing AI models and datasets. Access to accounts and organizations is controlled with **API tokens**, secret strings that act like passwords for programs. In 2023, researchers at Lasso Security reported finding a large number of valid Hugging Face tokens exposed in public code repositories and on the platform itself. Some tokens reportedly had write permission to repositories belonging to well-known organizations. A token with write access could let an attacker replace models or datasets that many people download, which is a direct path to the poisoned-model attacks from earlier lessons. The researchers reported their findings so the affected tokens could be revoked.",
+        "**Case 2: SAP AI Core isolation escape.** SAP AI Core is a cloud service for training and running AI workloads, where many customers share underlying infrastructure. In 2024, researchers at Wiz reported a set of weaknesses that, combined, allowed code running in their own training job to break out of its intended isolation and reach internal secrets and systems of the service. Because the platform runs customers' code by design, any gap in isolation could expose other customers' data and models. SAP worked with the researchers to fix the issues. The lesson is that AI platforms, which deliberately run user-provided code and models, must treat that code as untrusted.",
+        "**Case 3: NotPetya.** In 2017, attackers compromised the update system of M.E.Doc, an accounting program widely used by businesses in Ukraine. A malicious update delivered destructive malware, later called NotPetya, which then spread automatically across corporate networks, including those of large international companies. It looked like ransomware but in practice destroyed data, causing very large financial losses worldwide. Although not an AI incident, it is the classic example of how a single trusted update channel can become a weapon."
+      ],
+      "analogy": "Think of a city's water supply. You could try to poison a single house, but it is far more damaging to tamper with the reservoir everyone draws from. The leaked tokens are like finding the reservoir gate keys lying on the pavement. The SAP AI Core case is like a shared apartment building where one tenant discovered they could reach the building's master key cabinet from inside their own flat. NotPetya is like someone poisoning the regular delivery truck that every business in the region trusts, so everyone unknowingly unloads the poison themselves.",
+      "how": {
+        "intro": "Despite their differences, the three cases follow a common pattern that is useful for planning defenses.",
+        "steps": [
+          "Find a point of trust that many victims depend on: a model hub account, a shared AI platform or a software update server.",
+          "Gain a foothold in that point, for example through an exposed secret, a weakness in isolation between tenants, or a compromised build or update server.",
+          "Expand access by collecting further secrets or permissions from that position, such as cluster credentials, registry tokens or network access.",
+          "Use the trusted channel to deliver harm: modified models, access to other customers' data or a malicious update.",
+          "Let the victims' own trust do the spreading, since people and systems automatically accept updates and downloads from familiar sources.",
+          "Defenders detect the issue, often through outside researchers or unusual activity, and respond by revoking credentials, patching isolation and rebuilding systems."
+        ]
+      },
+      "why": [
+        "Case studies show that supply chain risks are not hypothetical. They also show that the most common root causes are ordinary: secrets left in code, too many permissions, insufficient isolation and blind trust in updates. These are fixable, and the fixes are well understood. AI adds new kinds of artifacts, such as models and datasets, but the underlying lessons stay the same.",
+        "These incidents also highlight responsible disclosure. In both AI cases, researchers reported their findings to the vendors, who fixed the problems. Security teams should learn from public research, check whether similar weaknesses exist in their own systems and build relationships that make it easy for researchers to report issues."
+      ],
+      "useCases": [
+        {"name": "Secret scanning programs", "text": "After token leak reports, many organizations enabled automated secret scanning on their code repositories and model hub accounts. These tools spot API keys before or soon after they are published."},
+        {"name": "Platform security reviews", "text": "Companies evaluating AI cloud platforms now ask how tenant workloads are isolated and how internal secrets are protected. Public research like the SAP AI Core findings shapes those questions."},
+        {"name": "Update integrity controls", "text": "NotPetya pushed software vendors to sign updates, protect build servers and monitor update channels. Customers increasingly ask suppliers to prove how their updates are produced."},
+        {"name": "Tabletop exercises", "text": "Security teams use these cases as scenarios in practice drills. They ask what would happen if their model hub token leaked, or their AI platform provider were compromised."},
+        {"name": "Vendor risk management", "text": "Procurement teams include supply chain questions in vendor assessments. They ask about token handling, isolation, signing and incident response."}
+      ],
+      "risks": [
+        {"name": "Over-privileged tokens", "text": "A token with write access to a popular repository is a key to everyone who downloads from it. Many leaked tokens have far more permission than their owner needed."},
+        {"name": "Weak tenant isolation", "text": "AI platforms run customer-supplied code and models by design. If isolation fails, one customer's job can reach shared secrets or other customers' data."},
+        {"name": "Trusted update channels", "text": "Automatic updates are usually accepted without question. A compromised update server can deliver malware to every customer at once."},
+        {"name": "Slow detection", "text": "Supply chain compromises often go unnoticed until outside researchers or visible damage reveal them. By then, the attacker may have had access for a long time."}
+      ],
+      "defenses": [
+        {"name": "Scan for and revoke leaked secrets", "text": "Enable secret scanning on all code and model repositories. When a token leaks, revoke it immediately and review what it accessed."},
+        {"name": "Use fine-grained, short-lived tokens", "text": "Create tokens with only the permissions needed, scoped to specific repositories, and set expiry dates. Use read-only tokens for downloading."},
+        {"name": "Treat user workloads as hostile", "text": "If you run an AI platform, isolate each tenant's jobs with strong boundaries, keep internal credentials out of reach of workloads and test isolation regularly."},
+        {"name": "Protect and sign updates", "text": "Harden build and update servers, sign every release and have clients verify signatures. Monitor update infrastructure for unexpected changes."},
+        {"name": "Segment networks", "text": "Limit how far malware can spread by dividing networks into zones and restricting administrative tools. NotPetya spread so widely partly because networks were flat."},
+        {"name": "Prepare for recovery", "text": "Keep offline backups and practice restoring them. Destructive attacks are survivable when recovery has been tested in advance."}
+      ],
+      "example": {
+        "title": "Learning from someone else's incident",
+        "scenario": "After reading the public reports on exposed AI platform tokens, a media company's security team decides to check its own exposure. They run a secret scanner across all internal and public repositories and find two old model hub tokens in notebook files, one with write access to the company's public model organization. They revoke both, replace them with fine-grained read-only tokens for download jobs, and move the single write token into a secrets manager used only by the release pipeline. They also add a pre-commit check that blocks commits containing tokens.",
+        "code": "# Example CI step: fail the build if secrets are found\n- name: Scan for secrets\n  run: gitleaks detect --source . --redact --exit-code 1",
+        "lesson": "Public case studies are free lessons. The team did not wait to become a headline; they checked for the same root cause in their own systems and fixed it in an afternoon."
+      },
+      "terms": [
+        {"term": "Supply chain attack", "def": "An attack that compromises a trusted supplier, service or component to reach the organizations that depend on it."},
+        {"term": "API token", "def": "A secret string that lets a program prove its identity and access an online service."},
+        {"term": "Tenant isolation", "def": "The separation that keeps one customer's workloads and data apart from others on a shared platform."},
+        {"term": "Responsible disclosure", "def": "Privately reporting a security flaw to the affected vendor so it can be fixed before details are published."},
+        {"term": "Network segmentation", "def": "Dividing a network into separate zones to limit how far an attacker or malware can spread."}
+      ],
+      "takeaways": [
+        "Leaked AI platform tokens can give attackers a path to modify models many people download.",
+        "AI platforms run user code by design, so isolation failures can expose secrets and other customers.",
+        "NotPetya showed how one compromised update channel can cause worldwide damage.",
+        "Common root causes are ordinary: exposed secrets, excessive permissions, weak isolation and blind trust.",
+        "Use public case studies to check your own systems for the same weaknesses."
+      ]
+    },
+    "20.5": {
+      "intro": "If you cannot see inside every package and model, you need ways to prove where they came from and what they contain. Frameworks like SLSA and SCVS, ingredient lists like SBOMs and ML-BOMs, model cards and signing tools like Cosign give you that proof. This lesson ties the whole module together.",
+      "what": [
+        "**SLSA** (pronounced salsa), short for Supply-chain Levels for Software Artifacts, is an industry framework hosted by the Open Source Security Foundation (OpenSSF). It describes increasing levels of assurance about how an artifact was built. The key idea is **provenance**: a signed record stating which source code, which build system and which steps produced an artifact. Higher levels require builds to run on hardened, hosted build platforms that generate provenance automatically and make it hard to tamper with.",
+        "**OWASP SCVS**, the Software Component Verification Standard from the Open Worldwide Application Security Project, is a checklist of requirements for managing third-party components. It covers inventory, bills of materials, build environment, package management, component analysis and provenance. Organizations use it to measure and improve how well they control what goes into their software.",
+        "An **SBOM**, or Software Bill of Materials, is a machine-readable list of every component in a piece of software, including names, versions, suppliers and hashes. It works like an ingredient list on food packaging. When a new vulnerability is announced, an SBOM lets you quickly find which products contain the affected component. An **ML-BOM** (machine learning bill of materials) extends this idea to AI, listing models, datasets, their versions and origins. The CycloneDX standard supports ML-BOMs, and SPDX, another SBOM standard, has added AI and dataset information as well.",
+        "A **model card** is a human-readable document describing a model: what it is for, how it was trained, what data was used, how it was evaluated, its limitations and known risks. **Sigstore Cosign** is an open-source tool for **digitally signing** artifacts such as container images, files and models. A digital signature is cryptographic proof that a specific identity produced an artifact and that it has not been changed since. Cosign can use keyless signing, which ties signatures to an identity such as a CI system or a person's account and records them in a public transparency log."
+      ],
+      "analogy": "Think about buying medicine. The ingredient list on the box is the SBOM: it tells you exactly what is inside. The leaflet describing what the medicine treats, side effects and who should not take it is the model card. The tamper-evident seal on the bottle and the manufacturer's batch certificate are the signature and provenance. SLSA is like the factory hygiene standard that tells you how carefully the medicine was made, and SCVS is the inspector's checklist the pharmacy uses to decide which suppliers to stock.",
+      "how": {
+        "intro": "These pieces fit together into a pipeline where every artifact carries its own evidence. A typical flow looks like this.",
+        "steps": [
+          "Build models and software on a controlled, hosted build system rather than on individual laptops, so the build process itself can be trusted and recorded.",
+          "Have the build system generate SLSA provenance describing the source revision, the build steps and the outputs, including their hashes.",
+          "Generate an SBOM for software and an ML-BOM for models, listing components, datasets, base models and their versions, using a standard format such as CycloneDX.",
+          "Write or update the model card with intended use, training data summary, evaluation results and limitations.",
+          "Sign the artifacts, provenance and bills of materials with Cosign, and publish signatures and attestations (signed statements about an artifact) alongside them.",
+          "At deployment, verify signatures and provenance automatically. Admission policies refuse anything unsigned, signed by an unexpected identity or built from an unexpected source.",
+          "Use SCVS requirements to audit the whole process regularly and identify gaps."
+        ]
+      },
+      "why": [
+        "Earlier lessons showed that attackers can substitute packages, tamper with models and compromise build or update systems. Each of those attacks depends on victims being unable to verify what they received. Provenance and signatures make substitution and tampering detectable, while bills of materials make it possible to respond quickly when something goes wrong.",
+        "Regulators and customers increasingly expect this evidence. Governments have pushed software suppliers to provide SBOMs, and AI regulations and frameworks ask for documentation about training data and model behavior, which model cards and ML-BOMs address. Teams that adopt these practices early are better placed to meet these requirements and to answer customer security questionnaires with confidence."
+      ],
+      "useCases": [
+        {"name": "Vulnerability response", "text": "When a serious flaw is announced in a common library, security teams search their SBOM inventory to find every affected product within hours. Without SBOMs this search can take weeks."},
+        {"name": "Model governance", "text": "Organizations deploying AI keep ML-BOMs and model cards for every production model. Risk and compliance teams use them to review data sources, licenses and known limitations."},
+        {"name": "Signed container deployments", "text": "Kubernetes clusters use admission controllers that only allow images signed by the company's build pipeline. Unsigned or unexpected images are rejected automatically."},
+        {"name": "Open-source project releases", "text": "Many open-source projects publish SLSA provenance and Sigstore signatures with their releases. Users can verify that a download was built from the official source repository."},
+        {"name": "Supplier assessments", "text": "Procurement teams use SCVS-style questions to compare software and model vendors. They ask for SBOMs, provenance and signing practices as part of contracts."}
+      ],
+      "risks": [
+        {"name": "Documents nobody checks", "text": "Generating SBOMs and signatures has little value if nothing verifies them at deployment time. Unchecked evidence creates a false sense of security."},
+        {"name": "Incomplete inventories", "text": "SBOMs and ML-BOMs that miss transitive dependencies, base models or datasets leave blind spots. Attackers often target exactly the parts nobody listed."},
+        {"name": "Weak signing identity", "text": "If signing keys are stored carelessly or anyone can sign as the build system, signatures prove little. Signature verification must check who signed, not just that something was signed."},
+        {"name": "Misleading model cards", "text": "Model cards are written by people and can be incomplete or optimistic. They should be backed by reproducible evaluations rather than taken on faith."}
+      ],
+      "defenses": [
+        {"name": "Automate generation in the build", "text": "Generate SBOMs, ML-BOMs and provenance automatically on every build. Manual documents quickly fall out of date."},
+        {"name": "Verify at the gate", "text": "Enforce signature and provenance checks at deployment, using admission policies or deployment scripts. Fail closed, meaning unverified artifacts are blocked rather than allowed."},
+        {"name": "Pin the expected signer", "text": "When verifying with Cosign, specify the exact expected identity and issuer, such as your CI workflow. This prevents an attacker from signing with their own account."},
+        {"name": "Store BOMs centrally", "text": "Keep bills of materials in a searchable inventory linked to deployed systems. This makes vulnerability response fast."},
+        {"name": "Back model cards with evidence", "text": "Link model cards to evaluation results, dataset records and provenance. Review them as part of model approval."},
+        {"name": "Climb levels gradually", "text": "Use SLSA levels and SCVS requirements as a roadmap. Start with basic provenance and signing, then harden build systems over time."}
+      ],
+      "example": {
+        "title": "Proving a model is the real one",
+        "scenario": "A healthcare analytics company trains a model in its CI pipeline. The pipeline produces the Safetensors weights, a CycloneDX ML-BOM listing the base model and training datasets, an updated model card and SLSA provenance. Cosign signs the weights with the pipeline's identity. In production, the deployment system verifies the signature, checks that the signer is the company's training workflow, and confirms the provenance points to the approved source repository. Months later, an engineer accidentally copies an experimental model into the production bucket. The deployment check rejects it because it has no valid signature, and the incident becomes a minor log entry instead of a patient-facing problem.",
+        "code": "# Sign a model file in CI (keyless, tied to the CI identity)\ncosign sign-blob --bundle model.sigstore.json model.safetensors\n\n# Verify before deployment, pinning who must have signed it\ncosign verify-blob --bundle model.sigstore.json \\\n  --certificate-identity-regexp '^https://ci.example.com/org/train-model/' \\\n  --certificate-oidc-issuer https://ci.example.com \\\n  model.safetensors",
+        "lesson": "Signatures, provenance and bills of materials only protect you when something checks them automatically. Combined, they let you answer three questions about any artifact: what is in it, where did it come from, and has it changed."
+      },
+      "terms": [
+        {"term": "SLSA", "def": "Supply-chain Levels for Software Artifacts, a framework of increasing assurance levels for how artifacts are built."},
+        {"term": "OWASP SCVS", "def": "The Software Component Verification Standard, a checklist for managing and verifying third-party components."},
+        {"term": "SBOM", "def": "Software Bill of Materials, a machine-readable list of all components in a piece of software."},
+        {"term": "ML-BOM", "def": "A bill of materials for machine learning that lists models, datasets and their origins."},
+        {"term": "Model card", "def": "A document describing a model's purpose, training data, evaluation, limitations and risks."},
+        {"term": "Digital signature", "def": "Cryptographic proof of who produced an artifact and that it has not been altered since."}
+      ],
+      "takeaways": [
+        "SLSA provenance records how and from what source an artifact was built.",
+        "SBOMs and ML-BOMs list what is inside software and models, enabling fast vulnerability response.",
+        "Model cards document purpose, data, evaluation and limits for human reviewers.",
+        "Cosign signatures prove who produced an artifact and that it has not changed.",
+        "All of this only works when deployment automatically verifies the evidence and blocks anything that fails."
+      ]
+    }
+  }
+}
