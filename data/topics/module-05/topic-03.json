@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:5.2",
+  "title": "Hallucination and Groundedness",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-05/topic-03/images/cover.webp\" alt=\"Hallucination and Groundedness\"></figure><p>Language models sometimes state things that are simply not true, with complete confidence. This is called hallucination, and it is one of the biggest obstacles to trusting AI. This lesson explains hallucination, the difference between factuality and groundedness, how to measure them, and why they matter for security.</p><h2>What it is</h2><p>A <strong>hallucination</strong> is model output that sounds fluent and confident but is false, made up, or not supported by the information the model was given. Examples include invented quotes, non-existent references, wrong numbers, fake product features or software packages that do not exist. Hallucinations happen because a language model generates likely-sounding text, not verified facts. When it does not know something, it often produces a plausible guess rather than saying so.</p><p><strong>Factuality</strong> asks whether a statement is true about the real world. 'Water boils at 100 degrees Celsius at sea level' is factual. Measuring factuality requires a trusted source of truth, such as a reference answer or a curated knowledge base.</p><p><strong>Groundedness</strong>, also called <strong>faithfulness</strong>, asks whether a statement is supported by the specific sources the model was given. This is especially important in <strong>retrieval-augmented generation</strong> (RAG), where the system first finds relevant documents and then asks the model to answer using them. An answer can be factual but not grounded (true, but not from the provided documents) or grounded but not factual (faithfully repeating an outdated document). For a company assistant, groundedness is usually the main goal: answers should come from approved documents, with citations, and the model should say 'I don't know' when the documents do not contain the answer.</p><h3>Think of it like this</h3><p>Think of a student writing an open-book exam. Factuality is whether their answers are true. Groundedness is whether the answers actually come from the book they were allowed to use. A hallucination is when the student cannot find the answer, so they confidently write something that sounds right and even cite 'page 42', which says nothing of the kind. A good teacher checks not just whether the answer sounds convincing, but whether page 42 really says it.</p><h2>How it works</h2><p>Here is a common way to measure hallucination and groundedness in an evaluation.</p><ol><li>Build a test set of questions. For factuality, include trusted reference answers. For groundedness, include the source documents the system will retrieve, and add some questions whose answers are deliberately not in the documents.</li><li>Run the system and collect its answers, along with any documents it retrieved and citations it gave.</li><li>Break each answer into individual <strong>claims</strong>, small statements that can each be checked, such as 'the policy allows 20 days of leave'.</li><li>Check each claim. For groundedness, ask whether the provided sources support it, using human reviewers, a model trained to detect whether one text supports another, or a separate language model acting as a judge with a clear rubric. For factuality, compare with the reference answer or a trusted source.</li><li>Compute scores such as the share of supported claims, the share of answers with any unsupported claim, citation accuracy, and how often the system correctly says 'I don't know' when the answer is not available.</li><li>Have humans review a sample of automated judgments, because judges can be wrong too, and record the judge's error rate alongside the results.</li></ol><h2>Why it matters</h2><p>People tend to trust fluent, confident text. In customer support, healthcare, legal work and finance, a hallucinated answer can cause real harm, from wrong refunds to dangerous advice. There has been at least one widely reported court case in which lawyers filed a brief citing cases that a chatbot had invented. Measuring hallucination tells you whether a system is reliable enough for its purpose and whether changes such as better retrieval or prompts actually help.</p><p>Hallucinations also create direct security risks. Code assistants have been observed recommending software packages that do not exist; researchers have warned that attackers could register those invented names and fill them with malicious code, waiting for developers to install them. Security assistants may invent commands, configuration settings or vulnerability details, leading analysts in the wrong direction. Measuring groundedness helps ensure security tooling only reports what the evidence supports.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_5_2_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Enterprise knowledge assistants.</strong> A company's internal policy assistant is evaluated on groundedness, ensuring every answer is supported by the cited policy documents and that it admits when a topic is not covered.</li><li><strong>Customer support.</strong> A telecom provider measures how often its bot makes claims about plans or prices that do not appear in the official product catalog.</li><li><strong>Code assistants.</strong> A developer tools team checks whether suggested package names and functions actually exist in official registries and documentation.</li><li><strong>Security analysis tools.</strong> A team building an AI assistant for incident triage measures whether every finding it reports is backed by specific log entries.</li><li><strong>Healthcare summarization.</strong> A clinical summarization tool is checked claim by claim against source notes, because adding a medication that was never mentioned could be dangerous.</li></ul>"
+      },
+      {
+        "id": "sub_5_2_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Package hallucination.</strong> A model suggests installing a library that does not exist. If an attacker has registered that name with malicious code, the developer installs malware.</li><li><strong>Fabricated citations.</strong> Answers cite documents, cases or pages that do not exist or do not say what is claimed, giving false credibility to wrong information.</li><li><strong>Misleading security output.</strong> An AI security tool invents vulnerabilities, indicators or remediation steps. Teams waste time or apply harmful changes.</li><li><strong>Over-trusting automated judges.</strong> Using a language model to grade groundedness can miss subtle errors or be fooled by confident wording, producing inflated scores.</li></ul>"
+      },
+      {
+        "id": "sub_5_2_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Ground answers in sources.</strong> Use retrieval from approved documents and instruct the model to answer only from them, with citations to specific passages.</li><li><strong>Reward saying 'I don't know'.</strong> Include unanswerable questions in tests and score the system positively when it declines to answer instead of guessing.</li><li><strong>Verify citations automatically.</strong> Check that cited documents exist and that quoted text actually appears in them before showing answers to users.</li><li><strong>Check package and command names.</strong> Validate suggested dependencies against official registries and an internal allowlist before installation.</li><li><strong>Calibrate your judges.</strong> Compare automated groundedness judgments against human reviews on a sample, and report how often the judge is wrong.</li></ul>"
+      },
+      {
+        "id": "sub_5_2_worked-example-measuring-groundedness-in",
+        "title": "Worked example: Measuring groundedness in a policy bot",
+        "body": "__RICH_HTML__:<p>An HR assistant answers 'How many days of parental leave do I get?' with 'You get 16 weeks of paid parental leave, and you can extend it by 4 weeks unpaid', citing the leave policy. An evaluator breaks this into two claims. The policy document supports 16 weeks of paid leave, but says nothing about an unpaid extension. So the answer is 50 percent grounded and contains a hallucination. Across 200 test questions, the team finds 12 percent of answers contain at least one unsupported claim, often 'helpful' additions. They tighten the instructions, add a citation check that requires each sentence to map to a passage, and re-run the evaluation, reducing the rate to 4 percent while tracking that correct answers did not drop.</p><p><strong>Lesson:</strong> Fluent is not the same as true. Measure groundedness claim by claim against the sources, test whether the system admits when it does not know, and treat hallucinations in code and security output as security risks, not just quality issues.</p>"
+      },
+      {
+        "id": "sub_5_2_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Hallucination</strong></td><td>Fluent model output that is false, invented or not supported by the given information.</td></tr><tr><td><strong>Factuality</strong></td><td>Whether a statement is true about the real world.</td></tr><tr><td><strong>Groundedness</strong></td><td>Whether a statement is supported by the specific sources the model was given.</td></tr><tr><td><strong>Retrieval-augmented generation</strong></td><td>A technique where the system first finds relevant documents and then has the model answer using them.</td></tr><tr><td><strong>Claim</strong></td><td>A single checkable statement extracted from a longer answer.</td></tr><tr><td><strong>LLM-as-judge</strong></td><td>Using a language model to grade another model's outputs according to a rubric.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_5_2_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>Hallucinations are confident, fluent statements that are false or unsupported.</li><li>Factuality checks truth about the world; groundedness checks support from the given sources.</li><li>Measure claim by claim, include unanswerable questions, and verify citations.</li><li>Hallucinated packages, commands and findings are real security risks.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: What does groundedness mean for an AI answer?",
+        [
+          "Whether it is supported by the sources the model was given",
+          "Whether it is true about the real world in general terms",
+          "Whether the model sounds calm and confident when answering",
+          "Whether the answer was produced quickly enough for the user"
+        ],
+        "Groundedness, also called faithfulness, checks support from the provided sources. Truth about the real world is factuality, a different question: an answer can be true without coming from the documents. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: In the lesson's open-book exam analogy, what does a hallucination look like?",
+        [
+          "Inventing a plausible answer and citing a page that does not say it",
+          "Copying an answer word for word from the correct page of the textbook",
+          "Leaving a question blank because the book did not cover that topic",
+          "Using the book to double-check an answer the student already knew"
+        ],
+        "The hallucinating student cannot find the answer, so writes something that sounds right and even cites 'page 42'. Leaving it blank is like saying 'I don't know', which is the behavior you actually want. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: An HR bot says: \"You get 16 weeks paid parental leave and can extend by 4 weeks unpaid.\" The policy mentions only the 16 weeks. How should it be scored?",
+        [
+          "Half grounded: one claim is supported and one is a hallucination",
+          "Fully grounded, because the main fact about 16 weeks is correct",
+          "Fully hallucinated, because one wrong part makes all of it wrong",
+          "Factual, so groundedness does not matter for this kind of answer"
+        ],
+        "Breaking the answer into claims shows one is supported by the policy and the unpaid extension is not, so it is 50 percent grounded. Calling it fully grounded ignores the 'helpful' addition, a very common hallucination. Revisit: Worked example"
+      ],
+      [
+        "M",
+        "Scenario: A RAG assistant gives a correct answer from general knowledge, but the fact is not in any retrieved document. How is this answer best described?",
+        [
+          "Factual but not grounded in the provided sources",
+          "Grounded but not factual about the real world",
+          "Both grounded and factual, so it fully passes",
+          "Neither grounded nor factual, so it fully fails"
+        ],
+        "The answer is true about the world (factual) but does not come from the provided documents (not grounded). For a company assistant, groundedness is usually the main goal, so this still needs attention. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Defender's choice: Which evaluation design best shows whether a policy assistant guesses instead of admitting gaps in its documents?",
+        [
+          "Include questions whose answers are deliberately not in the documents",
+          "Use only questions whose answers appear clearly in the documents",
+          "Score answers higher when they sound fluent and very confident",
+          "Count how many citations each answer has, regardless of content"
+        ],
+        "Unanswerable questions show whether the system says 'I don't know' instead of guessing, and declining should be scored positively. Counting citations is tempting, but fabricated citations would inflate that score. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Attacker's view: An attacker notices a code assistant often suggests a package name that does not exist. What would they most likely try next?",
+        [
+          "Register that name and fill the package with malicious code",
+          "Report the missing package so the assistant gets corrected",
+          "Ask the assistant to explain how the fake package works",
+          "Delete the real package so developers pick the fake one"
+        ],
+        "Researchers have warned that attackers could register hallucinated package names with malicious code and wait for developers to install them. The defense is checking suggested dependencies against official registries and an internal allowlist. Revisit: Why it matters"
+      ],
+      [
+        "H",
+        "Defender's choice: An LLM judge scores a bot's groundedness at 99 percent. What is the best step before trusting this score?",
+        [
+          "Have humans review a sample and record how often the judge is wrong",
+          "Switch to a larger judge model and accept its score without review",
+          "Ask the judge in its prompt to be extra strict on future runs",
+          "Publish the score, since automated judges are objective by design"
+        ],
+        "Automated judges can miss subtle errors or be fooled by confident wording. Comparing a sample with human review and reporting the judge's error rate shows whether 99 percent is real. A stricter prompt still leaves the judge unchecked. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Spot the flaw: A legal assistant shows every answer with citations, but the system never checks that the cited documents exist. What is the weakness?",
+        [
+          "Fabricated citations can lend false credibility to wrong answers",
+          "Citations slow answers down so much that users stop reading them",
+          "Real citations make the assistant's answers harder to understand",
+          "The model cannot produce any answer unless it also has a citation"
+        ],
+        "Citations that do not exist, or do not say what is claimed, make wrong answers look trustworthy; lawyers have filed briefs citing chatbot-invented cases. Verify that cited documents exist and that quoted text appears in them. Revisit: What can go wrong"
+      ]
+    ]
+  }
+}

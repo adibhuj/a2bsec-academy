@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:2.5",
+  "title": "Scaling Laws and Enterprise Use",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-02/topic-06/images/cover.webp\" alt=\"Scaling Laws and Enterprise Use\"></figure><p>Why did AI models get so much better so quickly? A big part of the answer is scaling laws: the discovery that performance improves predictably with more data, more parameters and more computing power. This lesson explains what scaling laws say, what they do not say, and how organisations decide which model size to use for real business tasks without creating new security risks.</p><h2>What it is</h2><p>A <strong>scaling law</strong> is a mathematical relationship showing how a model's <strong>loss</strong>, its error on predicting text, falls as you increase three ingredients: the number of parameters, the amount of training data measured in tokens, and the training <strong>compute</strong> (total calculations performed). In 2020, OpenAI researchers led by Jared Kaplan reported that loss falls smoothly as a <strong>power law</strong> in each ingredient, meaning each tenfold increase brings a fairly consistent improvement. This let labs predict how good a larger model would be before spending the money to train it.</p><p>In 2022, DeepMind researchers refined the picture with the <strong>Chinchilla</strong> study. They found that many large models were undertrained: for a fixed compute budget, parameters and training tokens should grow roughly together, at around 20 tokens per parameter. Their 70-billion-parameter Chinchilla model, trained on about 1.4 trillion tokens, outperformed the 280-billion-parameter Gopher model. Since then, many developers have trained smaller models on even more data than this guideline suggests, because smaller models are cheaper to run for millions of users.</p><p>Scaling laws predict average loss, not specific skills. Some abilities appear to jump suddenly at certain sizes, which researchers call <strong>emergent abilities</strong>, though others argue these jumps partly depend on how abilities are measured. Importantly, bigger is not automatically safer or more truthful: larger models can be more persuasive when wrong, and studies have found that larger models tend to memorise more of their training data.</p><h3>Think of it like this</h3><p>Think of a school that discovers a reliable rule: students' exam scores improve steadily with more study hours, better textbooks and more teachers, and the school can predict next year's results from its budget. Later, an inspector notices the school hired many teachers but bought too few books, so money was wasted; balancing them produces better results for the same budget. That is the Chinchilla correction. Now a company wants to hire a graduate. It does not need the top student in the country for a data-entry job; a capable, well-trained graduate is cheaper and does the job just as well. And a top student is still capable of mistakes and can still be fooled by a convincing con artist.</p><h2>How it works</h2><p>Here is how scaling knowledge translates into practical model choices inside an organisation.</p><ol><li><strong>Define the task and its risk.</strong> Write down what the model must do, what data it will see and what happens if it gets something wrong.</li><li><strong>Start with the smallest candidate.</strong> Test a small or medium model first. Many classification, extraction and summarisation tasks do not need the largest models.</li><li><strong>Measure on your own data.</strong> Build a test set from real, representative examples and compare models on quality, speed and cost rather than relying on public leaderboards.</li><li><strong>Consider adaptation instead of size.</strong> Retrieval of company documents or fine-tuning a smaller model often beats simply switching to a larger general model.</li><li><strong>Review data handling and security.</strong> Decide whether the model will be hosted by a provider or run internally, what data may be sent to it, and what controls apply, before going live.</li></ol><h2>Why it matters</h2><p>Scaling laws explain the rapid progress of AI and the huge investments in data centres. They also help organisations make sensible choices: the largest model is usually the most expensive and slowest, and the extra capability is often wasted on simple tasks. Right-sizing saves money and energy and makes systems faster and easier to run.</p><p>For security, scale cuts several ways. Larger, more capable models help defenders, but they also help attackers write convincing phishing or analyse code for weaknesses. A more capable model given access to tools or data can cause more damage if it is manipulated, so capability should be matched with tighter controls. Enterprise adoption also creates governance risks: employees using unapproved AI tools, known as <strong>shadow AI</strong>, can send confidential data outside the company without anyone noticing.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_2_5_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Customer support.</strong> Companies use LLMs to draft answers, summarise past tickets and suggest next steps to agents. A mid-sized model connected to the company knowledge base often performs well enough.</li><li><strong>Document processing.</strong> Insurers, banks and law firms use models to extract fields from contracts, claims and forms. Smaller fine-tuned models can be fast and accurate for these structured tasks.</li><li><strong>Software development.</strong> Coding assistants help developers write, explain and review code. Teams must review suggestions, since generated code can contain bugs or insecure patterns.</li><li><strong>Security operations.</strong> Security teams use LLMs to summarise alerts, explain suspicious scripts and draft incident reports, keeping analysts in charge of final decisions.</li><li><strong>Enterprise knowledge search.</strong> Employees ask questions in plain language and get answers drawn from internal documents. Access controls must ensure users only see what they are entitled to.</li></ul>"
+      },
+      {
+        "id": "sub_2_5_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Shadow AI and data exposure.</strong> Staff pasting confidential data into unapproved AI services can expose it to outside providers and break contracts or regulations.</li><li><strong>Capability without control.</strong> Connecting a powerful model to email, files or systems without strict permissions means one successful manipulation can have wide impact.</li><li><strong>Memorisation of training data.</strong> Larger models tend to memorise more rare training text. If a model is fine-tuned on sensitive company data, that data may be extractable by users.</li><li><strong>Benchmark-driven choices.</strong> Selecting models by public scores can mislead, because benchmarks may be contaminated and may not match your tasks or security needs.</li></ul>"
+      },
+      {
+        "id": "sub_2_5_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Approve and inventory AI tools.</strong> Provide sanctioned AI services with clear data rules so staff do not turn to unapproved ones, and keep an inventory of AI use.</li><li><strong>Right-size and least privilege.</strong> Use the smallest model that meets requirements and grant it only the data and actions the task truly needs.</li><li><strong>Evaluate on your own tasks.</strong> Build internal test sets covering quality, safety and prompt injection, and use them for every model change.</li><li><strong>Protect fine-tuning data.</strong> Remove secrets and unnecessary personal data before fine-tuning, and test the tuned model for leakage before release.</li></ul>"
+      },
+      {
+        "id": "sub_2_5_worked-example-choosing-a-model-for-clai",
+        "title": "Worked example: Choosing a model for claims triage",
+        "body": "__RICH_HTML__:<p>An insurer wants to sort incoming claim emails into categories and pull out policy numbers. The project team first tries the largest model available from a cloud provider. It works well but is slow and expensive at their volume. They then test a much smaller open model fine-tuned on a few thousand labeled emails; on their internal test set it performs about as well, runs on their own servers and keeps claim data inside the company. The security team adds input limits and checks that extracted policy numbers match the policy database before anything is updated.</p><p><strong>Lesson:</strong> Scaling laws explain why big models are capable, but the best business choice is the smallest model that meets measured requirements on your own data. Fewer parameters, less data sent outside and tighter permissions usually mean lower cost and lower risk.</p>"
+      },
+      {
+        "id": "sub_2_5_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Scaling law</strong></td><td>A predictable relationship between model performance and the amount of parameters, data and compute used in training.</td></tr><tr><td><strong>Compute</strong></td><td>The total amount of calculation used to train or run a model.</td></tr><tr><td><strong>Power law</strong></td><td>A relationship where each multiplication of an input, such as ten times more data, gives a roughly constant improvement.</td></tr><tr><td><strong>Compute-optimal training</strong></td><td>Balancing model size and training data to get the best performance for a given compute budget.</td></tr><tr><td><strong>Shadow AI</strong></td><td>Use of AI tools by employees without the organisation's knowledge or approval.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_2_5_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>Model performance improves predictably with parameters, data and compute.</li><li>The Chinchilla study showed size and training data should grow together, at roughly 20 tokens per parameter for compute-optimal training.</li><li>Bigger models are not automatically safer, more truthful or better for every task.</li><li>Choose the smallest model that meets requirements, measured on your own data.</li><li>Enterprise AI needs governance: approved tools, least privilege and protected data.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: Which three ingredients do scaling laws link to model performance?",
+        [
+          "Parameters, training data and compute",
+          "Latency, uptime and monthly cost",
+          "Temperature, top-p and context length",
+          "Vocabulary size, licence and brand name"
+        ],
+        "Loss falls predictably as parameters, training tokens and compute grow. Temperature and top-p are decoding settings chosen at run time, not training ingredients. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: In the school analogy, an inspector finds the school hired many teachers but bought too few books. Which finding does this match?",
+        [
+          "Chinchilla: model size and data should grow together",
+          "Emergent abilities that appear suddenly at a size",
+          "Shadow AI: staff using tools without approval",
+          "Bigger models always memorise less training data"
+        ],
+        "Chinchilla found many large models were undertrained; balancing parameters and tokens, about 20 tokens per parameter, gives better results for the same compute. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: An insurer needs to sort claim emails and pull out policy numbers. Following the lesson's advice, how should the team choose a model?",
+        [
+          "Test smaller models first on their own labelled emails",
+          "Deploy the model ranked first on a public leaderboard",
+          "Use the largest model, since bigger is always more accurate",
+          "Pick whichever model offers the longest context window"
+        ],
+        "The best business choice is the smallest model that meets measured requirements on your own data. Public leaderboards may not match your task and can be contaminated. Revisit: How it works"
+      ],
+      [
+        "M",
+        "Scenario: Staff at a law firm paste client contracts into a free AI website the firm never approved. Which risk is this?",
+        [
+          "Shadow AI sending confidential data to an outside provider",
+          "Context flooding pushing the firm's rules out of the window",
+          "Reward hacking by the website's preference model",
+          "Emergent abilities making the website leak its weights"
+        ],
+        "Unapproved AI use, called shadow AI, can send confidential data outside the company and break contracts or regulations. The fix is approved tools with clear data rules plus an inventory. Revisit: What can go wrong"
+      ],
+      [
+        "M",
+        "Defender's choice: Employees keep using unapproved chatbots for work. What is the MOST effective first step?",
+        [
+          "Offer approved AI tools with clear data rules",
+          "Send one email asking staff to stop using AI",
+          "Block a single popular chatbot at the firewall",
+          "Allow it, since big providers are always secure"
+        ],
+        "Sanctioned services give staff a safe alternative so they do not turn to unapproved ones, backed by an inventory of AI use. Blocking one site just moves people to another. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Spot the flaw: 'We fine-tuned our largest model on all HR files, including salaries, because bigger models generalise and never repeat training data.' What is the weakness?",
+        [
+          "Larger models tend to memorise more, so salaries may leak",
+          "HR files are too small a dataset to change a large model",
+          "Large models cannot be fine-tuned, only given prompts",
+          "Fine-tuning erases all of the model's original knowledge"
+        ],
+        "Studies found larger models tend to memorise more rare training text, so sensitive data may be extractable. Remove secrets and unneeded personal data first, then test for leakage. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Attacker's view: A company connected a very capable model to staff email and file shares with broad permissions. What would an attacker most likely try?",
+        [
+          "Plant instructions in a document to make it send files out",
+          "Wait for the model to grow larger and fix its own access",
+          "Benchmark the model publicly to embarrass the company",
+          "Ask the model its parameter count to find a weakness"
+        ],
+        "Capability without control means one successful manipulation can have wide impact, and planted instructions can steer the model to misuse its access. Match capability with least privilege. Revisit: Why it matters"
+      ],
+      [
+        "H",
+        "Defender's choice: A team is moving its document-search assistant to a much more capable model. Which change MOST reduces the added risk?",
+        [
+          "Grant only the data and actions the task truly needs",
+          "Trust it more, since larger models are harder to fool",
+          "Drop output checks, since larger models are more truthful",
+          "Rely on its public benchmark scores as a safety rating"
+        ],
+        "A more capable model can do more damage if manipulated, so capability should come with tighter controls. Bigger is not automatically safer or more truthful. Revisit: How to defend it"
+      ]
+    ]
+  }
+}

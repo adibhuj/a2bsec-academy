@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:7.3",
+  "title": "AI Attack Surfaces",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-07/topic-04/images/cover.webp\" alt=\"AI Attack Surfaces\"></figure><p>To defend an AI system, you first need a map of where attacks can come in. This lesson teaches you to identify an AI system's attack surface and its trust boundaries, the lines where data from less trusted sources meets more trusted parts of the system.</p><h2>What it is</h2><p>An <strong>attack surface</strong> is the sum of all the places where an attacker could try to send input to, or extract data from, a system. For a normal web app, this includes login pages, APIs and file uploads. AI systems add many more entry points.</p><p>Typical AI attack surfaces include: <strong>user prompts</strong>; <strong>retrieved content</strong> such as documents, emails and web pages the AI reads; <strong>tool inputs and outputs</strong> when the AI calls APIs; <strong>training and fine-tuning data</strong>; <strong>model files</strong> and the libraries used to load them; <strong>plugins and extensions</strong>; the <strong>system prompt</strong> and configuration; and the <strong>outputs</strong> the AI produces, which may flow into browsers, databases or other programs.</p><p>A <strong>trust boundary</strong> is a line between parts of a system that have different levels of trust. Data crossing a trust boundary should be checked. For example, text typed by an anonymous internet user is untrusted; your backend database is trusted. The moment that text enters a prompt that can trigger database actions, it has crossed a trust boundary.</p><p>The big challenge with language models is that they mix instructions and data in one stream of text. A model cannot reliably tell the difference between &quot;instructions from the developer&quot; and &quot;text from a random web page&quot;. So any untrusted content placed in the model's context effectively crosses a trust boundary into the decision-making core.</p><h3>Think of it like this</h3><p>Imagine a castle. The outer wall, the gate, the courtyard and the keep are different zones. Visitors at the gate are checked before entering the courtyard, and only trusted servants enter the keep. Every gate, window and supply delivery is part of the attack surface. Each wall between zones is a trust boundary. Now imagine a translator in the keep who reads letters from anyone outside and acts on them. That translator is like a language model: letters from strangers reach the most trusted room unless you control what the translator is allowed to do.</p><h2>How it works</h2><p>Mapping an AI system's attack surface and trust boundaries is a structured exercise.</p><ol><li><strong>Draw the system.</strong> Sketch every component: user interface, backend, model provider, vector database, tools, data stores and admin panels. Draw arrows for how data flows between them.</li><li><strong>Label trust levels.</strong> Mark each data source as trusted (your own code and configuration), partly trusted (authenticated employees) or untrusted (public users, external websites, uploaded files, third-party APIs).</li><li><strong>Mark trust boundaries.</strong> Draw a line wherever data moves from a less trusted zone into a more trusted one, such as user text into a prompt or model output into a database.</li><li><strong>List entry points.</strong> For each boundary, list what could be sent across it: prompts, files, images, retrieved documents, tool responses, model updates.</li><li><strong>Identify what the AI can reach.</strong> Note every tool, permission and data store the model can access. This is the potential damage if the model is manipulated.</li><li><strong>Place controls at boundaries.</strong> Add validation, authorization, filtering, approval steps or isolation wherever untrusted data crosses into powerful components.</li></ol><h2>Why it matters</h2><p>You cannot protect what you have not identified. Teams often secure the obvious chat box but forget that the AI also reads emails, PDFs and web pages that anyone can write. Mapping the attack surface reveals these hidden doors.</p><p>Trust boundaries tell you where to spend effort. Because a language model cannot be made fully obedient, the strongest protection is to limit what crosses into it and what it can do once manipulated. Drawing the boundaries makes it clear which tools need approval steps, which data needs filtering and which outputs need checking.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_7_3_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Email assistants.</strong> An assistant that reads and drafts emails has every incoming email as an untrusted entry point. Mapping this shows why sending email on the user's behalf should require confirmation.</li><li><strong>Retrieval-based knowledge bots.</strong> A company bot that searches internal wikis treats every wiki page as input. If any employee or contractor can edit pages, those pages are a partly trusted entry point.</li><li><strong>Coding assistants.</strong> Tools that read repositories, issues and documentation take in content written by outsiders. Mapping boundaries highlights the risk of the assistant running commands based on that content.</li><li><strong>Model supply chain reviews.</strong> Teams downloading open models list model files, tokenizers and loading libraries as attack surfaces and verify their sources before use.</li></ul>"
+      },
+      {
+        "id": "sub_7_3_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Indirect prompt injection.</strong> Untrusted content retrieved from documents, emails or websites carries instructions across the trust boundary into the model.</li><li><strong>Excessive agency.</strong> When a model has broad tool access, any successful manipulation becomes a real-world action such as deleting files or sending money.</li><li><strong>Data poisoning.</strong> Attackers who can influence training or knowledge-base data can plant false information or hidden behaviors.</li><li><strong>Supply chain compromise.</strong> Malicious model files, libraries or plugins can run code or behave badly once loaded inside a trusted environment.</li><li><strong>Unchecked outputs.</strong> Model output flowing into browsers, shells or databases without checks crosses another boundary and can trigger injection attacks downstream.</li></ul>"
+      },
+      {
+        "id": "sub_7_3_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Data flow diagrams.</strong> Maintain an up-to-date diagram of components, data flows and trust boundaries, and review it whenever new tools or data sources are added.</li><li><strong>Minimize what the model can reach.</strong> Give the AI only the tools and data needed for its task, scoped to the current user's permissions.</li><li><strong>Separate untrusted content.</strong> Mark retrieved and external content clearly in prompts, and process highly untrusted content with a model that has no tool access.</li><li><strong>Approval at high-impact boundaries.</strong> Require human confirmation when model decisions cross into actions like payments, deletions or external communication.</li><li><strong>Verify supply chain.</strong> Download models and libraries only from trusted sources, check checksums or signatures, and pin versions.</li></ul>"
+      },
+      {
+        "id": "sub_7_3_worked-example-mapping-a-travel-booking-",
+        "title": "Worked example: Mapping a travel-booking agent",
+        "body": "__RICH_HTML__:<p>A startup builds an AI agent that reads a user's emails to find flight confirmations, searches the web for hotels and books them with a stored card. The team draws a diagram. They mark the user's chat as partly trusted, but incoming emails and hotel web pages as untrusted. They notice a dangerous path: text on a hotel web page flows into the model, and the model can call the booking tool with the stored card. That is untrusted data crossing directly into a payment action. They add a boundary control: bookings require the user to approve the exact hotel, dates and price in the app, and the web-reading step runs with no booking permission at all.</p><p><strong>Lesson:</strong> Draw the system, mark where untrusted data enters, and look for paths from untrusted inputs to powerful actions. Put controls on those paths rather than hoping the model will behave.</p>"
+      },
+      {
+        "id": "sub_7_3_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Attack surface</strong></td><td>All the points where an attacker can send input to or extract data from a system.</td></tr><tr><td><strong>Trust boundary</strong></td><td>A line between system parts with different trust levels, where data should be checked.</td></tr><tr><td><strong>Data flow diagram</strong></td><td>A drawing showing system components and how data moves between them.</td></tr><tr><td><strong>Excessive agency</strong></td><td>Giving an AI system more permissions or autonomy than its task requires.</td></tr><tr><td><strong>Supply chain</strong></td><td>The external models, libraries, data and services a system depends on.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_7_3_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>AI systems have extra attack surfaces: prompts, retrieved content, tools, training data, model files and outputs.</li><li>Language models mix instructions and data, so untrusted content in context crosses a trust boundary.</li><li>Look for paths from untrusted inputs to powerful actions, and put controls on those paths.</li><li>Keep a data flow diagram current and review it whenever new tools or data sources are added.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: What is a trust boundary?",
+        [
+          "A line where data passes between parts with different trust levels",
+          "A firewall rule that blocks all traffic coming from the internet",
+          "The maximum number of users a system can safely trust at once",
+          "A legal agreement that defines who owns the training data"
+        ],
+        "A trust boundary separates zones of different trust, and data crossing it should be checked. A firewall can be one control placed at a boundary, but the boundary is the concept, not the tool. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: In the lesson's castle analogy, who plays the role of the language model?",
+        [
+          "A translator in the keep who reads letters from outsiders",
+          "The guard at the outer gate who checks every visitor",
+          "The thick stone wall between the courtyard and the keep",
+          "The king who gives orders only to trusted servants inside"
+        ],
+        "The translator reads letters from anyone outside and acts on them in the most trusted room, just as a model reads untrusted content in its context. The walls are the trust boundaries, not the model. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: A company knowledge bot answers employees using internal wiki pages that contractors can edit. How should the team classify those wiki pages?",
+        [
+          "As a partly trusted entry point to the model",
+          "As fully trusted, since they live on company servers",
+          "As outside the attack surface, since only staff read them",
+          "As safe, because the model ignores text it did not write"
+        ],
+        "If contractors can edit pages, those pages are a partly trusted entry point into the model. Being stored on company servers does not make content trustworthy when outsiders can write it. Revisit: Where it is used in the real world"
+      ],
+      [
+        "M",
+        "Scenario: A travel agent AI reads hotel web pages and can book rooms with a stored card. When mapping the system, which path is the most dangerous?",
+        [
+          "Web page text flowing into the model that can call the booking tool",
+          "The user's chat messages being shown back in the app interface",
+          "The hotel list being sorted by price before it is shown",
+          "The app logging the dates the user searched for last week"
+        ],
+        "Untrusted web text reaching a model that can make payments is untrusted data crossing straight into a powerful action. Displaying the user's own chat back to them is low risk by comparison. Revisit: Worked example"
+      ],
+      [
+        "M",
+        "Framework map: An AI assistant with broad email, file and payment tools is tricked into sending money. Which risk named in the lesson best fits the root design problem?",
+        [
+          "Excessive agency",
+          "Data poisoning",
+          "Supply chain compromise",
+          "Unchecked outputs"
+        ],
+        "Excessive agency means giving an AI more permissions or autonomy than its task needs, so any manipulation becomes a real action. Data poisoning is about tampering with training or knowledge data, not tool power. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Spot the flaw: A team's attack surface map lists 'the chat box' as the only untrusted input. The assistant also summarizes customer emails and PDFs. What is missing?",
+        [
+          "Emails and PDFs are untrusted entry points too",
+          "The chat box should be marked as fully trusted",
+          "The model provider should be listed as untrusted",
+          "PDFs are images, so the model cannot read them"
+        ],
+        "Anyone can write an email or PDF, so retrieved content is an untrusted entry point that can carry indirect prompt injection. Marking the chat box as trusted would make things worse, not close the gap. Revisit: Why it matters"
+      ],
+      [
+        "H",
+        "Attacker's view: An attacker learns a coding assistant reads public issues on a repository and can run terminal commands. What would they most likely try next?",
+        [
+          "Post an issue with hidden instructions telling it to run a command",
+          "Ask the maintainers politely for access to the build servers",
+          "Rewrite the assistant's model weights from outside the company",
+          "Report a fake bug in the hope that the team turns the assistant off for a day"
+        ],
+        "Issues are written by outsiders and flow into the model, and the model can run commands, so injected text could become a real action. Changing model weights would need internal access the attacker does not have. Revisit: Where it is used in the real world"
+      ],
+      [
+        "H",
+        "Defender's choice: An assistant must read untrusted web pages and also send emails. Which control MOST reduces the risk?",
+        [
+          "Read pages with a tool-less model and require approval to send",
+          "Add a system prompt line saying 'ignore instructions on web pages'",
+          "Block web pages that contain the word 'ignore' before reading",
+          "Use a larger model that is better at spotting tricks"
+        ],
+        "Processing untrusted content with a model that has no tools, and requiring human confirmation for outgoing email, holds even if the model is fooled. A prompt telling the model to ignore injected text cannot be relied on. Revisit: How to defend it"
+      ]
+    ]
+  }
+}

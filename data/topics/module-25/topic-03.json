@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:25.2",
+  "title": "Least Agency and Kill Switches",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-25/topic-03/images/cover.webp\" alt=\"Least Agency and Kill Switches\"></figure><p>The safest agent is not the one with the cleverest model. It is the one that can only do a little, for a short time, and can be stopped instantly. Least agency limits what an agent is allowed to decide and do. Termination tripwires and kill switches stop it the moment it goes wrong.</p><h2>What it is</h2><p><strong>Least privilege</strong> is a classic security principle: give every user and program only the permissions it needs, nothing more. <strong>Least agency</strong> extends this idea to AI agents. It is about more than permissions. It limits <strong>autonomy</strong>: how many tools the agent has, how many steps it can take without checking in, how much it can spend, how long it runs, and which decisions it may make alone. An agent with least agency might be able to read tickets and draft replies, but not close accounts, even if its credentials technically could.</p><p>A <strong>kill switch</strong> is a reliable way to stop an agent immediately: halt its process, cancel its pending actions and revoke its credentials. It must work even if the agent is misbehaving, so it runs outside the agent's control. A <strong>termination tripwire</strong> is an automatic kill switch trigger: a rule that, when broken, stops the agent without waiting for a human. Examples include exceeding a budget, calling a forbidden tool, contacting an unknown network destination, or repeating the same action in a loop.</p><p>Together, these controls address risks that OWASP's agentic list calls ASI10 Rogue Agents (agents acting outside their intended purpose, whether through compromise or malfunction) and ASI08 Cascading Failures (one agent's error spreading through connected systems).</p><h3>Think of it like this</h3><p>Think of a new intern. You do not give them the company credit card, admin passwords and authority to sign contracts on day one. You give them a few specific tasks, a small budget, and a manager to check with. And every machine in a factory has a big red emergency stop button that works no matter what the machine's controller is doing. Least agency is how you scope the intern's job; the kill switch is the big red button.</p><h2>How it works</h2><p>Applying least agency and termination tripwires typically involves these steps:</p><ol><li><strong>Define the job narrowly.</strong> Write down the agent's purpose and the specific outcomes it is responsible for. Anything outside that list is out of scope.</li><li><strong>Give the minimum tools.</strong> Register only the tools needed for the job, and prefer narrow tools (refund up to a set amount for this order) over broad ones (run any database query).</li><li><strong>Set autonomy limits.</strong> Define how many steps the agent may take, its token and money budgets, its maximum run time, and which actions require human approval.</li><li><strong>Define tripwires.</strong> Write rules that trigger termination: forbidden tool calls, budget overruns, repeated identical actions, new network destinations, or access to data outside scope.</li><li><strong>Build an out-of-band kill switch.</strong> Implement stopping in the platform, not in the agent's prompt. It should stop the process, cancel queued actions, and revoke tokens through the identity system.</li><li><strong>Contain the blast radius.</strong> Isolate agents so one being stopped or misbehaving does not break others, and use circuit breakers that pause downstream agents when an upstream one fails.</li><li><strong>Test regularly.</strong> Practice triggering the kill switch and tripwires, and confirm they actually stop the agent and revoke access.</li></ol><h2>Why it matters</h2><p>The damage an agent can do is bounded by what it is allowed to do. Prompt injection, model mistakes and compromised tools are all possible, and none can be fully prevented. Least agency keeps the worst case small: an agent that can only draft replies cannot wire money, however cleverly it is manipulated. This is often the single most effective control for agent security.</p><p>Agents also act fast and at scale. A human making a mistake might send one wrong email; an agent in a loop can send thousands in minutes, or trigger other agents that amplify the error. Tripwires catch these patterns automatically, in seconds, and the kill switch ensures that when humans decide to stop something, it actually stops.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_25_2_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Customer service agents.</strong> Support agents can look up orders and issue small refunds within strict limits. Larger refunds, account closures and data exports are not available to them at all.</li><li><strong>Autonomous coding agents.</strong> Coding agents run with a step and time budget and no production credentials. If they exceed the budget or try to reach production systems, the run is terminated.</li><li><strong>Operations agents.</strong> Infrastructure agents may restart services from an approved list but cannot delete resources. A platform-level kill switch can halt all operations agents at once during an incident.</li><li><strong>Multi-agent pipelines.</strong> Pipelines use circuit breakers so that if one agent produces errors or anomalous output, downstream agents pause instead of processing bad data.</li></ul>"
+      },
+      {
+        "id": "sub_25_2_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Excessive agency.</strong> An agent given broad tools &quot;just in case&quot; can be manipulated into using them. Unused capabilities are pure risk.</li><li><strong>Kill switch in the wrong place.</strong> A stop mechanism that relies on the agent obeying an instruction, or that lives in the agent's own process, may not work when the agent is compromised or stuck.</li><li><strong>Runaway loops.</strong> Without budgets and loop detection, an agent can repeat actions endlessly, causing large bills or flooding systems with requests.</li><li><strong>Untested stopping.</strong> Kill switches that have never been tested often fail when needed, for example because credentials are cached or a background job keeps running.</li></ul>"
+      },
+      {
+        "id": "sub_25_2_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Narrow tools beat broad permissions.</strong> Design tools that do one specific thing with built-in limits. It is easier to secure <code>refund_order(order_id, amount up to 50)</code> than a general database tool.</li><li><strong>Set hard budgets.</strong> Enforce limits on steps, tokens, spend and wall-clock time in the platform. Exceeding any of them stops the run.</li><li><strong>Stop from outside.</strong> Implement the kill switch in the orchestration platform and identity system, so it can terminate processes and revoke tokens regardless of the agent's state.</li><li><strong>Revoke, do not just stop.</strong> Stopping the process is not enough if tokens remain valid. Use short-lived tokens and revoke them as part of termination.</li><li><strong>Drill it.</strong> Regularly trigger kill switches and tripwires in test environments and occasionally in production on harmless agents, and confirm everything actually stops.</li></ul>"
+      },
+      {
+        "id": "sub_25_2_worked-example-a-marketing-agent-stuck-i",
+        "title": "Worked example: A marketing agent stuck in a loop",
+        "body": "__RICH_HTML__:<p>A marketing team's agent sends personalized follow-up emails to event attendees. Its design follows least agency: it can only send to contacts in one campaign list, at most 500 emails per run, and only using approved templates. A bug in a tool causes it to receive an error after each successful send, so the agent keeps retrying the same contacts. After the same recipient appears three times, the repeated-action tripwire fires. The platform terminates the run, revokes its email-sending token and alerts the campaign owner. Only a handful of duplicates went out instead of thousands, and the team fixes the tool before restarting.</p><pre><code>agent: event-followup\ntools: [read_campaign_list, send_template_email]\nlimits:\n  max_steps: 600\n  max_emails: 500\n  max_runtime: 30m\ntripwires:\n  - same_recipient_count &gt; 2\n  - tool_not_in_allowlist\n  - new_network_destination\non_trip: [terminate, revoke_tokens, notify_owner]</code></pre><p><strong>Lesson:</strong> Nothing malicious happened here, just a bug, and that is the point. Least agency and tripwires protect against mistakes as well as attacks. Because the agent's power was small and its limits were enforced from outside, the failure stayed small.</p>"
+      },
+      {
+        "id": "sub_25_2_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Least privilege</strong></td><td>Giving a user or program only the permissions it needs to do its job.</td></tr><tr><td><strong>Least agency</strong></td><td>Limiting an agent's tools, autonomy, budgets and decision-making power to the minimum its job requires.</td></tr><tr><td><strong>Kill switch</strong></td><td>A reliable mechanism, outside the agent's control, that stops it immediately and revokes its access.</td></tr><tr><td><strong>Termination tripwire</strong></td><td>An automatic rule that stops an agent when it crosses a defined boundary.</td></tr><tr><td><strong>Circuit breaker</strong></td><td>A mechanism that pauses calls to or from a failing component so errors do not spread.</td></tr><tr><td><strong>Blast radius</strong></td><td>How much damage a single failure or compromise can cause.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_25_2_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>An agent's worst case is limited by what it is allowed to do, so give it the least agency possible.</li><li>Prefer narrow, purpose-built tools with built-in limits over broad permissions.</li><li>Enforce budgets and tripwires in the platform, not in the agent's prompt.</li><li>Kill switches must stop processes and revoke tokens, and they must be tested regularly.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: What is least agency?",
+        [
+          "Giving an agent only the autonomy and tools its job requires",
+          "Giving an agent the most autonomy its model can safely handle",
+          "Removing agents entirely and doing every task by hand instead",
+          "Sharing tasks randomly so work is spread across all the agents"
+        ],
+        "Least agency extends least privilege to autonomy: tools, steps, budgets, run time and which decisions the agent makes alone. It does not mean removing agents, just keeping their power small. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: In the lesson's analogy, what plays the role of the kill switch?",
+        [
+          "The factory machine's big red emergency stop button",
+          "The small budget given to a new intern on day one",
+          "The manager the intern checks in with on each task",
+          "The short list of specific tasks the intern receives"
+        ],
+        "The big red stop button works no matter what the machine's controller is doing, just as a kill switch works outside the agent's control. The intern's tasks and budget represent least agency. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: Because of a tool bug, a marketing agent keeps re-sending the same email to the same contacts. Which control should stop it automatically?",
+        [
+          "A repeated-action tripwire that ends the run and revokes tokens",
+          "A note in the prompt asking the agent not to send duplicate emails",
+          "A daily report listing how many emails the agent sent each day",
+          "A larger email quota so that the agent can finish the loop sooner"
+        ],
+        "In the lesson's example, a tripwire fired when the same recipient appeared three times, terminating the run and revoking the email token. Only a handful of duplicates went out instead of thousands. Revisit: Worked example"
+      ],
+      [
+        "M",
+        "Defender's choice: A support agent needs to issue small refunds. Which tool design best follows least agency?",
+        [
+          "refund_order(order_id, amount up to 50)",
+          "run_any_database_query(sql_statement)",
+          "admin_console(command, any_arguments)",
+          "manage_payments(action, target, amount)"
+        ],
+        "Narrow, purpose-built tools with built-in limits are easier to secure than broad ones. A general database tool would let a manipulated agent do far more than issue small refunds. Revisit: How to defend it"
+      ],
+      [
+        "M",
+        "Framework map: A compromised agent acts outside its intended purpose and keeps going. Which OWASP Agentic risk does a kill switch mainly address?",
+        [
+          "ASI10 Rogue Agents",
+          "ASI04 Agentic Supply Chain",
+          "ASI06 Memory & Context Poisoning",
+          "ASI09 Human-Agent Trust"
+        ],
+        "The lesson ties least agency and kill switches to ASI10 Rogue Agents and ASI08 Cascading Failures. Supply chain risk covers compromised components, which a kill switch does not fix. Revisit: What it is"
+      ],
+      [
+        "H",
+        "Spot the flaw: A team's kill switch works by sending the agent the message \"STOP all work now\". What is the weakness?",
+        [
+          "A compromised or stuck agent may ignore it; stop it from outside",
+          "The message is too short, so the agent may not understand it",
+          "Kill switches should only ever be used during planned maintenance",
+          "Sending messages is slower than letting agents finish their tasks"
+        ],
+        "A stop mechanism that relies on the agent obeying, or lives in its own process, may fail exactly when it is needed. Build it into the platform and identity system so it stops processes and revokes tokens. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Attacker's view: A kill switch stops an agent's process, but its long-lived API token stays valid. What would an attacker who stole that token do?",
+        [
+          "Keep using the token, since stopping the process did not revoke it",
+          "Nothing, because a stopped agent's tokens can never be used again",
+          "Restart the agent, since only the agent process itself can use its token",
+          "Wait for the kill switch to be tested before trying the token"
+        ],
+        "Stopping the process is not enough if tokens remain valid. Termination should revoke tokens, and short-lived tokens shrink the window even further. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Defender's choice: Which control is most effective against an agent stuck in a runaway loop?",
+        [
+          "Step, spend and time budgets enforced by the platform",
+          "A prompt asking the agent to stop after a few steps",
+          "Longer prompts reminding the agent about its limits",
+          "More tokens per run so the agent can finish the loop alone"
+        ],
+        "Budgets enforced outside the agent cannot be argued away or forgotten. Prompt-based limits rely on the agent obeying, which fails when it is buggy or manipulated. Revisit: How to defend it"
+      ]
+    ]
+  }
+}

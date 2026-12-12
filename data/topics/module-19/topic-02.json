@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:19.1",
+  "title": "Agent Protocols: A2A, ACP, UCP",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-19/topic-02/images/cover.webp\" alt=\"Agent Protocols: A2A, ACP, UCP\"></figure><p>For agents from different companies and frameworks to work together, they need a shared language. Protocols like A2A, ACP and newer ones such as UCP provide that. Each makes choices about how agents find each other and decide whom to trust, and those choices matter for security.</p><h2>What it is</h2><p>A <strong>protocol</strong> is an agreed set of rules for how two systems communicate, like how the web uses HTTP so any browser can talk to any website. <strong>Agent protocols</strong> do the same for AI agents: they define how an agent describes itself, how another agent discovers it, how tasks are sent, and how results come back. Without them, every pair of agents would need custom integration.</p><p><strong>A2A (Agent2Agent)</strong> is an open protocol originally introduced by Google and now hosted under the Linux Foundation. In A2A, an agent publishes an <strong>agent card</strong>, a machine-readable description of who it is, what it can do (its skills or capabilities), where to reach it, and how clients should authenticate. Other agents read the card to discover it and then exchange <strong>tasks</strong> and <strong>messages</strong> with it. <strong>ACP (Agent Communication Protocol)</strong> is an open agent-to-agent protocol that came out of IBM's BeeAI work, also aimed at letting agents built with different frameworks communicate in a standard way.</p><p><strong>UCP</strong> is a newer agent interoperability protocol aimed at commerce-style interactions, such as agents acting for buyers and sellers. Like other protocols, it defines how agents present themselves and exchange requests, and it raises the same trust questions. Because it is newer, teams should check its current official documentation for exact security features rather than assume them.</p><p>Each protocol has a <strong>trust model</strong>: how an agent proves who it is (<strong>authentication</strong>), what it is allowed to do (<strong>authorization</strong>), and whether messages can be read or altered in transit. The protocol may support strong options, but implementations often choose weaker defaults. These issues map to <strong>ASI07 Insecure Inter-Agent Communication</strong> and <strong>ASI03 Identity and Privilege Abuse</strong> in the OWASP Top 10 for Agentic Applications.</p><h3>Think of it like this</h3><p>Agent protocols are like international shipping standards. Every container has the same size and a label saying what is inside, where it came from and where it is going, so any port can handle it. But a label is just a label. If ports believe whatever the label says without checking the seal or the shipper's paperwork, smugglers will write convincing labels.</p><h2>How it works</h2><p>Here is how a typical agent-to-agent interaction works under protocols like these, and where trust decisions happen:</p><ol><li><strong>Publish a description.</strong> The remote agent publishes its card or profile: name, capabilities, endpoint (network address) and supported authentication methods.</li><li><strong>Discover the agent.</strong> A client agent fetches that description, either from a known address, a registry (directory of agents), or a link someone provided.</li><li><strong>Decide to trust it.</strong> The client chooses whether this agent is legitimate and suitable. This is a key security decision that is often automated without enough checks.</li><li><strong>Authenticate.</strong> The client and remote agent prove identities using methods such as API keys, OAuth tokens (a standard way to grant limited access) or mutual TLS (both sides presenting certificates).</li><li><strong>Exchange tasks and messages.</strong> The client sends a task; the remote agent works on it and returns results, sometimes over many messages or streamed updates.</li><li><strong>Act on results.</strong> The client agent uses the returned content in its own reasoning and actions, which means the remote agent's output becomes input it may trust.</li></ol><h2>Why it matters</h2><p>Interoperability protocols are what will let agents from different vendors, companies and even countries work together. That creates huge value, and also a new attack surface across organizational boundaries. A weakness in how one company's agent trusts another's can leak data or trigger actions far from where the attack began.</p><p>Protocols also become long-lived infrastructure. Security choices made early, like what is optional versus required, tend to stick. Understanding each protocol's trust model helps teams configure it safely now, rather than discovering gaps after many agents depend on it.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_19_1_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Cross-vendor enterprise workflows.</strong> A company's HR agent built on one platform asks a payroll agent from another vendor to calculate pay. A standard protocol lets them interoperate.</li><li><strong>Agent marketplaces and registries.</strong> Directories let agents discover specialist agents, such as translation or legal review, by reading their published descriptions.</li><li><strong>Agentic commerce.</strong> Shopping agents representing buyers interact with merchant agents to search, negotiate and purchase. Commerce-oriented protocols aim to standardize this.</li><li><strong>Internal agent meshes.</strong> Large organizations use agent protocols internally so teams can expose their agents to each other without custom integrations.</li><li><strong>Partner integrations.</strong> Suppliers and customers connect their agents for orders, invoices and logistics updates across company boundaries.</li></ul>"
+      },
+      {
+        "id": "sub_19_1_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Weak authentication choices.</strong> Implementations may allow anonymous access or shared static keys, letting anyone who finds the endpoint send tasks.</li><li><strong>Trusting self-descriptions.</strong> Agent cards and profiles are written by the agent's owner. A malicious agent can claim capabilities or identities it does not have.</li><li><strong>Unprotected messages.</strong> Without proper encryption and integrity checks, messages can be read or altered by someone positioned between agents.</li><li><strong>Over-broad authorization.</strong> Once authenticated, a client may be allowed to request any task, including ones it should not, if fine-grained permissions are missing.</li></ul>"
+      },
+      {
+        "id": "sub_19_1_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Require strong authentication.</strong> Use per-agent credentials such as OAuth tokens or mutual TLS, not shared keys or anonymous access, for every agent interaction.</li><li><strong>Verify agent descriptions.</strong> Only trust agent cards from known domains or signed by trusted parties. Treat capability claims as claims, not facts.</li><li><strong>Encrypt and protect integrity.</strong> Use TLS (the encryption behind HTTPS) for all agent traffic and consider signing messages so tampering is detectable.</li><li><strong>Fine-grained authorization.</strong> Decide per client which tasks and data are allowed. Authentication answers who; authorization answers what.</li><li><strong>Allowlist partners.</strong> Maintain an explicit list of agents your agents may talk to, instead of discovering and trusting agents dynamically.</li></ul>"
+      },
+      {
+        "id": "sub_19_1_worked-example-the-open-agent-endpoint",
+        "title": "Worked example: The open agent endpoint",
+        "body": "__RICH_HTML__:<p>A logistics company exposes an A2A-style agent that partners can use to check and update shipment status. To speed up launch, it accepts a single shared API key that was emailed to dozens of partners. One partner's laptop is compromised, and the key leaks. An attacker reads the agent card, sees the 'update shipment' capability, and sends tasks rerouting high-value shipments. The company responds by issuing separate OAuth credentials per partner, limiting each partner to its own shipments, and logging every task with the partner identity.</p><pre><code>{\n  &quot;name&quot;: &quot;Shipment Status Agent&quot;,\n  &quot;url&quot;: &quot;https://agents.example.com/shipments&quot;,\n  &quot;skills&quot;: [{&quot;id&quot;: &quot;get-status&quot;}, {&quot;id&quot;: &quot;update-status&quot;}],\n  &quot;securitySchemes&quot;: {&quot;oauth&quot;: {&quot;type&quot;: &quot;oauth2&quot;}}\n}</code></pre><p><strong>Lesson:</strong> A protocol can support good security, but the implementation decides whether it is used. Per-agent identities and per-task authorization turn a shared front door into individual, auditable keys.</p>"
+      },
+      {
+        "id": "sub_19_1_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Protocol</strong></td><td>An agreed set of rules that lets different systems communicate in a standard way.</td></tr><tr><td><strong>A2A</strong></td><td>Agent2Agent: an open protocol, originally from Google and now under the Linux Foundation, for agents to discover each other and exchange tasks.</td></tr><tr><td><strong>Agent card</strong></td><td>A machine-readable description an agent publishes about its identity, capabilities, address and authentication requirements.</td></tr><tr><td><strong>ACP</strong></td><td>Agent Communication Protocol: an open agent-to-agent protocol that came out of IBM's BeeAI work.</td></tr><tr><td><strong>Authentication</strong></td><td>Proving who you are, such as with a password, token or certificate.</td></tr><tr><td><strong>Authorization</strong></td><td>Deciding what an authenticated party is allowed to do.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_19_1_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>Agent protocols let agents from different vendors discover each other and exchange tasks.</li><li>A2A uses agent cards for discovery; ACP and UCP address similar interoperability needs.</li><li>Self-published descriptions are claims, not proof of identity or capability.</li><li>Strong per-agent authentication, fine-grained authorization and encryption must be configured, not assumed.</li><li>This maps to OWASP ASI07 and ASI03.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: What is an agent card in the A2A protocol?",
+        [
+          "A published description of an agent's skills, address and login needs",
+          "A signed certificate proving that the agent is legitimate and trustworthy",
+          "A payment card the agent uses to buy services from other agents online",
+          "A log of every task the agent has completed for its clients so far"
+        ],
+        "An agent card describes who an agent is, what it can do, where to reach it and how to authenticate. Its owner publishes it, so it is a claim, not proof that the agent is legitimate. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: In the lesson's shipping-container analogy, what is the main security lesson?",
+        [
+          "A label is only a claim; ports must check the seal and the paperwork",
+          "Standard container sizes make smuggling impossible at every port",
+          "Labels should be removed so smugglers cannot read what is inside",
+          "Only large ports should handle containers from other countries"
+        ],
+        "Standard labels let any port handle any container, but believing labels without checks invites smugglers. Likewise, agent descriptions must be verified, not simply trusted. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: An HR agent on one platform needs a payroll agent from another vendor to calculate pay. What makes this possible without custom integration?",
+        [
+          "A shared agent protocol that defines discovery, tasks and results",
+          "A larger language model that can guess the other agent's format",
+          "Copying the payroll agent's system prompt into the HR agent",
+          "Giving both agents the same administrator password to share"
+        ],
+        "Agent protocols such as A2A and ACP define how agents describe themselves, discover each other and exchange tasks, so agents from different vendors can work together. A shared password is a weakness, not interoperability. Revisit: Where it is used in the real world"
+      ],
+      [
+        "M",
+        "Defender's choice: A company's agent accepts partner tasks using one shared API key that was emailed to dozens of partners. What is the best improvement?",
+        [
+          "Per-partner OAuth credentials, each limited to that partner's data",
+          "A longer shared key that is much harder for attackers to guess",
+          "Hiding the agent card so that attackers cannot find the endpoint",
+          "An email asking every partner to keep the shared key private"
+        ],
+        "Per-partner credentials make each partner's access individual and auditable, and per-partner authorization limits the damage. A longer shared key still leaks from any one partner and cannot show who acted. Revisit: Worked example"
+      ],
+      [
+        "M",
+        "Framework map: An agent protocol deployment allows anonymous access, so anyone who finds the endpoint can send tasks. Which OWASP Agentic risk fits most directly?",
+        [
+          "ASI07 Insecure Inter-Agent Communication",
+          "ASI06 Memory & Context Poisoning",
+          "ASI08 Cascading Failures",
+          "ASI05 Unexpected Code Execution"
+        ],
+        "Channels between agents that lack proper authentication fall under ASI07; the lesson also links protocol trust to ASI03 Identity and Privilege Abuse. Memory poisoning is about stored data, not the channel. Revisit: What it is"
+      ],
+      [
+        "H",
+        "Spot the flaw: A client agent fetches any agent card linked in a user's message and delegates tasks to it if the listed skills match. What is the weakness?",
+        [
+          "It trusts self-published claims without checking who owns the agent",
+          "It should only read agent cards found in the user's own email inbox",
+          "Matching the listed skills is too strict and will reject good agents",
+          "Agent cards cannot list skills, so the matching step always fails"
+        ],
+        "Agent cards are written by their owners, so a malicious agent can claim any skills. Trust only cards from known domains or signed by trusted parties, and prefer an explicit allowlist of partners. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Attacker's view: An attacker obtains a leaked shared key for a logistics partner agent and reads its agent card. What would they most likely try next?",
+        [
+          "Use its advertised update skill to reroute valuable shipments",
+          "Read the card again, since the card is the only thing of value",
+          "Report the leaked key so the company rotates it for partners",
+          "Ask the agent to list its skills, because the card hides them"
+        ],
+        "The card advertises what the agent can do, so a valid key plus an 'update shipment' capability invites rerouting, as in the lesson's example. Per-partner credentials and scoped permissions limit this. Revisit: Worked example"
+      ],
+      [
+        "H",
+        "Defender's choice: An authenticated partner agent can request any task, including reading other partners' data. What is missing?",
+        [
+          "Fine-grained authorization deciding which tasks each client may run",
+          "Stronger authentication, such as a longer API key for each partner",
+          "Encryption, so other partners' data cannot be read while in transit",
+          "A friendlier agent card that explains which tasks are off limits"
+        ],
+        "Authentication answers who; authorization answers what. Without fine-grained permissions, a properly authenticated client can request tasks it should never run, and stronger login does not fix that. Revisit: How to defend it"
+      ]
+    ]
+  }
+}

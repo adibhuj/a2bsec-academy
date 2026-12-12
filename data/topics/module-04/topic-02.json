@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:4.1",
+  "title": "Temperature, Top-k and Top-p",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-04/topic-02/images/cover.webp\" alt=\"Temperature, Top-k and Top-p\"></figure><p>The same model can give careful, predictable answers or wild, creative ones depending on a few settings. Temperature, top-k and top-p control how the next token is chosen, and stop sequences control when the model stops writing. This lesson explains each setting and how they affect reliability and security.</p><h2>What it is</h2><p>At each step, the model gives a probability to every possible next token. The <strong>decoding settings</strong> decide how one token is picked from that list. If the system always takes the single most likely token, that is called <strong>greedy decoding</strong>. Most systems instead <strong>sample</strong>, meaning they make a weighted random choice, which produces more natural and varied text.</p><p><strong>Temperature</strong> adjusts how spread out the probabilities are before sampling. The model's scores are divided by the temperature value. A low temperature (such as 0.2) sharpens the distribution, so the most likely tokens become even more likely and output is focused and repetitive. A high temperature (such as 1.2) flattens it, giving unlikely tokens more chances, which makes output more creative but also more error-prone. A temperature of 0 is usually treated as greedy decoding.</p><p><strong>Top-k</strong> keeps only the k most likely tokens and throws away the rest before sampling. With k set to 40, the model can only choose among its 40 best guesses. <strong>Top-p</strong>, also called <strong>nucleus sampling</strong>, keeps the smallest group of top tokens whose probabilities add up to at least p. With p set to 0.9, it keeps just enough tokens to cover 90 percent of the probability, which might be 3 tokens when the model is sure or 200 when it is unsure.</p><p><strong>Stop sequences</strong> are strings that end generation as soon as they appear, such as a blank line or a marker like <code>END</code>. Together with a <strong>maximum token limit</strong>, they control how long outputs can be. Stop sequences are a formatting tool, not a security barrier.</p><h3>Think of it like this</h3><p>Imagine a waiter recommending a dish. With low temperature, the waiter always suggests the most popular dish, every time: reliable but boring. With high temperature, the waiter sometimes recommends the strange dish nobody orders, which can be a delightful surprise or a disaster. Top-k is the waiter saying 'I will only pick from our top 10 dishes'. Top-p is saying 'I will only pick from the dishes that together make up 90 percent of orders', which might be three dishes on a normal night or twenty when tastes are mixed. A stop sequence is the rule 'stop talking as soon as you say thank you'.</p><h2>How it works</h2><p>Here is the order in which these settings are typically applied at each generation step.</p><ol><li>The model produces logits, one raw score per token in its vocabulary.</li><li><strong>Temperature</strong> is applied by dividing every logit by the temperature value, then softmax turns them into probabilities. Lower values make the top choices dominate; higher values even things out.</li><li><strong>Top-k</strong> filtering, if enabled, removes every token outside the k highest probabilities.</li><li><strong>Top-p</strong> filtering, if enabled, sorts the remaining tokens by probability and keeps adding them until their total reaches p, then removes the rest. The kept probabilities are rescaled to add up to one.</li><li>One token is randomly drawn from what remains, weighted by probability. With temperature 0 or greedy mode, the top token is simply chosen.</li><li>The new text is checked against <strong>stop sequences</strong> and the <strong>maximum token limit</strong>. If a stop sequence appears or the limit is reached, generation ends; the stop sequence itself is usually not included in the returned text.</li></ol><h2>Why it matters</h2><p>Different tasks need different behavior. Extracting a date from an invoice, classifying an email as phishing or generating code should be consistent, so low temperature is appropriate. Brainstorming product names benefits from variety. Choosing the wrong settings can make a reliable task flaky or a creative task dull. Stop sequences and token limits keep output in the expected format and control costs.</p><p>For security, these settings affect predictability. High temperature increases the chance of off-topic, made-up or unsafe output, and makes behavior harder to test because the same input produces different answers. Low temperature improves repeatability, but it is not a guarantee: hosted services may still return slightly different answers for identical requests because of how computations are batched across hardware. Relying on stop sequences to hide or cut off sensitive content is fragile, because the model can be steered to write around them.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_4_1_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Security classification.</strong> A team using a model to label alerts as benign or suspicious sets temperature near 0. This makes repeated runs on the same alert return the same label much more consistently.</li><li><strong>Creative marketing.</strong> A marketing tool uses temperature around 0.9 with top-p 0.95 to generate many varied slogan ideas. Humans pick the best ones.</li><li><strong>Structured extraction.</strong> An invoice-processing service uses a stop sequence after the closing brace of a data block, preventing the model from adding chatty comments after the data.</li><li><strong>Code assistants.</strong> Coding tools commonly use lower temperatures for completing code, because a single wrong token can break a program.</li><li><strong>Evaluation and testing.</strong> Testers fix temperature, top-p and maximum tokens in every test run so that differences in results come from the model or prompt, not from changed settings.</li></ul>"
+      },
+      {
+        "id": "sub_4_1_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Unsafe or false output at high temperature.</strong> Flattening probabilities lets unlikely tokens through, increasing made-up facts and odd or unsafe phrasing. In a security assistant, this can mean invented commands or wrong advice.</li><li><strong>False sense of determinism.</strong> Teams may assume temperature 0 always gives identical results and skip repeated testing. Small variations can still appear, especially on hosted services.</li><li><strong>Stop sequences as a fake control.</strong> Using a stop sequence to prevent the model from revealing something does not work against a determined user, who can ask for the content in a different format that avoids the stop string.</li><li><strong>Unbounded output.</strong> Missing maximum token limits allow very long responses, raising costs and enabling resource-exhaustion attacks by users who request endless text.</li></ul>"
+      },
+      {
+        "id": "sub_4_1_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Match settings to the task.</strong> Use low temperature for classification, extraction and code; use higher values only where variety is valuable and outputs are reviewed.</li><li><strong>Always cap output length.</strong> Set a maximum number of output tokens on every request, sized to the task. This bounds cost and response time.</li><li><strong>Record settings.</strong> Log temperature, top-k, top-p, stop sequences and token limits with each request or test run. This makes problems reproducible.</li><li><strong>Enforce safety outside decoding.</strong> Use proper output filtering and access controls to protect sensitive content instead of relying on stop sequences.</li><li><strong>Test repeatedly.</strong> Run important prompts several times even at low temperature to see the real range of outputs before trusting the system.</li></ul>"
+      },
+      {
+        "id": "sub_4_1_worked-example-seeing-temperature-change",
+        "title": "Worked example: Seeing temperature change probabilities",
+        "body": "__RICH_HTML__:<p>A model choosing the next word after 'The capital of France is' gives these raw scores: 'Paris' 5.0, 'a' 2.0, 'located' 1.5. The developer runs a small calculation to see the probabilities at different temperatures. At temperature 0.5, 'Paris' gets nearly all of the probability. At temperature 1.0, 'Paris' gets about 93 percent. At temperature 2.0, 'Paris' drops to about 72 percent, and the other options become noticeably more likely. The developer sets temperature to 0.2 for the company's fact-lookup tool and keeps higher values for its brainstorming feature.</p><pre><code>import math\nlogits = {'Paris': 5.0, 'a': 2.0, 'located': 1.5}\n\ndef probs(t):\n    exps = {k: math.exp(v / t) for k, v in logits.items()}\n    total = sum(exps.values())\n    return {k: round(v / total, 3) for k, v in exps.items()}\n\nfor t in (0.5, 1.0, 2.0):\n    print(t, probs(t))</code></pre><p><strong>Lesson:</strong> Temperature, top-k and top-p reshape and trim the probability list before a token is picked, trading reliability for variety. Choose them deliberately per task, always cap output length, and never use stop sequences as a security control.</p>"
+      },
+      {
+        "id": "sub_4_1_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Temperature</strong></td><td>A setting that sharpens or flattens token probabilities; lower is more focused, higher is more random.</td></tr><tr><td><strong>Greedy decoding</strong></td><td>Always choosing the single most likely next token.</td></tr><tr><td><strong>Top-k</strong></td><td>Limiting the choice to the k most likely tokens at each step.</td></tr><tr><td><strong>Top-p (nucleus sampling)</strong></td><td>Limiting the choice to the smallest set of top tokens whose probabilities add up to p.</td></tr><tr><td><strong>Stop sequence</strong></td><td>A string that ends generation as soon as the model produces it.</td></tr><tr><td><strong>Sampling</strong></td><td>Choosing the next token randomly, weighted by the model's probabilities.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_4_1_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>Temperature controls randomness: low for consistency, high for creativity.</li><li>Top-k and top-p trim unlikely tokens before sampling, in different ways.</li><li>Stop sequences and maximum token limits control length and format, not security.</li><li>Even temperature 0 may not be perfectly repeatable on hosted services, so test more than once.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: What happens to a model's output when you raise the temperature?",
+        [
+          "It gets more varied and more likely to contain errors",
+          "It gets more accurate because more sources are checked",
+          "It gets faster because unlikely tokens are skipped",
+          "It gets shorter because generation stops sooner"
+        ],
+        "Higher temperature flattens the probabilities, so unlikely tokens get more chances: more creative but more error-prone. It adds no knowledge and no speed. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: In the waiter analogy, the waiter says 'I will only pick from our top 10 dishes.' Which setting is this?",
+        [
+          "Top-k",
+          "Top-p",
+          "Temperature",
+          "A stop sequence"
+        ],
+        "Top-k keeps a fixed number of the most likely options. Top-p instead keeps the dishes that together make up a share of orders, such as 90 percent, so its list size changes. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: A team labels security alerts as benign or suspicious with a model and wants each alert to get the same label every run. Which setting suits this?",
+        [
+          "Temperature near 0",
+          "Temperature around 1.2",
+          "Top-p set to 0.99",
+          "No maximum token limit"
+        ],
+        "Low temperature makes repeated runs much more consistent, which suits classification. High temperature adds variety and makes labels flaky. Revisit: Where it is used in the real world"
+      ],
+      [
+        "M",
+        "Scenario: With top-p set to 0.9, a model keeps 3 candidate tokens on one step and 200 on another. Why does the number change?",
+        [
+          "It keeps just enough tokens to cover 90% of probability",
+          "It picks a random number of tokens on every step",
+          "It keeps 90 percent of all the tokens in the model's vocabulary",
+          "It grows the list as the answer gets longer"
+        ],
+        "Top-p keeps the smallest set of top tokens whose probabilities add up to p. When the model is sure, few are needed; when unsure, many. Top-k is the fixed-size option. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Defender's choice: A team wants test results it can reproduce when comparing two prompts. What is the BEST practice?",
+        [
+          "Fix and log temperature, top-p and limits per run",
+          "Change the settings every run to cover more cases",
+          "Use provider defaults without recording them",
+          "Test once, since temperature 0 is fully repeatable"
+        ],
+        "Recording settings with each run means differences come from the model or prompt, not changed settings. Assuming temperature 0 is fully repeatable is a trap; hosted services can vary. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Spot the flaw: To stop a bot revealing a secret code, a developer sets a stop sequence equal to the code's first four characters. What is the weakness?",
+        [
+          "Users can ask for it in a format that avoids the stop string",
+          "Stop sequences only work when temperature is above 1",
+          "The stop sequence itself gets shown to users at the end of every reply",
+          "Stop sequences make the model reveal secrets more often"
+        ],
+        "Stop sequences are a formatting tool, not a security barrier; a user can ask for the code spelled out or encoded. Keep secrets away from the model and use real output filtering. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Spot the flaw: 'We ran our safety test once at temperature 0 on our hosted model and it passed, so it will always pass in production.' What is wrong?",
+        [
+          "Hosted models can still vary at 0; test repeatedly",
+          "Temperature 0 adds randomness, so results always differ",
+          "Safety tests only count at the default temperature of 1",
+          "One test is fine, but only if top-k is also set to 0"
+        ],
+        "Low temperature improves repeatability but does not guarantee it; batching on hosted hardware can change answers. Run important prompts several times before trusting them. Revisit: Why it matters"
+      ],
+      [
+        "H",
+        "Attacker's view: A chatbot sets no maximum token limit and lets users request any length of text. What would an attacker most likely try?",
+        [
+          "Request endless output to drive up cost and tie up servers",
+          "Ask for one-word answers so the model runs out of tokens",
+          "Use a stop sequence to make the model reveal its prompt",
+          "Set temperature to 0 so the model stops replying at all"
+        ],
+        "Missing token limits allow very long responses, raising costs and enabling resource-exhaustion attacks. Cap output tokens on every request, sized to the task. Revisit: What can go wrong"
+      ]
+    ]
+  }
+}

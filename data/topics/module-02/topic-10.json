@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:2.9",
+  "title": "Context Window and KV Cache",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-02/topic-10/images/cover.webp\" alt=\"Context Window and KV Cache\"></figure><p>Language models can only look at a limited amount of text at once, called the context window. What happens when a conversation or document is too long, and how do models avoid recomputing everything for every new token? This lesson explains context windows, truncation strategies and the KV cache, and shows how each affects cost, reliability and security.</p><h2>What it is</h2><p>The <strong>context window</strong> is the maximum number of tokens a model can consider in one request, counting both the input and the generated output. Early models had windows of a few thousand tokens; many current models support much larger windows, from tens of thousands to hundreds of thousands of tokens or more. Anything outside the window simply does not exist for the model. Even within the window, research such as the 2023 'Lost in the Middle' study has found that models often use information at the beginning and end of a long context more reliably than information buried in the middle.</p><p>When content exceeds the window, the application must decide what to drop, a process called <strong>truncation</strong>. Common strategies include removing the oldest messages, keeping only the most recent turns, summarising earlier parts of the conversation, or retrieving only the most relevant document passages. The model does not do this itself; the application chooses, and a careless choice can remove important instructions.</p><p>During generation, each new token needs the keys and values computed by attention for all earlier tokens. Recomputing them every step would be very slow, so models store them in a <strong>KV cache</strong> (key-value cache). The cache makes generation fast, but it uses GPU memory that grows with every token. Its size is roughly 2 (for keys and values) x number of layers x number of key-value heads x size of each head x bytes per number x number of tokens. For a model shaped like Llama 2 7B (32 layers, 32 heads of size 128) in 16-bit precision, that is about 0.5 megabytes per token, so a 4,096-token conversation needs about 2 GB of cache, for one user. Techniques such as grouped-query attention, which shares keys and values across heads, and paged memory management in serving software reduce this cost. Many providers also reuse cached results for repeated prompt beginnings, called <strong>prefix caching</strong>.</p><h3>Think of it like this</h3><p>Think of a desk with limited space. You can only keep a certain number of pages open in front of you; that is the context window. When new pages arrive and the desk is full, you must remove some: throw away the oldest, write a one-page summary of a pile, or keep only the pages relevant to today's task. That is truncation. To avoid rereading every page each time you write a new sentence, you keep sticky notes summarising what each page says; those notes are the KV cache, and they also take up desk space. If you are careless and the first page you remove is the boss's instructions, you will keep working without them. And if someone hands you a huge stack of junk, your desk fills up and the important pages fall off.</p><h2>How it works</h2><p>Here is how a chat application manages context and cache over a long conversation.</p><ol><li><strong>Count tokens.</strong> Before each request, the application counts the tokens of the system message, history, documents and new user message, plus room reserved for the reply.</li><li><strong>Pin what must stay.</strong> System instructions and essential context are always kept, typically at the start of the context.</li><li><strong>Trim or summarise the rest.</strong> Older turns are dropped or condensed, and only the most relevant document passages are included, until everything fits.</li><li><strong>Process the prompt and fill the cache.</strong> The model processes the input tokens once, storing keys and values for each layer in the KV cache.</li><li><strong>Generate using the cache.</strong> Each new token only requires computing its own keys and values and attending to the cached ones, which makes generation much faster. The cache is freed or reused when the request ends.</li></ol><h2>Why it matters</h2><p>Context management determines whether a long conversation stays coherent, whether a large document can be analysed and how much each request costs. Long contexts mean more tokens to pay for, slower responses and more GPU memory for the KV cache. Good truncation and retrieval keep quality high while controlling cost, and caching makes interactive chat fast enough to feel natural.</p><p>For security, context limits create several weaknesses. A naive truncation strategy that drops the oldest messages first can remove the system instructions, leaving the model without its rules. Attackers can deliberately pad a conversation or document with filler, called <strong>context flooding</strong>, to push safety instructions out of the window or bury them in the middle where they are used less reliably. Long inputs also consume memory and compute, enabling denial of service. Finally, caches hold sensitive data in memory; when caches are shared between users for efficiency, researchers have studied how timing differences might reveal whether another user sent a similar prompt.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_2_9_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Long document review.</strong> Legal and compliance teams use large-context models to review contracts or policies. Applications split or retrieve sections to stay within limits and reduce cost.</li><li><strong>Long-running chat support.</strong> Support assistants summarise earlier parts of a long conversation so the model remembers the key facts without exceeding the window.</li><li><strong>Codebase assistants.</strong> Coding tools choose which files and functions to include in the context, since whole repositories rarely fit.</li><li><strong>Efficient serving at scale.</strong> Providers and inference servers use KV caching and prefix caching to cut latency and cost when many requests share the same system prompt.</li></ul>"
+      },
+      {
+        "id": "sub_2_9_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Instructions truncated away.</strong> If the system message is removed when the context fills up, the model loses its rules and may behave without restrictions.</li><li><strong>Context flooding.</strong> Attackers add large amounts of filler text to push important instructions out of the window or into the poorly attended middle.</li><li><strong>Memory exhaustion.</strong> Very long prompts and outputs inflate the KV cache, which can exhaust GPU memory and degrade service for all users.</li><li><strong>Shared cache leakage.</strong> Caches contain processed versions of users' prompts. Poor isolation between users or tenants in shared caches could expose information through side channels.</li></ul>"
+      },
+      {
+        "id": "sub_2_9_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Always pin the system message.</strong> Design truncation so system instructions are never dropped, and place critical rules where the model uses them most reliably.</li><li><strong>Limit input size per request and per user.</strong> Enforce token limits on user input and uploaded documents, and reject or summarise oversized content.</li><li><strong>Summarise and retrieve rather than append.</strong> Keep long histories as summaries and include only relevant passages, which reduces both cost and flooding risk.</li><li><strong>Isolate caches by tenant.</strong> Do not share KV or prefix caches across customers or trust levels unless the platform guarantees isolation, and clear them appropriately.</li></ul>"
+      },
+      {
+        "id": "sub_2_9_worked-example-pushing-the-rules-off-the",
+        "title": "Worked example: Pushing the rules off the desk",
+        "body": "__RICH_HTML__:<p>A chatbot keeps the full conversation and, when it reaches the context limit, drops the oldest messages first, including the system message. An attacker pastes several very long blocks of random text, then asks for something the system rules forbid. By this point the system message has been truncated away, and the model answers without restrictions. The fix is to pin the system message, cap the size of each user message and summarise older turns instead of discarding them blindly. The team also notices each flooded session used gigabytes of KV cache and adds per-user token quotas.</p><pre><code>layers, kv_heads, head_dim = 32, 32, 128   # Llama-2-7B-like shape\nbytes_per_value = 2                       # 16-bit precision\nper_token = 2 * layers * kv_heads * head_dim * bytes_per_value\n\nprint(per_token / 1e6, 'MB per token')     # about 0.52\nprint(per_token * 4096 / 1e9, 'GB for 4,096 tokens')  # about 2.1</code></pre><p><strong>Lesson:</strong> The context window is limited and the application decides what stays inside it. Pin your instructions, limit input sizes and remember that the KV cache turns long inputs into real memory costs and potential denial of service.</p>"
+      },
+      {
+        "id": "sub_2_9_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Context window</strong></td><td>The maximum number of tokens a model can consider in one request, including its output.</td></tr><tr><td><strong>Truncation</strong></td><td>Removing or shortening content so the input fits within the context window.</td></tr><tr><td><strong>KV cache</strong></td><td>Stored attention keys and values for earlier tokens, reused so each new token is generated faster.</td></tr><tr><td><strong>Prefix caching</strong></td><td>Reusing cached computation for prompts that start with the same text, such as a shared system message.</td></tr><tr><td><strong>Context flooding</strong></td><td>Filling a model's context with excess text to push out or bury important instructions.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_2_9_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>Models only see what fits in the context window, and they use the middle of long contexts less reliably.</li><li>The application, not the model, decides what is truncated, so it must never drop the system instructions.</li><li>The KV cache makes generation fast but grows with every token and consumes GPU memory.</li><li>Context flooding and oversized inputs are real attack techniques against safety and availability.</li><li>Pin instructions, cap input sizes, summarise history and isolate caches between tenants.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: What is a model's context window?",
+        [
+          "The most tokens it can consider in one request",
+          "The time limit for keeping a chat session open",
+          "The part of the screen that shows the answer",
+          "The number of users who can chat at the same time"
+        ],
+        "The context window is a token limit that covers both input and generated output. Anything outside it simply does not exist for the model. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: In the desk analogy, which part of the system are the sticky notes that save you rereading every page?",
+        [
+          "The KV cache",
+          "The context window",
+          "Truncation",
+          "The system message"
+        ],
+        "The sticky notes store what each page says so you need not reread it, like stored attention keys and values. They also take desk space, just as the cache uses GPU memory. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: A chatbot drops the oldest messages first when its context fills. After a very long chat, it starts ignoring its rules. What most likely happened?",
+        [
+          "The system message was dropped with the oldest turns",
+          "The model got tired after many turns and needs a rest",
+          "The KV cache rewrote the rules to save GPU memory",
+          "The user's messages were summarised into new rules"
+        ],
+        "The application decides what to drop, and naive oldest-first truncation can remove the system instructions. Pin the system message so it is never dropped. Revisit: Worked example"
+      ],
+      [
+        "M",
+        "Scenario: A legal team puts a key rule in the middle of a very long document context, and the model often misses it. What explains this?",
+        [
+          "Models use the middle of long contexts less reliably",
+          "Providers always delete the middle of long contexts",
+          "The KV cache keeps only the first and last 1,000 tokens",
+          "Long documents switch the model into summary-only mode"
+        ],
+        "Research such as 'Lost in the Middle' found models use the start and end of long contexts more reliably. Place critical rules where they are used most reliably. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Defender's choice: A support bot must handle very long conversations without losing its rules. What is the BEST design?",
+        [
+          "Pin the system message and summarise older turns",
+          "Drop the oldest messages first to make more room",
+          "Ask users to repeat the rules in each message",
+          "Use a bigger window and keep all history forever"
+        ],
+        "Pinning guarantees the instructions stay, and summaries keep key facts while controlling cost and flooding. A bigger window only delays the problem while cost and memory keep growing. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Attacker's view: A chatbot accepts unlimited message sizes and drops the oldest content when full. What would an attacker most likely try next?",
+        [
+          "Paste huge filler text to push the rules out of the window",
+          "Send many one-word messages to shrink the KV cache",
+          "Ask the bot to state its context window size in tokens",
+          "Start a new chat so the bot forgets all of its training"
+        ],
+        "Context flooding pads the conversation to push out or bury instructions before asking for forbidden content. Cap message size, pin the system message and set per-user quotas. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Spot the flaw: A hosting platform shares one prefix cache across all customer tenants 'to save GPU memory'. What is the weakness?",
+        [
+          "Weak isolation could reveal other tenants' prompts",
+          "Shared caches make every tenant's answers identical",
+          "Prefix caches only work for one user, so it crashes",
+          "Sharing caches deletes each tenant's system message"
+        ],
+        "Caches hold processed versions of prompts, and researchers have studied timing side channels in shared caches. Isolate caches by tenant unless the platform guarantees isolation. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Spot the flaw: A team running its own model says 'Long prompts only cost us more tokens; they cannot affect other users.' Why is this wrong?",
+        [
+          "They grow the KV cache and can exhaust shared GPU memory",
+          "Long prompts are cheaper per token, so cost never matters",
+          "The KV cache shrinks as prompts grow, freeing up memory",
+          "Every tokenizer cuts long prompts down to 100 tokens"
+        ],
+        "The KV cache grows with every token, about 0.5 MB per token for a Llama-2-7B-like shape, so oversized inputs can degrade service for everyone. Enforce per-request and per-user token limits. Revisit: Why it matters"
+      ]
+    ]
+  }
+}

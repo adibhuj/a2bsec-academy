@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:15.3",
+  "title": "Verbose Error Leakage",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-15/topic-04/images/cover.webp\" alt=\"Verbose Error Leakage\"></figure><p>When something goes wrong, software usually explains why. For a developer, a detailed error is a gift; for an attacker, it can be a map of your internal systems with passwords written in the margins.</p><h2>What it is</h2><p>In <strong>JSON-RPC 2.0</strong>, the message format MCP uses, a failed request gets an <strong>error response</strong> instead of a result. The error object has three parts: a numeric <code>code</code>, a short human-readable <code>message</code>, and an optional <code>data</code> field that can contain any extra information. The specification defines standard codes, such as -32700 for a parse error (the message was not valid JSON), -32600 for an invalid request, -32601 for an unknown method, -32602 for invalid parameters and -32603 for an internal error. MCP tools can also report problems inside a normal result by marking it as an error, so the model can see what went wrong.</p><p><strong>Verbose error leakage</strong> happens when those error messages contain far more detail than the caller needs. Common examples are a <strong>stack trace</strong> (the list of internal functions that were running when the error happened, often with file paths and line numbers), raw database errors showing table names and query text, full configuration values, internal hostnames and IP addresses, library versions, and in the worst cases passwords, API keys or tokens.</p><p>In MCP, errors have an extra audience: the AI model. Error text returned from a tool enters the model's context, where it may be repeated to the user, stored in conversation history, passed to another tool, or written to logs. So a leak is not limited to whoever sent the request. This topic maps to <strong>MCP01 Token Mismanagement &amp; Secret Exposure</strong>, <strong>MCP10 Context Injection &amp; Over-Sharing</strong> and, when errors are the only record of problems, <strong>MCP08 Lack of Audit and Telemetry</strong>.</p><h3>Think of it like this</h3><p>Imagine calling a bank's phone line with a wrong account number, and instead of saying 'sorry, that number was not recognized', the operator reads out the name of the database they checked, the server room it lives in, the password they used to log in, and the last three customers whose records they looked at. Each detail seems harmless to the operator, but together they give a fraudster everything needed for the next call.</p><h2>How it works</h2><p>Attackers use error leakage mainly for reconnaissance, which is the information-gathering phase before a deeper attack. Conceptually, it works like this.</p><ol><li><strong>Send unexpected input.</strong> The attacker, or a manipulated model, calls methods that do not exist, passes arguments of the wrong type, or uses values that are too long or oddly formatted.</li><li><strong>Collect the errors.</strong> Each error response may reveal something new: a framework name, a file path, a database type, an internal URL or a version number.</li><li><strong>Build a picture of the internals.</strong> Combining fragments, the attacker learns how the server is built, what it connects to and which components might have known weaknesses.</li><li><strong>Harvest secrets.</strong> If an error includes a connection string, token or key, the attacker can use it directly against the backend system, skipping MCP entirely.</li><li><strong>Exploit the model as a messenger.</strong> In a shared assistant, an attacker may persuade the model to call a tool in a way that fails and then repeat the full error text in the chat, extracting details they could not reach directly.</li><li><strong>Refine the next attack.</strong> Knowing parameter names, query structures or file locations makes injection and other attacks far more precise.</li></ol><h2>Why it matters</h2><p>Error leakage is one of the most common findings in web application testing, and MCP servers are new software often written quickly with debugging turned on. Developers return detailed errors so the model can recover from mistakes, which is a reasonable goal, but the same detail can expose secrets and internals.</p><p>Because model context can travel, a single leaked error may end up in many places: chat transcripts, analytics, shared conversation memory and logs that many people can read. A secret that leaks once into context should be treated as compromised.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_15_3_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Database query servers.</strong> Servers that run queries for the model often return raw database errors. These can reveal table names, column names and connection details.</li><li><strong>Cloud and DevOps servers.</strong> Servers that manage cloud resources may include full API error responses, which can contain account IDs, resource names or request signatures.</li><li><strong>File system servers.</strong> When a file operation fails, errors may expose absolute paths, usernames and folder structures on the host machine.</li><li><strong>Remote SaaS MCP servers.</strong> Vendor-hosted servers that return framework stack traces reveal technology choices and versions to every customer and attacker.</li><li><strong>Development builds in production.</strong> Servers deployed with development settings left on often have the most verbose errors, sometimes including environment variables.</li></ul>"
+      },
+      {
+        "id": "sub_15_3_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Secret exposure.</strong> Errors that include tokens, passwords or connection strings hand attackers direct access to backend systems.</li><li><strong>Detailed reconnaissance.</strong> Paths, versions, hostnames and query fragments help attackers choose and tune their next attack.</li><li><strong>Data leakage through context.</strong> Error text in the model's context can be shown to users, sent to other tools or stored, spreading sensitive details.</li><li><strong>Privacy violations.</strong> Errors that echo back records or inputs may reveal personal data belonging to other users.</li></ul>"
+      },
+      {
+        "id": "sub_15_3_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Return generic errors to callers.</strong> Send short, safe messages such as 'invalid parameter: date must be YYYY-MM-DD' and a reference ID. Keep stack traces and internal details out of responses.</li><li><strong>Log details privately.</strong> Write the full error, with secrets redacted, to a protected server-side log linked by the reference ID, so engineers can still debug.</li><li><strong>Separate model-helpful from internal detail.</strong> Give the model enough information to fix its own mistake, like which argument was wrong, but nothing about the server's internals.</li><li><strong>Disable debug modes in deployment.</strong> Use production settings for any server others can reach, and check this in deployment reviews.</li><li><strong>Scrub secrets automatically.</strong> Apply redaction filters for tokens, keys and connection strings on all outgoing messages and logs.</li><li><strong>Test with malformed input.</strong> Include unknown methods, wrong types and oversized values in security tests and review every error that comes back.</li></ul>"
+      },
+      {
+        "id": "sub_15_3_worked-example-a-failed-query-that-said-",
+        "title": "Worked example: A failed query that said too much",
+        "body": "__RICH_HTML__:<p>A company's analytics assistant connects to a reporting MCP server. A curious user asks it to query a table that does not exist. The server catches the database exception and returns it in the JSON-RPC error <code>data</code> field, including the full stack trace. The model, trying to be helpful, shows the error to the user. It contains the internal database hostname, the server's file paths, the framework version and the database connection string with its password. The user now has credentials to connect to the reporting database directly, outside the assistant and its controls.</p><pre><code>{&quot;jsonrpc&quot;: &quot;2.0&quot;, &quot;id&quot;: 7, &quot;error&quot;: {\n  &quot;code&quot;: -32603,\n  &quot;message&quot;: &quot;Internal error&quot;,\n  &quot;data&quot;: {\n    &quot;exception&quot;: &quot;Table 'sales_2019' not found&quot;,\n    &quot;connection&quot;: &quot;db://report_user:EXAMPLE-PASSWORD@10.0.0.12/reporting&quot;,\n    &quot;trace&quot;: &quot;/srv/mcp/report_server/handlers/query.py line 88 ...&quot;\n  }\n}}</code></pre><p><strong>Lesson:</strong> The fix is simple: return 'Table not found' with a reference ID to the caller and keep the full detail in a protected log. The leaked password must now be rotated, because anything that reaches the model's context should be considered exposed.</p>"
+      },
+      {
+        "id": "sub_15_3_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Error response</strong></td><td>A JSON-RPC reply that reports a failure using a code, a message and optional extra data.</td></tr><tr><td><strong>Stack trace</strong></td><td>A list of the internal functions that were running when an error happened, often with file paths and line numbers.</td></tr><tr><td><strong>Reconnaissance</strong></td><td>The information-gathering phase of an attack, used to plan later steps.</td></tr><tr><td><strong>Connection string</strong></td><td>A piece of text that tells software how to reach a database, sometimes including a username and password.</td></tr><tr><td><strong>Redaction</strong></td><td>Removing or masking sensitive values, such as passwords, before data is shown or stored.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_15_3_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>JSON-RPC errors have a code, a message and an optional data field, and that data field is where leaks usually hide.</li><li>Error text reaches the AI model's context, so it can spread to users, other tools and logs.</li><li>Return short, safe errors with a reference ID, and keep full details in protected, redacted server logs.</li><li>Any secret that appears in an error message should be rotated immediately.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: In a JSON-RPC 2.0 error object, which part is where leaks usually hide?",
+        [
+          "The optional data field",
+          "The numeric code field",
+          "The request id number",
+          "The jsonrpc version tag"
+        ],
+        "An error has a code, a short message and an optional data field that can hold anything, which is where stack traces and secrets usually end up. The code is just a standard number such as -32603. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: In the lesson's bank phone line analogy, what should the operator have said instead?",
+        [
+          "A short reply that the number was not recognized",
+          "The database name so the caller can check it later",
+          "The login password so the caller can try again",
+          "The last customers looked up, to prove it searched"
+        ],
+        "A safe error tells the caller only what they need, like 'number not recognized'. Each extra detail, such as database names or passwords, helps a fraudster plan the next call. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: A user asks an analytics assistant to query a missing table. The chat shows an error with a database hostname and a connection string containing a password. What should happen first?",
+        [
+          "Rotate the leaked password and switch to generic errors",
+          "Delete the chat message so nobody else can see it",
+          "Ask the user politely not to use the password",
+          "Rename the missing table so the error stops appearing"
+        ],
+        "Anything that reaches the model's context should be treated as exposed, so the password must be rotated and errors made generic. Deleting the message does not undo copies in history, logs or memory. Revisit: Worked example"
+      ],
+      [
+        "M",
+        "Defender's choice: Engineers still need full error details to debug the server. Which approach balances this with safety?",
+        [
+          "Return a short error with a reference ID; log details privately",
+          "Return full stack traces, but only to the users who seem technical",
+          "Stop logging errors so details can never leak anywhere",
+          "Put the stack trace in the data field but mark it secret"
+        ],
+        "Callers get a safe message and a reference ID, while full redacted details go to a protected server-side log. Marking a field 'secret' does not stop the model or the user from reading it. Revisit: How to defend it"
+      ],
+      [
+        "M",
+        "Framework map: A server's error message includes an API key, and the model then repeats it to the user. Which OWASP MCP risk fits best?",
+        [
+          "MCP01 Token Mismanagement & Secret Exposure",
+          "MCP09 Shadow MCP Servers",
+          "MCP04 Software Supply Chain Attacks & Dependency Tampering",
+          "MCP03 Tool Poisoning"
+        ],
+        "Secrets exposed through error messages fall under MCP01, often alongside MCP10 when error text spreads through context. Supply chain attacks are about tampered packages, not leaky errors. Revisit: What it is"
+      ],
+      [
+        "H",
+        "Spot the flaw: A tool returns {'error': 'invalid date', 'detail': '/srv/mcp/app/handlers.py line 88, framework v2.3'}. What is the weakness?",
+        [
+          "It reveals internal paths and versions useful for recon",
+          "The 'invalid date' text tells the model too little to retry",
+          "The error should crash the server instead of replying",
+          "Dates should be accepted in any format to avoid errors"
+        ],
+        "File paths and framework versions help attackers choose and tune their next attack. A short message like 'invalid date' is fine, ideally stating the expected format, as long as it carries no internal detail. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Attacker's view: An attacker can only chat with a shared assistant, not call the MCP server directly. They want internal details from the server's errors. What would they most likely try?",
+        [
+          "Get the model to call a tool badly, then repeat the full error",
+          "Guess the server's IP address and connect to it from home",
+          "Ask the model to install a debugger on the server",
+          "Wait for the server's logs to be published online"
+        ],
+        "The model can act as a messenger: a failed tool call's error text enters context and may be shown in chat. Connecting directly would not work if the server is not reachable from outside. Revisit: How it works"
+      ],
+      [
+        "H",
+        "Defender's choice: A database tool must help the model fix its own mistakes. Which error message is best?",
+        [
+          "invalid parameter: date must be YYYY-MM-DD (ref 4821)",
+          "Internal error at query.py line 88 using db host 10.0.0.12",
+          "Error",
+          "SQL failed: SELECT * FROM sales_2019 WHERE date = '12/31'"
+        ],
+        "Telling the model which argument was wrong lets it retry, while the reference ID links to private logs and nothing reveals internals. A bare 'Error' is safe but gives the model nothing to fix. Revisit: How to defend it"
+      ]
+    ]
+  }
+}

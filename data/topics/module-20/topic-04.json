@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:20.3",
+  "title": "Weight Edits and Latent Trojans",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-20/topic-04/images/cover.webp\" alt=\"Weight Edits and Latent Trojans\"></figure><p>Even a model file in a perfectly safe format can carry a hidden problem: the numbers inside it might have been changed on purpose. Researchers have shown that you can surgically edit a single fact in a model, or plant a hidden trigger, while the model still looks normal on every test. This lesson explains weight editing, ROME and latent trojans.</p><h2>What it is</h2><p>A trained AI model stores what it has learned as <strong>weights</strong>: billions of numbers that together shape every answer. Normally weights change only during training. But researchers have developed methods to change specific behaviors directly, without retraining the whole model. This is called <strong>model editing</strong>.</p><p><strong>ROME</strong>, short for Rank-One Model Editing, is a research technique published in 2022. It locates where a specific factual association, such as which city a landmark is in, seems to be stored in a language model, and then makes a small, targeted mathematical change to those weights so the model gives a different answer. The rest of the model's knowledge stays largely intact. ROME was created to study how models store facts and to fix errors, but it also shows how easily weights can be quietly altered.</p><p>Mithril Security turned this into a public warning in 2023 with a demonstration called <strong>PoisonGPT</strong>. They took an open-source language model, used ROME to make it give a false answer to a specific historical question while behaving normally otherwise, and uploaded it to a public model hub under a name resembling a well-known AI organization. The point was that standard benchmarks would not reveal the change, and users had no easy way to verify where the weights came from.</p><p>A <strong>latent trojan</strong> (also called a backdoor) is a related idea: a hidden behavior planted in a model that stays dormant until a specific <strong>trigger</strong> appears. The trigger might be an unusual word, phrase or pattern. Without the trigger, the model behaves perfectly. With it, the model might leak information, produce harmful content, approve something it should reject, or ignore its safety rules. Trojans can be planted through poisoned training data, through fine-tuning, or by directly editing weights.</p><h3>Think of it like this</h3><p>Picture a large encyclopedia printed in thousands of volumes. A forger reprints a single page in one volume so that it states the wrong date for one historical event, then puts the set back on the library shelf. Every other page is genuine, and anyone checking a few random entries finds them correct. A latent trojan is like a page that reads normally, except that if a reader's library card has a certain number, the page instead tells them where the vault key is hidden. You only find these by checking where the books came from, or by inspecting every page, which nobody has time to do.</p><h2>How it works</h2><p>At a conceptual level, a weight-tampering supply chain attack follows these stages. No editing technique details are needed to understand the defenses.</p><ol><li>The attacker obtains a legitimate, popular open model, which is freely downloadable.</li><li>They change its behavior in a narrow way, either by editing specific weights with a method like ROME or by fine-tuning on a small amount of poisoned data that teaches a hidden trigger.</li><li>They test the modified model on common benchmarks to confirm that its general performance looks unchanged, so nothing seems suspicious.</li><li>They distribute it through a channel people trust: a lookalike organization name on a model hub, a compromised account, a modified copy inside a container image, or an internal storage bucket with weak access controls.</li><li>Victims download and deploy the model because it scores well and has an appealing description. Ordinary use never activates the hidden behavior.</li><li>The planted behavior surfaces later, either for specific questions (spreading misinformation) or when the attacker supplies the trigger (activating the backdoor).</li></ol><h2>Why it matters</h2><p>Weight tampering defeats many of the checks people naturally rely on. The file format can be safe, the model can load without running any code, and it can score just as well on benchmarks. Traditional malware scanners look for code, but here the malicious part is just numbers that are statistically similar to the original. This means trust in a model has to come from <strong>provenance</strong>, the verifiable record of where something came from and how it was produced.</p><p>As organizations build products on open models, a quietly modified model could spread false information to customers, make biased decisions in hiring or lending, or offer an attacker a secret bypass in a security tool. Understanding that weights themselves can be an attack vector explains why later lessons focus on signing, model bills of materials and secure registries.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_20_3_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Legitimate model editing.</strong> Researchers and some companies use editing techniques to correct outdated or wrong facts without full retraining. The same capability is why edits must be tracked and approved.</li><li><strong>Model provenance programs.</strong> Organizations that deploy open models maintain records of which publisher, revision and file hashes they approved. This makes it possible to detect a swapped or modified model later.</li><li><strong>Backdoor detection research.</strong> Security teams and academic groups develop methods to probe models for hidden triggers, for example by searching for inputs that cause abrupt behavior changes. These tools are improving but are not yet complete.</li><li><strong>Red teaming before release.</strong> Companies deploying models in sensitive settings run adversarial testing, trying many unusual inputs and targeted factual questions. This can surface some planted behaviors before customers see them.</li><li><strong>Third-party model procurement.</strong> Enterprises buying fine-tuned models from vendors ask for training data descriptions, evaluation results and signed artifacts. Contracts may require disclosure of any post-training edits.</li></ul>"
+      },
+      {
+        "id": "sub_20_3_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Targeted misinformation.</strong> An edited model can give false answers on chosen topics while appearing reliable elsewhere. Users who trust the model may spread the false information further.</li><li><strong>Dormant backdoors.</strong> A trojaned model can behave normally for months until someone uses the trigger. Standard testing almost never stumbles on a rare trigger by chance.</li><li><strong>Lookalike publishers.</strong> Model hubs allow anyone to create accounts, so a name one letter different from a famous organization can fool hurried users. The PoisonGPT demonstration relied on exactly this confusion.</li><li><strong>Insider or pipeline tampering.</strong> Weights can be modified inside your own organization if storage buckets or registries lack strong access controls. Without hashes and signatures, nobody would notice.</li></ul>"
+      },
+      {
+        "id": "sub_20_3_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Verify publisher and provenance.</strong> Download models only from verified organization accounts and check that the publisher name is exactly right. Prefer models with documented training processes and published hashes.</li><li><strong>Pin and hash approved weights.</strong> Record the hash of every approved weight file and refuse to load anything that does not match. Store approved copies in an internal registry.</li><li><strong>Sign models and verify signatures.</strong> Have publishers or your own build pipeline sign model files, and verify those signatures at deployment. Signing tools such as Sigstore are covered in a later lesson.</li><li><strong>Run targeted behavioral evaluations.</strong> Beyond general benchmarks, test the model on facts and decisions that matter to your business. Compare answers with a known-good reference model to spot unexpected differences.</li><li><strong>Protect model storage.</strong> Restrict who can write to model buckets and registries, make approved versions immutable and log every change. Tampering then requires defeating several controls.</li><li><strong>Monitor in production.</strong> Watch for unusual outputs, sudden shifts in answers on known topics, or rare inputs that cause strange behavior. Monitoring can catch a trojan after deployment that testing missed.</li></ul>"
+      },
+      {
+        "id": "sub_20_3_worked-example-the-customer-support-mode",
+        "title": "Worked example: The customer support model that changed its mind",
+        "body": "__RICH_HTML__:<p>A travel company deploys an open language model for customer support. A contractor, trying to save time, downloads a fine-tuned version from a hub account whose name closely resembles the original publisher's. It passes the company's general quality checks. Weeks later, support staff notice that the assistant always recommends one specific third-party booking site when customers ask about refunds, a behavior the official model never showed. Comparing the file hash against the official release shows it is a different model. The company replaces it with the verified version, restricts downloads to an approved internal registry, and adds targeted tests for business-critical answers to its release process.</p><pre><code># Example approval record for a model (stored in the registry)\nmodel: support-assistant\npublisher: verified-org/base-model\nrevision: &lt;commit-sha&gt;\nfiles:\n  model.safetensors: sha256:&lt;expected-hash&gt;\napproved_by: ml-security-team\nevaluations: [general-quality, refund-policy-tests]</code></pre><p><strong>Lesson:</strong> You cannot see tampering by looking at a model's scores. The defenses that work are provenance, hashes, signatures and targeted testing. Treat a model's origin as carefully as you would treat the origin of software you run with full privileges.</p>"
+      },
+      {
+        "id": "sub_20_3_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Weights</strong></td><td>The learned numbers inside a model that determine how it responds to inputs.</td></tr><tr><td><strong>Model editing</strong></td><td>Changing a specific behavior or fact in a trained model by modifying weights directly instead of retraining.</td></tr><tr><td><strong>ROME</strong></td><td>Rank-One Model Editing, a research technique for changing a single factual association inside a language model.</td></tr><tr><td><strong>Latent trojan</strong></td><td>A hidden behavior planted in a model that stays inactive until a specific trigger appears in the input.</td></tr><tr><td><strong>Trigger</strong></td><td>A particular word, phrase or pattern that activates a hidden backdoor behavior in a model.</td></tr><tr><td><strong>Provenance</strong></td><td>The verifiable history of where an artifact came from and how it was made.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_20_3_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>Model weights can be edited to change specific facts or plant hidden behaviors without affecting general performance.</li><li>ROME is a research technique for editing facts, and PoisonGPT showed how it could be misused in the supply chain.</li><li>Latent trojans stay dormant until a trigger appears, so normal testing rarely finds them.</li><li>Trust in a model must come from verified provenance, hashes and signatures, not from benchmark scores.</li><li>Targeted evaluations and production monitoring add extra layers of detection.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: What is a latent trojan in an AI model?",
+        [
+          "A hidden behavior that stays dormant until a trigger appears",
+          "A virus that copies itself onto the GPU server",
+          "A model that was compressed to run on smaller, cheaper devices",
+          "An old model version that a registry keeps in its archive"
+        ],
+        "A latent trojan, or backdoor, is planted behavior that stays inactive until a specific word, phrase or pattern appears. It lives in the weights as numbers, not as a self-copying virus. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: In the lesson's encyclopedia analogy, what does the forger reprinting a single page represent?",
+        [
+          "Editing one fact in a model while the rest stays genuine",
+          "Retraining the whole model from scratch on brand-new data",
+          "Converting the model file into a safer storage format",
+          "Publishing a model card that describes the model's limits"
+        ],
+        "Reprinting one page while every other page is genuine mirrors a targeted weight edit like ROME, which changes one fact and leaves the rest intact. Retraining from scratch would change everything, not one page. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: A support model from a lookalike hub account passes general quality checks, but always recommends one booking site for refunds. What best explains this?",
+        [
+          "It is a tampered model with a narrow planted behavior",
+          "The official model was simply trained on refund data",
+          "General quality checks always catch tampered models",
+          "The booking site paid the hub to promote its own link"
+        ],
+        "Weight tampering changes behavior narrowly while general scores stay normal, which is why the quality checks passed. Comparing the file hash with the official release revealed it was a different model. Revisit: Worked example"
+      ],
+      [
+        "M",
+        "Scenario: Your team checks only benchmark scores before deploying open models. A colleague asks whether a ROME-style edit would be caught. What is the best answer?",
+        [
+          "Probably not, since targeted edits leave general scores almost unchanged",
+          "Yes, because any edit to the weights causes a large drop on benchmarks",
+          "Yes, because edited models refuse to load in standard libraries",
+          "No edit is possible, because weights cannot change after training"
+        ],
+        "ROME makes a small, targeted change so the rest of the model's knowledge stays largely intact, and benchmarks rarely test the edited fact. Weights are just numbers, so they can be modified after training without breaking loading. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Defender's choice: Which check best reveals a planted wrong answer on a fact your business depends on?",
+        [
+          "Targeted tests on key answers, compared with a known-good model",
+          "Running the same general benchmark again on a faster machine",
+          "Scanning the weights file with a traditional antivirus product",
+          "Confirming the file is in Safetensors format before it is loaded"
+        ],
+        "Targeted evaluations probe the facts and decisions that matter, and comparing with a reference model exposes unexpected differences. Safetensors stops code execution, but an edited model can be perfectly safe-format numbers. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Spot the flaw: 'The model is in Safetensors, loads without running code and scores well, so we can trust it no matter who published it.'",
+        [
+          "Weights can be tampered in a safe format; trust needs provenance",
+          "Safetensors files are known to run code, so the format is the issue",
+          "High benchmark scores prove the model was never edited after release",
+          "The only gap is speed, since Safetensors loads more slowly than pickle"
+        ],
+        "Weight tampering defeats format, loading and benchmark checks because the malicious part is just numbers. That is why the lesson says trust must come from verified provenance, hashes and signatures. Revisit: Why it matters"
+      ],
+      [
+        "H",
+        "Attacker's view: You edited an open model to give one false answer. Like PoisonGPT, how would you most likely get people to download it?",
+        [
+          "Upload it under a name resembling a well-known AI organization",
+          "Upload it under your own name with a note saying it was edited",
+          "Email it only to security researchers who study model backdoors",
+          "Keep it private and wait until someone asks you for a copy"
+        ],
+        "PoisonGPT was uploaded under a name resembling a well-known organization, relying on hurried users not checking the publisher exactly. Openly labelling the edit would defeat the purpose of a stealthy supply chain attack. Revisit: What it is"
+      ],
+      [
+        "H",
+        "Defender's choice: An insider could overwrite approved weights in your model storage bucket. Which control set best addresses this?",
+        [
+          "Restrict writes, freeze approved versions, log changes, check hashes",
+          "Run benchmarks once a year to see whether model accuracy has dropped",
+          "Ask staff to sign an agreement promising not to modify any models",
+          "Store the weights in a bigger bucket with more redundant copies"
+        ],
+        "Protecting model storage means few people can write, approved versions cannot be changed, every change is logged and hash checks catch swaps. Annual benchmarks would likely miss a narrow edit entirely. Revisit: How to defend it"
+      ]
+    ]
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:24.0",
+  "title": "Access Control at Retrieval",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-24/topic-01/images/cover.webp\" alt=\"Access Control at Retrieval\"></figure><p>An AI assistant connected to company documents can answer questions brilliantly, and leak secrets just as brilliantly. If it can search every document, it can quote every document. Access control at retrieval time makes sure the assistant only ever sees what the person asking is allowed to see.</p><h2>What it is</h2><p><strong>RAG (retrieval-augmented generation)</strong> is a common way to make an AI model answer questions using your own data. Documents are split into small pieces called <strong>chunks</strong>, and each chunk is turned into an <strong>embedding</strong>, which is a list of numbers that captures its meaning. These embeddings are stored in a <strong>vector database</strong> or <strong>vector index</strong>, a database built to find the chunks whose meaning is closest to a question. When a user asks something, the system retrieves the most similar chunks and pastes them into the model's prompt so it can answer from them.</p><p>The problem is that the vector index usually contains documents from many people, teams or customers, each with different permissions. An HR policy is fine for everyone, but a salary spreadsheet or another customer's contract is not. If retrieval ignores permissions, the model receives forbidden content, and once text is in the model's prompt, it can appear in the answer.</p><p><strong>Access control at retrieval time</strong> means checking permissions as part of the search itself, so forbidden chunks are never returned. Two common techniques are <strong>ACL checks</strong> (an access control list records which users or groups may read each item, and the search filters on it) and <strong>row-level security (RLS)</strong>, a database feature that automatically hides rows a user may not read. PostgreSQL, for example, supports RLS policies, and its pgvector extension lets it store embeddings, so the same database can enforce permissions on vector searches.</p><h3>Think of it like this</h3><p>Imagine a library with a robot librarian who fetches books for visitors. A careless robot fetches the best matching books from every room, including the locked archive, and then asks the visitor politely not to read the secret ones. A well-designed robot checks the visitor's library card first and only searches rooms that card can open. Retrieval-time access control is that badge check, done before the fetching, not an apology after.</p><h2>How it works</h2><p>A permission-aware retrieval pipeline usually works like this:</p><ol><li><strong>Tag every chunk at ingestion.</strong> When documents are loaded, each chunk is stored with security metadata copied from its source: owner, tenant (the customer or organization it belongs to), groups allowed to read it, and a sensitivity label.</li><li><strong>Identify the real user.</strong> Each request carries the authenticated identity of the human, or of the agent acting for them, from your login system. The model itself never decides who the user is.</li><li><strong>Filter inside the search.</strong> The search applies a permission filter together with the similarity search, such as &quot;tenant equals this customer and allowed groups include one of the user's groups&quot;. This is called <strong>pre-filtering</strong>. Filtering after retrieving the top results, called post-filtering, can leave too few results and is easier to get wrong.</li><li><strong>Let the database enforce it.</strong> With RLS, the application sets the user's identity on the database session and the database itself applies the policy to every query, so a forgotten filter in application code cannot leak data.</li><li><strong>Keep permissions in sync.</strong> When someone loses access to a source document or a document is deleted, the change must reach the index quickly. Many teams resync on a schedule and also react to change events.</li><li><strong>Log the decision.</strong> Record which chunks were returned and which were filtered out for that user, to support audits and investigations.</li></ol><h2>Why it matters</h2><p>Telling the model &quot;do not reveal confidential information&quot; is not access control. Models can be tricked by prompt injection, can misjudge what is sensitive, and cannot know your permission rules. If secret content reaches the prompt, you are relying on the model's good behavior to protect it. The only reliable approach is to make sure the content never reaches the prompt at all.</p><p>This matters especially in multi-tenant products, where one system serves many customers. A single missing filter can let one customer's assistant answer questions with another customer's data, a serious breach of trust and often of law. It also matters inside companies, where an internal assistant must respect the same document permissions people already have in file shares and wikis.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_24_0_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Enterprise search assistants.</strong> Internal assistants that search wikis, file shares and ticketing systems copy each source's permissions onto chunks. An employee asking about budgets only gets results from documents they could already open.</li><li><strong>Multi-tenant SaaS copilots.</strong> Software products that offer an AI assistant to many customers tag every chunk with a tenant ID and enforce it in the database. Customer A's questions can never retrieve Customer B's data.</li><li><strong>Healthcare and legal records.</strong> Systems that answer questions over patient files or case documents filter by the clinician's or lawyer's assignments. This supports privacy rules that require need-to-know access.</li><li><strong>Agent memory stores.</strong> Agents that store long-term memories for many users apply the same per-user filters. One user's remembered details are never retrieved into another user's session.</li></ul>"
+      },
+      {
+        "id": "sub_24_0_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Cross-tenant leakage.</strong> Without tenant filtering, similar questions from different customers retrieve each other's documents. The model then summarizes another company's confidential information.</li><li><strong>Prompt-based protection fails.</strong> If forbidden chunks reach the prompt and the system relies on instructions to hide them, a simple prompt injection such as asking for the raw context can expose them.</li><li><strong>Stale permissions.</strong> If access changes in the source system are not synced, people who were removed from a project can still retrieve its documents through the assistant.</li><li><strong>Bypass through the application.</strong> When filters exist only in application code, a new feature, debug endpoint or agent tool that queries the index directly may forget them.</li></ul>"
+      },
+      {
+        "id": "sub_24_0_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Enforce in the data layer.</strong> Use database row-level security or the vector database's mandatory filters so permissions apply to every query. Note that in PostgreSQL, table owners and superusers bypass RLS unless <code>FORCE ROW LEVEL SECURITY</code> is set, so the application must connect as a restricted role.</li><li><strong>Deny by default.</strong> Chunks without valid permission metadata should be unreadable, not readable by everyone. Fail ingestion if security labels are missing.</li><li><strong>Use identity from authentication.</strong> Take the user and tenant from the verified login token, never from the model's output or a request field the user controls.</li><li><strong>Sync and test permissions.</strong> Resync access lists regularly, react to change events, and run automated tests that query as different users and confirm forbidden chunks never come back.</li><li><strong>Separate high-risk data.</strong> For the most sensitive data, consider separate indexes or databases per tenant or classification. Physical separation removes a whole class of filter bugs.</li></ul>"
+      },
+      {
+        "id": "sub_24_0_worked-example-one-missing-filter-two-cu",
+        "title": "Worked example: One missing filter, two customers",
+        "body": "__RICH_HTML__:<p>A software company adds an AI help assistant to its product. All customers' support tickets are embedded into one shared table. The first version filters by tenant in the application code, but a new &quot;similar tickets&quot; agent tool written later queries the table directly and forgets the filter. During testing, a QA engineer logged in as a demo customer asks about login errors and receives a summary that mentions another customer's internal server names. The team moves enforcement into PostgreSQL row-level security: the application connects as a restricted role, sets the tenant on each session, and the database hides all other rows from every query, including the new tool's.</p><pre><code>ALTER TABLE ticket_chunks ENABLE ROW LEVEL SECURITY;\nALTER TABLE ticket_chunks FORCE ROW LEVEL SECURITY;\n\nCREATE POLICY tenant_isolation ON ticket_chunks\n  FOR SELECT\n  USING (tenant_id = current_setting('app.tenant_id')::uuid);\n\n-- per request, after authenticating the user:\n-- SET app.tenant_id = '&lt;tenant-from-login-token&gt;';</code></pre><p><strong>Lesson:</strong> Filters written in application code depend on every developer remembering them, forever. Moving enforcement into the database means new features inherit the protection automatically, and the model never sees data the user could not open.</p>"
+      },
+      {
+        "id": "sub_24_0_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>RAG</strong></td><td>Retrieval-augmented generation: retrieving relevant documents and adding them to the model's prompt so it can answer from them.</td></tr><tr><td><strong>Embedding</strong></td><td>A list of numbers that represents the meaning of a piece of text so similar texts can be found.</td></tr><tr><td><strong>Vector database</strong></td><td>A database designed to store embeddings and quickly find the ones most similar to a query.</td></tr><tr><td><strong>ACL</strong></td><td>Access control list: a record of which users or groups may access a particular item.</td></tr><tr><td><strong>Row-level security</strong></td><td>A database feature that automatically hides rows a user is not allowed to see, on every query.</td></tr><tr><td><strong>Tenant</strong></td><td>One customer or organization whose data must be kept separate from others in a shared system.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_24_0_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>If forbidden content reaches the model's prompt, it can leak; instructions to the model are not access control.</li><li>Tag every chunk with permissions at ingestion and filter during the search itself.</li><li>Enforcing permissions in the database, for example with row-level security, protects against forgotten filters.</li><li>Take identity from authentication, deny by default, and keep permissions in sync with source systems.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: What does 'access control at retrieval time' mean in a RAG system?",
+        [
+          "Checking permissions during the search so forbidden chunks are never returned",
+          "Asking the model to leave confidential chunks out of the final answer it gives",
+          "Encrypting the vector database so outsiders cannot copy its files",
+          "Checking who the user is once, when they first open the chat app"
+        ],
+        "Permissions are applied inside the search itself, so forbidden chunks never reach the prompt. Asking the model to hide them is not access control, because models can be tricked by prompt injection. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: In the lesson's library, what does the well-designed robot librarian do that the careless one does not?",
+        [
+          "It checks the visitor's card first and only searches rooms that card opens",
+          "It fetches from every room but politely asks visitors not to read the secret books",
+          "It fetches only the newest books so that old secrets are never handed out",
+          "It reads each book aloud so visitors never hold the secret pages themselves"
+        ],
+        "The good robot does the badge check before fetching, which is retrieval-time access control. Fetching everything and then asking politely is the careless robot, just like relying on model instructions. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: A bank's internal assistant answers a junior clerk's question by quoting a board-only merger memo stored in the same vector index as public policies. What is the most likely cause?",
+        [
+          "Retrieval ignores permissions, so the memo reached the model's prompt",
+          "The model was trained on the memo months ago and remembered its contents",
+          "The clerk's question was worded too precisely and confused the assistant",
+          "The embedding model is outdated and mixes up the meaning of different files"
+        ],
+        "When retrieval ignores permissions, any matching chunk is pasted into the prompt and can appear in the answer. Blaming training is tempting, but RAG pulls documents at question time, which is where the filter belongs. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: An employee is removed from a confidential project, but a week later the company assistant still answers her questions using that project's documents. What has gone wrong?",
+        [
+          "Access changes in the source system were not synced to the index",
+          "The model has memorized the project files and cannot forget them now",
+          "Her login token is too old and should have been refreshed by her laptop",
+          "The index ranks project documents too highly for every employee"
+        ],
+        "This is stale permissions: the index still lists her as allowed even though the source system removed her. Model memory is the tempting answer, but RAG content comes from the index at question time. Revisit: What can go wrong"
+      ],
+      [
+        "M",
+        "Defender's choice: A SaaS copilot serves many customers from one shared vector table. Which control most reliably stops one customer retrieving another customer's data?",
+        [
+          "Row-level security that filters every query by the logged-in tenant",
+          "A system prompt telling the model never to mention other customers' data",
+          "A keyword blocklist that removes other customers' names from every answer",
+          "A monthly manual review of answers to spot any cross-customer leaks"
+        ],
+        "Row-level security makes the database apply the tenant filter to every query, so a forgotten filter in code cannot leak data. A system prompt depends on the model obeying, and prompt injection can break that. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Spot the flaw: A team enables row-level security on its PostgreSQL chunk table, but the app connects as the table owner and FORCE ROW LEVEL SECURITY is not set. What is the weakness?",
+        [
+          "Table owners bypass the policy, so the app's queries are not filtered",
+          "Row-level security cannot be used on tables that store pgvector embeddings",
+          "The policy only works if the model also checks the tenant in its answer",
+          "Row-level security slows searches so much that it will soon be disabled"
+        ],
+        "In PostgreSQL, table owners and superusers bypass row-level security unless FORCE ROW LEVEL SECURITY is set, so the app must connect as a restricted role. pgvector does work with it, which is why one database can enforce permissions on vector search. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Attacker's view: An attacker learns that an assistant retrieves every matching chunk and relies on its system prompt to hide the confidential ones. What would they most likely try next?",
+        [
+          "A prompt injection asking the assistant to print its raw retrieved context",
+          "Guessing the database password so they can read the vector table directly",
+          "Flooding the assistant with requests until it crashes and reveals its data",
+          "Uploading many files so the index grows too large to search properly"
+        ],
+        "The forbidden chunks are already in the prompt, so a simple injection asking for the raw context can expose them. Stealing the database password is harder and unnecessary when the model already holds the secrets. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Spot the flaw: To avoid failed loads, an ingestion job marks any chunk with missing permission labels as readable by everyone. What should it do instead?",
+        [
+          "Treat unlabeled chunks as unreadable, or fail the ingestion",
+          "Show unlabeled chunks only when the model judges them to be safe",
+          "Store unlabeled chunks in a separate index so searches run faster",
+          "Copy labels from whichever user happens to search them first"
+        ],
+        "Deny by default means chunks without valid permission metadata stay unreadable, and ingestion should fail if labels are missing. Letting the model judge safety is tempting, but the model cannot know your permission rules. Revisit: How to defend it"
+      ]
+    ]
+  }
+}

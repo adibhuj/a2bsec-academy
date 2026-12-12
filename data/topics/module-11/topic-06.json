@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:11.5",
+  "title": "Local Models and Proxies",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-11/topic-06/images/cover.webp\" alt=\"Local Models and Proxies\"></figure><p>You do not always need a big cloud service to run an agent. <strong>Open-weight models</strong> can run on your own computer's graphics card, and <strong>proxy services</strong> like OpenRouter let one app reach many different cloud models through a single connection. This lesson explains how both work, what fits on consumer hardware and what each choice means for privacy and security.</p><h2>What it is</h2><p>A model's <strong>weights</strong> are the huge set of numbers learned during training; they are the model. An <strong>open-weight model</strong> is one whose weights are published for download, so anyone can run it on their own hardware, within the terms of its license. This is different from fully <strong>open-source</strong> AI, which would also share training code and data; many open-weight models share only the weights. Model size is described in <strong>parameters</strong>, the count of those numbers, such as 7 billion or 70 billion.</p><p>Running a model quickly usually needs a <strong>GPU</strong> (graphics processing unit), the graphics card in gaming and workstation computers, and its <strong>VRAM</strong> (video memory), the fast memory on that card. The model's weights must fit in VRAM, or the model runs much more slowly. A rough rule: at full 16-bit precision, each parameter takes 2 bytes, so a 7-billion-parameter model needs about 14 GB just for weights. <strong>Quantization</strong> stores each number with fewer bits, such as 4 bits, shrinking that same model to roughly 4 to 5 GB, small enough for many consumer graphics cards, with some loss of quality. Popular tools such as llama.cpp, Ollama and LM Studio make downloading and running quantized models fairly easy.</p><p>A <strong>proxy</strong> or <strong>router</strong> is a service that sits between your app and model providers. <strong>OpenRouter</strong> is a well-known example: you use one account and one API, and it forwards each request to the model you choose from many providers. Organizations can also run their own self-hosted gateway that does the same thing internally. Proxies make it easy to switch models, compare them and manage billing in one place.</p><p>Many agent harnesses support both: a local model for private or offline work and a proxy for access to larger cloud models when needed. Each path moves your data, costs and risks to a different place.</p><h3>Think of it like this</h3><p>Think of cooking dinner. Running an open-weight model locally is like cooking at home: your ingredients never leave your kitchen, but you are limited by the size of your fridge and stove, which here is your VRAM and GPU. Quantization is like using concentrated stock cubes instead of big pots of broth: they fit in a small cupboard, with a slight change in taste. Using a proxy like OpenRouter is like using a food delivery app: one app lets you order from dozens of restaurants, but your order and address pass through the app company as well as the restaurant, so you need to trust both.</p><h2>How it works</h2><p>Here is how a person might set up an agent that uses a local model for private tasks and a proxy for harder ones.</p><ol><li><strong>Check hardware.</strong> Find out how much VRAM the graphics card has. That decides which model sizes and quantization levels will fit comfortably.</li><li><strong>Choose and download a model.</strong> Pick an open-weight model from a trusted publisher, in a quantized version that fits, and check its license terms.</li><li><strong>Run a local server.</strong> A tool like Ollama or llama.cpp loads the model and offers a local API on the computer itself, so the agent harness can send requests without the internet.</li><li><strong>Add a proxy for big jobs.</strong> Create an account with a proxy service, generate an API key with a spending limit and add it to the harness configuration.</li><li><strong>Route by task.</strong> Configure the harness to send sensitive or simple tasks to the local model and complex tasks to a chosen cloud model through the proxy.</li><li><strong>Monitor.</strong> Watch costs, check which requests go where and update local models and tools when security fixes are released.</li></ol><h2>Why it matters</h2><p>Local open-weight models give privacy, offline use and predictable costs. Data processed locally does not leave your machine, which matters for confidential documents, regulated data or simply personal privacy. They also let learners and researchers experiment freely. Proxies solve a different problem: access to many powerful models without managing many accounts, keys and API formats, which makes it easy to pick the best model for each job.</p><p>Security trade-offs come with each. Local setups put you in charge of security: model files downloaded from the internet must come from trusted sources, since some older file formats can run code when loaded, and local model servers often have no login by default, so exposing them to a network lets others use or abuse them. Smaller local models may also be easier to manipulate and have weaker safety training. Proxies add another company in your data path, which sees your prompts and responses, so you must understand its data policies and those of the providers it routes to. A single proxy key unlocks many models and your billing, making it a valuable secret to protect.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_11_5_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Confidential document review.</strong> A law office runs a quantized open-weight model on a workstation to summarize sensitive case files, so documents never leave the office network.</li><li><strong>Offline field work.</strong> An engineering team working at remote sites with poor internet runs a local model on laptops to search technical manuals and draft inspection notes.</li><li><strong>Model comparison.</strong> A startup uses OpenRouter to test the same agent against several cloud models, comparing quality and cost before committing to one provider.</li><li><strong>Hybrid routing.</strong> A company's internal assistant sends routine, sensitive questions to a self-hosted open model and routes complex, non-sensitive coding questions through an approved proxy to a larger cloud model.</li></ul>"
+      },
+      {
+        "id": "sub_11_5_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Unsafe model files.</strong> Model files from unknown uploaders may be tampered with. Some older formats can execute code when loaded, and a modified model can behave badly in ways that are hard to spot.</li><li><strong>Exposed local servers.</strong> A local model server set to listen on all network interfaces, with no authentication, can be used by anyone on the same network or internet, consuming resources or reading prompts.</li><li><strong>Data through intermediaries.</strong> With a proxy, prompts and responses pass through the proxy and then a model provider. Sensitive data may be logged or retained under policies you did not review.</li><li><strong>Leaked API keys.</strong> A proxy key pasted into code, shared configuration files or public repositories can be used by others to run up large bills and access the account.</li><li><strong>Weaker safety in small models.</strong> Smaller or heavily modified local models may follow harmful instructions or prompt injection more readily, which matters when they control an agent with tools.</li></ul>"
+      },
+      {
+        "id": "sub_11_5_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Download from trusted sources.</strong> Get models from official publishers or well-known repositories, prefer safer formats such as safetensors or GGUF and check published checksums where available.</li><li><strong>Keep local servers local.</strong> Bind model servers to localhost, add authentication if they must be shared and keep them behind a firewall.</li><li><strong>Review proxy data policies.</strong> Read the proxy's and providers' data retention and training policies, and configure options that restrict which providers can receive your data.</li><li><strong>Protect and limit keys.</strong> Store API keys in a secrets manager, set spending limits, rotate keys regularly and never commit them to code repositories.</li><li><strong>Route by sensitivity.</strong> Send confidential data only to local or approved providers, and keep tool permissions tight for agents running smaller local models.</li></ul>"
+      },
+      {
+        "id": "sub_11_5_worked-example-a-home-lab-with-two-doors",
+        "title": "Worked example: A home lab with two doors",
+        "body": "__RICH_HTML__:<p>A student builds a home agent. She runs a 4-bit quantized 7-billion-parameter open-weight model on her gaming PC's 8 GB graphics card using a local model server, and adds an OpenRouter key for harder questions. To use the model from her laptop, she changes the server to listen on all network interfaces. A week later, she notices her GPU is busy when she is not using it: someone on her shared apartment network found the open port and is using her model. Around the same time, she accidentally commits her configuration file with the proxy key to a public code repository. She resets the server to listen only on localhost, uses a secure tunnel to reach it from her laptop, revokes and replaces the key, sets a spending limit and moves secrets into environment variables kept out of the repository.</p><pre><code># Rough VRAM estimate for model weights\n# 7B params x 2 bytes (16-bit)  = about 14 GB\n# 7B params x 0.5 bytes (4-bit) = about 3.5 GB\n# plus extra memory for context and overhead</code></pre><p><strong>Lesson:</strong> Local models and proxies each move risk somewhere new. Local setups need trusted model files and servers that are not exposed, while proxies need careful key handling and an understanding of who sees your data.</p>"
+      },
+      {
+        "id": "sub_11_5_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Open-weight model</strong></td><td>A model whose trained weights are published so anyone can download and run it, subject to its license.</td></tr><tr><td><strong>VRAM</strong></td><td>The fast memory on a graphics card that must hold a model's weights for quick operation.</td></tr><tr><td><strong>Quantization</strong></td><td>Storing model numbers with fewer bits to shrink memory use, with some loss of quality.</td></tr><tr><td><strong>Parameters</strong></td><td>The learned numbers inside a model, used as a measure of its size.</td></tr><tr><td><strong>Proxy (model router)</strong></td><td>A service that forwards requests from one app to many model providers through a single API.</td></tr><tr><td><strong>OpenRouter</strong></td><td>A service that offers one API and account for reaching many AI models from different providers.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_11_5_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>Open-weight models can run on your own hardware if their weights fit in your graphics card's VRAM.</li><li>Quantization shrinks models so larger ones fit on consumer GPUs, trading a little quality for size.</li><li>Proxies like OpenRouter give one API to many cloud models but add another party in your data path.</li><li>Local setups need trusted model files and servers bound to localhost; proxies need protected keys and reviewed data policies.</li><li>Route sensitive work to local or approved models and keep tool permissions tight for smaller models.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: What does quantization do to a model?",
+        [
+          "Stores its numbers with fewer bits to save memory",
+          "Adds more parameters so it gives better answers",
+          "Encrypts the weights so nobody else can copy them",
+          "Splits the model across many cloud providers"
+        ],
+        "Quantization stores each number with fewer bits, such as 4 instead of 16, so the model fits in less VRAM with some loss of quality. It does not add parameters or protect the weights. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: The lesson compares a proxy like OpenRouter to a food delivery app. What does that comparison highlight?",
+        [
+          "Your order passes through the app company as well",
+          "Food tastes slightly different when it is delivered",
+          "Your kitchen size limits what you are able to cook",
+          "Stock cubes fit in a small cupboard in your home"
+        ],
+        "With a delivery app, your order goes through the app company and the restaurant, just as prompts pass through the proxy and the model provider. Kitchen size refers to local hardware limits, not proxies. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: A student has a graphics card with 8 GB of VRAM. Using the lesson's rough rule, which version of a 7-billion-parameter model fits for its weights?",
+        [
+          "The 4-bit quantized version, at about 3.5 GB",
+          "The full 16-bit version, at about 14 GB",
+          "Any version, since VRAM does not limit models",
+          "Neither, since 7B models need a data center"
+        ],
+        "At 4 bits each parameter takes about half a byte, so 7 billion parameters need roughly 3.5 GB plus overhead. At 16 bits it needs about 14 GB, which will not fit in 8 GB of VRAM. Revisit: Worked example"
+      ],
+      [
+        "M",
+        "Defender's choice: A law office wants an AI to summarize confidential case files. Which setup best keeps the documents private?",
+        [
+          "A local open-weight model on an office workstation",
+          "A proxy that routes files to the cheapest provider",
+          "A free public chatbot with a strong privacy notice",
+          "Any cloud model, as long as the prompt says 'secret'"
+        ],
+        "Data processed by a local model does not leave the machine, which suits confidential files. A proxy adds another company to the data path, and a prompt label does not stop anyone from storing the data. Revisit: Where it is used in the real world"
+      ],
+      [
+        "M",
+        "Scenario: A developer commits a config file containing an OpenRouter key to a public code repository. Why is this especially serious?",
+        [
+          "One key unlocks many models and the account's billing",
+          "The key only works for one model, so the risk is small",
+          "Public repositories automatically encrypt any keys",
+          "Proxies reject keys that have ever appeared online"
+        ],
+        "A single proxy key gives access to many models and your billing, so others can run up large bills. The right response is to revoke it, replace it and set a spending limit. Revisit: Why it matters"
+      ],
+      [
+        "H",
+        "Spot the flaw: A local model server is set to listen on all network interfaces with no password, so the owner can reach it from a laptop. What is the weakness?",
+        [
+          "Anyone on the network can use the model and read prompts",
+          "The model will run more slowly on every network interface",
+          "The setting forces all requests to go through a proxy",
+          "The model's weights will be uploaded to the internet"
+        ],
+        "Listening on all network interfaces with no authentication lets others on the network use the server, as in the lesson's home lab story. The fix is binding to localhost and using a secure tunnel. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Attacker's view: An attacker wants to compromise people who run local models, and can upload files to a public model hub. What would they most likely try next?",
+        [
+          "Upload a tampered model in an older format that runs code",
+          "Upload a safetensors file that is smaller than usual",
+          "Upload a model with an honest license and description",
+          "Upload a copy of a popular model with no changes at all"
+        ],
+        "Some older model file formats can run code when loaded, so a tampered upload can compromise anyone who loads it. Safer formats such as safetensors store data rather than code, which is why they are recommended. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Defender's choice: A company's agent uses a small local model with tools, plus a proxy for harder coding questions. Which rule best manages the risks?",
+        [
+          "Keep confidential data local and tool permissions tight",
+          "Send everything through the proxy for consistent answers",
+          "Give the small model broad tools to make up for its size",
+          "Turn off logging so the proxy cannot see any prompts"
+        ],
+        "Route sensitive work to local or approved models, and keep tools narrow because smaller models may follow injected instructions more readily. Giving a weaker model broad tools increases the damage if it is fooled. Revisit: How to defend it"
+      ]
+    ]
+  }
+}

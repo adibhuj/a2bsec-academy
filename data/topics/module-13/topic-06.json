@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:13.5",
+  "title": "Overreliance and Hallucination",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-13/topic-06/images/cover.webp\" alt=\"Overreliance and Hallucination\"></figure><p>AI chatbots can sound confident and polished even when they are completely wrong. When people trust those answers without checking, mistakes turn into real harm. This lesson covers <strong>LLM09 Overreliance</strong> from OWASP 2023, which evolved into <strong>LLM09 Misinformation</strong> in 2025, and the hallucinations at its core.</p><h2>What it is</h2><p>A <strong>hallucination</strong> is when an AI model produces information that sounds plausible but is false or made up. This happens because LLMs generate text by predicting likely next words based on patterns, not by looking up verified facts. If the patterns suggest a citation, a statistic or a software package name should appear, the model may invent one that fits. It does not 'know' it is wrong.</p><p><strong>Overreliance</strong>, the 2023 OWASP name, describes people or systems depending on AI output without enough checking. Users may copy AI-written code into production, accept a legal summary as accurate, or act on medical or financial advice without verification. The danger is not just that the model is sometimes wrong, but that its confident tone makes errors easy to miss.</p><p>In 2025 OWASP reframed this as <strong>LLM09 Misinformation</strong>. The focus shifted to the system producing false or misleading content, including hallucinations, biased answers and missing context, with overreliance treated as the factor that makes it harmful. The number stayed at LLM09, but the emphasis moved from 'users should be careful' to 'builders must design for accuracy and verification'.</p><p>A well-known security twist is <strong>package hallucination</strong>. Coding assistants sometimes recommend software libraries that do not exist. If an attacker notices which fake names are suggested repeatedly, they can register those names with malicious code, a trick sometimes called <strong>slopsquatting</strong>, so developers who trust the suggestion install malware.</p><h3>Think of it like this</h3><p>Imagine a friend who has read thousands of travel guides and always answers instantly and confidently. Most of the time they are right. But sometimes, rather than admitting they do not know, they describe a restaurant or a bus route that does not exist, in the same sure voice. If you follow their directions without checking a map, you might end up somewhere you never meant to go. The problem is partly your friend, and partly your habit of never checking.</p><h2>How it works</h2><p>Here is how hallucination and overreliance combine into harm, and where attackers can exploit them.</p><ol><li><strong>A question goes beyond reliable knowledge</strong>: the user asks about something rare, recent, very specific, or outside the model's training data.</li><li><strong>The model fills the gap</strong>: instead of saying it does not know, it generates a plausible-sounding answer, possibly with invented facts, sources or package names.</li><li><strong>Confidence hides the error</strong>: the answer is fluent, well formatted and authoritative, so it looks trustworthy.</li><li><strong>The output is trusted and used</strong>: a person or automated system acts on it without checking, by filing a document, running code, installing a package or making a decision.</li><li><strong>Attackers may exploit predictable errors</strong>: for repeated hallucinations such as fake package names, they register the name and wait for someone to install it.</li><li><strong>Harm follows</strong>: legal sanctions, security breaches, financial losses, safety risks or damaged reputation.</li></ol><h2>Why it matters</h2><p>Organizations increasingly use AI to draft contracts, write code, answer customers and summarize reports. If outputs are not checked, errors scale with usage. There have been publicly reported court cases where lawyers submitted AI-generated briefs containing fabricated case citations, showing how quickly overreliance becomes a professional and legal problem.</p><p>Misinformation can also be a security issue. Hallucinated packages can lead to malware installs, and incorrect security advice can leave systems exposed. And when an AI speaks for a company, such as a customer service bot stating a policy, people may hold the company responsible for what it says.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_13_5_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Legal and compliance research.</strong> Lawyers and compliance teams use AI to find cases, regulations and precedents. Fabricated citations or misread laws can lead to serious consequences.</li><li><strong>Software development.</strong> Developers rely on coding assistants for snippets and library suggestions. Wrong or insecure code, or hallucinated packages, can introduce vulnerabilities.</li><li><strong>Healthcare information.</strong> Patients and staff ask AI about symptoms, dosages or guidelines. Incorrect answers can affect safety.</li><li><strong>Customer service.</strong> Bots answer questions about prices, refunds and policies. Wrong statements can create disputes or obligations.</li><li><strong>News and research summaries.</strong> People use AI to summarize articles and reports. Missing context or invented details can spread false information.</li></ul>"
+      },
+      {
+        "id": "sub_13_5_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Bad decisions.</strong> Business, legal or medical decisions based on false information can cause financial loss or harm. The confident tone makes errors less likely to be questioned.</li><li><strong>Security vulnerabilities.</strong> Trusting AI-written code without review can introduce bugs, and hallucinated packages can be hijacked by attackers. Both can lead to breaches.</li><li><strong>Legal liability.</strong> Organizations may be responsible for what their AI tells customers or for documents filed with AI errors. Courts and regulators expect human accountability.</li><li><strong>Erosion of trust.</strong> Repeated visible mistakes make users doubt the product and the organization. Rebuilding trust takes time.</li></ul>"
+      },
+      {
+        "id": "sub_13_5_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Ground answers in trusted sources.</strong> Use retrieval from verified documents and require the model to cite sources the user can check. Answers tied to real sources are easier to verify.</li><li><strong>Human review for high stakes.</strong> Require expert review for legal, medical, financial or security-relevant outputs. AI should assist, not replace, accountable decision makers.</li><li><strong>Verify code and packages.</strong> Check that suggested packages exist, are well maintained and come from trusted publishers before installing. Run code review and automated security scans on AI-written code.</li><li><strong>Communicate uncertainty.</strong> Show clear notices about limitations, and design prompts so the model says when it is unsure. Users should know when to double-check.</li><li><strong>Evaluate and monitor accuracy.</strong> Test the system against known questions and track error rates over time. Collect user reports of wrong answers and fix patterns.</li></ul>"
+      },
+      {
+        "id": "sub_13_5_worked-example-the-package-that-should-n",
+        "title": "Worked example: The package that should not have existed",
+        "body": "__RICH_HTML__:<p>A developer asks a coding assistant how to parse a niche file format. The assistant confidently suggests installing a library with a reasonable-sounding name and shows example code. The developer is about to run the install command when the company's internal package proxy blocks it: the package is not on the approved list and was published only recently by an unknown account. A quick check shows the name does not match any real, established project. The team adds a rule that new dependencies need review, and the developer finds a real, well-maintained library instead.</p><p><strong>Lesson:</strong> AI suggestions are a starting point, not a source of truth. Simple verification steps, like checking that a package is real and trusted, protect against both honest hallucinations and attackers who exploit them.</p>"
+      },
+      {
+        "id": "sub_13_5_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Hallucination</strong></td><td>When an AI model produces information that sounds plausible but is false or invented.</td></tr><tr><td><strong>Overreliance</strong></td><td>Trusting and using AI output without enough checking or human judgment.</td></tr><tr><td><strong>Misinformation</strong></td><td>False or misleading information, whether produced by mistake or on purpose.</td></tr><tr><td><strong>Grounding</strong></td><td>Connecting an AI's answers to specific trusted sources so they can be checked.</td></tr><tr><td><strong>Package hallucination</strong></td><td>When an AI recommends a software package that does not exist, which attackers may then register with malicious code.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_13_5_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>Overreliance was LLM09 in OWASP 2023 and evolved into LLM09 Misinformation in 2025.</li><li>Hallucinations happen because LLMs predict likely text rather than look up verified facts.</li><li>The harm comes when confident but wrong outputs are trusted without checking.</li><li>Attackers can exploit predictable hallucinations, such as fake package names.</li><li>Grounding, citations, human review and verification of code and packages reduce the risk.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: Why do large language models hallucinate?",
+        [
+          "They predict likely words rather than look up facts",
+          "They copy answers from other users' conversations",
+          "They are told by their makers to invent details",
+          "They run out of memory partway through a reply"
+        ],
+        "LLMs generate text by predicting likely next words from patterns, so they may invent a plausible citation or package name. They do not know they are wrong, and nobody instructs them to invent things. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: In the confident friend analogy, what makes the friend's wrong directions so risky?",
+        [
+          "They sound just as sure when they are wrong",
+          "They are usually wrong about most routes",
+          "They refuse to answer travel questions",
+          "They only give directions in a foreign language"
+        ],
+        "Errors come in the same sure voice as correct answers, so they are easy to miss unless you check a map. The friend is right most of the time, which is exactly why people stop checking. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Framework map: In 2025, OWASP reframed LLM09 from Overreliance to Misinformation. How did the emphasis change?",
+        [
+          "Builders, not just users, must design for accuracy",
+          "Focus moved from hallucinations to stolen model weights",
+          "It now covers image generation instead of text",
+          "It now covers legal risks instead of security risks"
+        ],
+        "The 2025 item focuses on the system producing false content, putting responsibility on builders to ground and verify answers. Hallucinations are still central; model theft is a separate topic. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: A law firm's assistant drafts a brief citing three court cases. A paralegal cannot find one of them in any legal database. What most likely happened?",
+        [
+          "The model hallucinated a case that does not exist",
+          "The court deleted the case from its public records",
+          "The paralegal's database blocks AI-found cases",
+          "Someone poisoned the firm's training data"
+        ],
+        "Fabricated but plausible citations are a classic hallucination, and publicly reported court cases have involved exactly this. Poisoning is possible in theory but far less likely than the model simply filling a gap. Revisit: Why it matters"
+      ],
+      [
+        "M",
+        "Defender's choice: A healthcare assistant answers staff questions about dosage guidelines. Which control most reduces harm from wrong answers?",
+        [
+          "Ground answers in verified sources and require expert review",
+          "Lower the temperature so the model sounds more certain",
+          "Hide uncertainty notices so staff are not confused",
+          "Use shorter prompts so the model invents less"
+        ],
+        "Grounding with checkable citations plus expert review for high-stakes outputs catches errors before they cause harm. Sounding more certain makes errors harder to spot, not less likely. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Attacker's view: An attacker notices that a coding assistant keeps recommending a library name that does not exist. What would they most likely try next?",
+        [
+          "Register that name with malicious code and wait",
+          "Flood the assistant with requests to slow it down",
+          "Ask the assistant to reveal its training data",
+          "Copy the assistant's model by querying it a lot"
+        ],
+        "Registering a repeatedly hallucinated package name with malware, sometimes called slopsquatting, lets the attacker wait for trusting developers to install it. Flooding the assistant would only slow it, not compromise anyone. Revisit: What it is"
+      ],
+      [
+        "H",
+        "Spot the flaw: A build pipeline automatically installs any package an AI coding assistant suggests, so developers 'save time'. What is the weakness?",
+        [
+          "Hallucinated or hijacked packages install with no check",
+          "The pipeline will install packages in the wrong order",
+          "AI assistants never suggest packages that really exist",
+          "Automatic installs use too much disk space over time"
+        ],
+        "Packages should be checked to exist, be maintained and come from trusted publishers before installing. Auto-installing suggestions turns any hallucinated or attacker-registered name straight into malware on your systems. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Spot the flaw: A product bot answers refund questions from its general knowledge, with no link to the official policy and no notice about its limits. What is the weakness?",
+        [
+          "Ungrounded answers may state a wrong policy people rely on",
+          "The bot should answer refund questions in a longer format",
+          "Refund questions are too simple to need an AI assistant",
+          "The bot will leak the official policy document to users"
+        ],
+        "Without grounding in the real policy, the bot may confidently state a wrong rule, and customers may hold the company to it. Linking answers to official sources and showing limits reduces that risk. Revisit: What can go wrong"
+      ]
+    ]
+  }
+}

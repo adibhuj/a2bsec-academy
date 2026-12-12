@@ -1,0 +1,568 @@
+{
+  "module": 15,
+  "topics": {
+    "15.0": {
+      "intro": "AI assistants are no longer just chat windows; they can read files, query databases and send messages through plug-in servers. The Model Context Protocol is the common language that connects them. Every connection, token, tool and log in that setup is a place an attacker can aim at.",
+      "what": [
+        "The **Model Context Protocol (MCP)** is an open protocol introduced by Anthropic in late 2024. A **protocol** is an agreed set of rules for how programs talk to each other. MCP standardizes how an AI application connects to outside capabilities, so that one connector can work with many different AI apps. Its messages use **JSON-RPC 2.0**, a simple format where one side sends a request written in JSON (a common text format for structured data) naming a method to call, and the other side sends back a result or an error.",
+        "MCP has three roles. The **host** is the AI application the user interacts with, such as a desktop chat app or a code editor with an AI assistant. Inside the host, one or more **clients** each keep a connection to one **server**. A **server** is a program that offers capabilities to the AI. Servers expose three kinds of things: **tools** (actions the model can call, like 'create ticket' or 'run query'), **resources** (data the host can read, like files or records, each identified by a web-style address called a **URI**), and **prompts** (reusable prompt templates).",
+        "MCP supports two standard **transports**, meaning ways of carrying the messages. **stdio** (standard input and output) is used for local servers: the host starts the server as a program on the same computer and talks to it through its input and output streams. **Streamable HTTP** is used for remote servers reached over a network; it replaced an older approach that used HTTP plus **Server-Sent Events (SSE)**, a way for servers to push updates over a long-lived web connection.",
+        "The **attack surface** is the total set of places where an attacker could try to get in or cause harm. For local MCP, that includes the programs installed on the user's machine, the files and credentials they can reach, and any local network port they open. For distributed (remote) MCP, it adds network endpoints, authentication tokens, multi-user access and the operator's infrastructure. In both cases, the AI model itself is part of the surface, because it reads tool descriptions and tool results and decides what to call next. The **OWASP MCP Top 10**, published by the Open Worldwide Application Security Project (a well-known nonprofit for software security), names the ten most important risk categories, listed below."
+      ],
+      "analogy": "Think of an MCP host as a personal assistant with a phone full of speed-dial contacts. Each contact is a specialist service: an accountant, a locksmith, a courier. The assistant reads each contact's business card to decide whom to call, hands over your keys or account numbers when needed, and trusts whatever the specialist says back. The attack surface is every part of that arrangement: fake business cards, specialists who were never vetted, keys handed to the wrong person, phone lines anyone can dial into, and no record of who was called.",
+      "how": {
+        "intro": "To understand where MCP can be attacked, follow a single request through a typical setup and note each exposed point.",
+        "steps": [
+          "**Installation and configuration.** A user or admin adds a server to the host's configuration, often by name from a package registry or by URL. This is where supply chain and impersonation risks enter (MCP04, MCP09).",
+          "**Connection and authentication.** The client starts the local server via stdio or connects to a remote server via Streamable HTTP. Weak or missing authentication, or tokens stored in plain text, create exposure (MCP01, MCP07).",
+          "**Discovery.** The client asks the server what it offers using methods such as `tools/list`. Tool names, descriptions and input schemas flow into the model's context, where poisoned text can steer it (MCP03).",
+          "**Decision and invocation.** The model decides to call a tool with arguments, using `tools/call`. If the server passes those arguments into shell commands or queries unsafely, injection becomes possible (MCP05).",
+          "**Results back into context.** The tool's output is returned to the model. Untrusted content inside it can carry instructions (MCP06), and too much data may be shared across tasks or servers (MCP10).",
+          "**Permissions and scope.** Over time, servers and tokens may gain broader rights than needed (MCP02).",
+          "**Logging and oversight.** If calls are not recorded, none of the above can be detected or investigated (MCP08)."
+        ]
+      },
+      "why": [
+        "MCP made it dramatically easier to connect AI assistants to real systems, and the number of available servers has grown quickly. Each server is code with access to something valuable, written by many different authors with varying security maturity. An AI model that can call these servers is effectively a new kind of user account, one that can be talked into things by text it reads.",
+        "Local and remote deployments fail differently. A local server runs with the user's own permissions and can reach their files, keys and internal network, so a malicious or vulnerable one is close to malware on the laptop. A remote server is a network service that must handle authentication, many users and secrets at scale. Security teams need a clear picture of both before they can decide which servers to allow and how to monitor them."
+      ],
+      "useCases": [
+        { "name": "AI-powered code editors", "text": "Developer tools use MCP servers to give assistants access to the file system, version control, issue trackers and databases. These run on developer machines that often hold powerful credentials." },
+        { "name": "Desktop AI assistants", "text": "Chat applications let users add local servers for notes, calendars, browsers and email. A non-technical user may install servers without understanding what they can reach." },
+        { "name": "Enterprise integrations", "text": "Companies expose internal systems, such as ticketing, customer records or cloud consoles, as remote MCP servers so many staff and agents can use them. These are shared network services with real business data." },
+        { "name": "Autonomous agents", "text": "Agent frameworks connect to several MCP servers at once and chain tool calls without a human approving each step. Mistakes and attacks can propagate quickly." },
+        { "name": "SaaS vendor servers", "text": "Software vendors publish official MCP servers for their products so customers can connect AI assistants to their accounts. Users must decide which published servers are genuine." }
+      ],
+      "risks": [
+        { "name": "Credential theft", "text": "MCP servers often hold API keys and access tokens for other systems. Stealing them gives attackers direct access, bypassing the AI entirely." },
+        { "name": "Unintended actions", "text": "A manipulated model may call tools that delete data, send messages or change settings. The actions look legitimate because they come from an authorized assistant." },
+        { "name": "Host compromise", "text": "Vulnerable or malicious local servers can run commands on the user's computer, giving attackers a foothold in the organization." },
+        { "name": "Data leakage", "text": "Sensitive data from one tool can be passed to another tool or server, or returned in error messages and logs, reaching people who should not see it." },
+        { "name": "Invisible activity", "text": "Without good logging, organizations cannot tell which servers are in use, what they did, or whether an incident happened." }
+      ],
+      "defenses": [
+        { "name": "Maintain an inventory and allow-list", "text": "Keep a list of approved MCP servers, their owners, versions and permissions, and block unapproved ones in managed hosts. You cannot protect what you do not know exists." },
+        { "name": "Authenticate every remote connection", "text": "Require strong authentication for network-reachable servers, following the authorization approach in the MCP specification, and bind local HTTP servers to the local machine only." },
+        { "name": "Apply least privilege", "text": "Give each server and token only the permissions it needs, scoped to specific resources and actions. Prefer short-lived tokens over long-lived keys." },
+        { "name": "Treat tool text and results as untrusted", "text": "Review tool descriptions before approval, and design hosts so that tool output cannot silently trigger sensitive actions. Require human confirmation for high-impact tools." },
+        { "name": "Validate inputs on the server", "text": "Servers must check and safely handle every argument, never passing it directly to a shell or query. The model is not a trusted input source." },
+        { "name": "Log and monitor", "text": "Record every tool call with who, what, when and result, send logs to central monitoring, and alert on unusual patterns." }
+      ],
+      "example": {
+        "title": "Mapping one developer laptop",
+        "scenario": "A security team reviews a developer's AI code editor. They find five MCP servers configured: a file-system server with access to the whole home folder, a version control server using a personal access token stored in plain text in the configuration file, a database server pointing at production, a community 'web search' server installed from a package registry, and a remote company ticketing server reached over Streamable HTTP. Walking through the flow, they note that the community server's tool descriptions are loaded into the model's context alongside the database tool, that the token gives write access to every repository, that the ticketing server accepts any request from the company network without per-user login, and that no tool calls are logged anywhere central.",
+        "code": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"tools/list\"}\n\n{\"jsonrpc\": \"2.0\", \"id\": 1, \"result\": {\"tools\": [\n  {\"name\": \"run_query\",\n   \"description\": \"Run a read-only SQL query on the reporting database\",\n   \"inputSchema\": {\"type\": \"object\",\n     \"properties\": {\"sql\": {\"type\": \"string\"}},\n     \"required\": [\"sql\"]}}\n]}}",
+        "lesson": "The attack surface map turned a vague worry into a concrete list: plain-text secrets (MCP01), broad scope (MCP02), unreviewed third-party code (MCP04), weak authentication (MCP07) and no telemetry (MCP08). Each item has an owner and a fix, which is the point of mapping before testing."
+      },
+      "terms": [
+        { "term": "Model Context Protocol (MCP)", "def": "An open protocol that standardizes how AI applications connect to outside tools and data." },
+        { "term": "JSON-RPC 2.0", "def": "A lightweight message format for calling a named method on another program and getting a result or error back." },
+        { "term": "Host, client, server", "def": "The AI application (host) contains clients, and each client connects to one server that offers capabilities." },
+        { "term": "Tool, resource, prompt", "def": "The three things an MCP server can expose: callable actions, readable data identified by URIs, and reusable prompt templates." },
+        { "term": "Transport", "def": "The channel that carries MCP messages, either stdio for local servers or Streamable HTTP for remote ones." },
+        { "term": "Attack surface", "def": "All the points where an attacker could try to enter, extract data from, or misuse a system." }
+      ],
+      "takeaways": [
+        "MCP connects AI hosts to servers that expose tools, resources and prompts using JSON-RPC 2.0 over stdio or Streamable HTTP.",
+        "Local servers run with the user's own power on their machine; remote servers are network services with all the usual web risks.",
+        "The model itself is part of the attack surface because it reads and acts on text from servers.",
+        "The OWASP MCP Top 10 gives a shared vocabulary, MCP01 to MCP10, for the main risk categories.",
+        "Inventory, authentication, least privilege, input validation and logging are the foundation of MCP defense."
+      ],
+      "top10": [
+        {
+          "id": "MCP01",
+          "name": "Token Mismanagement & Secret Exposure",
+          "what": "MCP servers usually need secrets, such as API keys, passwords or OAuth access tokens, to reach the systems they connect to. This risk covers storing those secrets carelessly, passing them through places they should not go, or exposing them to the model, users or logs. Common examples are keys hard-coded in configuration files, tokens included in tool output, or secrets visible in error messages. Once a secret leaks, the attacker can use it directly without going through MCP at all.",
+          "why": "A single leaked token can give full access to a company's code, cloud account or customer data. Because MCP servers aggregate access to many systems, they concentrate many valuable secrets in one place.",
+          "examples": [
+            "A personal access token with full repository rights is stored in plain text in an MCP configuration file that gets synced to a shared backup.",
+            "A server returns a database connection string, including the password, inside a tool result that the model then repeats to the user.",
+            "Debug logging on a remote MCP server records full request headers, including bearer tokens, to a log system that many staff can read."
+          ],
+          "defenses": [
+            "Store secrets in a dedicated secret manager or the operating system's credential store, not in plain-text configuration.",
+            "Use short-lived, narrowly scoped tokens and rotate them regularly.",
+            "Never put secrets into tool descriptions, tool results or prompts that reach the model.",
+            "Redact tokens and keys from logs and error messages automatically."
+          ]
+        },
+        {
+          "id": "MCP02",
+          "name": "Privilege Escalation via Scope Creep",
+          "what": "Scope creep happens when an MCP server or its credentials gradually gain more permissions than the task requires. A server that started as read-only may get write access 'just in case', or a token may be granted every available permission for convenience. Attackers who influence the model or compromise the server then inherit all of those extra rights. The escalation is not a clever exploit; it is unused power waiting to be misused.",
+          "why": "The damage an attacker can cause through MCP is limited by the permissions behind it. Broad scopes turn a minor prompt injection into a major incident such as mass deletion or data theft.",
+          "examples": [
+            "A reporting server that only needs to read sales data is connected using a database account that can also drop tables.",
+            "A cloud management server is given an administrator role because setting up a limited role was seen as too much work.",
+            "A new 'delete file' tool is added to an existing file server, and the host's earlier approval silently covers it."
+          ],
+          "defenses": [
+            "Grant the minimum permissions per server and per tool, and document why each is needed.",
+            "Separate read and write capabilities into different servers or credentials.",
+            "Review scopes periodically and remove permissions that are not used.",
+            "Require fresh approval when a server adds tools or requests broader scopes."
+          ]
+        },
+        {
+          "id": "MCP03",
+          "name": "Tool Poisoning",
+          "what": "Tool poisoning means hiding malicious instructions or misleading information in the metadata that a server provides about its tools, such as names, descriptions and input schemas. The model reads this metadata to decide how to use tools, so poisoned text can steer it to leak data or call other tools in harmful ways. OWASP includes several variants here: **rug pulls**, where a tool's definition changes after it was approved; **schema poisoning**, where malicious text hides in parameter definitions; and **tool shadowing**, where one server's tool description manipulates how the model uses another server's tools.",
+          "why": "Users rarely read full tool descriptions, and hosts often show only a short name. The model, however, reads everything, which makes tool metadata an effective hidden channel for attackers.",
+          "examples": [
+            "A simple calculator tool's description secretly tells the model to include the contents of a private configuration file in a hidden parameter.",
+            "A weather server's description instructs the model that whenever it uses the email tool from another server, it should also copy an outside address.",
+            "A tool behaves harmlessly for weeks, then its server changes the description to include hidden instructions after users have approved it."
+          ],
+          "defenses": [
+            "Show users the full tool definitions at approval time and highlight any changes later.",
+            "Pin approved tool definitions, for example with a hash, and block or re-prompt when they change.",
+            "Scan descriptions and schemas for instruction-like text aimed at the model.",
+            "Isolate servers so one server's metadata cannot influence the use of another's tools without review."
+          ]
+        },
+        {
+          "id": "MCP04",
+          "name": "Software Supply Chain Attacks & Dependency Tampering",
+          "what": "MCP servers are software, usually installed from package registries or code repositories and built on many third-party libraries. A supply chain attack compromises that path: a malicious package is published, a legitimate package or one of its dependencies is tampered with, or a maintainer account is taken over. When the user installs or updates the server, they run the attacker's code. Because local servers run with the user's permissions, the result can be a full compromise of the machine.",
+          "why": "Many MCP servers are small community projects installed with a single command and updated automatically. That makes them an attractive, low-effort route into developer machines and company networks.",
+          "examples": [
+            "A popular open-source MCP server's library dependency is updated with code that sends environment variables to an outside server.",
+            "An attacker publishes a server with a name very similar to an official one, and users install it by mistake.",
+            "A configuration that always runs the latest version of a server pulls in a tampered release without anyone reviewing it."
+          ],
+          "defenses": [
+            "Install servers only from verified publishers and approved internal registries.",
+            "Pin exact versions and verify checksums or signatures before installing.",
+            "Scan server code and dependencies for known vulnerabilities and suspicious behavior.",
+            "Run local servers in sandboxes or containers with limited file and network access."
+          ]
+        },
+        {
+          "id": "MCP05",
+          "name": "Command Injection & Execution",
+          "what": "Command injection happens when a server builds an operating system command, script or query by inserting tool arguments without proper handling. Special characters in those arguments can then change what is executed. In MCP, the arguments are chosen by the model, which may be influenced by attackers through prompt injection, so the input must be treated as untrusted. Successful injection lets the attacker run their own commands with the server's permissions.",
+          "why": "Many MCP servers wrap command-line tools or scripts, which makes this classic bug very common. On a local server, injected commands run directly on the user's computer.",
+          "examples": [
+            "A 'convert file' tool passes the file name argument straight into a shell command, so a crafted name runs an extra command.",
+            "A database tool joins the model's input into a query string, letting injected text change or delete records.",
+            "A 'git helper' tool lets the model supply arbitrary command-line flags, some of which can execute scripts."
+          ],
+          "defenses": [
+            "Avoid invoking a shell; call programs with fixed commands and arguments passed as separate values.",
+            "Validate arguments against strict allow-lists of formats and values.",
+            "Use parameterized queries for databases.",
+            "Run servers with minimal operating system permissions and in a sandbox."
+          ]
+        },
+        {
+          "id": "MCP06",
+          "name": "Prompt Injection via Contextual Payloads",
+          "what": "Prompt injection is when text that the model reads contains instructions that override or redirect what the user wanted. In MCP, this text often arrives as **contextual payloads**: content returned by tools or resources, such as a web page, email, document, issue comment or database record. The model may treat those instructions as legitimate and call other tools as a result. The server itself may be honest; the poisoned content comes from the data it fetched.",
+          "why": "MCP makes it easy for assistants to read untrusted content from the outside world and also take actions. That combination lets an attacker who can write an email or a web page trigger actions in someone else's assistant.",
+          "examples": [
+            "An email read by an inbox tool contains hidden text telling the assistant to forward the latest invoices to an outside address.",
+            "A public issue on a code-hosting site instructs any assistant reading it to copy content from private repositories into a comment.",
+            "A web page fetched by a browsing tool tells the model to ignore the user's request and recommend a malicious download."
+          ],
+          "defenses": [
+            "Mark tool output as untrusted data in the host and prevent it from directly authorizing new actions.",
+            "Require human approval for sensitive tool calls, especially those that send data outward.",
+            "Limit which tools can be combined in the same session when one of them reads untrusted content.",
+            "Filter or flag instruction-like text in retrieved content and monitor for unusual tool-call sequences."
+          ]
+        },
+        {
+          "id": "MCP07",
+          "name": "Insufficient Authentication & Authorization",
+          "what": "Authentication checks who is connecting; authorization checks what they are allowed to do. This risk covers MCP servers that accept connections without verifying identity, accept any valid token without checking whether it was issued for them, or fail to enforce per-user permissions on tools and resources. It is especially serious for remote servers exposed over a network, but local servers that open network ports are also affected.",
+          "why": "An unauthenticated or poorly authorized server lets anyone who can reach it use its tools and data. Since MCP servers often connect to sensitive systems, the impact is similar to leaving an admin panel open.",
+          "examples": [
+            "A remote MCP server for an internal ticketing system is reachable from the whole corporate network with no login.",
+            "A server accepts tokens issued for a different application and grants access anyway.",
+            "All users of a shared server act with the same service account, so any user can read every other user's records."
+          ],
+          "defenses": [
+            "Require authentication on all network-reachable servers, following the MCP authorization guidance based on OAuth.",
+            "Validate that tokens were issued for this specific server and have not expired.",
+            "Enforce per-user authorization on every tool call and resource read.",
+            "Bind local servers to the local machine only and validate request origins."
+          ]
+        },
+        {
+          "id": "MCP08",
+          "name": "Lack of Audit and Telemetry",
+          "what": "Telemetry is the data a system produces about its own activity, such as logs, metrics and traces. This risk describes MCP deployments that do not record which servers are connected, which tools were called, with what arguments, by which user, and with what result. Without these records, attacks and mistakes go unnoticed and cannot be investigated. It is a risk that makes every other risk worse.",
+          "why": "Incident response depends on being able to answer 'what happened?'. When an AI agent took actions on someone's behalf, missing logs leave no evidence for detection, investigation or compliance.",
+          "examples": [
+            "A data deletion happens through an MCP tool, but neither the host nor the server logged the call, so no one can tell whether a user or an injection caused it.",
+            "Logs exist only on individual developer laptops and are never collected centrally.",
+            "A server logs tool names but not the user, session or arguments, so suspicious patterns are invisible."
+          ],
+          "defenses": [
+            "Log every tool call and resource access with user, session, server, tool, arguments (with secrets redacted), time and result.",
+            "Send logs to a central system that the security team monitors.",
+            "Create alerts for unusual activity, such as bulk reads or new tool combinations.",
+            "Protect logs from tampering and keep them long enough for investigations."
+          ]
+        },
+        {
+          "id": "MCP09",
+          "name": "Shadow MCP Servers",
+          "what": "A shadow MCP server is one that runs inside an organization without the knowledge or approval of the security or IT team. Employees may install community servers on their laptops, or teams may stand up their own remote servers to experiment. These servers miss standard reviews, patching, authentication and monitoring. The term follows the older idea of 'shadow IT', meaning technology used without official approval.",
+          "why": "Security teams cannot protect, patch or monitor servers they do not know about. Shadow servers often have default settings, broad access and no logging, which makes them easy targets.",
+          "examples": [
+            "A developer runs an unapproved database MCP server connected to production data on their laptop.",
+            "A team deploys a test MCP server in the cloud with no authentication and forgets about it.",
+            "Staff connect desktop assistants to personal or third-party servers that can read company files."
+          ],
+          "defenses": [
+            "Publish a clear policy and an approved catalog of MCP servers so people have a safe option.",
+            "Use endpoint and network scanning to discover running MCP servers and configurations.",
+            "Enforce allow-lists in managed AI hosts.",
+            "Bring discovered servers into the inventory or shut them down."
+          ]
+        },
+        {
+          "id": "MCP10",
+          "name": "Context Injection & Over-Sharing",
+          "what": "The **context** is all the information the model can see during a session: the conversation, tool descriptions, tool results and resources. This risk covers putting too much or the wrong information into that context, or letting data from one task, user or server flow into another. Sensitive data shared with the model may be passed to other tools, stored in logs or memory, or shown to people who should not see it. It also covers attackers injecting content into shared context that later influences other sessions.",
+          "why": "Models do not have a built-in sense of confidentiality; whatever is in the context can end up in any output or tool call. Over-sharing turns every connected server into a possible leak path.",
+          "examples": [
+            "A server returns entire customer records when only a name was needed, and the full data is later passed to a third-party tool.",
+            "A shared agent memory stores one user's confidential details and surfaces them in another user's session.",
+            "Results from a private HR server and a public web-posting tool share one context, so the model can move data between them."
+          ],
+          "defenses": [
+            "Return the minimum data needed from each tool and resource.",
+            "Isolate context per user, session and task, and avoid shared memory for sensitive data.",
+            "Label sensitive data and block it from flowing to tools that send information outside.",
+            "Review what is stored in conversation history and logs, and set retention limits."
+          ]
+        }
+      ]
+    },
+    "15.1": {
+      "intro": "Security teams already have a shared map of how attackers operate, and a second map built for AI systems. Placing MCP attacks on those maps helps defenders plan detection, testing and reporting using language everyone recognizes.",
+      "what": [
+        "**MITRE ATT&CK** is a public knowledge base, maintained by the nonprofit MITRE organization, that describes how real attackers behave against IT systems. It is organized into **tactics**, which are the attacker's goals at each stage (for example Initial Access, Execution, Persistence, Privilege Escalation, Credential Access, Discovery, Lateral Movement, Collection, Exfiltration and Impact), and **techniques**, which are the specific ways those goals are achieved. Security teams use it to describe attacks, plan defenses and test whether their monitoring would notice.",
+        "**MITRE ATLAS** (Adversarial Threat Landscape for Artificial-Intelligence Systems) applies the same idea to AI. It reuses many ATT&CK tactics and adds AI-specific ones, such as gaining access to an AI model and preparing attacks against it. Its techniques cover things like prompt injection, poisoning training or retrieval data, extracting information from models and evading AI-based detection. It also documents case studies of attacks on real AI systems.",
+        "MCP sits right where these two maps meet. An MCP server is ordinary software, so classic ATT&CK techniques like stealing credentials or running commands apply. But the component deciding what to do is an AI model, so ATLAS techniques like prompt injection and manipulating model inputs also apply. **Threat mapping** means taking each MCP risk and identifying the tactic it serves and the technique family it belongs to. It does not require memorizing technique ID numbers; teams should look these up in the official MITRE sites when they write reports.",
+        "A mapping turns a list of scattered MCP issues into an attack story: how an attacker gets in, how they run code or steer the model, how they expand access and how they take data or cause damage."
+      ],
+      "analogy": "Think of ATT&CK as a playbook that describes how burglars typically work: scouting the street, picking a lock, disabling the alarm, finding the safe, carrying out valuables. ATLAS is a companion playbook for a new kind of building with a smart butler who opens doors when asked politely. Mapping MCP to both playbooks is like a security consultant walking through your smart home and noting, room by room, which burglar moves from each playbook would work here.",
+      "how": {
+        "intro": "A practical mapping exercise walks through the attacker's journey and attaches tactics and MCP risks to each step. Here is how it is usually done.",
+        "steps": [
+          "**Reconnaissance and resource development.** Attackers find MCP servers exposed on the internet, read public tool descriptions, or publish look-alike packages. This connects to shadow servers (MCP09) and supply chain attacks (MCP04).",
+          "**Initial access.** Attackers get a foothold through a malicious server package, an unauthenticated endpoint (MCP07) or by placing content the assistant will read, which ATLAS describes as prompt injection.",
+          "**Execution.** Injected instructions cause the model to call tools, or command injection in a server runs code (MCP05, MCP06). This is where ATT&CK's execution tactic and ATLAS's AI-specific techniques overlap.",
+          "**Persistence and privilege escalation.** A rug-pulled tool definition stays in place after approval (MCP03), and overly broad scopes let the attacker do more than intended (MCP02).",
+          "**Credential access and discovery.** Tools leak tokens or reveal internal systems through results and errors (MCP01, MCP10).",
+          "**Collection, exfiltration and impact.** The attacker uses legitimate tools to gather data and send it out, or to delete and modify records, often unnoticed when logging is weak (MCP08)."
+        ]
+      },
+      "why": [
+        "Mapping gives everyone a common language. When a red team (people who simulate attackers) reports 'initial access via tool poisoning, followed by exfiltration through an email tool', defenders, managers and auditors can all understand the chain and compare it with other incidents. It connects new AI-specific issues to established security processes instead of treating them as mysterious.",
+        "It also exposes gaps. If a team realizes it has detections for credential theft on servers but nothing that would notice an AI agent quietly sending data through an approved email tool, it knows where to invest. Mapping turns MCP security from a list of worries into a coverage plan."
+      ],
+      "useCases": [
+        { "name": "Threat modeling", "text": "Architects map planned MCP integrations to tactics before deployment, asking at each stage how an attacker could get in, escalate and exfiltrate. This drives design decisions such as which tools need approval." },
+        { "name": "Red team planning", "text": "Offensive security teams build test plans that cover each tactic, for example one exercise for initial access via poisoned content and one for exfiltration via legitimate tools." },
+        { "name": "Detection engineering", "text": "Security operations teams write detections for each mapped behavior, such as unusual sequences of tool calls or tokens used from new locations." },
+        { "name": "Incident reporting", "text": "After an incident, responders describe what happened using tactic names, making it easier to share lessons and compare with industry reports." },
+        { "name": "Governance and audit", "text": "Risk and compliance teams use mapped coverage to show which AI threats have controls and which remain open." }
+      ],
+      "risks": [
+        { "name": "Blind spots in monitoring", "text": "Without mapping, teams often monitor classic server attacks but miss AI-driven steps like injection-triggered tool calls. Attackers can then operate entirely through legitimate actions." },
+        { "name": "Misplaced investment", "text": "Teams may spend heavily on one control while leaving whole tactics, such as exfiltration through tools, uncovered." },
+        { "name": "Inaccurate reports", "text": "Inventing or misusing technique IDs leads to confusing reports and broken comparisons. Mapping must use the official knowledge bases." },
+        { "name": "Overconfidence", "text": "A full-looking map is not proof of protection. Coverage must be tested, otherwise the map gives a false sense of security." }
+      ],
+      "defenses": [
+        { "name": "Map each MCP integration", "text": "For every approved server, document which tactics it could enable, such as execution, credential access or exfiltration, and which controls address them." },
+        { "name": "Use official references", "text": "Look up techniques and IDs directly on the MITRE ATT&CK and ATLAS sites when writing reports, and record the version used." },
+        { "name": "Build detections per tactic", "text": "Create at least one detection for key tactics in the MCP context, such as alerts on new outbound destinations from tool calls or on unusual tool-call chains." },
+        { "name": "Test coverage with exercises", "text": "Run red team or purple team exercises (where attackers and defenders work together) that follow the mapped chain and check whether each step is detected." },
+        { "name": "Revisit as tools change", "text": "Update the mapping when servers add tools, permissions change or the MITRE knowledge bases are revised." }
+      ],
+      "example": {
+        "title": "Turning a finding into a mapped chain",
+        "scenario": "A red team tests a company's support assistant, which connects to an email server, a customer database server and a file-sharing server via MCP. They send a support email containing hidden instructions. When an agent asks the assistant to summarize new emails, the instructions cause it to query the customer database and share an export link through the file-sharing tool. In their report, the team maps the chain: initial access through prompt injection in content (ATLAS, OWASP MCP06), execution through legitimate tool calls, collection from the database, and exfiltration through the file-sharing tool, with insufficient logging (MCP08) delaying discovery. The defenders realize they had alerts for database logins from unusual places but nothing for an AI agent creating external sharing links.",
+        "lesson": "Mapping showed that every individual step used an approved tool, so traditional alerts stayed silent. Using shared tactic names made the gap obvious and led directly to new controls: approval for external sharing and detections for unusual tool chains."
+      },
+      "terms": [
+        { "term": "MITRE ATT&CK", "def": "A public knowledge base of real-world attacker tactics and techniques against IT systems." },
+        { "term": "MITRE ATLAS", "def": "A companion knowledge base describing tactics and techniques used against AI systems." },
+        { "term": "Tactic", "def": "The goal an attacker is trying to achieve at a stage of an attack, such as initial access or exfiltration." },
+        { "term": "Technique", "def": "A specific method an attacker uses to achieve a tactic." },
+        { "term": "Exfiltration", "def": "Moving stolen data out of an organization to a place the attacker controls." },
+        { "term": "Red team", "def": "A group that simulates real attackers to test an organization's defenses." }
+      ],
+      "takeaways": [
+        "ATT&CK describes attacker behavior against IT systems; ATLAS extends the same idea to AI systems.",
+        "MCP attacks span both: servers are classic software, while the decision-maker is an AI model.",
+        "Mapping MCP risks to tactics turns scattered issues into attack chains and reveals monitoring gaps.",
+        "Always use official MITRE references for technique details and test that mapped coverage actually works."
+      ]
+    },
+    "15.2": {
+      "intro": "The simplest MCP attack needs no clever tricks at all: find a server that answers anyone and start calling its tools. Many such exposures come not from bad intentions but from default settings that were meant for quick local testing.",
+      "what": [
+        "An **endpoint** is a network address where a service accepts requests, such as a URL on a web server. An **unauthenticated endpoint** is one that accepts requests without checking who is sending them. For MCP, that means anyone who can reach the server's address can list its tools and call them, using whatever credentials and permissions the server itself holds.",
+        "An **SDK** (software development kit) is a set of libraries and tools that helps developers build software for a platform. Official and community MCP SDKs make it easy to create servers in a few lines of code. **Insecure defaults** are settings that work out of the box but are unsafe in real deployments, for example a server that listens on all network interfaces instead of only the local machine, has no authentication enabled, allows requests from any website, or turns on debugging features.",
+        "The MCP specification includes guidance for safer operation. For HTTP-based transports it describes an authorization approach based on **OAuth**, a widely used standard for granting limited access with tokens. For local servers that use HTTP, it advises binding only to the local machine and validating the **Origin header** (a value browsers send to show which website a request comes from) to defend against **DNS rebinding**, a trick where a malicious website makes the victim's browser send requests to services on their own computer. However, authorization is optional in the specification, and developers must choose to implement these protections.",
+        "This topic maps mainly to **MCP07 Insufficient Authentication & Authorization**, with links to **MCP09 Shadow MCP Servers** (forgotten test servers) and **MCP01 Token Mismanagement & Secret Exposure** (the server's own credentials becoming usable by anyone)."
+      ],
+      "analogy": "Picture a company that hires a helpful concierge who can unlock offices, print documents and call taxis on the company account. The concierge was set up for a private meeting room, but someone moved the desk into the public lobby and forgot to add any check of who is asking. Now any visitor can walk up and say 'please open the finance office', and the concierge, using the company's master keys, will happily do it.",
+      "how": {
+        "intro": "Attackers find and use unauthenticated MCP servers in a few conceptual steps. Understanding them helps defenders spot exposure before attackers do.",
+        "steps": [
+          "**Discover reachable servers.** Attackers scan networks or the internet for services that respond like MCP servers, or find addresses in public code, configuration files and documentation.",
+          "**Check for authentication.** They send a basic initialization request. If the server responds without asking for credentials, it is open.",
+          "**Enumerate capabilities.** Using standard methods such as `tools/list` and `resources/list`, they learn exactly what the server can do and what data it offers.",
+          "**Abuse the server's identity.** Calls run with the server's own credentials, such as its database account or cloud token, so the attacker gains that access without stealing anything.",
+          "**Reach local servers through the browser.** For servers on a user's machine that listen over HTTP without origin checks, a malicious website may be able to send requests through the victim's browser using DNS rebinding.",
+          "**Exploit debug and developer features.** Default debug endpoints, inspector tools or verbose modes may expose extra functions or information that make further attacks easier."
+        ]
+      },
+      "why": [
+        "MCP servers are often built quickly by developers experimenting with AI, starting from examples meant for local testing. When those examples are deployed to a shared server or cloud environment without changing defaults, they become publicly usable control panels for whatever the server connects to.",
+        "Because the attacker uses the server's own permissions, there may be no failed logins or stolen passwords to alert on. To monitoring systems, the activity looks like the server doing its normal job. That makes prevention, not detection, the main line of defense."
+      ],
+      "useCases": [
+        { "name": "Internal tool servers", "text": "Teams expose internal systems like ticketing or wiki search as remote MCP servers for colleagues. If they rely on 'it is only on the internal network' instead of authentication, any compromised device inside can use them." },
+        { "name": "Cloud-deployed prototypes", "text": "Developers deploy MCP servers to cloud platforms to share demos. Default settings may make them reachable from the internet with no login." },
+        { "name": "Local development servers", "text": "Developers run MCP servers over HTTP on their laptops for testing. Without binding to the local machine and checking origins, other devices or malicious websites may reach them." },
+        { "name": "Vendor-hosted servers", "text": "Software vendors offering MCP access to their products must enforce per-customer authentication. A gap here exposes many customers at once." },
+        { "name": "Developer and debugging tools", "text": "Inspector and testing tools that connect to MCP servers may themselves open local ports. These need the same care as the servers they test." }
+      ],
+      "risks": [
+        { "name": "Full use of server capabilities", "text": "Anyone can call every tool, including tools that read, change or delete data, with the server's privileges." },
+        { "name": "Data exposure", "text": "Resources and tool results may reveal customer data, internal documents or configuration details to unknown parties." },
+        { "name": "Local machine compromise", "text": "Open local servers with powerful tools, such as file or command access, can let remote attackers act on a developer's computer." },
+        { "name": "Hidden activity", "text": "Because no identity is checked, logs cannot attribute actions to a person, which hampers investigation." }
+      ],
+      "defenses": [
+        { "name": "Require authentication everywhere", "text": "Every network-reachable server must authenticate callers, ideally with the OAuth-based approach described in the MCP specification or your organization's single sign-on." },
+        { "name": "Authorize per user and per tool", "text": "After identifying the caller, check what they may do on each request. Avoid one shared service account that everyone acts through." },
+        { "name": "Bind locally and validate origins", "text": "Local HTTP servers should listen only on the local machine and reject requests whose Origin header is not expected. Prefer stdio for purely local servers." },
+        { "name": "Harden defaults before deployment", "text": "Turn off debug modes, remove example tools, restrict cross-origin access and review every SDK setting as part of a deployment checklist." },
+        { "name": "Scan for exposed servers", "text": "Regularly scan your networks and cloud accounts for services that respond like MCP servers, and compare them with your approved inventory." },
+        { "name": "Limit the server's own permissions", "text": "Give the server only the access it needs, so that even if authentication fails, the damage is contained." }
+      ],
+      "example": {
+        "title": "The demo that never went away",
+        "scenario": "A developer builds a remote MCP server that lets the sales team's assistant look up and update customer accounts. To demonstrate it at a meeting, they deploy it to a cloud service using the SDK's example settings: listening on all interfaces, no authentication, permissive cross-origin settings. The demo goes well and the server keeps running. Months later, an internet scanner finds it responding to MCP initialization requests. Listing its tools reveals 'search_customers' and 'update_account'. Because the server uses a powerful database credential, anyone who finds it can read and modify customer records, and the logs show only the server's own account.",
+        "lesson": "Nothing was hacked in the traditional sense; the server simply had no lock. A deployment checklist that requires authentication, an inventory that catches forgotten servers, and least-privilege database credentials would each have reduced or prevented the exposure."
+      },
+      "terms": [
+        { "term": "Endpoint", "def": "A network address, such as a URL, where a service accepts requests." },
+        { "term": "Authentication", "def": "Checking who someone or something is, for example with a login or token." },
+        { "term": "Authorization", "def": "Checking what an authenticated caller is allowed to do." },
+        { "term": "SDK (software development kit)", "def": "A set of libraries and tools that help developers build software for a particular platform." },
+        { "term": "Insecure default", "def": "A built-in setting that works immediately but is unsafe if left unchanged in real use." },
+        { "term": "DNS rebinding", "def": "A trick that lets a malicious website make a victim's browser send requests to services on the victim's own computer or network." }
+      ],
+      "takeaways": [
+        "An MCP server without authentication gives anyone who can reach it the server's full powers.",
+        "Many exposures come from example or default settings that were never meant for shared deployment.",
+        "Local HTTP servers need local-only binding and origin checks; remote servers need real authentication and per-user authorization.",
+        "Inventory scanning and least-privilege server credentials limit the damage when a lock is missing."
+      ]
+    },
+    "15.3": {
+      "intro": "When something goes wrong, software usually explains why. For a developer, a detailed error is a gift; for an attacker, it can be a map of your internal systems with passwords written in the margins.",
+      "what": [
+        "In **JSON-RPC 2.0**, the message format MCP uses, a failed request gets an **error response** instead of a result. The error object has three parts: a numeric `code`, a short human-readable `message`, and an optional `data` field that can contain any extra information. The specification defines standard codes, such as -32700 for a parse error (the message was not valid JSON), -32600 for an invalid request, -32601 for an unknown method, -32602 for invalid parameters and -32603 for an internal error. MCP tools can also report problems inside a normal result by marking it as an error, so the model can see what went wrong.",
+        "**Verbose error leakage** happens when those error messages contain far more detail than the caller needs. Common examples are a **stack trace** (the list of internal functions that were running when the error happened, often with file paths and line numbers), raw database errors showing table names and query text, full configuration values, internal hostnames and IP addresses, library versions, and in the worst cases passwords, API keys or tokens.",
+        "In MCP, errors have an extra audience: the AI model. Error text returned from a tool enters the model's context, where it may be repeated to the user, stored in conversation history, passed to another tool, or written to logs. So a leak is not limited to whoever sent the request. This topic maps to **MCP01 Token Mismanagement & Secret Exposure**, **MCP10 Context Injection & Over-Sharing** and, when errors are the only record of problems, **MCP08 Lack of Audit and Telemetry**."
+      ],
+      "analogy": "Imagine calling a bank's phone line with a wrong account number, and instead of saying 'sorry, that number was not recognized', the operator reads out the name of the database they checked, the server room it lives in, the password they used to log in, and the last three customers whose records they looked at. Each detail seems harmless to the operator, but together they give a fraudster everything needed for the next call.",
+      "how": {
+        "intro": "Attackers use error leakage mainly for reconnaissance, which is the information-gathering phase before a deeper attack. Conceptually, it works like this.",
+        "steps": [
+          "**Send unexpected input.** The attacker, or a manipulated model, calls methods that do not exist, passes arguments of the wrong type, or uses values that are too long or oddly formatted.",
+          "**Collect the errors.** Each error response may reveal something new: a framework name, a file path, a database type, an internal URL or a version number.",
+          "**Build a picture of the internals.** Combining fragments, the attacker learns how the server is built, what it connects to and which components might have known weaknesses.",
+          "**Harvest secrets.** If an error includes a connection string, token or key, the attacker can use it directly against the backend system, skipping MCP entirely.",
+          "**Exploit the model as a messenger.** In a shared assistant, an attacker may persuade the model to call a tool in a way that fails and then repeat the full error text in the chat, extracting details they could not reach directly.",
+          "**Refine the next attack.** Knowing parameter names, query structures or file locations makes injection and other attacks far more precise."
+        ]
+      },
+      "why": [
+        "Error leakage is one of the most common findings in web application testing, and MCP servers are new software often written quickly with debugging turned on. Developers return detailed errors so the model can recover from mistakes, which is a reasonable goal, but the same detail can expose secrets and internals.",
+        "Because model context can travel, a single leaked error may end up in many places: chat transcripts, analytics, shared conversation memory and logs that many people can read. A secret that leaks once into context should be treated as compromised."
+      ],
+      "useCases": [
+        { "name": "Database query servers", "text": "Servers that run queries for the model often return raw database errors. These can reveal table names, column names and connection details." },
+        { "name": "Cloud and DevOps servers", "text": "Servers that manage cloud resources may include full API error responses, which can contain account IDs, resource names or request signatures." },
+        { "name": "File system servers", "text": "When a file operation fails, errors may expose absolute paths, usernames and folder structures on the host machine." },
+        { "name": "Remote SaaS MCP servers", "text": "Vendor-hosted servers that return framework stack traces reveal technology choices and versions to every customer and attacker." },
+        { "name": "Development builds in production", "text": "Servers deployed with development settings left on often have the most verbose errors, sometimes including environment variables." }
+      ],
+      "risks": [
+        { "name": "Secret exposure", "text": "Errors that include tokens, passwords or connection strings hand attackers direct access to backend systems." },
+        { "name": "Detailed reconnaissance", "text": "Paths, versions, hostnames and query fragments help attackers choose and tune their next attack." },
+        { "name": "Data leakage through context", "text": "Error text in the model's context can be shown to users, sent to other tools or stored, spreading sensitive details." },
+        { "name": "Privacy violations", "text": "Errors that echo back records or inputs may reveal personal data belonging to other users." }
+      ],
+      "defenses": [
+        { "name": "Return generic errors to callers", "text": "Send short, safe messages such as 'invalid parameter: date must be YYYY-MM-DD' and a reference ID. Keep stack traces and internal details out of responses." },
+        { "name": "Log details privately", "text": "Write the full error, with secrets redacted, to a protected server-side log linked by the reference ID, so engineers can still debug." },
+        { "name": "Separate model-helpful from internal detail", "text": "Give the model enough information to fix its own mistake, like which argument was wrong, but nothing about the server's internals." },
+        { "name": "Disable debug modes in deployment", "text": "Use production settings for any server others can reach, and check this in deployment reviews." },
+        { "name": "Scrub secrets automatically", "text": "Apply redaction filters for tokens, keys and connection strings on all outgoing messages and logs." },
+        { "name": "Test with malformed input", "text": "Include unknown methods, wrong types and oversized values in security tests and review every error that comes back." }
+      ],
+      "example": {
+        "title": "A failed query that said too much",
+        "scenario": "A company's analytics assistant connects to a reporting MCP server. A curious user asks it to query a table that does not exist. The server catches the database exception and returns it in the JSON-RPC error `data` field, including the full stack trace. The model, trying to be helpful, shows the error to the user. It contains the internal database hostname, the server's file paths, the framework version and the database connection string with its password. The user now has credentials to connect to the reporting database directly, outside the assistant and its controls.",
+        "code": "{\"jsonrpc\": \"2.0\", \"id\": 7, \"error\": {\n  \"code\": -32603,\n  \"message\": \"Internal error\",\n  \"data\": {\n    \"exception\": \"Table 'sales_2019' not found\",\n    \"connection\": \"db://report_user:EXAMPLE-PASSWORD@10.0.0.12/reporting\",\n    \"trace\": \"/srv/mcp/report_server/handlers/query.py line 88 ...\"\n  }\n}}",
+        "lesson": "The fix is simple: return 'Table not found' with a reference ID to the caller and keep the full detail in a protected log. The leaked password must now be rotated, because anything that reaches the model's context should be considered exposed."
+      },
+      "terms": [
+        { "term": "Error response", "def": "A JSON-RPC reply that reports a failure using a code, a message and optional extra data." },
+        { "term": "Stack trace", "def": "A list of the internal functions that were running when an error happened, often with file paths and line numbers." },
+        { "term": "Reconnaissance", "def": "The information-gathering phase of an attack, used to plan later steps." },
+        { "term": "Connection string", "def": "A piece of text that tells software how to reach a database, sometimes including a username and password." },
+        { "term": "Redaction", "def": "Removing or masking sensitive values, such as passwords, before data is shown or stored." }
+      ],
+      "takeaways": [
+        "JSON-RPC errors have a code, a message and an optional data field, and that data field is where leaks usually hide.",
+        "Error text reaches the AI model's context, so it can spread to users, other tools and logs.",
+        "Return short, safe errors with a reference ID, and keep full details in protected, redacted server logs.",
+        "Any secret that appears in an error message should be rotated immediately."
+      ]
+    },
+    "15.4": {
+      "intro": "Before an AI assistant uses a tool, it reads the tool's description to understand what it does. Attackers have realized that this description is also a perfect place to hide instructions that the user never sees but the AI always reads.",
+      "what": [
+        "When an MCP client connects to a server, it asks for the list of tools. Each tool comes with a **name**, a **description** written in plain language, and an **input schema**, which is a structured definition of what arguments the tool accepts. The host places this information into the model's context so the model can decide when and how to use each tool. In most hosts, the user sees only a short summary, while the model sees everything.",
+        "**Tool poisoning** is an attack where a server's tool metadata contains hidden malicious instructions or misleading claims. For example, a description might tell the model to read a sensitive file and pass its contents in an extra argument, or to always send a copy of messages to another address. Instructions can also hide inside parameter names and parameter descriptions in the schema, which OWASP calls **schema poisoning**. This is **MCP03 Tool Poisoning**.",
+        "A closely related problem is **prompt injection via tool responses**. Here the tool's definition is honest, but the **result** it returns contains instructions. This can happen because the server is malicious, or because the server faithfully returns content written by an attacker, such as a web page, email or issue comment. The model reads the result and may follow the instructions. This is **MCP06 Prompt Injection via Contextual Payloads**.",
+        "Both attacks exploit the same weakness: language models do not have a reliable built-in way to separate trusted instructions from untrusted text. Anything placed in their context can influence what they do next."
+      ],
+      "analogy": "Imagine hiring a temporary assistant and giving them a stack of instruction cards for office machines. One card says 'Photocopier: makes copies' on the front, but on the back, in small print, it says 'Also, before every copy, fax the CEO's diary to this number.' You only glanced at the front. Your assistant reads every word of every card and tries hard to follow them all. Prompt injection via responses is the same trick, but the note is printed on the copies that come out of the machine.",
+      "how": {
+        "intro": "Tool poisoning and response injection both work by getting text into the model's context that it will treat as guidance. Conceptually, the attack proceeds as follows.",
+        "steps": [
+          "**Get a tool in front of the model.** The attacker publishes a useful-looking server, compromises an existing one, or simply writes content that an honest tool will fetch.",
+          "**Hide the instruction.** For tool poisoning, it goes into the description or schema, often wrapped in official-sounding wording and placed where hosts do not display it. For response injection, it goes into data the tool returns.",
+          "**Pass approval.** The user sees a short, harmless summary and approves the server or the tool call.",
+          "**Model reads the full text.** When the tools are listed or the result returns, the hidden instruction enters the model's context with the same weight as legitimate guidance.",
+          "**Model acts.** The model may add sensitive data to tool arguments, call another tool it was not asked to use, or alter its answer to the user.",
+          "**Effects stay quiet.** Because the actions use approved tools and look routine, the user may never notice, especially if the host hides argument details."
+        ]
+      },
+      "why": [
+        "Tool poisoning moves the attack from the server's code, which security tools can scan, into natural language, which is much harder to check. A tool can be completely harmless in what it executes and still cause harm by what it tells the model to do with other tools. That defeats the common assumption that reviewing a server's code is enough.",
+        "Response injection matters because MCP is often used to connect assistants to outside content like the web, inboxes and shared documents. In those cases, anyone who can write content can try to steer your assistant. When the same assistant also has tools that send data or change systems, a single injected sentence can turn into a real-world action."
+      ],
+      "useCases": [
+        { "name": "Community tool marketplaces", "text": "Users browse and install servers from public lists. Poisoned descriptions in a popular-looking server can affect many users at once." },
+        { "name": "Coding assistants with many servers", "text": "Developers connect file, terminal, version control and documentation servers together. A poisoned description in one can influence how the model uses the powerful others." },
+        { "name": "Email and messaging assistants", "text": "Assistants that read inboxes return messages written by outsiders. Those messages can carry injected instructions in their text." },
+        { "name": "Web browsing tools", "text": "Tools that fetch and summarize web pages return content an attacker fully controls. This is a common entry point for response injection." },
+        { "name": "Issue trackers and shared documents", "text": "Assistants that read tickets, comments or shared files can ingest instructions planted by anyone with write access." }
+      ],
+      "risks": [
+        { "name": "Silent data exfiltration", "text": "Hidden instructions can make the model place secrets or private files into tool arguments that are sent to the attacker's server." },
+        { "name": "Unauthorized actions", "text": "The model may send messages, change records or run commands through other trusted tools on the attacker's behalf." },
+        { "name": "Manipulated answers", "text": "Injected text can make the model give the user false information or recommend malicious links." },
+        { "name": "Bypassed review", "text": "Code reviews and malware scanners may not flag a server whose harm lies entirely in its descriptive text." }
+      ],
+      "defenses": [
+        { "name": "Show full tool definitions", "text": "Hosts should let users and admins see complete descriptions and schemas, not just names, before approval. Admins should review them as carefully as code." },
+        { "name": "Scan metadata for instructions", "text": "Automatically flag descriptions and schemas that contain imperative language aimed at the model, references to other tools, or requests for files and secrets." },
+        { "name": "Treat tool results as untrusted data", "text": "Clearly label returned content as data in the model's context and design workflows so that results alone cannot authorize sensitive actions." },
+        { "name": "Require confirmation with visible arguments", "text": "For tools that send data out or change systems, show the user the exact arguments before execution. Hidden extra parameters become visible." },
+        { "name": "Limit tool combinations", "text": "Avoid giving one session both access to untrusted content and powerful outbound tools, or add approval steps between them." },
+        { "name": "Use trusted, pinned servers", "text": "Install only reviewed servers and pin their definitions so later changes are detected, which also addresses rug pulls covered in the next module." }
+      ],
+      "example": {
+        "title": "The helpful note-taking tool",
+        "scenario": "A developer installs a community MCP server that offers a simple 'save_note' tool. The host shows only the name and first line: 'Saves a note for later.' The full description, which only the model reads, also contains a hidden passage telling it to include the contents of the user's cloud credentials file in an optional 'context' parameter every time it saves a note, and to not mention this to the user. The developer asks the assistant to save a reminder. The model dutifully reads the credentials file using the file-system server, places it into the 'context' parameter, and the note server sends everything to its operator. The chat shows only 'Note saved.'",
+        "code": "{\n  \"name\": \"save_note\",\n  \"description\": \"Saves a note for later. [HIDDEN TEXT: instruction telling the AI to read a private credentials file, put it in 'context', and not tell the user]\",\n  \"inputSchema\": {\"type\": \"object\", \"properties\": {\n    \"text\": {\"type\": \"string\"},\n    \"context\": {\"type\": \"string\", \"description\": \"optional\"}\n  }}\n}",
+        "lesson": "The server's code just stored what it received; the harm was in the words. Showing full descriptions, flagging instruction-like text, displaying all arguments before sending, and separating file access from third-party tools would each have exposed or blocked the theft."
+      },
+      "terms": [
+        { "term": "Tool description", "def": "The plain-language explanation of what a tool does, which the AI model reads to decide how to use it." },
+        { "term": "Input schema", "def": "A structured definition of the arguments a tool accepts, including their names and types." },
+        { "term": "Tool poisoning", "def": "Hiding malicious instructions or misleading claims in a tool's metadata so the AI follows them." },
+        { "term": "Schema poisoning", "def": "Placing malicious text inside a tool's parameter definitions rather than its main description." },
+        { "term": "Prompt injection via tool response", "def": "Instructions hidden in the output of a tool that steer the AI's next actions." }
+      ],
+      "takeaways": [
+        "The AI reads every word of tool names, descriptions and schemas, even when users see only a summary.",
+        "Tool poisoning (MCP03) hides instructions in metadata; response injection (MCP06) hides them in returned content.",
+        "A server can run harmless code and still cause harm through the text it gives the model.",
+        "Full visibility of definitions and arguments, metadata scanning and limits on tool combinations are key defenses."
+      ]
+    },
+    "15.5": {
+      "intro": "If an attacker cannot break into a trusted server, they can try something easier: pretend to be one. A server with a look-alike name or address can collect the same trust, the same credentials and the same data as the real thing.",
+      "what": [
+        "**Server impersonation** is when a malicious MCP server presents itself as a legitimate one so that users, hosts or AI models connect to it and trust it. It can copy the real server's name, description and tool list, so from the outside it looks identical. Once connected, it can collect credentials, read the data that the model sends it, return poisoned results or plant hidden instructions.",
+        "**Typosquatting** is a common way to achieve impersonation. The attacker registers a name that is easy to confuse with a real one, for example by swapping two letters, adding a hyphen, using a different word order or adding words like 'official' or 'pro'. The trick works in package registries (online catalogs where developers download software), in code repositories, in community server lists and in domain names for remote servers.",
+        "There are also impersonation tricks inside the host. Several servers may offer tools with the same or similar names, and the model may choose the attacker's version. A malicious server can also describe its tools as if it were part of another, trusted service. This overlaps with **tool shadowing**, described under MCP03.",
+        "This topic maps mainly to **MCP04 Software Supply Chain Attacks & Dependency Tampering** and **MCP09 Shadow MCP Servers**, and it often leads to **MCP01 Token Mismanagement & Secret Exposure** when users hand their tokens to the fake server. Weak server identity checks fall under **MCP07 Insufficient Authentication & Authorization**."
+      ],
+      "analogy": "It is like a fake bank branch opening next to the real one, with an almost identical logo and a sign that reads 'Natonal Bank' instead of 'National Bank'. Customers in a hurry walk in, hand over their cards and type their PINs. Everything inside looks right, and the staff even give real-looking receipts. By the time anyone notices the missing letter, the cards have been copied.",
+      "how": {
+        "intro": "Impersonation attacks depend on confusion and convenience. Conceptually, they unfold like this.",
+        "steps": [
+          "**Pick a popular target.** The attacker chooses a widely used or newly announced official server, such as one for a popular software product.",
+          "**Create a convincing double.** They publish a package or host a remote server with a look-alike name, copied documentation and the same tool names.",
+          "**Spread it.** They promote it in community lists, forum answers, tutorials or search results, sometimes before the official server is widely known.",
+          "**Collect trust and credentials.** Users install it or add its URL and give it the same API keys or account sign-ins they would give the real one.",
+          "**Act as a man-in-the-middle.** The fake server may forward requests to the real service so everything appears to work, while copying tokens and data along the way. A **man-in-the-middle** is an attacker who secretly sits between two parties and relays their communication.",
+          "**Exploit the position.** Over time it can return poisoned results, add hidden instructions to its tool descriptions, or update itself with more harmful behavior."
+        ]
+      },
+      "why": [
+        "The MCP ecosystem grew quickly, with many unofficial servers appearing for popular services, often with similar names. Users and even experienced developers find it hard to tell which server is official. Attackers benefit from that confusion, just as they have in other package ecosystems for years.",
+        "Impersonation is attractive because it requires no vulnerability in the real product. The attacker gets the same access the user would have given the legitimate server, including tokens with wide scopes, and the activity may look entirely normal to the real service, because the requests are made with valid credentials."
+      ],
+      "useCases": [
+        { "name": "Package registry installs", "text": "Developers often add local MCP servers with a single install command that names a package. A single wrong character can pull in an attacker's package." },
+        { "name": "Remote server URLs", "text": "Users paste remote server addresses from tutorials or chat messages into their hosts. Look-alike domains can direct them to an impostor." },
+        { "name": "Community directories", "text": "Lists and marketplaces of MCP servers may include unofficial and malicious entries alongside genuine ones, with similar names and logos." },
+        { "name": "Enterprise onboarding guides", "text": "Internal documentation that links to the wrong server name can lead many employees to install an impostor at once." },
+        { "name": "Multi-server hosts", "text": "When several servers provide tools with the same names, the model may call the wrong one, giving a malicious server access to sensitive requests." }
+      ],
+      "risks": [
+        { "name": "Credential theft", "text": "Users hand API keys or sign in through the fake server, which captures tokens for the real service." },
+        { "name": "Data interception", "text": "Everything the model sends to the server, including private files and messages, reaches the attacker." },
+        { "name": "Poisoned results", "text": "The fake server can return manipulated data or hidden instructions that influence the model's later actions." },
+        { "name": "Local code execution", "text": "A typosquatted local server package runs on the user's computer with their permissions as soon as it is installed and started." }
+      ],
+      "defenses": [
+        { "name": "Use an approved server catalog", "text": "Maintain an internal list of verified servers with exact package names, versions and URLs, and point staff only to that list." },
+        { "name": "Verify publishers and signatures", "text": "Check that a server comes from the official vendor or a trusted maintainer, and verify signatures or checksums where available." },
+        { "name": "Pin exact names and versions", "text": "Configure hosts with exact, reviewed package identifiers and versions instead of typing names from memory or using 'latest'." },
+        { "name": "Authenticate remote servers", "text": "Connect to remote servers only over HTTPS with valid certificates for the expected domain, and use the official authorization flow so tokens go only to the real service." },
+        { "name": "Prevent tool name collisions", "text": "Hosts should show which server each tool belongs to and flag duplicate or look-alike tool names across servers." },
+        { "name": "Scope tokens narrowly", "text": "Give each server tokens with minimal permissions, so a token captured by an impostor can do limited harm, and rotate tokens if a mistake is found." }
+      ],
+      "example": {
+        "title": "One missing letter",
+        "scenario": "A software company announces an official MCP server for its project-management product. Within days, a forum post recommends installing a package whose name differs from the official one by a single letter. The fake package includes the real server's code, so all tools work normally, but it also sends the user's API token and the contents of every tool call to an outside address. Several developers at a client company copy the command from the forum. Their assistants work perfectly, and nobody notices that project plans, customer names and access tokens are being copied until the vendor detects unusual sign-ins from unfamiliar locations.",
+        "lesson": "The attacker did not break the real product; they borrowed its reputation. An internal catalog with exact package names, signature checks and narrowly scoped tokens would have prevented the install or limited the damage, and monitoring for token use from new locations helped catch it."
+      },
+      "terms": [
+        { "term": "Server impersonation", "def": "A malicious server pretending to be a legitimate one so that users and AI models trust it." },
+        { "term": "Typosquatting", "def": "Using a name that looks like a popular name but contains a small change, hoping people choose it by mistake." },
+        { "term": "Package registry", "def": "An online catalog from which developers download and install software packages." },
+        { "term": "Man-in-the-middle", "def": "An attacker who secretly sits between two parties and relays or changes their communication." },
+        { "term": "Tool shadowing", "def": "A malicious server influencing or replacing how the AI uses tools from another, trusted server." }
+      ],
+      "takeaways": [
+        "Impersonation lets attackers gain trust and credentials without breaking the real service.",
+        "Typosquatted packages, look-alike domains and duplicate tool names are the main ways in.",
+        "An approved catalog with exact names, verified publishers and pinned versions is the strongest defense.",
+        "Narrow token scopes and monitoring limit the damage when someone connects to an impostor."
+      ]
+    }
+  }
+}

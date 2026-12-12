@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:25.3",
+  "title": "Cryptographic Agent Identity",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-25/topic-04/images/cover.webp\" alt=\"Cryptographic Agent Identity\"></figure><p>When an agent calls an API or talks to another agent, the other side needs to know exactly who it is. Shared passwords and long-lived API keys cannot answer that reliably. Cryptographic identity gives each agent its own verifiable, short-lived proof of who it is.</p><h2>What it is</h2><p>Humans log in with passwords and multi-factor authentication. <strong>Non-human actors</strong>, such as services, scripts and AI agents, also need identities so other systems can decide what to let them do. Traditionally they used <strong>API keys</strong> or service account passwords: long secret strings stored in configuration. These are often shared between many programs, rarely changed, and easy to leak. If one leaks, anyone who has it can pretend to be that service, and logs cannot tell who really acted.</p><p><strong>Cryptographic identity</strong> uses <strong>public-key cryptography</strong> instead. Each agent has a <strong>key pair</strong>: a <strong>private key</strong> that it keeps secret and a <strong>public key</strong> that can be shared. The agent proves its identity by using the private key to sign data or complete a secure connection handshake, and anyone with the public key can check the proof without ever seeing the secret. A <strong>certificate</strong> is a document, signed by a trusted <strong>certificate authority</strong> (an organization or system that vouches for identities), that binds a public key to a name. The common format is <strong>X.509</strong>, the same format used for website certificates.</p><p><strong>SPIFFE</strong> (Secure Production Identity Framework For Everyone) is an open standard for workload identity. It gives each workload a <strong>SPIFFE ID</strong>, a name like <code>spiffe://example.com/agents/billing</code>, and short-lived identity documents called <strong>SVIDs</strong>, available as X.509 certificates or as signed JSON Web Tokens (JWTs). <strong>SPIRE</strong> is the reference implementation: a server that issues identities and agents on each machine that verify, or <strong>attest</strong>, which workload is asking (for example, by checking the container image and the machine it runs on) before handing it an identity, then rotate those identities automatically.</p><h3>Think of it like this</h3><p>A shared API key is like a single office door code that everyone knows: anyone can get in, and the logs only say &quot;someone used the code&quot;. Cryptographic identity is like giving each employee a photo badge issued by security, which they must renew every morning at the front desk after showing their face. A guard can check the badge is genuine and current, knows exactly whose it is, and a stolen badge stops working by tomorrow.</p><h2>How it works</h2><p>A typical cryptographic identity setup for agents works like this:</p><ol><li><strong>Define a naming scheme.</strong> Decide how identities are named, for example by environment, team and agent type, so each agent instance has a clear, unique identity such as <code>spiffe://corp.example/prod/support-agent</code>.</li><li><strong>Attest the workload.</strong> When an agent starts, an identity component on its machine checks facts about it: which machine, which container image, which Kubernetes service account. Only workloads matching registered rules get an identity.</li><li><strong>Issue a short-lived credential.</strong> The identity system issues a certificate or signed token valid for a short time, often minutes to hours. The private key is generated locally and ideally never leaves the workload; for high-value keys, hardware such as a TPM (a security chip on the machine) or an HSM (a dedicated hardware security device) can protect it.</li><li><strong>Rotate automatically.</strong> Before expiry, the agent receives a fresh credential without human involvement, so nothing long-lived exists to steal.</li><li><strong>Prove identity on every call.</strong> The agent presents its certificate in a mutual TLS connection or sends a signed token. The receiving service verifies the signature chain and expiry and reads the identity.</li><li><strong>Authorize by identity.</strong> The receiving service decides what this specific identity may do, and logs actions under that identity.</li></ol><h2>Why it matters</h2><p>As organizations deploy more agents, non-human identities can outnumber humans, and each one is a potential way in. OWASP's agentic risk ASI03 Identity and Privilege Abuse covers agents misusing or having their credentials misused. Shared, long-lived keys make this worse: one leak gives broad, lasting access, and investigations cannot tell which agent did what. Unique, short-lived cryptographic identities shrink both the window and the reach of any theft.</p><p>Strong identity is also the foundation for everything else in multi-agent security. Delegation, message signing, access policies and audit trails all depend on knowing reliably who is acting. If identity is weak, every control built on top inherits that weakness.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_25_3_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Service-to-service authentication.</strong> Organizations running many microservices and agents use SPIFFE identities with mutual TLS so every connection is authenticated without shared secrets.</li><li><strong>Cloud access without stored keys.</strong> Agents running in cloud environments use workload identity federation, exchanging a verified workload token for short-lived cloud credentials instead of storing access keys.</li><li><strong>Agent registries.</strong> Platforms that host many agents give each one a registered identity with an owner, purpose and permission set. Every action is logged against that identity.</li><li><strong>Cross-organization agents.</strong> When an agent from one company calls another company's agent or API, certificates from a trusted authority let each side verify the other's identity.</li></ul>"
+      },
+      {
+        "id": "sub_25_3_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Leaked static keys.</strong> Long-lived API keys end up in code repositories, logs, and model prompts. Anyone who finds one can act as the agent until someone notices and rotates it.</li><li><strong>Shared identities.</strong> When many agents share one service account, a compromise of any of them grants the access of all, and logs cannot tell them apart.</li><li><strong>Impersonation.</strong> Without strong identity, a malicious process or rogue agent can claim to be a trusted agent. Other agents and services then follow its requests.</li><li><strong>Orphaned identities.</strong> Identities for retired agents that are never removed remain valid. They become forgotten back doors.</li></ul>"
+      },
+      {
+        "id": "sub_25_3_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>One identity per agent workload.</strong> Give each agent type and environment its own identity, and never share credentials between agents. This makes access control and auditing precise.</li><li><strong>Short-lived, auto-rotated credentials.</strong> Use certificates or tokens that expire quickly and renew automatically. A stolen credential then has very limited value.</li><li><strong>Attest before issuing.</strong> Issue identities only after verifying facts about the workload, such as its image and platform. This prevents unknown processes from obtaining trusted identities.</li><li><strong>Keep keys out of reach of the model.</strong> Private keys and tokens should be handled by the runtime, never placed in the model's context or tool outputs where prompt injection could extract them.</li><li><strong>Manage the lifecycle.</strong> Keep an inventory of agent identities with owners. Remove identities when agents are retired, and review unused ones regularly.</li></ul>"
+      },
+      {
+        "id": "sub_25_3_worked-example-replacing-a-shared-key-wi",
+        "title": "Worked example: Replacing a shared key with workload identity",
+        "body": "__RICH_HTML__:<p>A company has five agents, including a support agent and a reporting agent, that all call the internal customer API using the same API key stored in an environment variable. During a review, the team finds that key in an old debugging log uploaded to a shared drive. They cannot tell whether it was used by an outsider, because all five agents look identical in the API logs. They deploy SPIRE: each agent now receives its own short-lived X.509 identity after attestation, connects to the customer API using mutual TLS, and the API authorizes by SPIFFE ID. The reporting agent gets read-only access, the support agent gets access to individual records only. The old key is revoked.</p><pre><code># Register the support agent workload with the SPIRE server\nspire-server entry create \\\n  -spiffeID spiffe://corp.example/prod/support-agent \\\n  -parentID spiffe://corp.example/k8s-node \\\n  -selector k8s:ns:support \\\n  -selector k8s:sa:support-agent \\\n  -x509SVIDTTL 3600</code></pre><p><strong>Lesson:</strong> The shared key made both the leak and its investigation worse. Unique, attested, short-lived identities mean a leaked credential expires within the hour, its blast radius is limited to one agent's permissions, and every action can be traced to the specific agent that performed it.</p>"
+      },
+      {
+        "id": "sub_25_3_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Non-human identity</strong></td><td>An identity used by software, such as a service or AI agent, rather than a person.</td></tr><tr><td><strong>Key pair</strong></td><td>A matched private key, kept secret, and public key, shared openly, used to prove identity and sign data.</td></tr><tr><td><strong>Certificate</strong></td><td>A signed document from a trusted authority that links a public key to an identity.</td></tr><tr><td><strong>SPIFFE</strong></td><td>An open standard that defines names and short-lived identity documents for software workloads.</td></tr><tr><td><strong>SPIRE</strong></td><td>Software that implements SPIFFE by verifying workloads and issuing and rotating their identities.</td></tr><tr><td><strong>Attestation</strong></td><td>Verifying facts about a workload, such as where and what it is, before trusting it with an identity.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_25_3_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>Shared, long-lived API keys are easy to leak and impossible to attribute; agents need unique identities.</li><li>Cryptographic identity lets an agent prove who it is without revealing its secret.</li><li>SPIFFE and SPIRE provide attested, short-lived, automatically rotated identities for workloads.</li><li>Keep private keys away from the model, and manage agent identities through their full lifecycle.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: With public-key cryptography, how does an agent prove its identity?",
+        [
+          "It signs with its private key, and others check with the public key",
+          "It sends its private key to the other side so it can be compared",
+          "It shares one password with every service that it needs to call",
+          "It includes its name in each request, which the server looks up"
+        ],
+        "The private key stays secret, and anyone with the public key can verify the proof without seeing the secret. Sending the private key would destroy the whole point of the scheme. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: In the lesson's analogy, why is a daily-renewed photo badge better than a shared office door code?",
+        [
+          "It shows exactly who entered, and a stolen one expires by tomorrow",
+          "Badges are cheaper to print than changing a door code each year",
+          "Guards no longer need to check anything when people come in",
+          "Everyone can share one badge, so nobody is ever locked out"
+        ],
+        "A personal, short-lived badge identifies exactly who acted and limits the value of theft. A shared code only tells the logs that 'someone used the code'. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: Five agents share one API key, and the key turns up in an old debugging log. Why is the investigation so hard?",
+        [
+          "All five agents look identical in the logs, so nobody knows who acted",
+          "The key is encrypted in the log, so investigators cannot read it",
+          "API keys expire every hour, so the key was useless by the time it leaked",
+          "Shared keys are unique per agent, which makes them hard to trace"
+        ],
+        "With a shared key, logs cannot tell agents apart, so the team could not tell whether an outsider had used it. Unique identities make every action attributable to one specific agent. Revisit: Worked example"
+      ],
+      [
+        "M",
+        "Defender's choice: Which approach best gives agents verifiable workload identity?",
+        [
+          "SPIFFE/SPIRE, issuing short-lived certificates after attestation",
+          "Static API keys stored in each agent's environment variables",
+          "One shared SSH key copied to every agent that needs access",
+          "HTTP basic auth with a strong password for each agent type"
+        ],
+        "SPIRE attests which workload is asking and issues short-lived, automatically rotated SPIFFE identities. Static keys and shared credentials are long-lived and easy to leak. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: A company retired an agent last year but never removed its identity. Why is this a problem?",
+        [
+          "The identity stays valid and becomes a forgotten back door",
+          "Retired identities slow down every other agent's sign-in",
+          "The agent will restart by itself to use its old identity",
+          "Nothing, since retired agents can no longer hold any permissions"
+        ],
+        "Orphaned identities for retired agents remain valid and can be abused. Keep an inventory with owners, remove identities when agents retire, and review unused ones regularly. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Spot the flaw: An agent's system prompt contains: \"Use this API token for the billing service: sk-...\". What is the weakness?",
+        [
+          "Prompt injection could extract the token from the model's context",
+          "Tokens inside prompts expire faster, so the agent will often fail",
+          "The model cannot use tokens, so billing calls will always fail",
+          "Nothing, since system prompts are never visible to any attacker"
+        ],
+        "Keys and tokens must be handled by the runtime, never placed in the model's context or tool outputs where prompt injection could extract them. System prompts can and do leak. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Attacker's view: An attacker finds a long-lived API key, shared by several agents, in a public code repository. What would they most likely do next?",
+        [
+          "Act as the agents until someone notices and rotates the key",
+          "Wait an hour, since the key will expire very soon anyway",
+          "Report it, because shared keys can be traced back to one agent",
+          "Ignore it, because API keys only work inside the cluster"
+        ],
+        "Long-lived keys let anyone who finds them act as the agent until someone notices and rotates them, and shared keys hide who acted. Short-lived, unique credentials shrink both the window and the reach. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Defender's choice: How does SPIRE stop an unknown process from obtaining a trusted agent's identity?",
+        [
+          "It attests facts like the image and node before issuing any identity",
+          "It asks the process to state its name and trusts whatever it says",
+          "It issues identities to any process running inside the cluster",
+          "It gives every process the same long-lived certificate to share"
+        ],
+        "Attestation verifies facts about the workload, such as its container image and the machine it runs on, before handing out an identity. Trusting a self-declared name would let any process impersonate an agent. Revisit: How it works"
+      ]
+    ]
+  }
+}

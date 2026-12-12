@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:13.6",
+  "title": "Model Theft and Distillation",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-13/topic-07/images/cover.webp\" alt=\"Model Theft and Distillation\"></figure><p>Training a powerful AI model takes huge amounts of data, computing power and expertise. That makes models valuable targets for theft, either by stealing the files directly or by copying the model's behavior through its public interface. This lesson covers <strong>LLM10 Model Theft</strong> from OWASP 2023, which in 2025 was folded mainly into <strong>LLM10 Unbounded Consumption</strong> and partly into LLM02 and LLM03.</p><h2>What it is</h2><p>A model's value lives in its <strong>weights</strong>, the millions or billions of numbers learned during training that determine how it behaves. Whoever has the weights can run the model, study it, fine-tune it or sell it. <strong>Model theft</strong> is any unauthorized copying of a model's weights or its behavior.</p><p>There are two broad kinds. <strong>Direct theft</strong> means stealing the weight files themselves, for example through a hacked server, a misconfigured cloud storage bucket, a malicious insider, or a compromised partner. <strong>Model extraction</strong> means copying a model without ever touching its files: an attacker sends many queries to the model's API and uses the responses to build a similar model of their own.</p><p><strong>Distillation</strong> is a legitimate technique where a smaller 'student' model is trained to imitate a larger 'teacher' model, making AI cheaper and faster to run. It becomes theft when someone uses a provider's outputs to train a competing model without permission, often breaking the provider's terms of service. By collecting large numbers of question-and-answer pairs from a commercial API, an attacker can train a copy that captures much of the original's skill at a fraction of the cost.</p><p>In the 2025 OWASP list, Model Theft no longer has its own entry. Extraction through excessive API queries is covered mainly under <strong>LLM10 Unbounded Consumption</strong>. Leaking model details or weights relates to <strong>LLM02 Sensitive Information Disclosure</strong>, and tampered or stolen model files in the ecosystem relate to <strong>LLM03 Supply Chain</strong>.</p><h3>Think of it like this</h3><p>Imagine a famous chef's secret sauce recipe. A thief could break into the restaurant and photograph the recipe book; that is direct theft. Or they could buy the sauce hundreds of times, taste it carefully, and experiment in their own kitchen until they recreate something very close; that is extraction. The second method never touches the recipe book, but it can still capture much of its value.</p><h2>How it works</h2><p>Here is how both kinds of model theft work at a conceptual level.</p><ol><li><strong>Choose the target</strong>: the attacker picks a valuable model, often a commercial one accessed by API or a proprietary model running on a company's servers.</li><li><strong>Direct path</strong>: they look for exposed storage, weak access controls, stolen credentials, insiders or compromised partners that can provide the weight files.</li><li><strong>Extraction path</strong>: they design a large set of diverse queries covering the tasks they want to copy, and send them to the API, often spread across many accounts to avoid limits.</li><li><strong>Harvest outputs</strong>: they collect the responses, and sometimes extra signals like confidence scores, building a large training dataset of inputs and the target model's answers.</li><li><strong>Train a copy</strong>: they use distillation to train their own student model on this dataset, until it imitates the target closely on the tasks they care about.</li><li><strong>Use or resell</strong>: the copied model is used to compete, sold to others, or studied to find weaknesses that also work against the original.</li></ol><h2>Why it matters</h2><p>Building advanced models costs significant money and years of research. Theft lets competitors skip that investment, damaging the original creator's business. For companies that sell AI access, extraction directly undermines their product, and the attacker's queries also cost them money to serve.</p><p>There are security consequences too. A stolen or extracted model can be studied offline to design attacks, such as adversarial inputs or jailbreaks, that then work against the real system. Stolen weights also have no safety monitoring, so they can be fine-tuned to remove guardrails and misused freely.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_13_6_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Commercial AI APIs.</strong> Companies selling model access face extraction attempts through heavy querying. Their terms of service usually forbid using outputs to build competing models.</li><li><strong>Proprietary enterprise models.</strong> Banks, insurers and retailers train custom models on their own data. Stolen weights could reveal business logic and training data patterns.</li><li><strong>On-device models.</strong> Models shipped inside phone apps or devices can be pulled out of the app package. This makes them easier to copy or analyze.</li><li><strong>Research collaborations.</strong> Models shared with partners for testing can leak through weak controls. Clear agreements and access limits are needed.</li><li><strong>Legitimate distillation.</strong> Teams distill their own large models into smaller ones for speed and cost. This is valuable when done with permission.</li></ul>"
+      },
+      {
+        "id": "sub_13_6_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Loss of intellectual property.</strong> Competitors gain the value of years of work without paying for it. The original company loses its advantage.</li><li><strong>Attack development.</strong> Attackers can practice on a stolen or copied model to craft attacks that transfer to the real one. This weakens other defenses.</li><li><strong>Misuse without guardrails.</strong> Stolen weights can be modified to remove safety training and used for harmful purposes. The owner has no way to monitor or stop it.</li><li><strong>Cost of serving attackers.</strong> Extraction requires many queries, which the victim pays to process. This overlaps with unbounded consumption.</li></ul>"
+      },
+      {
+        "id": "sub_13_6_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Protect weight files.</strong> Store model weights encrypted, with strict access controls, logging and least privilege. Treat them as crown-jewel assets.</li><li><strong>Rate limits and quotas.</strong> Limit queries per account and per key, and watch for many linked accounts. This makes large-scale harvesting slower and more visible.</li><li><strong>Detect extraction patterns.</strong> Monitor for unusual query patterns, such as very broad, systematic coverage of topics or high volumes of similar requests. Investigate and block suspicious accounts.</li><li><strong>Limit extra output signals.</strong> Avoid returning detailed confidence scores or probabilities unless needed. Less information per query makes copying harder.</li><li><strong>Legal and contractual controls.</strong> Use terms of service that forbid training competing models on outputs, and enforce them. Some providers also research watermarking techniques that help identify copied outputs.</li></ul>"
+      },
+      {
+        "id": "sub_13_6_worked-example-the-customer-who-asked-to",
+        "title": "Worked example: The customer who asked too many questions",
+        "body": "__RICH_HTML__:<p>A company sells API access to a specialized model for writing insurance claim summaries. Its monitoring notices a group of new accounts, all created recently, each sending close to the maximum allowed number of requests per day. The prompts systematically cover every claim type and writing style, unlike normal customers, who focus on their own workflows. The pattern suggests someone is collecting training data to distill a copy. The company suspends the accounts, tightens limits for new customers, adds detection for linked accounts, and reminds customers of terms forbidding use of outputs to train competing models.</p><p><strong>Lesson:</strong> Model extraction looks like heavy but unusual usage. Rate limits, account monitoring and pattern detection, the same tools used against unbounded consumption, are the main defenses, which is why OWASP 2025 folded model theft largely into LLM10.</p>"
+      },
+      {
+        "id": "sub_13_6_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Weights</strong></td><td>The learned numbers inside a model that determine how it behaves.</td></tr><tr><td><strong>Model theft</strong></td><td>Unauthorized copying of a model's weights or its behavior.</td></tr><tr><td><strong>Model extraction</strong></td><td>Copying a model's behavior by querying it many times and training a new model on the responses.</td></tr><tr><td><strong>Distillation</strong></td><td>Training a smaller student model to imitate a larger teacher model's outputs.</td></tr><tr><td><strong>Terms of service</strong></td><td>The legal rules a user agrees to when using a product or service.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_13_6_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>Model Theft was LLM10 in OWASP 2023 and was folded mainly into LLM10 Unbounded Consumption in 2025, with related parts under LLM02 and LLM03.</li><li>Direct theft steals weight files, while extraction copies behavior through many API queries.</li><li>Distillation is a legitimate technique that becomes theft when done on someone else's model without permission.</li><li>Protect weight files as critical assets with encryption, access control and logging.</li><li>Rate limits, account monitoring and extraction pattern detection make copying slower and easier to spot.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: What is model extraction?",
+        [
+          "Copying a model's behavior by querying it many times",
+          "Stealing the server that the model's files are kept on",
+          "Deleting a model's weights so it cannot be used",
+          "Removing a model's safety training with a patch"
+        ],
+        "Extraction builds a copy by sending many queries and training a new model on the answers, without touching the files. Stealing the weight files from a server is direct theft. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: In the secret sauce analogy, what matches model extraction?",
+        [
+          "Buying the sauce many times and recreating it",
+          "Breaking in and photographing the recipe book",
+          "Asking the chef politely for the full recipe",
+          "Opening a rival restaurant across the street"
+        ],
+        "Tasting the sauce repeatedly and experimenting at home copies its value without touching the recipe, just like querying an API. Photographing the recipe book is direct theft of the weights. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Framework map: Model Theft was LLM10 in OWASP 2023. Where is high-volume API extraction mainly covered in the 2025 list?",
+        [
+          "LLM10 Unbounded Consumption",
+          "LLM10 Model Theft, unchanged",
+          "LLM04 Data and Model Poisoning",
+          "LLM07 System Prompt Leakage"
+        ],
+        "Model Theft no longer has its own entry; extraction through excessive queries is covered mainly under LLM10:2025 Unbounded Consumption. Writing 'LLM10 Model Theft' mixes the two editions. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: Several new accounts each send close to the daily request maximum, systematically covering every claim type and writing style, unlike normal customers. What is the most likely goal?",
+        [
+          "Collecting outputs to distill a copy of the model",
+          "Testing the API's uptime for a status dashboard",
+          "Training staff to write better claim summaries",
+          "Checking whether the model has hallucinations"
+        ],
+        "Broad, systematic coverage spread across new accounts matches harvesting training data for a copycat model. Normal customers focus on their own workflows rather than covering everything. Revisit: Worked example"
+      ],
+      [
+        "M",
+        "Scenario: A company trains a small model to imitate its own large model so it runs faster and cheaper. Is this model theft?",
+        [
+          "No, distilling your own model is legitimate",
+          "Yes, distillation is always a form of theft",
+          "Yes, because the small model reuses the weights",
+          "No, because small models cannot copy behavior"
+        ],
+        "Distillation is a legitimate technique when done with permission, such as on your own models. It becomes theft when someone uses another provider's outputs without permission, often breaking its terms of service. Revisit: What it is"
+      ],
+      [
+        "H",
+        "Defender's choice: An API returns detailed confidence scores with every answer, though customers rarely use them. Which change best makes extraction harder?",
+        [
+          "Stop returning confidence scores unless needed",
+          "Return even more detail so customers trust it",
+          "Raise the daily request limit for new accounts",
+          "Publish the full model weights for transparency"
+        ],
+        "Less information per query makes copying harder, so detailed scores should only be returned when needed. Raising limits for new accounts would make large-scale harvesting easier. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Attacker's view: An attacker has successfully distilled a copy of a company's model. What would they most likely do next to attack the real system?",
+        [
+          "Craft jailbreaks on the copy to use on the original",
+          "Delete the copy, since copies never help with attacks",
+          "Return the copy to avoid any legal trouble later",
+          "Retrain the original model through its public API"
+        ],
+        "A copied model can be studied offline to design attacks, such as adversarial inputs or jailbreaks, that then transfer to the real system. Copies are valuable to attackers precisely because the owner cannot monitor them. Revisit: Why it matters"
+      ],
+      [
+        "H",
+        "Spot the flaw: A company stores its proprietary model weights in a cloud storage bucket that any employee account can read, with no access logging. What is the weakness?",
+        [
+          "Crown-jewel weights lack access control and logging",
+          "Weights should be stored as plain text for auditing",
+          "Cloud buckets make the model answer more slowly",
+          "Employees need write access to update the weights"
+        ],
+        "Weight files should be encrypted, tightly access-controlled and logged, because whoever has them has the model. Broad read access with no logs makes direct theft by an insider or a stolen account easy and invisible. Revisit: How to defend it"
+      ]
+    ]
+  }
+}

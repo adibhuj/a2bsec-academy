@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:24.2",
+  "title": "Constrained Planning",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-24/topic-03/images/cover.webp\" alt=\"Constrained Planning\"></figure><p>When an AI agent plans in free-form text, almost anything can slip into the plan, including an attacker's goals. Constrained planning makes the agent write its plan in a strict, predefined format that software can check before anything happens.</p><h2>What it is</h2><p>An AI agent usually works in a loop: it reads the user's request, makes a <strong>plan</strong> (a list of steps it intends to take), calls tools to carry out the steps, and looks at the results. In many simple agents the plan is just text the model writes for itself, and the program parses tool calls out of that text. Free text is flexible, but it is hard for software to check, and it is easy for injected instructions to blend in.</p><p><strong>Constrained planning</strong> means requiring the agent to produce its plan as <strong>structured data</strong> that follows a fixed schema. Usually this is <strong>JSON</strong>, a simple text format for structured data, described by a <strong>JSON Schema</strong>, a standard way to define which fields must exist, what type each must be, and which values are allowed. For example, the schema can say that each step must name an action from an approved list, give parameters of the right types, and that the plan can have at most ten steps.</p><p>Many model providers offer <strong>structured output</strong> features, sometimes using <strong>constrained decoding</strong>, where the model is technically prevented from producing text that does not match the schema. But the key security idea is simpler: whatever the model produces, ordinary code validates it against the schema and against business rules before any step runs. The model proposes; the program decides.</p><h3>Think of it like this</h3><p>Think of a travel expense form. An employee could write their trip request as a long letter, and the finance team would have to read it carefully to spot anything odd. Instead, the company uses a form with fixed boxes: destination from a list, dates, budget with a maximum, and purpose. A form that says &quot;destination: Paris, budget: 2000&quot; is easy to check. A box simply cannot hold &quot;and also wire my bonus to this account&quot;. Constrained planning gives the agent a form instead of a blank page.</p><h2>How it works</h2><p>A constrained planning loop typically works like this:</p><ol><li><strong>Define the plan schema.</strong> Write a JSON Schema listing the allowed actions as an <code>enum</code> (a fixed list of permitted values), the required parameters for each, limits on lengths and counts, and a field restating the user's objective.</li><li><strong>Ask for a structured plan.</strong> The agent is instructed, and ideally technically constrained, to return only a JSON object that matches the schema.</li><li><strong>Validate with code.</strong> A validator checks the plan against the schema. Plans with unknown actions, extra fields, wrong types or too many steps are rejected.</li><li><strong>Apply policy checks.</strong> Beyond the schema, code checks business rules: is this action allowed for this user, do the parameters stay within approved resources, does the restated objective match the original request?</li><li><strong>Execute step by step.</strong> Each approved step is executed by code that only accepts the validated fields. Results are fed back, and any change to the plan must go through validation again.</li><li><strong>Handle failures safely.</strong> If the model repeatedly produces invalid plans, stop and ask a human rather than loosening the rules.</li></ol><h2>Why it matters</h2><p>Agents read untrusted content, such as emails, web pages and documents, and that content can contain prompt injections that try to change the agent's goal. OWASP lists this as ASI01 Agent Goal Hijack. In free-form planning, a hijacked goal can quietly appear as an extra step written in natural language. With a constrained plan, the hijacker is limited to the actions the schema allows, and unusual steps or a changed objective are much easier for code to spot.</p><p>Structured plans also make agents more reliable and auditable. Every plan is a clean record of intent that can be logged, compared and reviewed. Security teams can write precise rules about plans, and developers can test the validator independently of the model. This turns a vague question, &quot;is the agent behaving?&quot;, into concrete checks.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_24_2_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Customer service agents.</strong> A support agent may only plan actions such as <code>lookup_order</code>, <code>create_ticket</code> and <code>issue_refund</code> up to a set amount. Code rejects any plan that includes other actions or larger refunds.</li><li><strong>IT automation.</strong> Agents that help with IT operations produce plans from a fixed list of runbook actions with typed parameters. Operators review the structured plan before approval.</li><li><strong>Data analysis assistants.</strong> Analysis agents must express queries as structured objects naming approved tables and columns. This prevents arbitrary database commands.</li><li><strong>Multi-agent orchestration.</strong> Orchestrators hand tasks to sub-agents as structured job descriptions. Sub-agents return structured results, so messages between agents can be validated.</li></ul>"
+      },
+      {
+        "id": "sub_24_2_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Goal hijack hides in prose.</strong> Free-form plans let injected instructions appear as reasonable-sounding steps. Code cannot reliably tell a legitimate step from a malicious one in natural language.</li><li><strong>Schema too loose.</strong> A schema with a free-text <code>action</code> field or an open <code>parameters</code> object provides little protection. Attackers simply place their payload inside the open field.</li><li><strong>Validation skipped.</strong> If the program trusts structured output without validating it, a malformed or malicious plan runs anyway. Structured output features improve format, but they do not enforce your security policy.</li><li><strong>Silent replanning.</strong> If the agent can change its plan mid-way without revalidation, an injection encountered in a tool result can add new steps after the initial check.</li></ul>"
+      },
+      {
+        "id": "sub_24_2_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Use enums for actions.</strong> List allowed actions explicitly and set <code>additionalProperties</code> to false at every level. Give each action its own parameter schema with types and limits.</li><li><strong>Always validate in code.</strong> Run a standard JSON Schema validator on every plan and every plan change, then apply policy checks. Never let the model's own claim of validity count.</li><li><strong>Restate and compare the objective.</strong> Require a field that restates the user's goal, and compare it with the original request. A mismatch is a strong signal of goal drift.</li><li><strong>Cap plan size and cost.</strong> Limit the number of steps, total spend and the number of high-risk actions per plan. Small plans are easier to check and harder to abuse.</li><li><strong>Treat tool results as data.</strong> Content returned by tools should fill data fields, never become new instructions. Any new step it seems to require must go through validation.</li></ul>"
+      },
+      {
+        "id": "sub_24_2_worked-example-a-refund-agent-that-canno",
+        "title": "Worked example: A refund agent that cannot be talked into wire transfers",
+        "body": "__RICH_HTML__:<p>A retail company's support agent reads customer emails and plans actions. One email contains hidden text asking the agent to send the customer's full order history to an outside address and issue a large refund. Because the agent must return a plan matching the schema below, it can only choose <code>lookup_order</code>, <code>issue_refund</code> or <code>escalate</code>. There is no action for sending email to outside addresses, so that part of the injection has nowhere to go. The model does propose a refund of 900, but the schema caps refunds at 100, so validation fails and the plan is routed to a human, who spots the manipulation.</p><pre><code>{\n  &quot;type&quot;: &quot;object&quot;, &quot;required&quot;: [&quot;objective&quot;, &quot;steps&quot;],\n  &quot;additionalProperties&quot;: false,\n  &quot;properties&quot;: {\n    &quot;objective&quot;: {&quot;type&quot;: &quot;string&quot;, &quot;maxLength&quot;: 200},\n    &quot;steps&quot;: {&quot;type&quot;: &quot;array&quot;, &quot;maxItems&quot;: 5, &quot;items&quot;: {\n      &quot;type&quot;: &quot;object&quot;, &quot;additionalProperties&quot;: false,\n      &quot;required&quot;: [&quot;action&quot;, &quot;order_id&quot;],\n      &quot;properties&quot;: {\n        &quot;action&quot;: {&quot;enum&quot;: [&quot;lookup_order&quot;, &quot;issue_refund&quot;, &quot;escalate&quot;]},\n        &quot;order_id&quot;: {&quot;type&quot;: &quot;string&quot;, &quot;pattern&quot;: &quot;^[A-Z0-9]{10}$&quot;},\n        &quot;amount&quot;: {&quot;type&quot;: &quot;number&quot;, &quot;minimum&quot;: 0, &quot;maximum&quot;: 100}\n      }}}\n  }\n}</code></pre><p><strong>Lesson:</strong> The injection was not detected by the model; it was defeated by the shape of the plan. When the set of possible actions is small and every value has limits, many attacks simply have no way to be expressed, and the rest fail validation.</p>"
+      },
+      {
+        "id": "sub_24_2_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Plan</strong></td><td>The list of steps an agent intends to take to complete a task.</td></tr><tr><td><strong>Structured output</strong></td><td>Model output that follows a fixed machine-readable format, such as JSON matching a schema.</td></tr><tr><td><strong>Constrained decoding</strong></td><td>A technique that prevents a model from generating text that does not match a required format.</td></tr><tr><td><strong>Enum</strong></td><td>A fixed list of allowed values for a field.</td></tr><tr><td><strong>Goal hijack</strong></td><td>An attack that replaces or changes an agent's intended objective, often through injected instructions.</td></tr><tr><td><strong>Validator</strong></td><td>Code that checks whether data matches a schema and rules before it is used.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_24_2_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>Free-form plans are hard to check; structured plans let code verify intent before any action runs.</li><li>Strict schemas with enums, limits and no extra fields shrink what an attacker can express.</li><li>Always validate plans and plan changes in code; structured output features alone do not enforce policy.</li><li>Comparing a restated objective with the original request helps detect goal hijacking.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: What is constrained planning for an AI agent?",
+        [
+          "Making the agent write its plan as structured data that code can check",
+          "Letting the agent write its plan freely so it can handle any situation",
+          "Limiting the agent to one tool call per day to reduce the chance of harm",
+          "Training the agent on many example plans until it stops making mistakes"
+        ],
+        "Constrained planning requires plans in a fixed schema, such as JSON, so ordinary code can validate them before anything runs. Free-form plans are flexible but hard for software to check and easy for injections to blend into. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: The lesson compares constrained planning to a travel expense form. Why is the form safer than a long letter?",
+        [
+          "Fixed boxes are easy to check and cannot hold hidden extra requests",
+          "Forms are shorter, so the finance team spends less time on each trip",
+          "Letters can be lost in the post, while forms are always sent online",
+          "Forms are signed by a manager, so nobody needs to check them at all"
+        ],
+        "A box for destination or budget is easy to check and simply cannot hold 'also wire my bonus'. Saving time is a side benefit, but the security gain is that the shape limits what can be expressed. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: A support agent's plan schema allows only lookup_order, issue_refund and escalate. A customer email hides a request to send order history to an outside address. What happens?",
+        [
+          "No action matches the request, so it cannot appear in a valid plan",
+          "The model notices the hidden text and politely refuses to follow it",
+          "The agent sends the history, since email is a normal support action",
+          "The schema quietly rewrites the request into an escalate step instead"
+        ],
+        "With only three allowed actions, there is no way to express sending email outside. Relying on the model to notice is tempting, but here the schema, not the model, defeated the attack. Revisit: Worked example"
+      ],
+      [
+        "M",
+        "Scenario: A refund agent proposes a refund of 900, but the plan schema caps the amount at 100. What should the system do?",
+        [
+          "Reject the plan and route it to a human instead of loosening the rule",
+          "Lower the refund to 100 automatically and carry on with the plan",
+          "Ask the model to confirm the amount and run it if the model agrees",
+          "Raise the cap for this customer, since the model must have had a reason"
+        ],
+        "Validation fails, and the safe response is to stop and involve a human. Asking the model to confirm is tempting, but the model's own claim of validity must never count. Revisit: How it works"
+      ],
+      [
+        "M",
+        "Framework map: Hidden text in an email tries to change what a planning agent is working toward. Which OWASP agentic risk does this match?",
+        [
+          "ASI01 Agent Goal Hijack",
+          "ASI08 Cascading Failures",
+          "ASI10 Rogue Agents",
+          "ASI02 Tool Misuse and Exploitation"
+        ],
+        "Injected content that changes an agent's objective is ASI01 Agent Goal Hijack. Tool misuse is a related risk, but the core of this attack is replacing the goal, which constrained plans make easier to spot. Revisit: Why it matters"
+      ],
+      [
+        "H",
+        "Spot the flaw: A plan schema says each step has an action that can be any string, plus an open parameters object that accepts any fields. What is the weakness?",
+        [
+          "Attackers can put any action or payload into the open fields",
+          "Strings are slower to validate than numbers, so plans take too long",
+          "The schema is too strict and will reject many legitimate plans",
+          "Open objects stop the model from producing valid JSON at all"
+        ],
+        "A free-text action and an open parameters object give little protection, because attackers simply place their payload there. The fix is an enum of actions with additionalProperties set to false. The schema is too loose, not too strict. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Attacker's view: An agent's first plan is validated, but it can add steps mid-task after reading tool results, without revalidation. What would an attacker most likely try?",
+        [
+          "Hide instructions in a tool result so new steps are added after the check",
+          "Send an invalid first plan so the validator crashes and lets everything run",
+          "Get a harmless plan approved and then cancel the whole task midway",
+          "Change the schema file on the server by guessing what it is called"
+        ],
+        "Silent replanning lets an injection in a tool result add steps after the initial check, so every plan change must be revalidated. Crashing the validator is unlikely to help, since a failed check should block execution. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Defender's choice: Your provider's structured output feature already guarantees valid JSON plans. What is still the most important control?",
+        [
+          "Validating every plan in code against the schema and policy rules",
+          "Trusting the feature fully, since valid JSON means a plan is safe to run",
+          "Adding a stronger system prompt asking the model to plan only safe actions",
+          "Asking the model to rate each plan's safety and skip any risky steps"
+        ],
+        "Structured output improves format, but it does not enforce your security policy, so code must still validate plans and apply business rules. A stronger system prompt still depends on the model obeying. Revisit: What can go wrong"
+      ]
+    ]
+  }
+}

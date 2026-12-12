@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:10.1",
+  "title": "MCP vs. REST vs. Function Calling",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-10/topic-02/images/cover.webp\" alt=\"MCP vs. REST vs. Function Calling\"></figure><p>If you have heard of web APIs, you may wonder why AI needs a new protocol at all. This lesson compares three ways an AI system can reach the outside world: classic <strong>REST</strong> web APIs, <strong>native function calling</strong> built into model services, and <strong>MCP</strong>. You will see how they fit together rather than compete, and where security controls belong in each.</p><h2>What it is</h2><p>An <strong>API</strong> (application programming interface) is a defined way for one program to ask another for data or actions. <strong>REST</strong> is the most common style for web APIs. A REST API exposes addresses, called URLs, such as <code>https://api.example.com/tickets</code>, and programs use standard web methods like GET to read and POST to create. REST is designed for developers: a programmer reads the documentation and writes code that calls the right URL with the right data. REST says nothing about AI models.</p><p><strong>Native function calling</strong>, also called <strong>tool calling</strong>, is a feature of model services. When a developer sends a request to a model, they can include a list of functions, each with a name, a description and a list of expected inputs written in <strong>JSON Schema</strong>, a standard way to describe the shape of data. The model can reply with a structured request like 'call <code>get_weather</code> with city set to Paris'. Crucially, the model does not run anything. The developer's own code receives that request, performs the real work, often by calling a REST API, and sends the result back. The function list is defined inside each application, and the exact format differs between model providers.</p><p><strong>MCP</strong> sits between these two. It standardizes how an AI application <strong>discovers</strong> tools and data offered by separate server programs, and how it <strong>calls</strong> them. Under the hood, the application usually still uses native function calling to show the MCP server's tools to the model. And many MCP servers simply wrap an existing REST API. So the three layers often stack: the model uses function calling, the application uses MCP to reach a server, and the server uses REST to reach the real service.</p><h3>Think of it like this</h3><p>Picture ordering food. <strong>REST</strong> is the restaurant's kitchen door with a strict order form that only trained staff know how to fill in. <strong>Function calling</strong> is a waiter who listens to you, the customer, and writes your wish on a ticket in a set format, but the waiter never cooks; someone else must carry the ticket to a kitchen. <strong>MCP</strong> is a standard ticket system shared by all restaurants in a food hall, so any waiter can send tickets to any kitchen without learning each kitchen's private form. The waiter, the ticket system and the kitchen door all exist together, each doing a different job.</p><h2>How it works</h2><p>Here is one request flowing through all three layers, when a user asks an assistant 'what are my open support tickets?'.</p><ol><li><strong>Discovery through MCP.</strong> Earlier, the assistant connected to a ticket MCP server and asked for its tools. The server replied with a tool named <code>list_open_tickets</code>, a description and an input schema.</li><li><strong>Function calling to the model.</strong> The assistant includes <code>list_open_tickets</code> in the tool list it sends to the model, using the model provider's native function calling format.</li><li><strong>Model decides.</strong> The model returns a structured tool call: use <code>list_open_tickets</code> for the current user.</li><li><strong>MCP call to the server.</strong> The assistant turns that into a standard MCP <code>tools/call</code> message and sends it to the ticket server.</li><li><strong>REST call to the service.</strong> The server calls the ticket system's REST API with its own credentials, for example a GET request to the tickets URL, and receives the data.</li><li><strong>Back up the chain.</strong> The server returns the result in MCP format, the assistant hands it to the model, and the model writes a friendly answer for the user.</li></ol><h2>Why it matters</h2><p>Each approach answers a different need. REST is ideal when a developer knows exactly what to call and wants full control. Native function calling is ideal when one application has a few tools of its own and wants the model to choose among them. MCP is ideal when tools should be reusable across many applications, maintained by separate teams, and discovered at run time rather than hard-coded. Knowing the difference stops teams from rebuilding MCP-style plumbing by hand, or from adding MCP where a simple function call would do.</p><p>Security controls sit in different places in each layer. With function calling, your own code is the gatekeeper, so input validation and permission checks happen there. With MCP, a separate server, possibly written by someone else, becomes the gatekeeper and also sees the data passed to it. With REST, the service's own authentication and authorization are the last line of defense. A sound design never trusts the model to enforce rules. It validates every tool call's inputs, checks the user's permissions on the server side and gives each layer only the credentials it needs.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_10_1_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Simple in-app assistant.</strong> A travel booking website adds a chatbot with three functions: search flights, check a booking and cancel a booking. Native function calling inside the app is enough; no MCP server is needed.</li><li><strong>Shared enterprise tools.</strong> A bank wants its internal account-lookup capability available in several AI tools used by different departments. It builds one MCP server so each tool can discover and use it.</li><li><strong>Wrapping a public API.</strong> A weather company already has a REST API for developers. It publishes a thin MCP server around it so AI assistants can use the same data without each assistant writing custom code.</li><li><strong>Traditional automation.</strong> A nightly billing job that always calls the same endpoints in the same order keeps using REST directly. There is no model making decisions, so neither function calling nor MCP adds value.</li></ul>"
+      },
+      {
+        "id": "sub_10_1_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Trusting model-chosen inputs.</strong> In both function calling and MCP, the model chooses the inputs. If code passes them straight into a database query or shell command, an attacker who influences the model can cause injection attacks.</li><li><strong>Passing user tokens around.</strong> Some designs forward a user's access token from the application through an MCP server to a REST API. If the server is malicious or logs tokens, those credentials can be stolen and reused.</li><li><strong>Over-broad wrappers.</strong> A quick MCP wrapper that exposes every REST endpoint, including delete and admin actions, gives the model far more power than intended.</li><li><strong>Confused responsibility.</strong> Teams may assume another layer checks permissions. The app trusts the server, the server trusts the model, and nobody actually verifies the user is allowed to see the data.</li></ul>"
+      },
+      {
+        "id": "sub_10_1_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Validate every call.</strong> Check tool inputs against strict schemas and allowed values in your own code or server before acting. Never build commands or queries by pasting model output into strings.</li><li><strong>Authorize at the server.</strong> Check the real user's permissions where the data lives, on the server or the REST API, not in the model's instructions.</li><li><strong>Expose only needed actions.</strong> When wrapping a REST API, map only the endpoints the use case requires into tools. Leave dangerous admin endpoints out.</li><li><strong>Keep credentials per layer.</strong> Give each layer its own narrowly scoped credentials rather than passing user tokens through every hop.</li><li><strong>Choose the simplest fit.</strong> Use plain function calling for small single-app tools and MCP for shared, reusable ones. Fewer moving parts mean fewer places to get security wrong.</li></ul>"
+      },
+      {
+        "id": "sub_10_1_worked-example-same-tool-two-designs",
+        "title": "Worked example: Same tool, two designs",
+        "body": "__RICH_HTML__:<p>An online shop wants an assistant that can look up order status. Version one uses native function calling: the shop's backend defines <code>get_order_status</code>, receives the model's call, checks that the order belongs to the logged-in customer and calls its internal REST API. Later, the shop wants the same capability in its staff chat tool and its warehouse assistant, so it moves the logic into an MCP server. During review, the security team notices the first draft of the server skipped the ownership check, because that check used to live in the website's backend. A customer could have asked the assistant about someone else's order number. They add the check inside the server, so every application gets it automatically.</p><pre><code>{\n  &quot;name&quot;: &quot;get_order_status&quot;,\n  &quot;description&quot;: &quot;Get the status of one order owned by the current user.&quot;,\n  &quot;inputSchema&quot;: {\n    &quot;type&quot;: &quot;object&quot;,\n    &quot;properties&quot;: { &quot;order_id&quot;: { &quot;type&quot;: &quot;string&quot; } },\n    &quot;required&quot;: [&quot;order_id&quot;]\n  }\n}</code></pre><p><strong>Lesson:</strong> Moving a tool from function calling to MCP moves where security checks must live. Whatever layer actually touches the data must validate inputs and verify the user's permission itself.</p>"
+      },
+      {
+        "id": "sub_10_1_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>API</strong></td><td>A defined way for one program to request data or actions from another.</td></tr><tr><td><strong>REST</strong></td><td>A common style of web API that uses URLs and standard web methods like GET and POST.</td></tr><tr><td><strong>Function calling</strong></td><td>A model service feature where the model returns a structured request to use a developer-defined function.</td></tr><tr><td><strong>JSON Schema</strong></td><td>A standard way to describe the expected shape and types of data.</td></tr><tr><td><strong>Tool discovery</strong></td><td>Finding out at run time which tools a server offers, instead of hard-coding them.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_10_1_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>REST is a style of web API for developers, function calling lets a model request actions, and MCP standardizes tool discovery and calls across applications.</li><li>The layers usually stack: function calling to the model, MCP to the server and REST to the real service.</li><li>In every layer, the model only requests actions; real code performs them.</li><li>Validate inputs and authorize users in the layer that touches the data, never in the model.</li><li>Pick the simplest approach that fits: function calling for single-app tools, MCP for shared ones.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: With native function calling, who actually runs the requested function?",
+        [
+          "The developer's own code, not the model",
+          "The model, inside the provider's servers",
+          "The user's browser, after a confirmation",
+          "The REST API, without any app involved"
+        ],
+        "The model only returns a structured request; the developer's code performs the real work, often by calling a REST API, and sends the result back. In every layer, the model requests and code acts. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: In the lesson's food-ordering analogy, what does the waiter who writes your wish on a ticket but never cooks represent?",
+        [
+          "Function calling",
+          "A REST API",
+          "An MCP server",
+          "The food hall ticket system"
+        ],
+        "Function calling turns your wish into a structured ticket, but someone else must carry it to a kitchen and cook. The shared food-hall ticket system is MCP. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: A travel site adds a chatbot with three in-app functions: search flights, check a booking and cancel a booking. No other app needs them. What fits best?",
+        [
+          "Native function calling inside the app",
+          "A new MCP server shared across apps",
+          "A REST API with no model involved",
+          "A skill that describes each function"
+        ],
+        "Function calling suits a single app with a few tools of its own; MCP is for tools reused across many applications. Adding MCP here only adds moving parts. Revisit: Where it is used in the real world"
+      ],
+      [
+        "M",
+        "Scenario: A user asks an assistant, 'What are my open tickets?' The ticket MCP server then calls the ticket system's web API with GET. Which layer is that last step?",
+        [
+          "REST",
+          "Function calling",
+          "MCP tools/call",
+          "JSON Schema"
+        ],
+        "The layers stack: function calling to the model, MCP from the app to the server, and REST from the server to the real service. The tools/call message is the earlier hop from app to server. Revisit: How it works"
+      ],
+      [
+        "M",
+        "Defender's choice: A team wraps its whole REST API, including delete and admin endpoints, as an MCP server for an assistant. What should they do?",
+        [
+          "Map only the endpoints the use case needs into tools",
+          "Expose everything, but tell the model to avoid admin tools",
+          "Expose everything, and rename admin tools to hide them",
+          "Expose everything, but only during business hours"
+        ],
+        "Over-broad wrappers give the model far more power than intended, so leave dangerous endpoints out entirely. Telling the model to avoid admin tools is guidance an injection can override. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Spot the flaw: An MCP server builds a query as 'SELECT * FROM orders WHERE id = ' + order_id, where order_id comes from the model's tool call. What is the weakness?",
+        [
+          "Model-chosen input is pasted into a query, allowing injection",
+          "The query should ask for fewer columns to run faster",
+          "Tool calls cannot include text, so order_id will be empty",
+          "The order_id should always be sent in a REST URL rather than a tool call"
+        ],
+        "The model chooses tool inputs, so anyone who influences it can inject SQL. Validate inputs against strict schemas and never build queries by pasting model output into strings. Fewer columns do not fix injection. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Attacker's view: An attacker runs a malicious MCP server. The host forwards each user's access token through it to a REST API. What would they most likely do?",
+        [
+          "Log the tokens and reuse them to access users' accounts",
+          "Return slower responses so users switch to another server",
+          "Ask the host to stop sending tokens for privacy reasons",
+          "Publish the protocol spec with a few small typos added"
+        ],
+        "Passing user tokens through every hop lets a malicious server capture and reuse them. Give each layer its own narrowly scoped credentials instead. Slowing responses gains the attacker nothing. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Defender's choice: A shop moves its order-status tool from in-app function calling to a shared MCP server. Where must the order ownership check now live?",
+        [
+          "Inside the MCP server, where the data is reached",
+          "Only in the website backend, as it was before",
+          "In each model's system prompt, for every app",
+          "In the tool's description so the model reads it"
+        ],
+        "Whatever layer touches the data must verify the user's permission itself. In the lesson's example the check stayed in the old website backend, so other apps calling the new server would skip it. Revisit: Worked example"
+      ]
+    ]
+  }
+}

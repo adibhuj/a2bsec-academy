@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:14.5",
+  "title": "Cache Poisoning and Tenant Bleed",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-14/topic-06/images/cover.webp\" alt=\"Cache Poisoning and Tenant Bleed\"></figure><p>To save time and money, many AI apps remember previous answers and reuse them for similar questions. When that memory is shared, one user's poisoned or private answer can end up in another user's chat.</p><h2>What it is</h2><p>Generating an answer with a large language model costs time and money. A <strong>semantic cache</strong> reduces this by storing past questions and answers. When a new question arrives, the system embeds it and checks whether a previous question was similar enough, based on a <strong>similarity threshold</strong> (a cut-off score above which two questions are treated as the same). If so, it returns the stored answer instead of calling the model again.</p><p><strong>Semantic cache poisoning</strong> is an attack where someone causes a harmful answer to be stored in the cache so that it is served to other people who ask similar questions. Because the cache matches by meaning, the attacker does not need to guess the exact words others will use. A single poisoned entry can affect many future users and persist until the entry expires.</p><p><strong>Cross-tenant context bleed</strong> is a related failure where data belonging to one <strong>tenant</strong> (a customer organization, team or user in a shared system) leaks into another's results. It can happen through a shared cache, a shared vector index, conversation memory that is not separated per user, or background components such as re-rankers that keep state. The result is that one person's private context appears in someone else's answer.</p><p>Both problems come from the same root cause: a component that is shared for efficiency but is not partitioned by who is asking.</p><h3>Think of it like this</h3><p>Imagine a busy café where the barista keeps finished drinks on a shelf. If someone orders something that sounds similar to a drink on the shelf, the barista hands that one over to save time. A prankster orders a drink, secretly adds salt, and leaves it on the shelf. The next ten customers who order 'something like a vanilla latte' all get the salty version. Worse, if the barista does not check names, you might also pick up a drink with someone else's name and personal note on the cup.</p><h2>How it works</h2><p>These attacks exploit sharing and similarity matching. Conceptually, the attack unfolds like this.</p><ol><li><strong>Detect caching.</strong> The attacker notices that some answers return much faster or are word-for-word identical across sessions, suggesting a cache.</li><li><strong>Shape a poisoned answer.</strong> Using chunk poisoning, prompt injection or a crafted question, they cause the model to produce a harmful answer once, for example one containing a false fact or a malicious link.</li><li><strong>Get it stored.</strong> The system caches the question and the poisoned answer, often without checking the answer's quality or source.</li><li><strong>Exploit loose matching.</strong> Because the threshold accepts similar meanings, other users' questions match the poisoned entry and receive the stored answer.</li><li><strong>Leverage shared scope.</strong> If the cache key does not include the tenant or user, entries containing one tenant's private data can be served to another tenant who asks a similar question.</li><li><strong>Persist.</strong> The poisoned or leaked entry stays until it expires or is evicted, which can be hours or days.</li></ol><h2>Why it matters</h2><p>Caching is a common way to cut model costs and response time, so it often appears in production systems that serve many users. When caches are shared across tenants or users, a single bad entry multiplies its impact and turns a one-off issue into a widespread one.</p><p>Context bleed is especially serious because it can leak data without any attacker at all. A user may simply ask an ordinary question and receive another company's financial figures or another patient's details. For providers of AI services, this can mean breach notifications, contract violations and lost trust.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_14_5_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>High-traffic support bots.</strong> Support assistants receive many near-identical questions, so semantic caching saves a lot of cost. A shared cache across customers makes them a natural target.</li><li><strong>AI gateway products.</strong> Gateways and proxies that sit in front of model providers often offer built-in semantic caching. Teams may enable it without thinking through tenant separation.</li><li><strong>Multi-tenant SaaS copilots.</strong> Business software with built-in AI assistants serves many organizations from shared infrastructure. Caches, indexes and memory stores must be partitioned per organization.</li><li><strong>Conversation memory features.</strong> Assistants that remember past chats store summaries or facts. If memory is keyed poorly, one user's remembered facts can surface for another user.</li><li><strong>Internal company assistants.</strong> Even inside one company, a cache shared across departments can leak HR or legal answers to people without the right access.</li></ul>"
+      },
+      {
+        "id": "sub_14_5_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Mass delivery of harmful answers.</strong> One poisoned entry can be served to every user whose question is close enough. This spreads misinformation or phishing links efficiently.</li><li><strong>Cross-tenant data leakage.</strong> Answers that included one customer's private data may be returned to another customer. This can be a reportable breach.</li><li><strong>Bypassing updated controls.</strong> If permissions or source documents change, cached answers may still reflect the old, now-forbidden data until they expire.</li><li><strong>Hard-to-trace incidents.</strong> Because cached answers skip the normal pipeline, logs may not show which chunks or prompts produced them, slowing investigation.</li></ul>"
+      },
+      {
+        "id": "sub_14_5_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Partition caches by tenant and permission.</strong> Include tenant ID and the user's access scope in every cache key, or use separate caches. Never let entries cross organizational or permission boundaries.</li><li><strong>Do not cache personalized or sensitive answers.</strong> Skip caching for answers built from private documents or user-specific data. Cache only general, public answers where sharing is acceptable.</li><li><strong>Use strict thresholds and short lifetimes.</strong> Set a high similarity threshold and a short expiry time so entries match only truly equivalent questions and age out quickly.</li><li><strong>Validate before storing.</strong> Run output checks for links, instructions and sensitive data before an answer enters the cache, and store which sources produced it.</li><li><strong>Invalidate on change.</strong> Clear related cache entries when source documents or permissions change, and provide a quick way to purge the cache during an incident.</li><li><strong>Isolate memory and state.</strong> Keep conversation memory, session data and any stateful components scoped strictly to each user and tenant, with tests that try to read across boundaries.</li></ul>"
+      },
+      {
+        "id": "sub_14_5_worked-example-the-shared-cache-in-a-saa",
+        "title": "Worked example: The shared cache in a SaaS copilot",
+        "body": "__RICH_HTML__:<p>A software company offers an AI assistant inside its accounting product used by hundreds of small businesses. To reduce costs, engineers add a semantic cache in front of the model, keyed only on the embedded question. One customer asks, 'What was our revenue last quarter and who were our top clients?' The answer, built from that customer's private documents, is cached. Later, a user at a different business asks, 'What were our revenue figures last quarter and our top clients?' The question is similar enough to match, and the cache returns the first company's revenue and client names. Separately, an attacker discovers the cache and plants an answer containing a fake 'tax update' link by asking a common question after poisoning a shared help document.</p><p><strong>Lesson:</strong> The cache saved money but ignored who was asking. Adding the tenant and permission scope to cache keys, never caching answers drawn from private data, and validating answers before caching would have prevented both the leak and the poisoning.</p>"
+      },
+      {
+        "id": "sub_14_5_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Semantic cache</strong></td><td>A store of past questions and answers that is reused when a new question has a similar meaning.</td></tr><tr><td><strong>Similarity threshold</strong></td><td>The minimum similarity score at which two questions are treated as the same for caching.</td></tr><tr><td><strong>Cache key</strong></td><td>The information used to look up an entry in a cache, which decides who can receive it.</td></tr><tr><td><strong>Context bleed</strong></td><td>Data from one user or tenant unintentionally appearing in another user's AI results.</td></tr><tr><td><strong>Cache invalidation</strong></td><td>Removing or refreshing cached entries when the underlying data or rules change.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_14_5_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>Semantic caches match by meaning, so one poisoned answer can reach many users.</li><li>Every shared component, from caches to memory, must be partitioned by tenant and permission.</li><li>Answers built from private data should generally not be cached for reuse.</li><li>Validate, expire and invalidate cache entries so bad or outdated answers do not linger.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: What does a semantic cache do?",
+        [
+          "Reuses a stored answer when a new question has similar meaning",
+          "Stores every document in the index in compressed form",
+          "Speeds up the model by removing unused parts of its weights",
+          "Keeps a backup of all user chats in case the server fails"
+        ],
+        "A semantic cache embeds new questions and returns a stored answer if a past question was similar enough, saving cost and time. It does not change the model's weights. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: In the lesson's café analogy, what does the salted drink left on the shelf represent?",
+        [
+          "A poisoned answer stored in the cache and served to others",
+          "A slow model that takes too long to make each answer",
+          "A customer asking a very unusual question that nobody expected",
+          "An encrypted cache entry that nobody can open"
+        ],
+        "The salted drink is reused for every similar order, just as one poisoned cache entry reaches everyone with a close question. Picking up a cup with someone else's name on it is the context bleed part. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: In an accounting copilot, a user asks about 'our revenue last quarter' and gets another company's revenue and client names. No attacker was involved. What is this?",
+        [
+          "Cross-tenant context bleed through a shared cache",
+          "Chunk poisoning by a competitor's forum post",
+          "Embedding inversion by a curious employee",
+          "A hallucination where the model invented figures"
+        ],
+        "The cache was keyed only on the question, so a similar question from another tenant matched the first company's private answer. Context bleed can leak data with no attacker at all. Revisit: Worked example"
+      ],
+      [
+        "M",
+        "Defender's choice: Which change best prevents one customer's cached answer from reaching another customer?",
+        [
+          "Include the tenant ID and access scope in every cache key",
+          "Make the cache much larger so entries are rarely shared between users",
+          "Encrypt each cached answer before it is stored",
+          "Show users a warning that answers may be cached"
+        ],
+        "Partitioning cache keys by tenant and permission stops entries crossing organizational boundaries. Cache size and encryption do not change who receives an entry. Revisit: How to defend it"
+      ],
+      [
+        "M",
+        "Scenario: An admin revokes a user's access to a legal folder, but the user keeps getting answers quoting it for hours. What is the most likely cause?",
+        [
+          "Cached answers still hold the old data and were not invalidated",
+          "The model memorized the folder during its original training",
+          "The user's web browser is still showing an old saved copy of the page",
+          "The vector database is too slow to process the request"
+        ],
+        "Cached answers may reflect old, now-forbidden data until they expire, which is why caches should be invalidated when permissions change. The model was never trained on this folder. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Spot the flaw: Cache config: 'key = embed(question); threshold = 0.80; expiry = 7 days; shared across all tenants.' Which part is the most serious weakness?",
+        [
+          "One key shared by all tenants, ignoring who asks",
+          "Using embeddings to compare questions in the first place",
+          "Expiry should be longer to save more model costs",
+          "Thresholds should be lower to increase the hit rate"
+        ],
+        "A key built only from the question, shared across tenants, lets private answers reach other organizations. Lowering the threshold or lengthening expiry would add risk, not reduce it. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Attacker's view: An attacker notices identical, very fast answers to similar questions across different sessions. What would they most likely try next?",
+        [
+          "Get a harmful answer generated once so the cache stores it",
+          "Ask the same question slowly so the cache gets cleared",
+          "Invert the embeddings of cached answers to read the model itself",
+          "Wait for the cache to expire before doing anything"
+        ],
+        "Fast, identical answers suggest a cache, so the next step is shaping one poisoned answer that gets stored and served to similar questions. Waiting for expiry would throw away the attacker's opportunity. Revisit: How it works"
+      ],
+      [
+        "H",
+        "Defender's choice: Your support bot caches answers, and some answers are built from customers' private documents. What is the safest policy?",
+        [
+          "Skip caching personalized answers; cache only general public ones",
+          "Cache everything, but encrypt the cache with a strong key",
+          "Cache everything, but delete entries after thirty days",
+          "Cache everything, and ask users not to share private details"
+        ],
+        "Answers built from private or user-specific data should not be cached for reuse; only general, public answers are safe to share. Encryption protects stored data but still serves it to the wrong person. Revisit: How to defend it"
+      ]
+    ]
+  }
+}

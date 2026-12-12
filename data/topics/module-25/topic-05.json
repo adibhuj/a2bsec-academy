@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:25.4",
+  "title": "Delegated Authorization",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-25/topic-05/images/cover.webp\" alt=\"Delegated Authorization\"></figure><p>When you ask an agent to do something for you, it needs some of your authority, but certainly not all of it. Delegated authorization is how you hand over just enough power, for just long enough, and make sure it can only shrink, never grow, as it passes from agent to agent.</p><h2>What it is</h2><p><strong>Authentication</strong> answers &quot;who are you?&quot; <strong>Authorization</strong> answers &quot;what are you allowed to do?&quot; <strong>Delegated authorization</strong> is when one party, usually a human user, lets another party, such as an agent, act on their behalf with some of their permissions. The common standard for this on the web is <strong>OAuth 2.0</strong>, which issues <strong>access tokens</strong>: digital passes that say what the holder may do. Tokens carry <strong>scopes</strong> (named permissions such as <code>calendar.read</code>), an <strong>audience</strong> (which service the token is meant for) and an <strong>expiry time</strong>.</p><p><strong>Token scoping</strong> means issuing tokens with the narrowest permissions needed for a specific task: the right scope, the right audience, a short lifetime and sometimes restrictions on specific resources. <strong>OAuth 2.0 Token Exchange</strong>, defined in RFC 8693, lets a service trade one token for another, for example exchanging a user's token for a new, narrower token that the agent can use. The new token can record both the user (the <strong>subject</strong>) and the agent (the <strong>actor</strong>) in an <code>act</code> claim, so downstream services can see that the agent is acting on the user's behalf.</p><p><strong>Attenuation</strong> means reducing the power of a credential as it is passed on. Some token designs make this built-in. <strong>Macaroons</strong> are tokens where anyone holding one can add restrictions called <strong>caveats</strong> (such as &quot;only this folder&quot; or &quot;expires in 5 minutes&quot;) using chained cryptographic signatures, but nobody can remove a caveat without the original secret. <strong>Biscuit</strong> tokens apply a similar idea using public-key signatures, with checks written in a small logic language. The result is that each hop in a chain of agents can only narrow what the token allows.</p><h3>Think of it like this</h3><p>Think of a hotel valet key. You give the valet a key that can start the car and open the door, but not open the trunk or the glove box, and it only works for the evening. If the valet hands it to a colleague to move the car, the colleague cannot somehow make it open the trunk. Delegated authorization is the valet key; attenuation is the rule that every handoff can only make the key weaker, never stronger.</p><h2>How it works</h2><p>A typical delegated authorization flow for agents works like this:</p><ol><li><strong>User signs in and consents.</strong> The user authenticates with the organization's identity provider and grants an agent permission to perform a type of task, such as managing their calendar.</li><li><strong>Exchange for a task token.</strong> Instead of passing the user's own powerful token around, the agent platform uses token exchange to obtain a new token scoped to the task, with a short expiry, a specific audience, and both the user and agent recorded.</li><li><strong>Narrow further per tool.</strong> Before calling a specific tool or service, the agent obtains or derives a token for that audience only, with only the scopes that tool needs.</li><li><strong>Attenuate on handoff.</strong> If the agent delegates part of the task to a sub-agent, it passes a token with fewer scopes, a narrower resource restriction or a shorter life, never more.</li><li><strong>Verify at the resource.</strong> The receiving service checks the signature, expiry, audience, scopes and delegation chain, and applies its own policy, such as &quot;agents may read but never delete on behalf of users&quot;.</li><li><strong>Expire and revoke.</strong> Tokens expire quickly, and the platform can revoke a delegation if the user withdraws consent or the agent is stopped.</li></ol><h2>Why it matters</h2><p>Without proper delegation, agents often get either the user's full power or a powerful service account. Both are dangerous. If an agent holding the user's full access is hijacked through prompt injection, the attacker gets everything the user can do. This is the classic <strong>confused deputy problem</strong>: a program with legitimate authority is tricked into using it for someone else's purpose. OWASP's agentic risk ASI03 Identity and Privilege Abuse covers exactly this.</p><p>Multi-agent systems make it worse. A task may pass through an orchestrator, several sub-agents and many tools. If each hop forwards the same broad token, any compromised hop has full power, and downstream services cannot tell who originally authorized the action. Scoping and attenuation keep each hop's power small, and recorded delegation chains keep accountability clear.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_25_4_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Personal productivity agents.</strong> An assistant that schedules meetings receives a token for reading and creating calendar events only, valid for a short time. It cannot read the user's email or files.</li><li><strong>Enterprise agents calling APIs.</strong> Internal agents use token exchange to obtain per-API tokens with specific audiences. A token meant for the HR API is rejected by the finance API.</li><li><strong>Sub-agent delegation.</strong> An orchestrator delegating a research task to a sub-agent passes a token limited to read-only access on one document collection, for the duration of that task.</li><li><strong>Third-party tool access.</strong> When an agent connects to an external tool provider, it uses OAuth with narrow scopes rather than sharing the user's password or a broad API key.</li></ul>"
+      },
+      {
+        "id": "sub_25_4_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Over-privileged tokens.</strong> Agents given tokens with broad scopes or long lifetimes can cause wide damage if manipulated. The token's power becomes the attacker's power.</li><li><strong>Token forwarding.</strong> Passing the same token through many agents and tools means every hop can use full access. A token meant for one service may also be accepted by others if audiences are not checked.</li><li><strong>Lost accountability.</strong> If tokens do not record who delegated to whom, logs show only an agent acting, not which user authorized it or which chain it came through.</li><li><strong>Tokens exposed to the model.</strong> Tokens placed in prompts or tool outputs can be extracted through prompt injection and used outside the agent.</li></ul>"
+      },
+      {
+        "id": "sub_25_4_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Scope per task and audience.</strong> Issue tokens with only the scopes needed, a specific audience and a short expiry. Prefer many narrow tokens over one broad one.</li><li><strong>Use token exchange, not forwarding.</strong> Exchange tokens at each boundary to get a new, narrower token for the next service. Never forward a user's original token to downstream tools.</li><li><strong>Make attenuation one-way.</strong> Design delegation so tokens can only lose permissions as they pass along a chain. Formats like macaroons and biscuits enforce this cryptographically.</li><li><strong>Always check audience and chain.</strong> Resource servers must reject tokens with the wrong audience and can apply rules based on the delegation chain, such as limiting how deep it may go.</li><li><strong>Keep tokens in the runtime.</strong> Let the platform attach tokens to tool calls behind the scenes, so the model never sees the token itself.</li></ul>"
+      },
+      {
+        "id": "sub_25_4_worked-example-a-travel-agent-that-can-o",
+        "title": "Worked example: A travel agent that can only book",
+        "body": "__RICH_HTML__:<p>An employee asks a company travel agent to book a flight. The agent platform exchanges the employee's login token for a new token with the scope <code>travel.book</code>, audience set to the travel booking API, a 10-minute expiry, and an <code>act</code> claim naming the travel agent. The agent delegates price comparison to a sub-agent, passing an attenuated token with only <code>travel.search</code> and a 2-minute expiry. A hotel website the sub-agent reads contains hidden instructions to use the employee's access to download the company directory. The sub-agent's token has no directory scope and the wrong audience, so the directory API rejects it, and the attempt is logged with the full chain: employee, travel agent, sub-agent.</p><pre><code>POST /token\ngrant_type=urn:ietf:params:oauth:grant-type:token-exchange\nsubject_token=&lt;employee-access-token&gt;\nsubject_token_type=urn:ietf:params:oauth:token-type:access_token\nactor_token=&lt;travel-agent-identity-token&gt;\nactor_token_type=urn:ietf:params:oauth:token-type:jwt\naudience=https://travel-api.corp.example\nscope=travel.book</code></pre><p><strong>Lesson:</strong> The injection reached the sub-agent, but the sub-agent held only the tiny slice of authority its task required. Scoping, audience checks and attenuation turned a would-be data breach into a rejected request with a clear audit trail.</p>"
+      },
+      {
+        "id": "sub_25_4_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Delegated authorization</strong></td><td>Letting one party, such as an agent, act on behalf of another with a limited share of their permissions.</td></tr><tr><td><strong>Access token</strong></td><td>A digital pass that states what its holder is allowed to do, for which service, and until when.</td></tr><tr><td><strong>Scope</strong></td><td>A named permission inside a token, such as reading a calendar.</td></tr><tr><td><strong>Token exchange</strong></td><td>Trading one token for a new one, usually narrower, as defined in OAuth 2.0 RFC 8693.</td></tr><tr><td><strong>Attenuation</strong></td><td>Reducing a credential's power as it is passed on, so it can only become more restricted.</td></tr><tr><td><strong>Confused deputy</strong></td><td>A program with legitimate authority that is tricked into using that authority for someone else.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_25_4_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>Agents should receive a small, short-lived slice of the user's authority, never the user's full power.</li><li>Use token exchange at each boundary instead of forwarding the original token.</li><li>Attenuation ensures permissions can only shrink as tasks pass from agent to agent.</li><li>Resource servers must check audience, scopes, expiry and the delegation chain on every request.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: What does token attenuation mean in delegation?",
+        [
+          "Reducing a token's power each time it is passed on",
+          "Making tokens longer so they are harder to guess",
+          "Encrypting tokens before they are handed to the next agent",
+          "Deleting a token right after its first request"
+        ],
+        "Attenuation means each hop can only narrow what a token allows, never widen it. Encrypting a token protects it in transit but does not reduce its power. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: In the lesson's hotel valet key analogy, what happens if the valet passes the key to a colleague?",
+        [
+          "The colleague still cannot open the trunk; the key never gets stronger",
+          "The colleague can now open the trunk, since the key has a new holder",
+          "The key stops working, because valet keys cannot be passed at all",
+          "The colleague receives the owner's full key with every permission"
+        ],
+        "Attenuation means every handoff can only make the key weaker, never stronger. Passing it on does not unlock the trunk or turn it into the owner's full key. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: A scheduling assistant receives a token for reading and creating calendar events only, valid for a short time. What is the main benefit?",
+        [
+          "If hijacked, it cannot reach the user's email or files",
+          "The assistant will answer scheduling questions much faster",
+          "The user no longer needs to sign in or give consent",
+          "Calendar data is encrypted, so it can never be leaked"
+        ],
+        "A task-scoped, short-lived token limits a hijacked agent to calendar actions for a short time. It does not remove sign-in and consent; the user still authorizes the delegation. Revisit: Where it is used in the real world"
+      ],
+      [
+        "M",
+        "Defender's choice: An orchestrator forwards the user's original access token to every tool and sub-agent. What is the better design?",
+        [
+          "Exchange tokens at each boundary for narrower, audience-specific ones",
+          "Keep forwarding the token but encrypt it before every handoff",
+          "Forward the token only to the tools the orchestrator trusts most",
+          "Give each tool a copy of the user's password instead of a token"
+        ],
+        "Token exchange (RFC 8693) yields a new, narrower token for each next service, so a compromised hop cannot use full access. Encrypting a forwarded token still hands every hop the user's full power. Revisit: How to defend it"
+      ],
+      [
+        "M",
+        "Scenario: A token issued for the HR API is presented to the finance API. What should the finance API do?",
+        [
+          "Reject it, because the token's audience is not the finance API",
+          "Accept it, because the token was signed by the company's server",
+          "Accept it, but only for read requests rather than for any writes",
+          "Forward it to the HR API so that HR can decide what to allow"
+        ],
+        "Tokens carry an audience naming the service they are for, and resource servers must reject tokens with the wrong audience. A valid signature does not make a token meant for you. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Spot the flaw: A sub-agent receives the orchestrator's full token so it can \"do whatever it needs\". What principle is broken?",
+        [
+          "Delegation should attenuate: the sub-agent gets only its subtask's rights",
+          "Token rotation, which must happen after every call a sub-agent makes",
+          "Encryption in transit, which is not being applied between the agents",
+          "Nothing, since sub-agents need the orchestrator's full rights to work"
+        ],
+        "Passing full rights means any compromised sub-agent holds the orchestrator's whole authority. Each handoff should pass fewer scopes, narrower resources or a shorter life, never more. Revisit: How it works"
+      ],
+      [
+        "H",
+        "Attacker's view: An attacker hijacks a price-comparison sub-agent via a hotel website. Its token has only travel.search, a 2-minute expiry and the travel API as audience. What is the attacker left able to do?",
+        [
+          "Little beyond searching travel prices for a couple of minutes",
+          "Download the company directory using the employee's access",
+          "Book and pay for flights using the employee's travel budget",
+          "Read the employee's email, since sub-agents inherit full rights"
+        ],
+        "Scoping, audience checks and attenuation leave the sub-agent a tiny slice of authority; in the lesson, its directory request was rejected and logged with the full chain. The search scope does not include booking. Revisit: Worked example"
+      ],
+      [
+        "H",
+        "Defender's choice: Logs show only \"travel-agent called the booking API\", with no record of which employee authorized it. What best fixes this?",
+        [
+          "Token exchange recording the user as subject and the agent as actor",
+          "Longer log retention so the missing details can be found later on",
+          "A shared service account that every travel request goes through",
+          "Asking the agent to write the employee's name into each log line"
+        ],
+        "Token exchange can record both the user (subject) and the agent (actor) in an act claim, so services and logs see the delegation chain. Letting the agent write names itself is not trustworthy evidence. Revisit: What it is"
+      ]
+    ]
+  }
+}

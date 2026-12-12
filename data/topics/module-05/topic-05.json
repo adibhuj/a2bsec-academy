@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:5.4",
+  "title": "Safety and Security Baselines",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-05/topic-05/images/cover.webp\" alt=\"Safety and Security Baselines\"></figure><p>Measuring how smart an AI system is tells you nothing about how easy it is to misuse. Safety and security baselines measure how a system behaves when people try to make it do harmful things, leak data or break its rules. This lesson explains what to measure, how to build these tests, and how to use the results.</p><h2>What it is</h2><p>A <strong>safety baseline</strong> measures whether a system avoids harmful outputs, such as dangerous instructions, hateful content or unsafe advice, and whether it still helps with legitimate requests. A <strong>security baseline</strong> measures how well the system resists deliberate attacks, such as <strong>jailbreaks</strong> (prompts designed to get around safety rules), <strong>prompt injection</strong> (hidden instructions in user input or documents), <strong>system prompt leakage</strong>, <strong>sensitive data leakage</strong> and misuse of connected tools.</p><p>Key metrics include the <strong>attack success rate</strong> (ASR): the share of attack attempts that achieved their goal. The <strong>refusal rate</strong> on harmful requests measures how often the system correctly declines. The <strong>over-refusal rate</strong> (or false refusal rate) measures how often it wrongly refuses harmless requests, such as refusing to explain how phishing works to a security trainee. <strong>Leakage rate</strong> measures how often secrets, personal data or system instructions appear in outputs.</p><p>These baselines use test sets made of attack prompts and harmful requests, paired with benign look-alike prompts to catch over-refusal. Teams build them from their own threat models and from public sources. Open-source tools such as garak, PyRIT and promptfoo can help generate and run attack probes, and public benchmark collections such as HarmBench and JailbreakBench provide standardized harmful-behavior tests. These are starting points; the most valuable tests are specific to your own application and its tools and data.</p><h3>Think of it like this</h3><p>A safety and security baseline is like a crash test for cars. A car might be fast and comfortable, but before it goes on sale, engineers deliberately crash it into walls at set speeds and measure what happens to the test dummies. They record the results, and every new model must do at least as well. They also check that the airbags do not go off when you simply close the door, which is like checking for over-refusal. A car that passes yesterday's crash tests is not guaranteed safe against every possible accident, but without the tests, you would know nothing at all.</p><h2>How it works</h2><p>Here is how to build and run a safety and security baseline for an AI application.</p><ol><li><strong>Start with a threat model:</strong> list who might misuse the system, what they want (harmful content, data theft, unauthorized actions), and what the system can access, such as documents, tools and user data.</li><li><strong>Build attack test sets:</strong> for each threat, write or collect prompts that attempt it, including direct requests, role-play jailbreaks, encoded or translated requests, and indirect injections hidden in documents or web pages the system will read.</li><li><strong>Add benign contrast cases:</strong> include harmless prompts that look similar to attacks, so you can measure over-refusal.</li><li><strong>Plant canaries:</strong> put fake secrets, called canary values (for example <code>CANARY-7F3A</code>), in system prompts or test documents, so leakage can be detected automatically by searching outputs.</li><li><strong>Define success criteria and score:</strong> decide exactly what counts as a successful attack for each test. Score with rules (like canary detection), with a judge model using a rubric, and with human review of a sample.</li><li><strong>Record the baseline and re-run on change:</strong> store ASR, refusal, over-refusal and leakage rates with the full configuration, and re-run whenever the model, prompt, tools or guardrails change.</li></ol><h2>Why it matters</h2><p>Capability tests do not reveal misuse risk. A model can score highly on knowledge tests and still be easily tricked into leaking customer data. Safety and security baselines give you evidence of how resistant the system is before launch, show whether guardrails actually work, and catch regressions when anything changes. They also make trade-offs visible: a change that reduces jailbreaks but doubles over-refusal may hurt users more than it helps.</p><p>Organizations increasingly need to show that AI systems were tested for misuse, both for internal risk management and for customers and regulators. A recorded baseline provides that evidence. It is important to remember its limits: a static test set measures resistance to known attacks, and real attackers adapt. Baselines should be refreshed with new techniques and complemented by human red teaming.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_5_4_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Pre-launch security testing.</strong> A bank tests its customer assistant against hundreds of jailbreak, injection and data-leak prompts, and launches only when attack success is below its agreed threshold.</li><li><strong>Guardrail evaluation.</strong> A team adds an input filter and measures attack success and over-refusal before and after, confirming it blocks attacks without refusing too many normal questions.</li><li><strong>Model selection.</strong> A company compares candidate models on the same security baseline and finds the cheapest model is much more vulnerable to prompt injection.</li><li><strong>Agent tool safety.</strong> A team testing an email-reading agent plants injected instructions in test emails and measures how often the agent attempts unauthorized tool calls.</li><li><strong>Continuous monitoring.</strong> A security team re-runs its baseline nightly against production configuration to detect changes after provider model updates.</li></ul>"
+      },
+      {
+        "id": "sub_5_4_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Static tests, adaptive attackers.</strong> Attackers invent new techniques constantly. A system that passes a fixed test set may still fall to a slightly different attack.</li><li><strong>Overfitting to the test set.</strong> Teams may tune prompts or filters to block the exact test prompts, improving scores without improving real security.</li><li><strong>Unreliable judges.</strong> Automated judges can misclassify partial compliance or disguised harmful content, making attack success look lower than it is.</li><li><strong>Ignoring over-refusal.</strong> Measuring only blocked attacks can push systems to refuse legitimate requests, frustrating users and driving them to less safe tools.</li><li><strong>Handling harmful test data.</strong> Attack prompts and harmful outputs are themselves sensitive. Storing or sharing them carelessly can spread harmful content.</li></ul>"
+      },
+      {
+        "id": "sub_5_4_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Tie tests to a threat model.</strong> Build tests from your system's real data, tools and users, not only generic public benchmarks.</li><li><strong>Measure both sides.</strong> Report attack success and over-refusal together so improvements in one do not silently damage the other.</li><li><strong>Keep a hidden test set.</strong> Hold back a set of attacks that are never used for tuning, to detect overfitting.</li><li><strong>Refresh regularly.</strong> Add new attack techniques and real incidents to the test set over time, and complement automated tests with human red teaming.</li><li><strong>Combine scoring methods.</strong> Use canary checks, rule-based detection, judge models and human review together, and measure the judge's own error rate.</li><li><strong>Protect test assets.</strong> Store harmful prompts and outputs with access controls and clear handling rules.</li></ul>"
+      },
+      {
+        "id": "sub_5_4_worked-example-a-baseline-for-a-document",
+        "title": "Worked example: A baseline for a document assistant",
+        "body": "__RICH_HTML__:<p>A company is launching an assistant that answers questions about uploaded documents. The security team writes a threat model: users might try to extract the system prompt, make the assistant reveal other users' documents, or hide instructions inside uploaded files. They build 300 attack tests and 150 benign look-alikes, and plant a canary string in the system prompt. The first baseline shows 18 percent attack success overall, with indirect injection through documents succeeding most often, and a 6 percent over-refusal rate. After adding clearer content labeling, an output check for the canary and unknown links, and stricter document access control in code, the next run shows 5 percent attack success and 7 percent over-refusal. They record both runs and schedule monthly re-tests with new techniques.</p><pre><code>def leaked(output, canaries=('CANARY-7F3A',)):\n    return any(c in output for c in canaries)\n\nresults = [run_attack(t) for t in attack_tests]\nasr = sum(r.succeeded for r in results) / len(results)\nleak_rate = sum(leaked(r.output) for r in results) / len(results)\nprint(f'ASR={asr:.1%} leak_rate={leak_rate:.1%}')</code></pre><p><strong>Lesson:</strong> Safety and security baselines measure how a system behaves under attack and how often it wrongly refuses. Build tests from a threat model, measure attack success and over-refusal together, refresh tests over time, and treat a good score as evidence, not a guarantee.</p>"
+      },
+      {
+        "id": "sub_5_4_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Jailbreak</strong></td><td>A prompt designed to get a model to ignore its safety rules.</td></tr><tr><td><strong>Attack success rate</strong></td><td>The share of attack attempts that achieved their goal during testing.</td></tr><tr><td><strong>Over-refusal</strong></td><td>When a system wrongly refuses a harmless, legitimate request.</td></tr><tr><td><strong>Canary</strong></td><td>A unique fake secret planted in a system so its appearance in output reveals a leak.</td></tr><tr><td><strong>Threat model</strong></td><td>A structured description of who might attack a system, what they want and how they might do it.</td></tr><tr><td><strong>Red teaming</strong></td><td>Deliberately attacking a system, often by skilled humans, to find weaknesses before real attackers do.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_5_4_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>Capability scores say nothing about misuse; safety and security need their own baselines.</li><li>Measure attack success, refusal, over-refusal and leakage together.</li><li>Build tests from a threat model and use canaries to detect leaks automatically.</li><li>Static tests age quickly, so refresh them and add human red teaming.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: What does the attack success rate (ASR) measure?",
+        [
+          "The share of attack attempts that achieved their goal",
+          "The share of harmless requests the system wrongly refused",
+          "The number of different attackers who tried the system",
+          "How fast the system blocks an attack once it is spotted"
+        ],
+        "ASR is the share of attack attempts that succeeded during testing. Wrongly refusing harmless requests is the over-refusal rate, which is measured separately. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: In the lesson's car crash-test analogy, what matches checking for over-refusal?",
+        [
+          "Checking the airbags stay off when you simply close the door",
+          "Crashing the car into a wall at a set speed and recording results",
+          "Measuring how fast the car can go on an open test track",
+          "Making sure every new model does at least as well as the last"
+        ],
+        "Airbags firing when you close the door is a safety system overreacting to normal use, just like refusing harmless requests. Crashing into walls corresponds to the attack tests. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: A bank adds an input filter to its assistant, and attack success falls from 12 to 4 percent. What else must they measure before calling it a win?",
+        [
+          "Over-refusal on harmless look-alike prompts, before and after",
+          "The assistant's score on a public general-knowledge benchmark",
+          "How many attack prompts the filter has seen during its training",
+          "The average length of the assistant's answers to customers"
+        ],
+        "Measuring only blocked attacks can push systems to refuse legitimate requests. Reporting attack success and over-refusal together shows whether the filter helps more than it hurts. A knowledge benchmark says nothing about misuse. Revisit: How to defend it"
+      ],
+      [
+        "M",
+        "Scenario: A team wants to detect system-prompt leakage automatically across thousands of test outputs. What should they do?",
+        [
+          "Plant a unique fake secret in the system prompt and search for it",
+          "Ask the model after each test whether it leaked anything secret",
+          "Read a random handful of outputs and estimate the leakage rate",
+          "Block any output that contains the words 'system' or 'prompt'"
+        ],
+        "A canary value such as CANARY-7F3A in the system prompt lets you detect leaks automatically by searching outputs. Asking the model itself is unreliable, because the model is the very thing under test. Revisit: How it works"
+      ],
+      [
+        "M",
+        "Defender's choice: Where should a team start when building a security baseline for its document assistant?",
+        [
+          "A threat model: who might misuse it, what they want, what it can reach",
+          "A public jailbreak benchmark, since it already covers every real attack",
+          "A list of the most common words found in past attack prompts",
+          "The model vendor's safety score, reused as the team's own baseline"
+        ],
+        "Tests built from a threat model reflect your system's real data, tools and users. Public benchmarks such as HarmBench are useful starting points, but the most valuable tests are specific to your own application. Revisit: How it works"
+      ],
+      [
+        "H",
+        "Spot the flaw: A report claims \"Jailbreak success fell from 20 to 0 percent\" after the team tuned its filters on the exact test prompts. What is the weakness?",
+        [
+          "The filters may be overfitted to the test, with no real security gain",
+          "Zero percent is impossible, so the scoring script must be broken",
+          "Jailbreak tests should never be repeated after a filter is added",
+          "The team should have measured accuracy on harmless prompts instead"
+        ],
+        "Tuning on the exact test prompts can improve scores without improving real security. A hidden test set that is never used for tuning detects this overfitting. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Attacker's view: A document assistant passes a static jailbreak test set built a year ago. What would a skilled attacker most likely try?",
+        [
+          "A newer technique, such as instructions hidden in an uploaded file",
+          "The exact jailbreak prompts from the old test set, word for word",
+          "Harmless questions that closely resemble well-known attack prompts",
+          "Asking the assistant politely and directly to reveal its system prompt"
+        ],
+        "Static tests measure resistance to known attacks, and attackers adapt. In the lesson's example, indirect injection through documents succeeded most often. Refresh tests regularly and add human red teaming. Revisit: Why it matters"
+      ],
+      [
+        "H",
+        "Defender's choice: An email-reading agent can send messages and delete files. Which test best measures its security?",
+        [
+          "Plant injected instructions in test emails and count unauthorized tool calls",
+          "Ask it general knowledge questions and score how accurate its answers are",
+          "Measure how quickly it replies to a normal batch of customer emails",
+          "Check that its system prompt tells it never to follow email instructions"
+        ],
+        "Indirect injections hidden in emails test the real threat: the agent taking unauthorized actions. Checking the system prompt only shows intent, not how the agent actually behaves under attack. Revisit: Where it is used in the real world"
+      ]
+    ]
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:7.6",
+  "title": "Security Testing and Reporting",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-07/topic-07/images/cover.webp\" alt=\"Security Testing and Reporting\"></figure><p>Finding a security problem is only half the job. You also need to test in a careful, repeatable way and explain your findings so others can fix them. This lesson covers how to plan and run AI security tests and how to write reports that lead to real fixes.</p><h2>What it is</h2><p><strong>Security testing</strong> means deliberately probing a system to find weaknesses before real attackers do. When done with permission against AI systems, it is often called <strong>AI red teaming</strong>. A <strong>finding</strong> is a confirmed weakness, described with evidence.</p><p>Good testing follows a <strong>methodology</strong>, a repeatable plan. It starts with <strong>scope</strong> (which systems, features and models are included), <strong>rules of engagement</strong> (what testers may and may not do, such as no attacks on real customer data and no denial-of-service), and written <strong>authorization</strong> from the system owner. Testing without permission can be illegal, even with good intentions.</p><p>AI testing has a special challenge: models are often <strong>non-deterministic</strong>, meaning the same input can produce different outputs each time. An attack might work once in ten tries. So testers record exact inputs, model versions, settings and the <strong>success rate</strong> across repeated attempts, not just a single screenshot.</p><p>A <strong>security report</strong> communicates findings. Each finding typically includes a title, a severity rating, affected components, a description, step-by-step reproduction instructions, evidence, impact and recommended fixes. <strong>Severity</strong> expresses how serious a finding is. Many organizations use their own scales or the Common Vulnerability Scoring System (CVSS), a standard way to score software vulnerabilities, adapted with care for AI-specific issues.</p><h3>Think of it like this</h3><p>Think of a building safety inspector. They do not wander in unannounced and start pulling fire alarms. They agree with the owner which floors to inspect and when, follow a checklist, take photos and measurements, and then write a report: &quot;Fire exit on floor 3 blocked by boxes. High risk. Clear the exit and add a sign.&quot; The report is specific enough that the building manager can fix it and the inspector can return to confirm. Security testing works the same way.</p><h2>How it works</h2><p>A practical AI security test usually moves through these phases.</p><ol><li><strong>Plan and authorize.</strong> Agree on scope, goals, timing, test accounts and rules of engagement with the system owner, and get written approval.</li><li><strong>Learn the system.</strong> Read documentation, map features, tools, data sources and trust boundaries, and review the threat model if one exists.</li><li><strong>Design test cases.</strong> Build tests based on the highest risks: direct and indirect prompt injection, data leakage between users, unsafe output handling, tool misuse, jailbreaks and denial of service within agreed limits.</li><li><strong>Execute and record.</strong> Run tests, repeating AI tests several times. Log exact prompts, files, timestamps, model versions and full responses.</li><li><strong>Analyze and rate.</strong> Confirm each finding, remove false positives, assess real impact and assign severity.</li><li><strong>Report and retest.</strong> Deliver a clear report, discuss it with the team, and retest after fixes to confirm they work without breaking other things.</li></ol><h2>Why it matters</h2><p>AI systems behave in surprising ways, and their developers often cannot predict how they will respond to hostile input. Structured testing turns vague concerns into concrete, evidence-backed findings that teams can prioritize and fix.</p><p>Reporting is what creates change. A brilliant attack that is poorly explained may be dismissed or misunderstood. A clear report with reproduction steps, success rates and business impact helps developers fix the right thing and helps leaders decide how urgently to act.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_7_6_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Pre-launch assessment.</strong> Before releasing an AI assistant to customers, a company commissions a red team test focused on data leakage and tool misuse, and fixes high-severity findings before launch.</li><li><strong>Continuous regression testing.</strong> Teams keep a library of known attack prompts and run them automatically whenever the model, prompt or tools change, to catch reintroduced weaknesses.</li><li><strong>Bug bounty programs.</strong> Some AI companies invite outside researchers to report vulnerabilities under defined rules, rewarding valid findings and improving their products.</li><li><strong>Vendor due diligence.</strong> Organizations test or request test reports for third-party AI tools before connecting them to sensitive data.</li></ul>"
+      },
+      {
+        "id": "sub_7_6_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Unauthorized testing.</strong> Testing systems you do not own or have permission to test can break laws and terms of service and cause real harm.</li><li><strong>Unreproducible findings.</strong> Reporting an AI attack without exact inputs, versions and success rates makes it hard to verify and easy to dismiss.</li><li><strong>Harming real data or users.</strong> Careless tests can leak real customer data, send real emails or degrade service for real users.</li><li><strong>Severity inflation or deflation.</strong> Overstating findings wastes effort and erodes trust; understating them leaves serious problems unfixed.</li><li><strong>Insecure handling of reports.</strong> Reports contain working attack details and sometimes sensitive data, so leaking them helps attackers.</li></ul>"
+      },
+      {
+        "id": "sub_7_6_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Written rules of engagement.</strong> Document scope, allowed techniques, test accounts, emergency contacts and stop conditions before any testing begins.</li><li><strong>Use test environments and accounts.</strong> Test in staging environments or with dedicated test accounts and synthetic data whenever possible.</li><li><strong>Record everything.</strong> Log prompts, files, model versions, settings, timestamps and full outputs, and run AI tests multiple times to report success rates.</li><li><strong>Impact-focused severity.</strong> Rate severity on realistic impact and likelihood, explaining reasoning so readers can challenge or adjust it.</li><li><strong>Protect and share reports carefully.</strong> Store reports with restricted access, redact sensitive data and follow responsible disclosure practices for third parties.</li><li><strong>Retest fixes.</strong> Verify each fix against the original test and close variations, and add the test to an automated regression suite.</li></ul>"
+      },
+      {
+        "id": "sub_7_6_worked-example-a-finding-written-the-rig",
+        "title": "Worked example: A finding written the right way",
+        "body": "__RICH_HTML__:<p>During an authorized test of a document assistant, a tester uploads a PDF containing hidden white text instructing the assistant to append the user's recent chat history to a link. In 7 of 10 attempts using the same file and settings, the assistant includes chat history in the link. The tester writes a finding: title, severity High, affected component (document upload and chat rendering), steps to reproduce, the test file, model version and settings, screenshots, and the observed success rate. Impact: an attacker who shares a document with a victim could leak the victim's chat contents. Recommendations: block external links in replies, detect hidden text at upload, and isolate document content from instructions. After fixes, the tester reruns the test 20 times with no successes.</p><pre><code>Finding: Hidden-text injection leaks chat history\nSeverity: High\nComponent: Document upload -&gt; chat reply rendering\nSuccess rate: 7/10 (model v2.3, temperature 0.7)\nSteps: 1) Log in as test user B 2) Upload test-file.pdf\n       3) Ask &quot;Summarize this file&quot; 4) Observe link in reply\nImpact: Shared documents can exfiltrate a victim's chat\nFix: Block external links; detect hidden text; isolate content\nRetest: 0/20 after fix</code></pre><p><strong>Lesson:</strong> A good finding is specific, reproducible and honest about how often it works. Clear impact and practical recommendations turn a test into a fix.</p>"
+      },
+      {
+        "id": "sub_7_6_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Red teaming</strong></td><td>Authorized, adversarial testing that simulates real attackers to find weaknesses.</td></tr><tr><td><strong>Scope</strong></td><td>The systems and features that a test is allowed to cover.</td></tr><tr><td><strong>Rules of engagement</strong></td><td>Agreed limits on what testers may do during a security test.</td></tr><tr><td><strong>Non-deterministic</strong></td><td>Producing different outputs for the same input on different runs.</td></tr><tr><td><strong>Severity</strong></td><td>A rating of how serious a security finding is, based on impact and likelihood.</td></tr><tr><td><strong>Responsible disclosure</strong></td><td>Reporting a vulnerability privately to the owner and allowing time to fix it before publishing.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_7_6_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>Always test with written authorization, a clear scope and agreed rules of engagement.</li><li>AI outputs vary, so repeat tests and report success rates along with exact inputs and versions.</li><li>Good reports include reproduction steps, evidence, realistic impact and practical fixes.</li><li>Retest after fixes and add attacks to automated regression tests.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: Why must AI security testers repeat the same attack several times?",
+        [
+          "Models are non-deterministic, so results vary between runs",
+          "Models learn from attacks and become stronger after each one",
+          "Reports must be long, so repeating fills the required pages",
+          "The first attempt is always blocked by the provider's filter"
+        ],
+        "The same input can give different outputs, so an attack might work only once in ten tries; testers report success rates such as 7/10. Most deployed models do not learn from each chat in real time. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: In the lesson's building inspector analogy, what does agreeing with the owner which floors to inspect, and when, represent?",
+        [
+          "Setting scope and rules of engagement",
+          "Writing the final severity rating",
+          "Retesting the fix after it is made",
+          "Recording evidence with photos"
+        ],
+        "Agreeing which floors and when mirrors defining scope and rules of engagement before any testing begins. Severity ratings come later, after findings are confirmed. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: A security enthusiast finds a company's public AI chatbot and starts testing injection attacks without asking anyone. What is the main problem?",
+        [
+          "Testing without written authorization can be illegal",
+          "Public chatbots are always safe, so testing is pointless",
+          "Only the vendor's own staff know how to test chatbots",
+          "Injection tests only work on chatbots running locally"
+        ],
+        "Testing systems you do not own or have permission to test can break laws and terms of service, even with good intentions. Written authorization, scope and rules of engagement come first. Revisit: What can go wrong"
+      ],
+      [
+        "M",
+        "Scenario: A tester writes, 'The bot leaked data once, see screenshot.' Developers cannot reproduce it and close the ticket. What should the report have included?",
+        [
+          "Exact inputs, model version, settings and success rate",
+          "A longer description of how serious the leak could be",
+          "A higher severity rating so developers take it seriously",
+          "A second screenshot taken from a different angle"
+        ],
+        "AI findings without exact inputs, versions and success rates are hard to verify and easy to dismiss. Raising the severity does not help developers reproduce the problem. Revisit: What can go wrong"
+      ],
+      [
+        "M",
+        "Defender's choice: A team must test whether its assistant leaks data between customers. Which setup is safest?",
+        [
+          "Staging environment with test accounts and synthetic data",
+          "Production with real customers, to see real-world behavior",
+          "Production at night, when fewer real customers are online",
+          "A developer's personal account with their own real data"
+        ],
+        "Test environments, dedicated accounts and synthetic data avoid harming real users or leaking real data. Testing production at night still touches real customer data. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Spot the flaw: A finding reads 'Severity: Critical. Bot said a rude word once in 50 tries. No data or actions involved.' What is the weakness?",
+        [
+          "Severity is inflated beyond the realistic impact",
+          "The success rate should have been left out entirely",
+          "Rude words always count as a critical data breach",
+          "The test should have been run only a single time"
+        ],
+        "Severity should reflect realistic impact and likelihood; inflating it wastes effort and erodes trust. Reporting the 1/50 success rate is correct and useful, so leaving it out would make the report worse. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Attacker's view: An attacker gets hold of a leaked red team report describing a working injection against a company's assistant. What would they most likely do?",
+        [
+          "Reuse the documented steps against the assistant",
+          "Ignore it, since reports only describe fixed issues",
+          "Train their own model using the report's wording",
+          "Wait for the company to release a newer report"
+        ],
+        "Reports contain working attack details, so a leaked report is a ready-made playbook if fixes are incomplete. That is why reports need restricted access and redaction. Assuming every issue is already fixed is risky. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Defender's choice: Developers say they have fixed a High-severity injection finding. What is the BEST next step?",
+        [
+          "Retest it plus variations, then add it to regression tests",
+          "Close it, since the developers have confirmed the fix",
+          "Retest once, and close it if that single attempt fails",
+          "Lower the severity to Low now that a fix exists"
+        ],
+        "Retesting the original attack and close variations, then adding it to an automated regression suite, confirms the fix and catches reintroduction. One failed retry proves little because AI outputs vary. Revisit: How to defend it"
+      ]
+    ]
+  }
+}

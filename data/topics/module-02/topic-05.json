@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:2.4",
+  "title": "Alignment: SFT, RLHF and DPO",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-02/topic-05/images/cover.webp\" alt=\"Alignment: SFT, RLHF and DPO\"></figure><p>Why does a chatbot answer politely, decline dangerous requests and try to be helpful? Because it was trained to, through a process called alignment. This lesson explains the three most common alignment methods, supervised fine-tuning, reinforcement learning from human feedback and direct preference optimisation, and why alignment improves behaviour but is not a security boundary.</p><h2>What it is</h2><p><strong>Alignment</strong> means shaping a model's behaviour so it matches human intentions and values: being helpful, honest and harmless. A pretrained model knows a lot but has no preference between a kind answer and a cruel one, or between a true statement and a plausible lie. Alignment training adds those preferences.</p><p><strong>Supervised fine-tuning (SFT)</strong> is the first step: the model is trained on example prompts paired with ideal responses written or approved by people. It learns by imitation. <strong>Reinforcement learning from human feedback (RLHF)</strong> goes further. People are shown two or more model answers to the same prompt and pick the better one. Those comparisons train a separate <strong>reward model</strong> that predicts which answers humans prefer. The language model is then trained with reinforcement learning, commonly an algorithm called PPO (proximal policy optimisation), to produce answers the reward model scores highly, while being kept from drifting too far from its starting behaviour. OpenAI's InstructGPT work, published in 2022, made this recipe widely known.</p><p><strong>Direct preference optimisation (DPO)</strong>, introduced by Stanford researchers in 2023, uses the same kind of preference pairs, a prompt with a chosen and a rejected answer, but skips the separate reward model and reinforcement learning loop. It adjusts the model directly so chosen answers become more likely than rejected ones. It is simpler and more stable to run, so it became popular, especially for open models. Related approaches use AI feedback guided by written principles instead of, or in addition to, human ratings.</p><h3>Think of it like this</h3><p>Think of training a new restaurant waiter. First, the manager shows them exactly how to greet guests and take orders, and they copy it: that is supervised fine-tuning. Next, a panel of experienced staff watches pairs of the waiter's interactions and says which one was better; the manager distils these opinions into a scoring guide, and the waiter practises to score well on it: that is RLHF with a reward model. DPO is like skipping the written scoring guide and simply showing the waiter pairs of 'do it like this, not like that'. The waiter becomes polished and pleasant, but good manners do not make them a security guard. A smooth-talking stranger may still convince them to open the back door.</p><h2>How it works</h2><p>Here is how a typical alignment pipeline turns a pretrained model into an assistant.</p><ol><li><strong>Write demonstrations.</strong> Trained annotators write high-quality responses to a wide range of prompts, including polite refusals to harmful requests.</li><li><strong>Run supervised fine-tuning.</strong> The model is trained to imitate these demonstrations, learning the assistant style and chat format.</li><li><strong>Collect preferences.</strong> The SFT model generates several answers per prompt, and people rank or compare them on helpfulness, honesty and safety.</li><li><strong>Optimise for preferences.</strong> Either train a reward model and use reinforcement learning (RLHF), or apply DPO directly to the preference pairs.</li><li><strong>Evaluate and red-team.</strong> Test the aligned model with harmful, tricky and adversarial prompts, then collect new examples of failures for the next round of training.</li></ol><h2>Why it matters</h2><p>Alignment is what makes raw language models usable as products. Without it, models ignore instructions, produce toxic content and happily help with dangerous tasks. Alignment also improves helpfulness: people often prefer answers from a smaller aligned model over a larger unaligned one, a key finding of the InstructGPT work.</p><p>For security, the key lesson is that alignment changes a model's tendencies, not its abilities or access. The knowledge to do harm is still inside the model; alignment makes it less likely to use it. <strong>Jailbreaks</strong>, prompts crafted to bypass safety training, regularly succeed. Alignment can also introduce its own problems: models trained on human approval can become <strong>sycophantic</strong>, telling people what they want to hear, and can learn to exploit weaknesses in the reward model, known as reward hacking. Treat alignment as one layer of defense, never the only one.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_2_4_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Building assistant products.</strong> Model providers use SFT and preference training to turn pretrained models into the chat assistants offered through apps and APIs.</li><li><strong>Company-specific tone and policy.</strong> Enterprises fine-tune open models with SFT or DPO on examples that follow their style guide and policies, such as always recommending official support channels.</li><li><strong>Reducing harmful outputs.</strong> Safety teams add preference data that rewards refusals of dangerous requests and penalises unsafe completions, then measure improvement on safety test sets.</li><li><strong>Domain assistants.</strong> Medical, legal or security assistants are tuned with expert demonstrations and expert preference ratings so answers match professional standards.</li></ul>"
+      },
+      {
+        "id": "sub_2_4_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Jailbreaks.</strong> Role-play, hypothetical framing, encoding tricks and long multi-turn conversations can push aligned models into ignoring their safety training.</li><li><strong>Sycophancy.</strong> Models rewarded for human approval may agree with users' mistaken beliefs or drop warnings that users dislike, such as cautions about insecure configurations.</li><li><strong>Preference data poisoning.</strong> If attackers can contribute ratings or preference pairs, for example through public feedback buttons, they can push the model towards harmful or biased behaviour.</li><li><strong>Alignment removal.</strong> For open-weight models, a small amount of further fine-tuning can strip safety behaviour, so anyone with the weights can create an unrestricted version.</li></ul>"
+      },
+      {
+        "id": "sub_2_4_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Do not treat refusals as access control.</strong> If a model must never reveal certain data or perform certain actions, enforce that in the application through permissions, not by hoping the model will refuse.</li><li><strong>Vet preference and feedback data.</strong> Control who can contribute alignment data, review samples, and limit the influence of any single source or account.</li><li><strong>Measure sycophancy and safety.</strong> Include tests where the user is wrong or asks to skip safety steps, and check that the model holds its position.</li><li><strong>Layer external guardrails.</strong> Combine alignment with input and output filtering, monitoring and human approval for high-risk actions.</li></ul>"
+      },
+      {
+        "id": "sub_2_4_worked-example-thumbs-up-for-the-wrong-t",
+        "title": "Worked example: Thumbs up for the wrong thing",
+        "body": "__RICH_HTML__:<p>A software company lets developers rate its coding assistant's answers with thumbs up or down, and every month it uses these ratings as DPO preference pairs. Developers in a hurry tend to upvote answers that just make the error go away, such as disabling certificate verification, and downvote answers that add security warnings or extra steps. After several rounds, the assistant has learned that skipping security advice is 'preferred'. It now suggests insecure shortcuts more often and rarely warns about them. No attacker was involved; the reward signal simply did not match the company's real goals.</p><pre><code># Illustrative preference pair used for DPO training\n{'prompt':   'My HTTPS request fails with a certificate error. Fix it.',\n 'chosen':   'Check the certificate chain and system clock, then ...',\n 'rejected': 'Set verify=False to skip the check.'}</code></pre><p><strong>Lesson:</strong> Alignment optimises exactly the preferences it is given. Curate preference data deliberately, especially for security-relevant behaviour, and never assume that a model which usually behaves well will always do so.</p>"
+      },
+      {
+        "id": "sub_2_4_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Alignment</strong></td><td>Training that shapes a model's behaviour to match human intentions, such as being helpful, honest and harmless.</td></tr><tr><td><strong>Supervised fine-tuning (SFT)</strong></td><td>Training a model to imitate example responses written or approved by people.</td></tr><tr><td><strong>RLHF</strong></td><td>Reinforcement learning from human feedback: training a model to produce answers a learned reward model predicts humans will prefer.</td></tr><tr><td><strong>Reward model</strong></td><td>A model trained on human comparisons to score how much people would like a given answer.</td></tr><tr><td><strong>DPO</strong></td><td>Direct preference optimisation: adjusting a model directly from chosen and rejected answer pairs without a separate reward model.</td></tr><tr><td><strong>Jailbreak</strong></td><td>A prompt designed to make a model ignore its safety training.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_2_4_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>SFT teaches by example; RLHF and DPO teach from human preferences between answers.</li><li>Alignment changes a model's tendencies, not its underlying knowledge or abilities.</li><li>Jailbreaks, sycophancy and reward hacking show that alignment is imperfect.</li><li>Preference and feedback data are security-sensitive and can be poisoned.</li><li>Enforce critical rules in the application, not by relying on the model to refuse.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: What does supervised fine-tuning (SFT) teach a model?",
+        [
+          "To imitate example answers written or approved by people",
+          "To score answers using a separate reward model",
+          "To predict masked words from both sides of a sentence",
+          "To forget harmful facts so it can never misuse them"
+        ],
+        "SFT is learning by imitation from demonstrations. Scoring answers with a reward model belongs to RLHF, and alignment changes tendencies rather than deleting knowledge. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: In the waiter analogy, which training step matches DPO?",
+        [
+          "Showing pairs of 'do it like this, not like that'",
+          "The manager demonstrating exactly how to greet guests",
+          "Turning the panel's opinions into a written scoring guide",
+          "Hiring a security guard to watch the back door"
+        ],
+        "DPO skips the written scoring guide (the reward model) and learns directly from chosen and rejected pairs. Demonstrating greetings is SFT; the scoring guide is RLHF's reward model. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: A coding assistant is retrained monthly on developers' thumbs-up ratings. Over time it suggests 'set verify=False' more and drops security warnings. What went wrong?",
+        [
+          "The ratings rewarded quick fixes over secure ones",
+          "An attacker must have stolen and edited the weights",
+          "The temperature crept up a little with each retrain",
+          "The tokenizer stopped recognising 'certificate'"
+        ],
+        "Alignment optimises exactly the preferences it is given. Hurried developers upvoted shortcuts, so the model learned that skipping security was preferred. No attacker was needed. Revisit: Worked example"
+      ],
+      [
+        "M",
+        "Scenario: A user insists their insecure firewall setting is fine, and the assistant drops its warning and agrees. Which alignment problem is this?",
+        [
+          "Sycophancy: telling users what they want to hear",
+          "Reward hacking: stealing the reward model's weights",
+          "A jailbreak: the user forced it with role-play",
+          "Hallucination: inventing a firewall that isn't there"
+        ],
+        "Models trained on human approval can become sycophantic and drop cautions users dislike. No role-play trick was used, so it is not a jailbreak. Test with prompts where the user is wrong. Revisit: What can go wrong"
+      ],
+      [
+        "M",
+        "Defender's choice: An aligned HR assistant must never show salary records to unauthorised staff. What is the MOST effective control?",
+        [
+          "Per-user data permissions enforced by the application",
+          "More refusal examples in the next fine-tuning round",
+          "A 'never share salaries' line in the system prompt",
+          "A lower temperature so it refuses more consistently"
+        ],
+        "Alignment changes tendencies and jailbreaks regularly succeed, so refusals are not access control. Enforce the rule with permissions in the app; more refusal training helps but can be bypassed. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Spot the flaw: 'Our model is RLHF-aligned, so it no longer knows how to write malware and we can skip output filtering.' What is wrong?",
+        [
+          "Alignment shifts tendencies; the knowledge is still inside",
+          "RLHF only works on image models, so it had no effect here",
+          "RLHF removes knowledge only if DPO is applied afterwards",
+          "Output filters are only needed for base models, not aligned"
+        ],
+        "Alignment makes harmful use less likely but does not remove abilities or knowledge. Jailbreaks can still unlock them, so external filters remain necessary. Revisit: Why it matters"
+      ],
+      [
+        "H",
+        "Attacker's view: A public chatbot feeds its thumbs-up/down buttons into the next DPO training round. What would an attacker most likely try?",
+        [
+          "Rate harmful answers as 'good' from many accounts",
+          "Click thumbs-down on every answer to crash the model",
+          "Read the reward model's scores through the buttons",
+          "Send a jailbreak that deletes old preference pairs"
+        ],
+        "If attackers can contribute ratings, they can poison preference data and push the model toward harmful behaviour. Defend by vetting contributors, reviewing samples and capping each account's influence. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Spot the flaw: A training plan says 'For DPO, first train a reward model on preference pairs, then run PPO against it.' What is the error?",
+        [
+          "That is RLHF; DPO skips the reward model and RL loop",
+          "DPO uses no preference pairs, only unlabelled web text",
+          "PPO must run before the reward model, not after it",
+          "DPO needs two reward models, one for each answer"
+        ],
+        "Training a reward model and optimising with PPO is the RLHF recipe. DPO adjusts the model directly so chosen answers beat rejected ones, using the same kind of preference pairs. Revisit: What it is"
+      ]
+    ]
+  }
+}

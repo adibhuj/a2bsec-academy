@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:2.2",
+  "title": "Tokenizers: BPE, WordPiece, SentencePiece",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-02/topic-03/images/cover.webp\" alt=\"Tokenizers: BPE, WordPiece, SentencePiece\"></figure><p>Before a language model reads a single word, a tokenizer chops your text into pieces and turns them into numbers. This invisible step decides what the model actually sees, how much each request costs and how filters can be bypassed. This lesson explains the three most common tokenizer families and the security problems that hide inside them.</p><h2>What it is</h2><p>A <strong>tokenizer</strong> converts text into a list of <strong>token IDs</strong>, whole numbers that index into the model's <strong>vocabulary</strong>, its fixed list of known pieces. Splitting into whole words would need an impossibly large vocabulary and would fail on new words; splitting into single characters would make sequences very long. Modern tokenizers use <strong>subword</strong> units: common words stay whole, while rare words are split into frequent fragments. For example, GPT-2's vocabulary has 50,257 tokens and the original BERT base model's has about 30,000.</p><p><strong>Byte Pair Encoding (BPE)</strong> started as a data compression method and was adapted for language models. It begins with individual characters or bytes and repeatedly merges the most frequent neighbouring pair into a new token, until the vocabulary reaches a target size. GPT-family models use a byte-level version, which means any text, in any language or with emoji, can be represented without unknown characters. <strong>WordPiece</strong>, used by BERT, is similar but chooses merges based on how much they improve the likelihood of the training data rather than raw frequency; pieces that continue a word are marked with <code>##</code>. <strong>SentencePiece</strong>, used by models such as T5 and early Llama models, treats text as a raw stream including spaces, marks word starts with the symbol <code>▁</code>, and can use BPE or a different method called unigram language modelling. This makes it work well for languages that do not separate words with spaces.</p><p>Tokenizers also define <strong>special tokens</strong>, reserved IDs that mean things like 'end of text', 'start of a system message' or 'start of the assistant's turn'. The model treats these as control signals. If ordinary user text can be converted into a special token, a user can fake the structure of the conversation.</p><h3>Think of it like this</h3><p>Think of a post office that charges by the number of labelled boxes, not by weight. Common items have their own standard box, so 'hello' fits in one. Unusual items get split across several boxes, so a long technical word or a word in a less common language costs more. The sorting machines only ever see box numbers, never the items themselves. A security inspector who checks item names on the paperwork may miss something packed under unusual box numbers. And a few special boxes are reserved for official mail, such as 'from headquarters'. If anyone can buy those official boxes at the counter, anyone can send fake orders from headquarters.</p><h2>How it works</h2><p>Here is how text flows through a tokenizer before the model runs.</p><ol><li><strong>Normalise the text.</strong> Some tokenizers apply cleanup first, such as Unicode normalisation or lowercasing in uncased BERT models. Others, like byte-level BPE, keep the raw bytes.</li><li><strong>Pre-split.</strong> Text may be split on spaces and punctuation, or, in SentencePiece, spaces are kept as part of the token symbols.</li><li><strong>Apply learned merges or lookups.</strong> The tokenizer breaks each chunk into the longest or most likely pieces from its vocabulary, for example 'unbelievable' into a few subwords.</li><li><strong>Map pieces to IDs and add special tokens.</strong> Each piece becomes its vocabulary number, and control tokens are inserted to mark message boundaries or the start and end of text.</li><li><strong>Decode on the way out.</strong> When the model produces token IDs, the tokenizer turns them back into text, which is what the user finally sees.</li></ol><h2>Why it matters</h2><p>Tokens are the unit of everything in LLM systems. Context windows, prices and rate limits are all measured in tokens, so the tokenizer affects cost and capacity. The same sentence can take noticeably more tokens in some languages than in English, and code or unusual text often splits into many pieces. Tokenization also explains odd model behaviour, such as difficulty counting letters in a word, because the model sees chunks rather than individual letters.</p><p>For security, the tokenizer is where human-readable text becomes machine input, so mismatches here are powerful. A keyword filter that checks words may not match how the model sees text. Invisible Unicode characters can carry content that humans never see but the tokenizer faithfully encodes. Rare, under-trained tokens can trigger strange outputs, a phenomenon researchers called <strong>glitch tokens</strong>. And mishandled special tokens let users impersonate system messages.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_2_2_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Cost estimation.</strong> Teams count tokens before sending requests to paid model APIs to estimate bills and stay within budgets. Many providers publish token counting tools for this purpose.</li><li><strong>Context management.</strong> Applications measure the token length of documents and chat history to decide what fits in the model's context window and what must be trimmed.</li><li><strong>Multilingual products.</strong> Product teams compare token counts across languages to understand cost and performance differences for international users.</li><li><strong>Input security checks.</strong> Security tooling inspects how input is tokenized to detect invisible characters, special token strings and unusual splits that suggest evasion attempts.</li></ul>"
+      },
+      {
+        "id": "sub_2_2_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Special token injection.</strong> If an application converts user text containing strings like an end-of-message marker into real special tokens, the user can close their turn and fake a system or assistant message.</li><li><strong>Filter and tokenizer mismatch.</strong> Blocklists that check plain words can be bypassed with spacing, look-alike characters or unusual splits, while the model still understands the meaning.</li><li><strong>Invisible character smuggling.</strong> Zero-width characters and invisible Unicode tag characters can hide instructions or data in text that looks normal to people. Models may still read them.</li><li><strong>Token-heavy inputs.</strong> Text crafted to split into many tokens, such as random symbols, inflates cost and fills context windows, supporting denial-of-service or denial-of-wallet attacks.</li></ul>"
+      },
+      {
+        "id": "sub_2_2_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Never parse special tokens from user text.</strong> Encode untrusted text so special token strings stay ordinary characters. Some libraries, such as OpenAI's tiktoken, refuse special token strings in text by default unless you explicitly allow them; keep that protection on.</li><li><strong>Normalise and strip invisible characters.</strong> Apply Unicode normalisation and remove zero-width and tag characters from untrusted input before filtering and before sending it to the model.</li><li><strong>Filter on what the model sees.</strong> Run safety checks on normalised text or with model-based classifiers rather than simple word lists alone.</li><li><strong>Limit tokens, not characters.</strong> Enforce maximum input and output lengths measured in tokens, so crafted text cannot sneak past character-based limits.</li></ul>"
+      },
+      {
+        "id": "sub_2_2_worked-example-three-tokenizers-one-word",
+        "title": "Worked example: Three tokenizers, one word",
+        "body": "__RICH_HTML__:<p>A developer compares how different tokenizers split the word 'unbelievable' and a short phrase. The pieces differ by tokenizer, so token counts, and therefore cost and context usage, differ too. Later, a tester pastes a message containing the literal text of the model's end-of-turn marker followed by a fake 'system' section. In the safe configuration, the marker stays ordinary text and the model treats it as part of the user's message. In a misconfigured version that allowed special tokens in user input, the model sees a real turn boundary and treats the fake system section as genuine instructions.</p><pre><code># Illustrative splits; real output depends on the exact tokenizer\nText:          unbelievable\nBPE:           ['un', 'bel', 'ievable']\nWordPiece:     ['un', '##bel', '##ie', '##vable']\nSentencePiece: ['▁un', 'believ', 'able']</code></pre><p><strong>Lesson:</strong> The tokenizer decides what the model actually receives. Treat it as part of your security boundary: keep special tokens out of user input, clean invisible characters and measure limits in tokens.</p>"
+      },
+      {
+        "id": "sub_2_2_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Tokenizer</strong></td><td>The component that splits text into tokens and maps them to numbers the model can process.</td></tr><tr><td><strong>Vocabulary</strong></td><td>The fixed list of tokens a model knows, each with its own ID number.</td></tr><tr><td><strong>Byte Pair Encoding (BPE)</strong></td><td>A method that builds a vocabulary by repeatedly merging the most frequent neighbouring pieces of text.</td></tr><tr><td><strong>WordPiece</strong></td><td>BERT's subword method, which marks word continuations with ## and picks merges by likelihood.</td></tr><tr><td><strong>SentencePiece</strong></td><td>A tokenizer toolkit that treats text as a raw stream including spaces, marking word starts with ▁.</td></tr><tr><td><strong>Special token</strong></td><td>A reserved token that acts as a control signal, such as end of text or start of a message role.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_2_2_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>Models never see text directly; they see token IDs produced by a tokenizer.</li><li>BPE, WordPiece and SentencePiece all build subword vocabularies but differ in how they choose pieces and handle spaces.</li><li>Cost, context limits and rate limits are measured in tokens, which vary by language and content.</li><li>Special tokens must never be created from untrusted user text.</li><li>Normalise input, remove invisible characters and enforce limits in tokens.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: How does Byte Pair Encoding (BPE) build its vocabulary?",
+        [
+          "By repeatedly merging the most frequent neighbouring pieces",
+          "By listing every whole word found in a large dictionary",
+          "By splitting all text into single letters and stopping there",
+          "By choosing random pieces of text until the list is full"
+        ],
+        "BPE starts from characters or bytes and keeps merging the most frequent neighbouring pair into a new token. Whole-word vocabularies would be impossibly large and fail on new words. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: The lesson compares tokenizing to a post office that charges per labelled box. Why does a rare technical word cost more?",
+        [
+          "It is split across several boxes, so it uses more tokens",
+          "Rare words are weighed and charged by their letter count",
+          "Rare words must be translated into common words first",
+          "Rare words are sent by express mail at a higher rate"
+        ],
+        "Common words fit in one token, while rare words split into several subword pieces. Cost and context are measured in tokens, not in characters or weight. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: A product team finds the same help article costs noticeably more to process in some languages than in English. What best explains this?",
+        [
+          "The same text can split into more tokens in some languages",
+          "Providers add a fixed surcharge to every non-English request",
+          "The model must translate everything into English to answer",
+          "Non-English text skips the cache and gets processed twice"
+        ],
+        "Prices, rate limits and context are measured in tokens, and token counts vary by language and content. There is no hidden translation step inside the model. Revisit: Why it matters"
+      ],
+      [
+        "M",
+        "Scenario: A chatbot blocks messages containing 'password', yet testers get it to discuss passwords by typing 'p a s s w o r d' or using look-alike letters. What is happening?",
+        [
+          "The word filter misses text the model still understands",
+          "The model has a bug that disables filters after three messages",
+          "Spaces turn the message into special tokens that skip filters",
+          "The tokenizer removes look-alike letters automatically"
+        ],
+        "Blocklists check plain words, but spacing and look-alike characters change the text while the model still gets the meaning. Filter on normalised text or with model-based classifiers. Revisit: What can go wrong"
+      ],
+      [
+        "M",
+        "Defender's choice: Which control BEST stops hidden instructions written with zero-width or invisible Unicode tag characters?",
+        [
+          "Normalise input and strip invisible characters first",
+          "Tell the model in its system prompt to ignore hidden text",
+          "Limit each message to 500 characters instead of tokens",
+          "Show users a banner saying hidden text is not allowed"
+        ],
+        "Invisible characters look normal to people, but the tokenizer encodes them faithfully. Removing them before filtering and sending is the fix; a prompt instruction relies on the model noticing them. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Spot the flaw: A developer encodes user messages with a setting that allows special token strings in text, 'so nothing ever gets rejected'. What is the weakness?",
+        [
+          "Users can type an end-of-turn marker and fake a system message",
+          "Allowing special tokens makes every token count far too small",
+          "The model will refuse to answer any message with punctuation",
+          "Special tokens make the vocabulary grow with each new user"
+        ],
+        "If user text can become real special tokens, a user can close their turn and forge a system section. Libraries such as tiktoken refuse these strings by default; keep that protection on. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Attacker's view: An API caps input at 10,000 characters but bills and fills context by tokens. What would an attacker most likely try next?",
+        [
+          "Random symbols that split into many tokens per character",
+          "Plain English text so each character becomes one token",
+          "One common word repeated to shrink the token count",
+          "Emoji so the tokenizer rejects the request as unknown"
+        ],
+        "Crafted text such as random symbols splits into many tokens, inflating cost and filling context while passing a character limit. Byte-level BPE handles emoji fine. Enforce limits in tokens. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Spot the flaw: A team's safety filter runs on the raw user text; afterwards the text is Unicode-normalised and sent to the model. What is the weakness?",
+        [
+          "The filter does not check the text the model actually receives",
+          "Normalisation should be skipped because it slows requests",
+          "Safety checks must only run on model output, never input",
+          "Normalising text deletes the special tokens the model needs"
+        ],
+        "Checks should run on what the model sees, after normalisation and removal of invisible characters. Checking raw text lets look-alike or hidden characters slip past the filter. Revisit: How to defend it"
+      ]
+    ]
+  }
+}

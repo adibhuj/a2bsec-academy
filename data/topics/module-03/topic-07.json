@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:3.6",
+  "title": "Model Provenance",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-03/topic-07/images/cover.webp\" alt=\"Model Provenance\"></figure><p>When you download a model, how do you know it really came from who it says, and that nobody changed it along the way? Model provenance is the record of where a model came from and what happened to it, and artifact verification is how you check that record. This lesson shows you how to trace and verify models so you do not run something tampered with.</p><h2>What it is</h2><p><strong>Provenance</strong> means origin and history. For a model, it answers questions like: who trained it, from which base model, on what data, who modified it, and where the files have been stored. Good provenance is a documented chain from the original creator to the file running in your system, often called a <strong>chain of custody</strong>.</p><p><strong>Artifact verification</strong> is checking that a specific file is exactly the one you expect. The most basic tool is a <strong>cryptographic hash</strong>, also called a checksum or fingerprint: a short string computed from every byte of a file using an algorithm like <strong>SHA-256</strong>. If even one byte changes, the hash changes completely. Comparing the hash of your downloaded file with the hash published by the creator tells you whether the file was altered.</p><p>Hashes prove a file has not changed, but not who made it. For that, publishers can use <strong>digital signatures</strong>: the publisher signs the file's hash with a private key that only they hold, and anyone can check the signature using their public key. Projects in the open-source security community, including tools built on Sigstore, have been adapting software-signing methods to model files. Some organizations also keep an <strong>AI bill of materials</strong>, a list of every model, dataset and component inside an AI system, similar to a software bill of materials.</p><p>Model hubs add another piece: version control. On Hugging Face, every change to a repository creates a new <strong>commit</strong> with a unique identifier. Referencing that identifier, instead of a moving label like 'main', pins exactly which files you get.</p><h3>Think of it like this</h3><p>Model provenance is like the paperwork that comes with a second-hand car. A full service history, the original purchase record and matching serial numbers on the engine show the car is what the seller claims and has not been stolen or assembled from wrecked parts. A hash is like the car's unique engine number: if it does not match the papers, something was swapped. A signature is like an official stamp from the manufacturer that is very hard to forge. A seller who has no paperwork and changes the subject when you ask for the engine number is a warning sign, no matter how shiny the car looks.</p><h2>How it works</h2><p>Here is a practical provenance and verification process for bringing a model into an organization.</p><ol><li><strong>Identify the source:</strong> confirm the official publisher and repository, and record the URL and the exact commit identifier of the version you are using.</li><li><strong>Trace the lineage:</strong> read the model card and config to find the claimed base model and any training or modification steps, and check that the base model is itself from a trusted source.</li><li><strong>Compute hashes:</strong> after downloading, compute SHA-256 hashes of every file and compare them with hashes published by the creator or shown by the hub. Large-file storage systems on hubs often display a SHA-256 for each weight file.</li><li><strong>Check signatures where available:</strong> if the publisher signs releases, verify the signature with their public key or the signing tool they document.</li><li><strong>Store in a trusted registry:</strong> copy verified files into an internal model registry, record their hashes and provenance details, and make production systems load only from there.</li><li><strong>Re-verify at deployment:</strong> when a system loads a model, check the hash again so any tampering in storage or transit is caught before the model runs.</li></ol><h2>Why it matters</h2><p>Models are part of your software supply chain. A model can be tampered with in ways that are almost impossible to spot by using it normally. Researchers have shown that a model's weights can be edited to change specific facts or to add a hidden <strong>backdoor</strong>, a secret trigger phrase that makes the model behave maliciously, while performing normally on everyday tests. Without provenance, you cannot tell a genuine model from an altered copy.</p><p>Provenance also supports accountability and response. When a problem is found in a base model or dataset, organizations with good records can quickly find every system built on it. Regulators and customers increasingly ask organizations to explain what AI components they use and where they came from. Verification turns 'we think this is the right model' into 'we can prove this is the exact file we approved'.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_3_6_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Internal model registry.</strong> A financial firm only allows production systems to load models from its internal registry, where each file is stored with its hash, source URL, commit identifier and approval record.</li><li><strong>Build pipeline checks.</strong> A company's deployment pipeline compares the hash of the model being deployed with the approved hash. A mismatch stops the release automatically.</li><li><strong>Responding to a base-model issue.</strong> When a weakness is reported in a popular base model, a security team searches its AI bill of materials and finds three internal fine-tunes built on it within minutes.</li><li><strong>Publishing models responsibly.</strong> A research lab publishes hashes and signs its released model files, so downstream users can check they received the authentic versions.</li><li><strong>Air-gapped transfer.</strong> Before moving a model into an isolated network on removable media, an operator records the hash at the source and re-checks it inside the isolated network.</li></ul>"
+      },
+      {
+        "id": "sub_3_6_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Tampered weights.</strong> An attacker who modifies weights can plant backdoors or false facts that survive normal testing. Without hashes or signatures, the change goes unnoticed.</li><li><strong>Impersonation and look-alike repositories.</strong> Attackers can publish copies of popular models under similar account names, possibly with subtle modifications. Users who skip source checks may adopt them.</li><li><strong>Mutable references.</strong> Loading a model by a label like 'main' means the files can change after your review, whether through a legitimate update or a compromised publisher account.</li><li><strong>Broken lineage claims.</strong> A model may claim to derive from a trusted base without proof. Its actual training data or modifications may be unknown or harmful.</li></ul>"
+      },
+      {
+        "id": "sub_3_6_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Pin exact revisions.</strong> Always reference a specific commit identifier and record it. Treat any change as a new model that needs review.</li><li><strong>Verify hashes every time.</strong> Compare SHA-256 hashes at download, at storage and at deployment. Automate the check so it cannot be skipped.</li><li><strong>Use signatures when offered.</strong> Prefer publishers that sign their releases and verify signatures as part of your intake process.</li><li><strong>Maintain an AI bill of materials.</strong> List every model, base model, dataset and adapter in each AI system, with versions and hashes, so you can respond quickly to new issues.</li><li><strong>Control the supply path.</strong> Load production models only from an internal registry with access controls and audit logs, never directly from the public internet.</li></ul>"
+      },
+      {
+        "id": "sub_3_6_worked-example-catching-a-swapped-file",
+        "title": "Worked example: Catching a swapped file",
+        "body": "__RICH_HTML__:<p>A team approved a model last month and recorded the SHA-256 hash of its weight file in their registry. This week, an engineer rebuilds a server and downloads the model again from what looks like the same repository. The deployment pipeline computes the file's hash and compares it with the recorded value. They do not match. Investigating, the team finds the engineer had copied the repository name from an old chat message that pointed to a look-alike account. The pipeline blocks the deployment, the team pulls the approved file from the internal registry, and they update their scripts to download only by pinned commit from the registry.</p><pre><code># PowerShell\nGet-FileHash .\\model.safetensors -Algorithm SHA256\n\n# Python: pin an exact revision when downloading\nfrom huggingface_hub import hf_hub_download\npath = hf_hub_download('example-org/Example-7B', 'model.safetensors',\n                       revision='&lt;approved-commit-id&gt;')</code></pre><p><strong>Lesson:</strong> A model you cannot trace and verify is a model you cannot fully trust. Hashes prove a file has not changed, signatures prove who published it, and pinned revisions plus an internal registry make sure the file you run is the file you approved.</p>"
+      },
+      {
+        "id": "sub_3_6_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Provenance</strong></td><td>The documented origin and history of a model, from its creator through every change.</td></tr><tr><td><strong>Hash (checksum)</strong></td><td>A short fingerprint calculated from a file's contents that changes completely if any byte changes.</td></tr><tr><td><strong>SHA-256</strong></td><td>A widely used hashing algorithm that produces a 256-bit fingerprint.</td></tr><tr><td><strong>Digital signature</strong></td><td>A cryptographic stamp created with a private key that proves who published a file and that it was not altered.</td></tr><tr><td><strong>Backdoor</strong></td><td>A hidden behavior in a model that activates only when a secret trigger appears in the input.</td></tr><tr><td><strong>AI bill of materials</strong></td><td>A list of all models, datasets and components used in an AI system, with versions and sources.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_3_6_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>Provenance is the chain of custody from a model's creator to your production system.</li><li>SHA-256 hashes detect any change to a file; signatures show who published it.</li><li>Pin exact commit identifiers instead of moving labels like 'main'.</li><li>Load production models only from an internal registry and re-verify hashes at deployment.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: What does a SHA-256 hash of a model file let you check?",
+        [
+          "Whether the file changed by even one byte",
+          "Who signed the file and owns its private key",
+          "Whether the model is accurate on your tasks",
+          "How much memory the model will need to load"
+        ],
+        "A hash is a fingerprint of every byte, so any change gives a completely different value. It does not prove who made the file; that is what digital signatures are for. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: In the lesson's second-hand car analogy, what plays the role of the official manufacturer stamp that is hard to forge?",
+        [
+          "A digital signature",
+          "A SHA-256 hash",
+          "The model card",
+          "The commit identifier"
+        ],
+        "The manufacturer's stamp shows who produced the car, as a signature shows who published a file. The hash is the engine number, which shows whether parts were swapped. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: A deployment pipeline finds that a model file's hash does not match the approved hash in the registry. What should happen?",
+        [
+          "Block the deployment and investigate the source",
+          "Deploy anyway, since hashes often change at random",
+          "Update the registry so it matches the new hash",
+          "Keep retrying the download until the hash matches"
+        ],
+        "A mismatch means the file is not the one you approved, so stop and find out why. Hashes do not change randomly, and updating the record would approve an unknown file. Revisit: Worked example"
+      ],
+      [
+        "M",
+        "Scenario: A weakness is reported in a popular base model. Which record lets a security team find every internal fine-tune built on it within minutes?",
+        [
+          "An AI bill of materials",
+          "The base model's model card",
+          "Each fine-tune's chat template",
+          "The monthly GPU usage dashboard"
+        ],
+        "An AI bill of materials lists every model, base model, dataset and adapter in each system with versions, so affected systems are easy to find. A model card describes one model only. Revisit: Where it is used in the real world"
+      ],
+      [
+        "M",
+        "Defender's choice: Production systems download models straight from a public hub by name. Which change BEST secures the supply path?",
+        [
+          "Load only from an internal registry with recorded hashes",
+          "Download from the hub, but only during office hours",
+          "Download by name, but check that the card looks right",
+          "Download from the hub and save a copy of the README"
+        ],
+        "An internal registry with access controls, audit logs and recorded hashes makes sure production runs the files you approved, not whatever the internet serves today. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Spot the flaw: A script downloads an approved model with `revision='main'`. What is the weakness?",
+        [
+          "The files behind 'main' can change after your review",
+          "'main' always points to the oldest, outdated files",
+          "Using 'main' skips the download and loads a cache",
+          "'main' is a private branch, so downloads will fail"
+        ],
+        "'main' is a moving label, so a legitimate update or a compromised account can change what you get. Pin the exact commit identifier you reviewed. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Attacker's view: A team checks hashes but never verifies who published a model, taking each hash from the same page as the download. What would an attacker most likely do?",
+        [
+          "Host a look-alike repo with a tampered model and its own hash",
+          "Change one byte of the file and hope the hash still matches",
+          "Ask the team to move to safetensors so the hash will change",
+          "Wait for the team's GPU to fail so the model has to reload"
+        ],
+        "A hash only proves a file matches the hash you were given. If both come from an attacker's look-alike page, they match perfectly. Signatures and trusted sources prove who published it. Revisit: What it is"
+      ],
+      [
+        "H",
+        "Spot the flaw: 'This model passed all our everyday tests, so its weights cannot have been tampered with.' What is wrong?",
+        [
+          "Edited weights can hide backdoors that pass normal tests",
+          "Tampered models always fail tests, so the check is enough",
+          "Weights cannot be edited once a model has been published",
+          "Only hosted models can be tampered with, not downloaded ones"
+        ],
+        "Researchers have shown weights can be edited to add a backdoor or change facts while behaving normally on everyday tests. Provenance, hashes and signatures catch what testing misses. Revisit: Why it matters"
+      ]
+    ]
+  }
+}

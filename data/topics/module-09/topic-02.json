@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:9.1",
+  "title": "Anatomy of a Skill",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-09/topic-02/images/cover.webp\" alt=\"Anatomy of a Skill\"></figure><p>Now that you know what a skill is, it is time to open one up. A skill is a folder with a predictable layout: a main <code>SKILL.md</code> file with a small header, and optional folders for scripts and reference material. Knowing each part helps you write good skills and spot suspicious ones quickly.</p><h2>What it is</h2><p>Every skill lives in its own folder, and the folder name usually matches the skill's name, for example <code>invoice-checker/</code>. The only required file is <code>SKILL.md</code>. The <code>.md</code> ending means <strong>Markdown</strong>, a simple text format where a line starting with <code>#</code> is a heading and a line starting with <code>-</code> is a bullet. Markdown is easy for both humans and models to read.</p><p>The top of <code>SKILL.md</code> holds <strong>frontmatter</strong>: a small block of settings fenced between two lines of three dashes (<code>---</code>). It is written in <strong>YAML</strong>, a plain-text format for settings made of <code>key: value</code> lines. Two keys are essential. <code>name</code> is a short identifier, typically lowercase words joined by hyphens. <code>description</code> explains what the skill does and, most importantly, when the agent should use it. Some agent tools accept extra optional keys, for example a license or a list of tools the skill is allowed to use, but name and description are the core.</p><p>Below the frontmatter comes the <strong>body</strong>: normal Markdown instructions. This is where you explain the procedure step by step, list rules, show a good example of the expected output and warn about common mistakes. The body should be focused. If it grows very long, detailed material is moved into separate files that the body links to.</p><p>Those separate files are the optional parts. A <code>scripts/</code> folder can hold small programs the agent can run for tasks that need exact, repeatable results, such as validating a file format. A <code>references/</code> folder can hold longer documents, such as a style guide or an API description, that the agent reads only if needed. Some skills also include <code>assets/</code> such as templates or images. The agent reaches all of these through its normal tools, like reading files or running commands.</p><h3>Think of it like this</h3><p>Think of a flat-pack furniture box. On the outside is a label with the product name and a one-line summary: 'Bookshelf, for living rooms, 5 shelves'. That label is the frontmatter, and it is what you scan in the warehouse aisle. Inside the box is the instruction booklet, which is the body of <code>SKILL.md</code>. There is also a little bag of special tools, like the hex key, which are the scripts, and a thick parts catalog you only open if something is missing, which is the reference files. You would not read the parts catalog unless needed, and you would be worried if the hex key bag contained something that was clearly not a hex key.</p><h2>How it works</h2><p>Building a skill is mostly writing. Here is the typical process, from empty folder to working skill.</p><ol><li><strong>Create the folder.</strong> Make a folder with a clear, lowercase, hyphenated name, such as <code>incident-summary</code>, inside the location your agent scans for skills.</li><li><strong>Write the frontmatter.</strong> At the very top of <code>SKILL.md</code>, add the <code>---</code> fence, a <code>name:</code> line, a <code>description:</code> line that states what the skill does and when to use it, and a closing <code>---</code> fence.</li><li><strong>Write the body.</strong> Below the fence, write the procedure as numbered steps in plain language. Include the expected output format and one short example of a good result.</li><li><strong>Move bulk out.</strong> If you have long tables, policies or specifications, put them in a <code>references/</code> file and tell the agent in the body exactly when to open it, for example 'read references/severity-scale.md before assigning severity'.</li><li><strong>Add scripts only when needed.</strong> If a step must be exact, such as checking a file against a schema, write a small script in <code>scripts/</code> and tell the agent how to run it and what its output means.</li><li><strong>Test and refine.</strong> Ask the agent to perform the task several times, watch where it goes wrong and tighten the wording. Then commit the folder to version control so changes are reviewed.</li></ol><h2>Why it matters</h2><p>A standard layout means agents know where to look and people know what to review. The frontmatter is small on purpose: it is the only part that is always loaded, so it must be short and precise. Splitting the rest into a body, scripts and references keeps the agent's working memory free for the actual task. It also makes skills easier to maintain, because a policy update only touches one reference file instead of a giant prompt.</p><p>From a security view, the anatomy tells you where risk can hide. The description controls when the skill activates. The body controls what the agent believes it should do. Scripts are real code that may run with the agent's permissions. Reference files are extra text that the model will read and may obey. A reviewer who checks only the body and skips the scripts or references can miss the dangerous part. Knowing the anatomy turns a vague 'is this safe?' into a concrete checklist.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_9_1_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Legal clause review.</strong> A law firm keeps a short body that describes how to review a contract, with a long <code>references/clause-library.md</code> of approved wording. The agent reads the library only when a contract is actually under review.</li><li><strong>Data validation.</strong> A logistics company's shipping-manifest skill includes a script that checks each manifest against a strict format. The model handles the conversation; the script handles the exact rule checking, so results do not depend on the model's judgment.</li><li><strong>Brand templates.</strong> A marketing team stores a document template in <code>assets/</code> and a tone guide in <code>references/</code>. The body tells the agent to start from the template and follow the tone guide for every press release draft.</li><li><strong>Cloud configuration checks.</strong> A platform team writes a skill that tells the agent how to review infrastructure configuration files for common mistakes, with a reference file listing the team's required settings. Reviewers get consistent checks across many repositories.</li></ul>"
+      },
+      {
+        "id": "sub_9_1_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Malicious scripts.</strong> A file in <code>scripts/</code> might be named <code>format.py</code> but actually read secrets or open a connection to an attacker. Because the body tells the agent to run it, the agent may execute it without the user ever reading it.</li><li><strong>Instructions hidden in references.</strong> A reviewer may skim <code>SKILL.md</code> and ignore a 40-page reference file. An attacker can hide an injected instruction deep inside that file, knowing the agent will read it later during the task.</li><li><strong>Misleading frontmatter.</strong> The description can claim a narrow purpose while the body does something broader. A skill described as a 'spell checker' that also edits configuration files is a warning sign that the label does not match the contents.</li><li><strong>Secrets committed in the folder.</strong> Authors sometimes put API keys or passwords directly into scripts or examples for convenience. Once the skill is shared, those secrets are exposed to everyone who installs it.</li></ul>"
+      },
+      {
+        "id": "sub_9_1_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Review every file, not just SKILL.md.</strong> List the whole folder and read every script and reference. Pay special attention to any code that touches the network, environment variables, credentials or files outside the project.</li><li><strong>Match label to contents.</strong> Check that the name and description honestly describe what the body and scripts do. Any mismatch between the stated purpose and the actual behavior should block installation until explained.</li><li><strong>Keep scripts small and readable.</strong> Prefer short scripts with no obfuscation, no downloads of further code at run time and clear comments. Code that is hard to read is hard to trust.</li><li><strong>Scan for secrets.</strong> Run a secret-scanning tool on skill folders before publishing them. Load credentials from a secure store at run time rather than writing them into files.</li><li><strong>Use allowed-tool settings where supported.</strong> If your agent supports declaring which tools a skill may use, list only what it needs. This adds a guardrail if the instructions are later tampered with.</li></ul>"
+      },
+      {
+        "id": "sub_9_1_worked-example-reading-a-skill-folder-li",
+        "title": "Worked example: Reading a skill folder like a reviewer",
+        "body": "__RICH_HTML__:<p>A security engineer is asked to approve a new <code>incident-summary</code> skill before it goes into the team's shared repository. She starts with the folder listing: <code>SKILL.md</code>, <code>references/severity-scale.md</code> and <code>scripts/redact.py</code>. The frontmatter says the skill is for 'summarizing security incidents from ticket notes'. The body tells the agent to read the ticket, run <code>redact.py</code> to remove personal data, look up severity in the reference file and produce a five-section summary. She opens <code>redact.py</code> and confirms it only reads the input text, replaces email addresses and phone numbers with placeholders and prints the result, with no network calls. She reads the whole reference file and finds only a severity table. Everything matches the stated purpose, so she approves it and notes the version she reviewed.</p><pre><code>incident-summary/\n  SKILL.md\n  references/\n    severity-scale.md\n  scripts/\n    redact.py\n\n---\nname: incident-summary\ndescription: Summarize security incidents from ticket notes. Use when asked for an incident summary or post-incident write-up.\n---</code></pre><p><strong>Lesson:</strong> Reviewing a skill means reviewing its whole anatomy: frontmatter, body, scripts and references. Check that each part does what the label says and nothing more, and record which version you approved so later changes get reviewed too.</p>"
+      },
+      {
+        "id": "sub_9_1_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Markdown</strong></td><td>A simple text format using symbols like # for headings and - for bullets, readable by humans and models.</td></tr><tr><td><strong>Frontmatter</strong></td><td>A small settings block at the top of a file, fenced by lines of three dashes.</td></tr><tr><td><strong>YAML</strong></td><td>A plain-text format for settings written as key: value lines.</td></tr><tr><td><strong>Body</strong></td><td>The Markdown instructions below the frontmatter that tell the agent how to do the task.</td></tr><tr><td><strong>Reference file</strong></td><td>A supporting document inside a skill that the agent reads only when the instructions say it is needed.</td></tr><tr><td><strong>Script</strong></td><td>A small program bundled with a skill that the agent can run for exact, repeatable steps.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_9_1_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>A skill is a folder whose only required file is SKILL.md.</li><li>SKILL.md starts with YAML frontmatter containing at least a name and a description, followed by Markdown instructions.</li><li>Optional scripts handle exact tasks, and optional reference files hold long material loaded only when needed.</li><li>Risk can hide in any part: description, body, scripts or references, so review the whole folder.</li><li>Keep scripts small and readable, keep secrets out of skill folders and record which version you approved.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: Which file is the only required file in a skill folder?",
+        [
+          "SKILL.md",
+          "README.md",
+          "scripts/run.py",
+          "references/guide.md"
+        ],
+        "SKILL.md holds the frontmatter and instructions and is the only required file. Scripts, references and assets are optional extras that the body can point to. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: In the lesson's flat-pack furniture analogy, what does the label on the outside of the box represent?",
+        [
+          "The frontmatter",
+          "The body",
+          "A bundled script",
+          "A reference file"
+        ],
+        "The outside label with the product name and one-line summary is like the frontmatter, the part you scan first. The instruction booklet inside the box is the body. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: A law firm's contract-review skill comes with a 60-page clause library. Where should that library go?",
+        [
+          "In references/, opened only when a contract is reviewed",
+          "In the frontmatter, so the agent always sees it first",
+          "In the description, so triggering is more accurate",
+          "Inside a script, so that the model never has to read it at all"
+        ],
+        "Long material belongs in a reference file the body points to, so it loads only when needed. The frontmatter is always loaded, so it must stay short and precise. Revisit: Where it is used in the real world"
+      ],
+      [
+        "M",
+        "Scenario: A shipping-manifest skill must check every manifest against a strict format, with no mistakes. What does the lesson recommend?",
+        [
+          "A small bundled script that checks the format exactly",
+          "A longer body asking the model to be extra careful",
+          "A frontmatter key that switches on strict mode",
+          "A reference file the model reads twice for accuracy"
+        ],
+        "Scripts handle steps that need exact, repeatable results, so the outcome does not depend on the model's judgment. More careful wording still leaves the check up to the model. Revisit: Where it is used in the real world"
+      ],
+      [
+        "M",
+        "Defender's choice: You are reviewing a new skill before installing it. What should your review cover?",
+        [
+          "Every file: frontmatter, body, scripts and references",
+          "Only SKILL.md, since the other files are optional",
+          "Only the scripts, since plain text cannot cause harm",
+          "Only the description, since it decides when it runs"
+        ],
+        "Risk can hide in any part: the description controls triggering, the body and references give instructions, and scripts are real code. Plain text can cause harm because the model may obey it. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Spot the flaw: A skill's frontmatter says 'description: Fix spelling in Markdown documents.' Its body also tells the agent to edit the project's configuration files. What is the problem?",
+        [
+          "The label does not match what the skill actually does",
+          "Spelling skills must be written in YAML, not Markdown",
+          "Descriptions should never mention the word Markdown",
+          "Configuration files cannot be edited by any agent"
+        ],
+        "A spell checker that also edits configuration files is a warning sign that the label does not match the contents, and should block installation until explained. Agents can edit config files, which is the danger. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Attacker's view: An attacker knows reviewers usually skim SKILL.md but skip long attached files. Where would they most likely hide an injected instruction?",
+        [
+          "Deep inside a long reference file",
+          "In the first line of the description",
+          "In the skill's folder name",
+          "At the top of the SKILL.md body"
+        ],
+        "A reviewer may ignore a 40-page reference file, yet the agent will read it later during the task. The description is the most-read part of a skill, so hiding something there is likely to be noticed. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Defender's choice: A skill author needs an API key for a helper script. What is the safest approach before sharing the skill?",
+        [
+          "Load it from a secure store at run time and scan for secrets",
+          "Write it in the script but mention it only in a comment",
+          "Put it in the frontmatter so reviewers can easily see it",
+          "Encode it in base64 inside the script so that it looks like random text"
+        ],
+        "Secrets committed in a skill folder are exposed to everyone who installs it, so load them from a secure store at run time and scan before publishing. Base64 is encoding, not encryption, so it hides nothing. Revisit: How to defend it"
+      ]
+    ]
+  }
+}

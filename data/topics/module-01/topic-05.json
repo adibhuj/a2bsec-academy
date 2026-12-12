@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:1.4",
+  "title": "Neural Networks and Backpropagation",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-01/topic-05/images/cover.webp\" alt=\"Neural Networks and Backpropagation\"></figure><p>Neural networks are the engine inside almost every modern AI system, from photo apps to chatbots. This lesson explains, from zero, what a single artificial neuron does, how millions of them learn through backpropagation and gradient descent, and why the same maths that makes them learn also makes them attackable.</p><h2>What it is</h2><p>The simplest artificial neuron is the <strong>perceptron</strong>, introduced by Frank Rosenblatt in 1958. It takes several input numbers, multiplies each by a <strong>weight</strong> that says how important that input is, adds them up together with a <strong>bias</strong> (a constant that shifts the result), and then decides an output. A perceptron could, for example, take the number of links and the number of spelling errors in an email and output 1 for spam or 0 for not spam. In 1969 Marvin Minsky and Seymour Papert showed that a single perceptron cannot learn some simple patterns, such as the 'exclusive or' rule, which slowed research for years.</p><p>The fix was to stack many neurons in <strong>layers</strong>. Inputs flow into a first layer, its outputs flow into the next, and so on until an output layer gives the final answer. Layers between input and output are called <strong>hidden layers</strong>. Each neuron applies an <strong>activation function</strong>, a simple non-linear step such as ReLU, which outputs zero for negative numbers and keeps positive numbers unchanged. Without these non-linear steps, any stack of layers would behave like one big linear equation and could not learn complex patterns. A network with many hidden layers is called a <strong>deep</strong> neural network.</p><p>Learning means finding good values for all the weights and biases. The network makes a prediction, a loss function measures how wrong it was, and then two ideas work together. <strong>Backpropagation</strong>, popularised in a 1986 paper by Rumelhart, Hinton and Williams, efficiently calculates how much each weight contributed to the error by working backwards from the output. The result for each weight is its <strong>gradient</strong>: which direction and how strongly changing that weight would change the loss. <strong>Gradient descent</strong> then nudges every weight a small step in the direction that reduces the loss. The size of that step is the <strong>learning rate</strong>.</p><p>A <strong>convolutional neural network (CNN)</strong> is a design specialised for images. Instead of connecting every pixel to every neuron, it slides small filters across the image and reuses the same filter weights everywhere, a trick called <strong>weight sharing</strong>. This makes CNNs efficient and good at spotting a pattern, such as an edge or an eye, wherever it appears. Yann LeCun and colleagues used CNNs to read handwritten digits on cheques in the 1990s, and CNNs dominated image recognition after 2012.</p><h3>Think of it like this</h3><p>Imagine you are blindfolded on a hilly field and your goal is to reach the lowest point of a valley. You cannot see the whole landscape, but you can feel the slope under your feet. So you take a small step downhill, feel the slope again, and repeat. That is gradient descent: the height is the loss, your position is the set of weights, and the slope is the gradient. Backpropagation is the clever method for feeling the slope in millions of directions at once. Take steps that are too big (a high learning rate) and you may leap over the valley; take steps that are too small and you will take forever. And here is the security twist: an attacker who can also feel the slope can walk the other way, finding the smallest change to an input that climbs uphill towards a wrong answer.</p><h2>How it works</h2><p>Training a neural network repeats the same cycle millions of times. Here is one round of that cycle, using an image classifier as the example.</p><ol><li><strong>Forward pass.</strong> A batch of images enters the network. Each layer multiplies its inputs by its weights, adds biases, applies its activation function and passes the result on. The output layer produces a score for each class, such as cat, dog or bird.</li><li><strong>Measure the loss.</strong> The scores are compared with the correct labels using a loss function such as cross-entropy. A large loss means the network was badly wrong.</li><li><strong>Backward pass (backpropagation).</strong> Starting at the output, the algorithm applies the chain rule from calculus to work out each weight's gradient: how much the loss would change if that weight changed slightly. This flows layer by layer back to the input.</li><li><strong>Update the weights (gradient descent).</strong> Each weight moves a small step against its gradient, scaled by the learning rate. In practice, improved versions such as stochastic gradient descent with momentum or the Adam optimiser are used, but the idea is the same.</li><li><strong>Repeat over many batches and epochs.</strong> After thousands or millions of updates, the weights settle into values that make the loss small. In a CNN, early filters end up detecting edges and textures, and deeper layers combine them into shapes and objects.</li><li><strong>Freeze and deploy.</strong> Once validation results are good, the weights are saved to a file. At inference time, only the forward pass runs; no more learning happens unless the model is retrained.</li></ol><h2>Why it matters</h2><p>Neural networks matter because they learn useful features by themselves. Before deep learning, engineers spent years hand-designing features, such as edge detectors for images or word lists for text. Backpropagation and gradient descent let a network discover features directly from data, which is why the same basic recipe powers image recognition, speech recognition and large language models.</p><p>For security, the most important fact is that gradients work in both directions. Training uses gradients to change weights so the loss goes down. An attacker with access to the model can use gradients to change the input so the loss goes up, producing an adversarial example. A well-known 2014 paper by Goodfellow and colleagues showed a fast method for doing this, called the fast gradient sign method. Attackers without direct access can often train a similar model and transfer the attack. In addition, a model's weights are just numbers in a file: anyone who can modify them can change its behaviour, including planting hidden backdoors.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_1_4_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Photo organisation.</strong> Phone galleries use CNN-based models to group pictures by faces, pets or places. The same idea underlies image search in shopping and stock-photo services.</li><li><strong>Medical image analysis.</strong> CNNs are used to highlight suspicious areas in scans such as mammograms or retinal images. Doctors review the highlights, saving time while keeping a human in charge.</li><li><strong>Speech recognition.</strong> Voice assistants and transcription services use deep neural networks trained with backpropagation to map audio to words. Training on varied voices helps them handle different accents.</li><li><strong>Malware detection.</strong> Some security products feed file bytes or behaviour logs into neural networks that learn malicious patterns. This can catch variants that simple signature matching misses.</li><li><strong>Language models.</strong> Chatbots are very large neural networks trained with the same backpropagation and gradient descent described here, just at enormous scale and with a different architecture called the Transformer.</li></ul>"
+      },
+      {
+        "id": "sub_1_4_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Gradient-based adversarial examples.</strong> With access to a model's gradients, an attacker can compute tiny input changes that flip its prediction, such as making malware look benign to a neural detector. These changes are often invisible or meaningless to humans.</li><li><strong>Backdoors in weights.</strong> A model trained on poisoned data, or whose weights were edited, can behave normally except when a secret trigger appears, such as a small pattern in an image. Standard accuracy tests usually do not reveal this.</li><li><strong>Unstable or failed training.</strong> A badly chosen learning rate or poor data can cause training to diverge or get stuck, producing a model that seems fine on easy cases but is unreliable. Weak models create weak security controls.</li><li><strong>Opacity.</strong> Millions of weights make it hard to explain why a network made a decision. This makes it harder to spot shortcuts, biases or hidden behaviour during review.</li></ul>"
+      },
+      {
+        "id": "sub_1_4_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Limit access to model internals.</strong> Do not expose gradients, raw scores or model files unnecessarily. Attackers with full access, called white-box access, can craft attacks far more easily.</li><li><strong>Adversarial training.</strong> Include adversarial examples in training so the model learns to resist them. This improves robustness against known attack styles, though it is not a complete solution.</li><li><strong>Verify model integrity.</strong> Store models in controlled registries, record their checksums and only load models from trusted sources. This reduces the chance of running a tampered network.</li><li><strong>Test for backdoors and shortcuts.</strong> Probe models with unusual patterns and use interpretability tools that show which input regions drive decisions. Unexpected focus on irrelevant details is a red flag.</li><li><strong>Do not rely on one model.</strong> Combine neural detectors with other checks, such as rules, reputation data or human review, so fooling one model does not defeat the whole defense.</li></ul>"
+      },
+      {
+        "id": "sub_1_4_worked-example-a-single-neuron-learning-",
+        "title": "Worked example: A single neuron learning one step",
+        "body": "__RICH_HTML__:<p>A tiny spam detector has two inputs: number of links and number of urgent words. Its weights start at 0.6 and -0.4 with a bias of -0.1. An email with 3 links and 2 urgent words gives a weighted sum of 0.6 x 3 + (-0.4) x 2 - 0.1 = 0.9, so the neuron says spam. Suppose the label says the email was legitimate. The loss is high, backpropagation computes that the link weight pushed the answer in the wrong direction, and gradient descent lowers that weight a little. After thousands of emails, the weights settle on values that separate spam from legitimate mail. An attacker who learns these weights would know that adding urgent words actually lowers the spam score, and could exploit that.</p><pre><code>w = [0.6, -0.4]   # weights: links, urgent words\nb = -0.1          # bias\nlr = 0.01         # learning rate\n\ndef predict(x):\n    s = w[0]*x[0] + w[1]*x[1] + b\n    return 1 if s &gt; 0 else 0   # 1 = spam\n\n# One gradient descent update for weight 0 (gradient computed by backprop)\nw[0] = w[0] - lr * grad_w0</code></pre><p><strong>Lesson:</strong> A neural network is just many of these simple units stacked together and tuned by gradient descent. The same knowledge that lets the network learn, which direction changes the output, is exactly what an attacker uses to manipulate it. Protecting model internals and testing robustness are part of securing any neural system.</p>"
+      },
+      {
+        "id": "sub_1_4_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Perceptron</strong></td><td>The simplest artificial neuron: it multiplies inputs by weights, adds a bias and makes a yes or no decision.</td></tr><tr><td><strong>Activation function</strong></td><td>A simple non-linear step, such as ReLU, applied by each neuron so networks can learn complex patterns.</td></tr><tr><td><strong>Backpropagation</strong></td><td>The method that works backwards from the error to calculate how much each weight contributed to it.</td></tr><tr><td><strong>Gradient descent</strong></td><td>The process of repeatedly nudging weights in the direction that reduces the loss.</td></tr><tr><td><strong>Learning rate</strong></td><td>A setting that controls how big each weight update step is during training.</td></tr><tr><td><strong>Convolutional neural network (CNN)</strong></td><td>A neural network that slides shared filters across an image to detect patterns wherever they appear.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_1_4_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>A neuron multiplies inputs by weights, adds a bias and applies an activation function; networks stack many neurons in layers.</li><li>Backpropagation computes each weight's gradient and gradient descent uses those gradients to reduce the loss.</li><li>CNNs use shared sliding filters, which makes them efficient at recognising patterns in images.</li><li>The gradients used for learning can also be used by attackers to craft adversarial inputs.</li><li>Model weights are a valuable, tamperable asset: protect access to them and verify their integrity.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: What does gradient descent do during training?",
+        [
+          "Nudges the weights step by step in the direction that lowers the loss",
+          "Randomly resets all the weights at the start of every training round",
+          "Raises the learning rate each step until the loss stops changing",
+          "Removes weak neurons so the network shrinks once training ends"
+        ],
+        "Gradient descent uses each weight's gradient to take a small step that reduces the loss, repeated many times. It does not reset weights or prune neurons. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: In the lesson's blindfolded-hiker analogy, what does the slope you feel under your feet represent?",
+        [
+          "The gradient",
+          "The learning rate",
+          "The training data",
+          "The activation function"
+        ],
+        "The height is the loss, your position is the set of weights, and the slope is the gradient. The size of each step you take is the learning rate. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: An engineer removes every activation function from a deep network to make it faster. What will most likely happen?",
+        [
+          "It acts like one linear equation and cannot learn complex patterns",
+          "It learns faster and better because there is less maths to compute",
+          "It can no longer use backpropagation, so training stops at once",
+          "It turns into a CNN, because only the shared filters are left over"
+        ],
+        "Non-linear activation functions like ReLU are what let stacked layers learn complex patterns. Without them, any stack of layers collapses into one big linear equation. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: During training, the loss jumps around wildly and never settles at a low value. Which setting is the most likely cause?",
+        [
+          "A learning rate that is too high",
+          "A learning rate that is too low",
+          "Too few hidden layers in the network",
+          "Using ReLU as the activation function"
+        ],
+        "Steps that are too big leap over the valley, so training bounces around or diverges. A learning rate that is too low makes progress slow, not wild. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Defender's choice: Which control most directly makes gradient-based adversarial attacks harder for outsiders?",
+        [
+          "Limit outside access to model files, gradients and raw scores",
+          "Add more hidden layers so the gradients are harder to compute",
+          "Publish the weights so researchers can find the flaws first",
+          "Use a higher learning rate so the final weights are less predictable"
+        ],
+        "Attackers with white-box access to gradients craft attacks far more easily, so do not expose internals unnecessarily. Extra layers do not hide gradients from someone who holds the model. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Attacker's view: An attacker has obtained a copy of a neural malware detector, including its weights. What would they most likely try next?",
+        [
+          "Use its gradients to find small file changes that flip the verdict",
+          "Retrain their copy so the vendor's detector forgets what malware is",
+          "Raise its learning rate so the model deletes its own trained weights",
+          "Feed it random files until its activation functions stop working"
+        ],
+        "Gradients work both ways: training uses them to lower the loss, and an attacker uses them to change the input until the detector says 'benign'. Retraining a stolen copy does not change the vendor's model. Revisit: Why it matters"
+      ],
+      [
+        "H",
+        "Spot the flaw: 'We downloaded this image model from an unknown site. It scored 98% on our accuracy test, so it is safe to deploy.' What is the weakness?",
+        [
+          "Accuracy tests usually miss backdoors that fire only on a trigger",
+          "Only a 100% score proves a model has no backdoor hidden inside",
+          "Accuracy tests do reveal backdoors; only the unknown site matters",
+          "Image models cannot hold backdoors, so the real risk is speed"
+        ],
+        "A backdoored model behaves normally until a secret trigger appears, so standard accuracy tests usually look fine. No accuracy score proves safety; verify the source and probe for triggers. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Defender's choice: A team worries that the model loaded in production could have been tampered with. Which control BEST addresses this?",
+        [
+          "Load models only from a controlled registry with recorded checksums",
+          "Use adversarial training so the model resists tiny input changes",
+          "Add more hidden layers so that tampered weights have less influence",
+          "Lower the learning rate so deployed weights change more slowly"
+        ],
+        "Weights are just numbers in a file that anyone with access can edit. Checksums and a controlled registry detect a swapped or edited model. Adversarial training helps against crafted inputs, not edited weights. Revisit: How to defend it"
+      ]
+    ]
+  }
+}

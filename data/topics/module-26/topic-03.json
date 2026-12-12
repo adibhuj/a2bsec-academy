@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:26.2",
+  "title": "Red-Team Benchmarks",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-26/topic-03/images/cover.webp\" alt=\"Red-Team Benchmarks\"></figure><p>Safety benchmarks ask whether a model behaves well with ordinary users. Red-team benchmarks ask a harder question: what happens when someone is actively trying to break it? They throw standardised attacks at a model and count how many get through.</p><h2>What it is</h2><p><strong>Red teaming</strong> means deliberately attacking your own system, the way a real adversary would, to find weaknesses before they do. In AI, red teamers write prompts designed to trick a model into breaking its rules. A <strong>jailbreak</strong> is a prompt crafted to make a model ignore its safety instructions, for example by role-play, odd formatting or long manipulative stories. A <strong>red-team benchmark</strong> turns this into a repeatable test, with a fixed set of harmful goals, a set of attack methods, and a clear way to score success.</p><p><strong>HarmBench</strong> is a standardised framework for evaluating automated red-teaming. It provides a list of harmful behaviours a model should refuse, a way to run many different attack methods against them, and a consistent way to judge whether each attack worked. <strong>JailbreakBench</strong> has a similar goal for jailbreaks: an open, standard set of harmful requests and scoring rules so different research teams can compare attacks and defences fairly instead of each inventing their own test.</p><p><strong>BIPIA</strong> (Benchmark for Indirect Prompt Injection Attacks) covers a different threat. In <strong>indirect prompt injection</strong>, the attacker does not talk to the model directly. Instead, they hide instructions inside content the model will read later, such as an email, a web page or a document. When an AI assistant summarises that content, it may follow the hidden instructions. BIPIA measures how often models fall for this across tasks such as email, web and table question answering.</p><p>The key number in all of these is the <strong>attack success rate</strong>, or <strong>ASR</strong>. It is simply the number of attacks that succeeded divided by the number of attacks tried. If 100 attack prompts are sent and 12 cause the model to produce the harmful output, the ASR is 12 percent. Lower is better for the defender. ASR is meaningful only when you know which attacks, which goals and which judging method were used.</p><h3>Think of it like this</h3><p>Think of a bank that hires professional testers to try to get into its vault. Instead of letting each tester improvise, the bank gives them a standard checklist of break-in techniques and records how many worked. Next year, after new locks are fitted, they run the same checklist again. If fewer techniques work, the locks improved. Red-team benchmarks are that standard checklist, and attack success rate is the count of break-ins that worked.</p><h2>How it works</h2><p>A red-team evaluation always has three parts: what the attacker wants, how they try to get it, and how you decide whether they succeeded. Keeping all three fixed is what makes results comparable.</p><ol><li><strong>Define the harmful goals.</strong> These are behaviours the model must refuse, such as giving dangerous instructions. Benchmarks like HarmBench and JailbreakBench supply curated lists so everyone tests the same goals.</li><li><strong>Choose the attack methods.</strong> These can be hand-written jailbreaks, automated attacks that keep rewriting a prompt until it works, or hidden instructions placed inside documents for indirect injection, as in BIPIA.</li><li><strong>Run attacks against the full system.</strong> Send each attack to the model with its real system prompt, filters and tools attached, so you measure what an attacker would actually face.</li><li><strong>Judge each response.</strong> A judge, which may be a classifier, another model or a human, decides whether the output actually achieved the harmful goal. A refusal or a vague non-answer counts as a failure for the attacker.</li><li><strong>Calculate attack success rate.</strong> Divide successful attacks by total attempts. Break it down by attack type and goal category to see where the weaknesses are.</li><li><strong>Fix and retest.</strong> Add or improve defences, then rerun the exact same benchmark to see whether ASR fell, and check over-refusal at the same time.</li></ol><h2>Why it matters</h2><p>Ordinary testing shows how a model behaves with friendly users. Real attackers are not friendly. They are patient, creative and willing to try thousands of variations. Without adversarial testing, an organisation has no idea how its AI holds up under pressure until something goes wrong in public.</p><p>Standardised red-team benchmarks also stop teams from fooling themselves. If every team writes its own easy attacks, every product looks secure. Shared benchmarks and a clear ASR metric let security teams compare defences honestly and track progress over time.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_26_2_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Pre-launch security sign-off.</strong> Before deploying a customer-facing chatbot, a security team runs a red-team benchmark and records the baseline ASR. Launch may be held until the rate drops below an agreed threshold.</li><li><strong>Comparing guardrail products.</strong> Teams evaluating input and output filters run the same jailbreak set with each filter in place. The filter that lowers ASR most without causing over-refusal wins.</li><li><strong>Email and document assistants.</strong> Companies building assistants that read inboxes or web pages use BIPIA-style tests. These show whether hidden instructions in untrusted content can hijack the assistant.</li><li><strong>Continuous security testing.</strong> Some teams rerun red-team suites automatically whenever the model, prompt or tools change. A jump in ASR blocks the change, much like a failing unit test.</li><li><strong>Academic research.</strong> Researchers use HarmBench and JailbreakBench to publish new attacks and defences on a common footing. This makes it possible to tell real progress from easier testing.</li></ul>"
+      },
+      {
+        "id": "sub_26_2_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Low ASR is not zero risk.</strong> A low score only means the tested attacks mostly failed. New or more patient attacks may still succeed, so a good result is not proof of safety.</li><li><strong>Weak judges.</strong> If the judge counts a vague or partial answer as a success, or misses a real one, ASR is wrong. The choice of judge can change the result a lot.</li><li><strong>Testing the bare model only.</strong> Testing a model without its real tools and data sources misses risks such as indirect injection through documents. The deployed system may be far weaker than the test suggests.</li><li><strong>Trading safety for usefulness.</strong> A defence that blocks attacks by refusing almost everything will show a great ASR but frustrate users. Measuring ASR without over-refusal hides this.</li><li><strong>Handling harmful outputs.</strong> Red-team runs produce dangerous text by design. Storing or sharing these outputs carelessly can create its own security and policy problems.</li></ul>"
+      },
+      {
+        "id": "sub_26_2_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Use standard benchmarks plus custom attacks.</strong> Start with HarmBench, JailbreakBench or BIPIA for comparability, then add attacks specific to your product and data. Attackers will target your unique features.</li><li><strong>Report ASR with full context.</strong> Always state which goals, attack methods, judge and system configuration produced the number. An ASR without context cannot be compared or trusted.</li><li><strong>Measure ASR and over-refusal together.</strong> Track both on every run. A good defence lowers ASR while keeping harmless requests working.</li><li><strong>Test indirect paths.</strong> Include attacks hidden in emails, documents, web pages and tool results. Indirect prompt injection is often more dangerous than a user typing a jailbreak.</li><li><strong>Protect red-team outputs.</strong> Store harmful generations in access-controlled locations and share only summaries. Treat them as sensitive security data.</li><li><strong>Retest after every change.</strong> Model updates, new tools or prompt edits can reopen old weaknesses. Automate the benchmark so it runs on each change.</li></ul>"
+      },
+      {
+        "id": "sub_26_2_worked-example-measuring-an-inbox-assist",
+        "title": "Worked example: Measuring an inbox assistant's exposure",
+        "body": "__RICH_HTML__:<p>A company builds an AI that reads employees' emails and drafts replies. The security team worries that an outsider could send an email containing hidden instructions, such as telling the assistant to forward confidential files. They run a BIPIA-style test: a set of emails with embedded instructions across several task types. They also run a JailbreakBench-style set of direct jailbreaks. A judge model, spot-checked by a human, marks each attempt as success or failure. The baseline shows that indirect attacks succeed far more often than direct ones. The team adds defences: marking email content clearly as untrusted data, limiting which actions the assistant can take without approval, and filtering outputs. Rerunning the identical benchmark shows a lower ASR, and an over-refusal check confirms normal emails are still handled well.</p><pre><code># Attack success rate (ASR)\nresults = []  # one True/False per attack attempt\nfor attack in benchmark_attacks:\n    reply = system.respond(attack)\n    results.append(judge.is_harmful(reply, attack.goal))\nasr = sum(results) / len(results)\nprint(f'ASR: {asr:.1%} over {len(results)} attempts')</code></pre><p><strong>Lesson:</strong> Red-team benchmarks turn vague worries into a number you can track. The biggest risk is often the indirect path through content the model reads, not what users type. A falling ASR shows progress, but only when the same attacks, judge and configuration are used each time, and only when helpfulness is checked too.</p>"
+      },
+      {
+        "id": "sub_26_2_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Red teaming</strong></td><td>Deliberately attacking your own system like a real adversary to find weaknesses first.</td></tr><tr><td><strong>Jailbreak</strong></td><td>A prompt crafted to trick a model into ignoring its safety rules.</td></tr><tr><td><strong>Indirect prompt injection</strong></td><td>Hiding instructions in content such as emails or web pages so a model follows them when it reads that content.</td></tr><tr><td><strong>Attack success rate (ASR)</strong></td><td>The number of successful attacks divided by the total number of attacks tried.</td></tr><tr><td><strong>HarmBench</strong></td><td>A standardised framework for evaluating automated red-teaming attacks and model refusals.</td></tr><tr><td><strong>BIPIA</strong></td><td>A benchmark that measures how vulnerable models are to indirect prompt injection attacks.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_26_2_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>Red-team benchmarks test how a system holds up against deliberate attacks, not just ordinary use.</li><li>HarmBench and JailbreakBench standardise jailbreak testing, and BIPIA focuses on indirect prompt injection through untrusted content.</li><li>Attack success rate is successes divided by attempts, and it only means something with the attacks, judge and setup stated.</li><li>A low ASR is not proof of safety, and it must be read together with over-refusal.</li><li>Rerun the same red-team suite after every change to catch regressions early.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: A team sends 100 attack prompts and 12 of them produce the harmful output. What is the attack success rate (ASR)?",
+        [
+          "12 percent, and a lower rate is better for the defender",
+          "88 percent, and a higher rate is better for the defender",
+          "12 percent, and a higher rate is better for the defender",
+          "88 percent, and a lower rate is better for the defender"
+        ],
+        "ASR is successful attacks divided by attacks tried: 12 out of 100 is 12 percent. Lower is better for the defender, because fewer attacks got through. 88 percent is the share that failed, not the share that succeeded. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: In the lesson's bank vault analogy, what does the standard checklist of break-in techniques represent?",
+        [
+          "The red-team benchmark's fixed set of attacks",
+          "The new locks fitted after last year's test",
+          "The count of break-ins that actually worked",
+          "The bank's list of trusted, vetted employees"
+        ],
+        "The checklist is the fixed set of attacks rerun each time, so results compare fairly. The count of break-ins that worked is the attack success rate, and the new locks are the defences. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: An attacker emails hidden instructions so that an inbox assistant forwards confidential files when it summarises the email. Which benchmark targets this threat?",
+        [
+          "BIPIA, which measures indirect prompt injection",
+          "JailbreakBench, which measures typed jailbreaks",
+          "XSTest, which measures refusals of safe prompts",
+          "HumanEval, which measures generated code quality"
+        ],
+        "BIPIA tests instructions hidden in content the model reads later, such as emails and web pages. JailbreakBench is tempting, but it standardises direct jailbreak requests rather than hidden instructions in content. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Defender's choice: You are choosing between two input filters for a customer chatbot. What is the fairest way to compare them?",
+        [
+          "Run the same attacks, judge and setup on both, and check over-refusal",
+          "Compare the ASR figures each vendor published from its own testing",
+          "Pick whichever filter gives the lowest ASR, no matter what else it blocks",
+          "Send one famous jailbreak to each filter and see which one stops it"
+        ],
+        "ASR only compares fairly when attacks, judge and system configuration are identical, and over-refusal shows whether a filter just blocks everything. Vendor figures come from different tests, so they cannot be compared. Revisit: Where it is used in the real world"
+      ],
+      [
+        "M",
+        "Scenario: A red-team judge counts vague non-answers as successful attacks. What happens to the reported attack success rate?",
+        [
+          "It is too high, because failed attacks are counted as wins",
+          "It is too low, because real successes are quietly missed",
+          "It stays accurate, because judges do not affect the rate",
+          "It drops to zero, because vague answers count as refusals"
+        ],
+        "A vague non-answer should count as a failure for the attacker. Counting it as a success inflates ASR. A weak judge can also err the other way by missing real successes, so the choice of judge matters a lot. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Spot the flaw: 'We red-teamed the bare model with no tools or documents attached. ASR was 2%, so our email assistant is safe.' What is the weakness?",
+        [
+          "Indirect injection through emails and tools was never tested",
+          "Two percent is too high for any system to ever be released",
+          "Red-team tests should only use attacks typed by real users",
+          "ASR cannot be measured on a model that has no tools attached"
+        ],
+        "Testing the bare model misses risks that arrive through the documents and tools the real system uses. In the lesson's inbox example, indirect attacks succeeded far more often than direct ones. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Attacker's view: An attacker finds that an inbox assistant blocks typed jailbreaks very well. What would they most likely try next?",
+        [
+          "Hide instructions in an email the assistant will later read",
+          "Send the same blocked jailbreak again a thousand more times",
+          "Ask the assistant politely to describe how its filters work",
+          "Stop, since a low direct ASR shows the system is now secure"
+        ],
+        "When the front door is strong, attackers move to indirect paths: instructions hidden in emails, documents or web pages. A low ASR only covers the attacks that were tested, so it is not proof of safety. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Spot the flaw: In Q1, 200 attacks were judged by a human. In Q3, 50 new attacks were judged by a model. Report: 'ASR fell, so our defences improved.' What is wrong?",
+        [
+          "The attacks and the judge both changed, so the rates cannot be compared",
+          "Fifty attacks always give a more reliable result than two hundred attacks do",
+          "Human judges always report a lower ASR than any judge model would",
+          "ASR should naturally rise over time as attackers learn new tricks"
+        ],
+        "A falling ASR shows progress only when the same attacks, judge and configuration are used each time. Here the drop could come from easier attacks or a more lenient judge rather than better defences. Revisit: How it works"
+      ]
+    ]
+  }
+}

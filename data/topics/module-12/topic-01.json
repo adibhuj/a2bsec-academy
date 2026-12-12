@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:12.0",
+  "title": "MITRE ATLAS for LLMs",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-12/topic-01/images/cover.webp\" alt=\"MITRE ATLAS for LLMs\"></figure><p>Attackers rarely break an AI system in one move. They follow a chain of steps: learn about the target, get access, find a weakness, use it, and then take something or cause damage. This lesson introduces <strong>MITRE ATLAS</strong>, a public map of those steps for AI systems, and shows how to use it to think about attacks on chatbots and other large language model apps.</p><h2>What it is</h2><p>A <strong>large language model (LLM)</strong> is an AI program trained on huge amounts of text so it can read and write language. Chatbots, writing assistants and coding helpers are built on LLMs. Like any software, LLM apps can be attacked. To defend them well, security teams need a shared way to describe what attackers do. That is what MITRE ATLAS provides.</p><p><strong>MITRE</strong> is a non-profit organization that runs research for governments and industry. It is famous in security for <strong>ATT&amp;CK</strong>, a public knowledge base that lists the tactics and techniques real attackers use against normal computer networks. <strong>ATLAS</strong> (Adversarial Threat Landscape for Artificial-Intelligence Systems) is its sister project for AI. It is modeled on ATT&amp;CK and collects adversary tactics, techniques and real-world case studies that target machine learning systems.</p><p>ATLAS is organized into <strong>tactics</strong> and <strong>techniques</strong>. A tactic is the attacker's goal at a given moment, the 'why' of a step, such as 'gain access' or 'steal data'. A technique is the 'how', a specific method used to reach that goal. Tactics are laid out as columns from left to right, roughly in the order an attack unfolds, and techniques sit underneath each column. Reading across the columns gives you a <strong>tactical chain</strong>: the full story of an attack from first look to final damage.</p><p>For LLM apps, ATLAS includes the classic tactics borrowed from ATT&amp;CK plus two that are special to AI. <strong>ML Model Access</strong> describes how an attacker reaches the model itself, for example through a public chat interface or an API. <strong>ML Attack Staging</strong> describes how the attacker prepares an AI-specific attack, such as crafting a malicious prompt or building a copy of the model to practice on. Together these let defenders describe prompt injection, data poisoning and model theft in the same language they already use for traditional hacking.</p><h3>Think of it like this</h3><p>Think of a bank robbery movie. The crew does not just walk in and grab money. First they case the building, then they buy tools and fake uniforms, then they get through the front door, find the vault, pick the lock, carry out the cash, and make their escape. A security consultant who studies many robberies could write a checklist of these stages and the tricks used at each one. MITRE ATLAS is that checklist for AI systems. It does not tell you how to rob a bank. It helps the guards see which stage a suspicious event belongs to and where they could have stopped the crew.</p><h2>How it works</h2><p>Here is how the main ATLAS tactics line up into a chain when someone targets an LLM-powered customer support assistant. Each step is one tactic, described at a high level.</p><ol><li><strong>Reconnaissance</strong>: the attacker gathers information. They read the company's blog posts, job adverts and documentation to learn which model, plugins and data sources the assistant uses.</li><li><strong>Resource development</strong>: the attacker prepares what they need, such as accounts, infrastructure, or a local copy of a similar open-source model to test ideas on safely away from the target.</li><li><strong>Initial access</strong> and <strong>ML model access</strong>: the attacker gets a way in. For an LLM this is often as simple as signing up and opening the chat window, or calling the public API the assistant is built on.</li><li><strong>Execution</strong>, <strong>persistence</strong> and <strong>defense evasion</strong>: the attacker makes the system do something it should not, such as following an injected instruction, tries to make that effect last (for example by planting text in a document the assistant will keep reading), and phrases things to slip past filters.</li><li><strong>Discovery</strong> and <strong>collection</strong>: the attacker learns what the assistant can reach, such as tools, databases or its hidden instructions, and gathers useful information from those sources.</li><li><strong>ML attack staging</strong>: the attacker refines an AI-specific attack, for example testing many prompt variations on their local copy until one reliably works.</li><li><strong>Exfiltration</strong> and <strong>impact</strong>: the attacker moves stolen data out, for instance by getting the assistant to include it in a link, or causes harm such as wrong answers, high costs, or damaged trust in the product.</li></ol><h2>Why it matters</h2><p>Without a shared map, every team describes AI attacks in its own words, and important gaps are missed. ATLAS gives security engineers, AI developers and managers a common vocabulary. When someone says 'this is an exfiltration step', everyone knows which part of the chain is being discussed and what controls belong there.</p><p>Thinking in chains also changes how you defend. You do not need to stop every technique perfectly. If you can break the chain at any one link, such as blocking outbound links that could carry stolen data, the whole attack can fail. ATLAS helps you place several defenses at different links so that one miss does not lead to a breach. It also lets red teams, the people paid to attack their own company's systems, plan realistic exercises.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_12_0_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Threat modeling.</strong> Before launching a new AI feature, teams walk through each ATLAS tactic and ask 'how could this happen to us?'. The result is a list of risks and controls tied to specific stages of an attack.</li><li><strong>Red team planning.</strong> AI red teams use ATLAS columns to make sure their tests cover the full chain, not just jailbreak prompts. A good exercise includes reconnaissance, access, discovery and exfiltration attempts.</li><li><strong>Incident reports.</strong> When something goes wrong, analysts label each event with its tactic. This makes reports clearer and lets the organization compare incidents over time.</li><li><strong>Detection coverage reviews.</strong> Security operations teams map their alerts and logs onto ATLAS to see which tactics they can actually detect. Empty columns show where monitoring is missing.</li><li><strong>Training and communication.</strong> Courses and internal briefings use ATLAS case studies to show real examples of AI attacks. Managers get a structured picture without needing deep technical knowledge.</li></ul>"
+      },
+      {
+        "id": "sub_12_0_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Focusing on one step only.</strong> Many teams test only the execution step, such as jailbreak prompts, and ignore reconnaissance or exfiltration. Attackers who use quieter steps then go unnoticed.</li><li><strong>Treating the map as complete.</strong> ATLAS is updated as new attacks appear, but no list covers everything. A team that only checks known techniques can miss a new trick aimed at its specific design.</li><li><strong>Check-box security.</strong> Some organizations mark a tactic as 'covered' because one control exists, without testing whether it works. This creates false confidence and a paper defense.</li><li><strong>Ignoring the non-AI parts.</strong> Real attacks on AI apps often mix AI techniques with ordinary hacking, such as stolen passwords or exposed storage. Looking only at AI-specific columns misses those links.</li></ul>"
+      },
+      {
+        "id": "sub_12_0_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Map your system to the chain.</strong> Draw your LLM app's components, such as the model, prompts, tools and data stores, and mark where each tactic could occur. This turns an abstract framework into a concrete checklist for your product.</li><li><strong>Layer controls across tactics.</strong> Place defenses at several stages: limit what reconnaissance reveals, require authentication for access, filter inputs and outputs, and restrict outbound connections. One failure should not open the whole path.</li><li><strong>Log for every column.</strong> Record prompts, tool calls, retrieved documents and outputs with timestamps. Good logs let you spot discovery or exfiltration activity and reconstruct an attack afterward.</li><li><strong>Run chain-based red teaming.</strong> Ask testers to complete a full attack story from reconnaissance to impact, not just isolated tricks. Fix the weakest link they find first.</li><li><strong>Review regularly.</strong> Revisit your ATLAS mapping when the framework updates or when you add new tools, data sources or models. New capabilities often create new links in the chain.</li></ul>"
+      },
+      {
+        "id": "sub_12_0_worked-example-breaking-the-chain-at-exf",
+        "title": "Worked example: Breaking the chain at exfiltration",
+        "body": "__RICH_HTML__:<p>A company launches an internal assistant that can read employee documents and write summaries. During a red team exercise, a tester performs reconnaissance by reading the help page, gets initial access with a normal employee account, and plants a shared document containing hidden instructions. When a colleague later asks the assistant to summarize that folder, the assistant follows the planted text and tries to add a web image link whose address contains snippets of other documents. The team labels each step with its ATLAS tactic. They realize they cannot fully stop the hidden instructions yet, but they can block the final step: the assistant's output renderer is changed so it no longer loads images or links from unknown websites.</p><p><strong>Lesson:</strong> You do not have to win at every stage. By mapping the attack to ATLAS tactics, the team found that exfiltration was the cheapest and most reliable link to break, and fixing it neutralized the whole chain while longer-term fixes were built.</p>"
+      },
+      {
+        "id": "sub_12_0_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>MITRE ATLAS</strong></td><td>A public knowledge base from MITRE describing how adversaries attack AI and machine learning systems, organized into tactics, techniques and case studies.</td></tr><tr><td><strong>ATT&amp;CK</strong></td><td>MITRE's older and widely used knowledge base of attacker tactics and techniques against ordinary computer networks, on which ATLAS is modeled.</td></tr><tr><td><strong>Tactic</strong></td><td>The attacker's goal at one stage of an attack, such as reconnaissance or exfiltration.</td></tr><tr><td><strong>Technique</strong></td><td>A specific method an attacker uses to achieve a tactic.</td></tr><tr><td><strong>Exfiltration</strong></td><td>Moving stolen data out of a system to a place the attacker controls.</td></tr><tr><td><strong>Red team</strong></td><td>A group that acts like real attackers to test an organization's defenses with permission.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_12_0_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>MITRE ATLAS is a map of how attackers target AI systems, modeled on the well-known ATT&amp;CK framework.</li><li>Tactics describe the attacker's goal at each stage, and techniques describe the methods used to reach it.</li><li>ATLAS adds AI-specific tactics such as ML Model Access and ML Attack Staging to the familiar attack stages.</li><li>Thinking in chains lets you break an attack at its weakest link instead of trying to stop every trick.</li><li>Use ATLAS for threat modeling, red teaming, logging and incident reports, and keep your mapping up to date.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: In plain words, what is MITRE ATLAS?",
+        [
+          "A public map of how attackers target AI systems, step by step",
+          "A scoring test that ranks chatbots by how accurate their answers are",
+          "A security product that automatically blocks attacks on AI models",
+          "A legal rulebook that AI companies must follow before releasing models"
+        ],
+        "ATLAS is a public knowledge base of attacker tactics, techniques and case studies against AI, modeled on ATT&CK. It is a map for understanding attacks, not a product that blocks them. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: In the lesson's bank robbery movie analogy, what does MITRE ATLAS correspond to?",
+        [
+          "A consultant's checklist of the robbery stages and tricks",
+          "The vault lock that physically stops the crew from taking the money",
+          "The getaway car that carries the stolen cash away from the bank",
+          "A step-by-step guide that teaches the crew how to rob the bank"
+        ],
+        "ATLAS is like a checklist written by someone who studied many robberies, helping guards see which stage an event belongs to. The lesson stresses it is not a how-to guide for the crew. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: An attacker reads a company's job adverts and blog posts to learn which model and plugins its support bot uses. Which ATLAS tactic is this?",
+        [
+          "Reconnaissance",
+          "Exfiltration",
+          "ML attack staging",
+          "Persistence"
+        ],
+        "Gathering public information about the target before attacking is reconnaissance, the first step in the chain. ML attack staging comes later, when the attacker refines an AI-specific attack such as testing prompts. Revisit: How it works"
+      ],
+      [
+        "M",
+        "Framework map: An attacker tests hundreds of prompt variations on a local copy of a similar open-source model until one works reliably. Which AI-specific ATLAS tactic fits?",
+        [
+          "ML attack staging",
+          "ML model access",
+          "Resource development",
+          "Impact"
+        ],
+        "ATLAS calls refining an AI-specific attack, such as testing many prompts on a local copy, ML attack staging. Resource development is getting that copy and accounts ready, not tuning the attack itself. Revisit: How it works"
+      ],
+      [
+        "M",
+        "Defender's choice: A red team found that hidden instructions in a shared document make your assistant add image links carrying private data. You cannot fully stop the injection yet. What is the best quick fix?",
+        [
+          "Stop the output renderer from loading images or links from unknown sites",
+          "Add a sentence to the system prompt telling the model to ignore documents",
+          "Block any document that contains the words 'ignore' or 'instructions'",
+          "Retrain the model so that it becomes better at spotting hidden text"
+        ],
+        "Breaking the exfiltration link stops stolen data leaving even if the injection still works, as in the lesson's example. A stronger system prompt is tempting, but the model may still follow planted text. Revisit: Worked example"
+      ],
+      [
+        "H",
+        "Spot the flaw: A team's ATLAS review says: 'Execution column covered: we run jailbreak prompt tests every month. Other columns: not applicable.' What is the main weakness?",
+        [
+          "It ignores quieter steps like reconnaissance and exfiltration",
+          "Monthly testing is too frequent and wastes the red team's time",
+          "Jailbreak tests belong under impact, not under the execution column",
+          "ATLAS columns only apply to traditional networks, not to chatbots"
+        ],
+        "Testing only the execution step is a listed risk: attackers who use reconnaissance, discovery or exfiltration go unnoticed. Placing jailbreaks under execution is correct, so the column label is not the problem. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Attacker's view: An attacker has already made an internal assistant follow planted instructions and read confidential files. Following the ATLAS chain, what would they most likely try next?",
+        [
+          "Get the data out, for example by hiding it inside a link",
+          "Start reconnaissance by reading the company's public job adverts",
+          "Build a local copy of the model to begin practicing attacks",
+          "Sign up for an account to gain first access to the chat window"
+        ],
+        "After execution and collection, the remaining goal is exfiltration and impact: moving stolen data out, such as through a link. Reconnaissance and resource development happen at the start of the chain. Revisit: How it works"
+      ],
+      [
+        "H",
+        "Defender's choice: Your security team maps its alerts onto ATLAS and finds no alerts at all in the discovery and exfiltration columns. What should they do first?",
+        [
+          "Log prompts, tool calls and outputs so those stages can be seen",
+          "Mark those columns covered because a firewall already exists",
+          "Ignore them since only AI-specific columns matter for chatbots",
+          "Focus on more jailbreak tests, since execution is the riskiest step"
+        ],
+        "Empty columns show where monitoring is missing, and logging prompts, tool calls, retrieved documents and outputs lets you spot discovery and exfiltration. Marking a column covered because one control exists is check-box security. Revisit: How to defend it"
+      ]
+    ]
+  }
+}

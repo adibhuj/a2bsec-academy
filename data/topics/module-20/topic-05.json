@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:20.4",
+  "title": "Supply Chain Case Studies",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-20/topic-05/images/cover.webp\" alt=\"Supply Chain Case Studies\"></figure><p>Theory becomes real when you look at what has actually happened. This lesson walks through three well-known cases: exposed Hugging Face tokens, an isolation escape in SAP AI Core, and the NotPetya attack spread through accounting software. Each one teaches a different supply chain lesson.</p><h2>What it is</h2><p>A <strong>supply chain attack</strong> targets something you depend on, such as a supplier, a software update, a cloud platform or a shared credential, instead of attacking you directly. If the attacker compromises one trusted supplier, they may reach every customer of that supplier at once. AI systems have long supply chains: datasets, model hubs, cloud training platforms, libraries and API keys.</p><p><strong>Case 1: exposed Hugging Face API tokens.</strong> Hugging Face is a major platform for sharing AI models and datasets. Access to accounts and organizations is controlled with <strong>API tokens</strong>, secret strings that act like passwords for programs. In 2023, researchers at Lasso Security reported finding a large number of valid Hugging Face tokens exposed in public code repositories and on the platform itself. Some tokens reportedly had write permission to repositories belonging to well-known organizations. A token with write access could let an attacker replace models or datasets that many people download, which is a direct path to the poisoned-model attacks from earlier lessons. The researchers reported their findings so the affected tokens could be revoked.</p><p><strong>Case 2: SAP AI Core isolation escape.</strong> SAP AI Core is a cloud service for training and running AI workloads, where many customers share underlying infrastructure. In 2024, researchers at Wiz reported a set of weaknesses that, combined, allowed code running in their own training job to break out of its intended isolation and reach internal secrets and systems of the service. Because the platform runs customers' code by design, any gap in isolation could expose other customers' data and models. SAP worked with the researchers to fix the issues. The lesson is that AI platforms, which deliberately run user-provided code and models, must treat that code as untrusted.</p><p><strong>Case 3: NotPetya.</strong> In 2017, attackers compromised the update system of M.E.Doc, an accounting program widely used by businesses in Ukraine. A malicious update delivered destructive malware, later called NotPetya, which then spread automatically across corporate networks, including those of large international companies. It looked like ransomware but in practice destroyed data, causing very large financial losses worldwide. Although not an AI incident, it is the classic example of how a single trusted update channel can become a weapon.</p><h3>Think of it like this</h3><p>Think of a city's water supply. You could try to poison a single house, but it is far more damaging to tamper with the reservoir everyone draws from. The leaked tokens are like finding the reservoir gate keys lying on the pavement. The SAP AI Core case is like a shared apartment building where one tenant discovered they could reach the building's master key cabinet from inside their own flat. NotPetya is like someone poisoning the regular delivery truck that every business in the region trusts, so everyone unknowingly unloads the poison themselves.</p><h2>How it works</h2><p>Despite their differences, the three cases follow a common pattern that is useful for planning defenses.</p><ol><li>Find a point of trust that many victims depend on: a model hub account, a shared AI platform or a software update server.</li><li>Gain a foothold in that point, for example through an exposed secret, a weakness in isolation between tenants, or a compromised build or update server.</li><li>Expand access by collecting further secrets or permissions from that position, such as cluster credentials, registry tokens or network access.</li><li>Use the trusted channel to deliver harm: modified models, access to other customers' data or a malicious update.</li><li>Let the victims' own trust do the spreading, since people and systems automatically accept updates and downloads from familiar sources.</li><li>Defenders detect the issue, often through outside researchers or unusual activity, and respond by revoking credentials, patching isolation and rebuilding systems.</li></ol><h2>Why it matters</h2><p>Case studies show that supply chain risks are not hypothetical. They also show that the most common root causes are ordinary: secrets left in code, too many permissions, insufficient isolation and blind trust in updates. These are fixable, and the fixes are well understood. AI adds new kinds of artifacts, such as models and datasets, but the underlying lessons stay the same.</p><p>These incidents also highlight responsible disclosure. In both AI cases, researchers reported their findings to the vendors, who fixed the problems. Security teams should learn from public research, check whether similar weaknesses exist in their own systems and build relationships that make it easy for researchers to report issues.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_20_4_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Secret scanning programs.</strong> After token leak reports, many organizations enabled automated secret scanning on their code repositories and model hub accounts. These tools spot API keys before or soon after they are published.</li><li><strong>Platform security reviews.</strong> Companies evaluating AI cloud platforms now ask how tenant workloads are isolated and how internal secrets are protected. Public research like the SAP AI Core findings shapes those questions.</li><li><strong>Update integrity controls.</strong> NotPetya pushed software vendors to sign updates, protect build servers and monitor update channels. Customers increasingly ask suppliers to prove how their updates are produced.</li><li><strong>Tabletop exercises.</strong> Security teams use these cases as scenarios in practice drills. They ask what would happen if their model hub token leaked, or their AI platform provider were compromised.</li><li><strong>Vendor risk management.</strong> Procurement teams include supply chain questions in vendor assessments. They ask about token handling, isolation, signing and incident response.</li></ul>"
+      },
+      {
+        "id": "sub_20_4_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Over-privileged tokens.</strong> A token with write access to a popular repository is a key to everyone who downloads from it. Many leaked tokens have far more permission than their owner needed.</li><li><strong>Weak tenant isolation.</strong> AI platforms run customer-supplied code and models by design. If isolation fails, one customer's job can reach shared secrets or other customers' data.</li><li><strong>Trusted update channels.</strong> Automatic updates are usually accepted without question. A compromised update server can deliver malware to every customer at once.</li><li><strong>Slow detection.</strong> Supply chain compromises often go unnoticed until outside researchers or visible damage reveal them. By then, the attacker may have had access for a long time.</li></ul>"
+      },
+      {
+        "id": "sub_20_4_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Scan for and revoke leaked secrets.</strong> Enable secret scanning on all code and model repositories. When a token leaks, revoke it immediately and review what it accessed.</li><li><strong>Use fine-grained, short-lived tokens.</strong> Create tokens with only the permissions needed, scoped to specific repositories, and set expiry dates. Use read-only tokens for downloading.</li><li><strong>Treat user workloads as hostile.</strong> If you run an AI platform, isolate each tenant's jobs with strong boundaries, keep internal credentials out of reach of workloads and test isolation regularly.</li><li><strong>Protect and sign updates.</strong> Harden build and update servers, sign every release and have clients verify signatures. Monitor update infrastructure for unexpected changes.</li><li><strong>Segment networks.</strong> Limit how far malware can spread by dividing networks into zones and restricting administrative tools. NotPetya spread so widely partly because networks were flat.</li><li><strong>Prepare for recovery.</strong> Keep offline backups and practice restoring them. Destructive attacks are survivable when recovery has been tested in advance.</li></ul>"
+      },
+      {
+        "id": "sub_20_4_worked-example-learning-from-someone-els",
+        "title": "Worked example: Learning from someone else's incident",
+        "body": "__RICH_HTML__:<p>After reading the public reports on exposed AI platform tokens, a media company's security team decides to check its own exposure. They run a secret scanner across all internal and public repositories and find two old model hub tokens in notebook files, one with write access to the company's public model organization. They revoke both, replace them with fine-grained read-only tokens for download jobs, and move the single write token into a secrets manager used only by the release pipeline. They also add a pre-commit check that blocks commits containing tokens.</p><pre><code># Example CI step: fail the build if secrets are found\n- name: Scan for secrets\n  run: gitleaks detect --source . --redact --exit-code 1</code></pre><p><strong>Lesson:</strong> Public case studies are free lessons. The team did not wait to become a headline; they checked for the same root cause in their own systems and fixed it in an afternoon.</p>"
+      },
+      {
+        "id": "sub_20_4_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Supply chain attack</strong></td><td>An attack that compromises a trusted supplier, service or component to reach the organizations that depend on it.</td></tr><tr><td><strong>API token</strong></td><td>A secret string that lets a program prove its identity and access an online service.</td></tr><tr><td><strong>Tenant isolation</strong></td><td>The separation that keeps one customer's workloads and data apart from others on a shared platform.</td></tr><tr><td><strong>Responsible disclosure</strong></td><td>Privately reporting a security flaw to the affected vendor so it can be fixed before details are published.</td></tr><tr><td><strong>Network segmentation</strong></td><td>Dividing a network into separate zones to limit how far an attacker or malware can spread.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_20_4_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>Leaked AI platform tokens can give attackers a path to modify models many people download.</li><li>AI platforms run user code by design, so isolation failures can expose secrets and other customers.</li><li>NotPetya showed how one compromised update channel can cause worldwide damage.</li><li>Common root causes are ordinary: exposed secrets, excessive permissions, weak isolation and blind trust.</li><li>Use public case studies to check your own systems for the same weaknesses.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: What is a supply chain attack?",
+        [
+          "Compromising something you depend on to reach you and others",
+          "Attacking one computer directly through its open ports",
+          "Stealing physical goods from a delivery truck on the road",
+          "Guessing a worker's password with many login attempts"
+        ],
+        "A supply chain attack targets a trusted supplier, update, platform or credential instead of attacking you directly, so one compromise can reach many customers at once. Attacking one computer directly is the opposite approach. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: In the lesson's water supply analogy, what do the leaked Hugging Face tokens resemble?",
+        [
+          "Reservoir gate keys found lying on the pavement",
+          "A tenant reaching the building's master key cabinet",
+          "A poisoned delivery truck that every business trusts",
+          "A single house whose tap water has been poisoned"
+        ],
+        "Leaked tokens are like gate keys anyone could pick up and use to tamper with what many people draw from. The master key cabinet stands for the SAP AI Core isolation escape, a different case. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: A secret scanner finds an old model hub token with write access in a team notebook. What is the right first response?",
+        [
+          "Revoke it immediately and review what it accessed",
+          "Delete the notebook line, since the token is now hidden",
+          "Keep it, but mark the notebook as private going forward",
+          "Rotate it next quarter during planned maintenance work"
+        ],
+        "When a token leaks, revoke it at once and check what it touched; deleting the line does not invalidate a token that may already be copied. Write tokens to popular repositories can let attackers replace models many people download. Revisit: How to defend it"
+      ],
+      [
+        "M",
+        "Scenario: Your company is evaluating a shared cloud AI training platform. Based on the SAP AI Core research, which question matters most?",
+        [
+          "How are tenant workloads isolated and internal secrets protected?",
+          "How many GPU types does the platform offer for training jobs?",
+          "Which programming languages can our training code be written in?",
+          "How quickly can the platform train a model on our own data?"
+        ],
+        "The SAP AI Core research showed that platforms running customer code must treat it as untrusted, or one tenant may reach shared secrets and other customers' data. GPU choice and speed matter for cost, not for this risk. Revisit: Where it is used in the real world"
+      ],
+      [
+        "M",
+        "Defender's choice: A scheduled job needs to download models from a hub. Which token should it use?",
+        [
+          "A fine-grained, read-only token for the needed repositories",
+          "The organization's main write token, so the job never gets blocked",
+          "A personal token from the team lead, shared in the job's config",
+          "A token with no expiry date so the job never needs any updates"
+        ],
+        "Fine-grained, short-lived, read-only tokens limit what a leak can do; download jobs never need write access. The organization's write token is the over-privileged kind that turned leaked tokens into a path to poisoned models. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Spot the flaw: A company's network is flat, and its accounting software installs vendor updates automatically without checking any signatures.",
+        [
+          "A compromised update could spread malware freely across the network",
+          "Automatic updates are slow, so the software might fall out of date",
+          "Updates should be installed by hand by each user to stay in control",
+          "A flat network only affects Wi-Fi speed, so it is not a security issue"
+        ],
+        "This mirrors NotPetya: a malicious update came through a trusted channel and spread widely partly because networks were flat. Signature checks on updates and network segmentation address both halves; manual installs by users do not verify anything. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Attacker's view: You found a leaked hub token with write access to a popular organization's model repository. What would you most likely do next?",
+        [
+          "Replace a widely downloaded model with a poisoned version",
+          "Use it to log in to the organization's office Wi-Fi network",
+          "Delete the token so the organization notices the leak sooner",
+          "Read the organization's public model cards for your research"
+        ],
+        "A write token lets an attacker modify models or datasets that many people download, a direct path to poisoned-model attacks. Reading public model cards needs no token at all, so it would waste the access. Revisit: What it is"
+      ],
+      [
+        "H",
+        "Defender's choice: Which preparation best limits the damage of a destructive attack like NotPetya?",
+        [
+          "Offline backups that have been restored in practice drills",
+          "A larger antivirus license that covers more company laptops",
+          "Paying the ransom quickly to get the decryption key back",
+          "Keeping every backup on the same network as production"
+        ],
+        "NotPetya looked like ransomware but in practice destroyed data, so paying would not have restored it. Tested offline backups make destructive attacks survivable because recovery has already been practiced. Revisit: How to defend it"
+      ]
+    ]
+  }
+}

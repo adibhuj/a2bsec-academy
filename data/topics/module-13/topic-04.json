@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:13.3",
+  "title": "Sensitive Data Disclosure",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-13/topic-04/images/cover.webp\" alt=\"Sensitive Data Disclosure\"></figure><p>AI assistants often see private information: customer records, internal documents, source code and more. Sometimes they reveal it to the wrong person. This is sensitive information disclosure, <strong>LLM06</strong> in the 2023 OWASP list and <strong>LLM02 Sensitive Information Disclosure</strong> in 2025, where it moved up four places.</p><h2>What it is</h2><p><strong>Sensitive information</strong> is any data that could cause harm if exposed. It includes <strong>personally identifiable information (PII)</strong>, such as names, addresses, ID numbers and phone numbers, as well as financial and health records, passwords and API keys, legal documents, and business secrets such as product plans or proprietary code.</p><p><strong>Sensitive information disclosure</strong> happens when an LLM app reveals such data to someone who should not see it. There are several paths. A model may have <strong>memorized</strong> pieces of its training data and repeat them when prompted. A retrieval system may fetch documents the current user is not allowed to read. Conversation history from one user may leak into another's session because of a software bug. Staff may paste confidential data into an external AI service, sending it outside the company.</p><p>Attackers can also try to extract information on purpose. They may use prompt injection to make an assistant reveal what it can access, or ask cleverly worded questions that coax out memorized details. Research has shown that large models can sometimes reproduce exact passages from their training data, including personal details, when given the right prompts.</p><p>OWASP raised this risk from LLM06 in 2023 to <strong>LLM02</strong> in 2025. The higher ranking reflects how often real deployments ran into leaks as companies connected LLMs to internal data.</p><h3>Think of it like this</h3><p>Imagine a very helpful receptionist who has read every file in the office. Ask a question and they answer instantly, sometimes adding details from files you were never supposed to see, simply because they remember them and want to help. The receptionist is not malicious, just indiscreet. An LLM with broad data access behaves similarly unless the office locks the filing cabinets and checks who is asking.</p><h2>How it works</h2><p>Disclosure can be accidental or deliberate. Here are the main paths, described conceptually.</p><ol><li><strong>Data enters the system</strong>: sensitive data is included in training or fine-tuning data, indexed into a retrieval database, stored in chat histories, or entered by users.</li><li><strong>Access controls are missing or weak</strong>: the model or retrieval layer can reach data regardless of who the current user is.</li><li><strong>A request touches the data</strong>: an innocent question happens to match sensitive content, or an attacker deliberately asks for it, sometimes using prompt injection or repeated probing.</li><li><strong>The model includes it in the answer</strong>: because the model aims to be helpful and has no sense of confidentiality, it may quote or summarize the sensitive information.</li><li><strong>Data leaves the boundary</strong>: the user sees it, or it is sent out through a link, an email or a log file, and cannot be taken back.</li></ol><h2>Why it matters</h2><p>Privacy laws in many countries impose obligations and penalties on organizations that mishandle personal data. A single chatbot leak can trigger investigations, notification duties and lawsuits. Beyond legal impact, customers lose trust quickly when their private details show up in someone else's chat window.</p><p>Business secrets are at stake too. If an internal assistant reveals merger plans, pricing models or proprietary code to the wrong employee or to an outsider, the competitive damage can be large. As more companies give AI broad access to internal data to make it useful, the chance of something slipping through grows.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_13_3_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Enterprise knowledge assistants.</strong> Assistants that search company drives and wikis can surface documents a user should not see. Every industry with internal AI search faces this.</li><li><strong>Customer support bots.</strong> Bots trained on or connected to support tickets may repeat other customers' details. Telecom, retail and banking are common cases.</li><li><strong>Healthcare tools.</strong> AI that summarizes patient notes must avoid exposing records to unauthorized staff or patients. Health data is especially protected.</li><li><strong>Coding assistants.</strong> Assistants with access to repositories may reveal secret keys or private code. Developers may also paste secrets into external tools.</li><li><strong>Public AI services.</strong> Employees often use public chatbots for work tasks. Confidential data entered there may be stored or used in ways the company does not control.</li></ul>"
+      },
+      {
+        "id": "sub_13_3_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Privacy breaches.</strong> Exposure of personal data harms individuals and can break privacy laws. Affected people may face fraud or identity theft.</li><li><strong>Leaked credentials.</strong> API keys or passwords revealed by an assistant can give attackers direct access to systems. This often leads to larger breaches.</li><li><strong>Loss of trade secrets.</strong> Product plans, source code or pricing strategies may reach competitors. The business impact can last for years.</li><li><strong>Cross-user leakage.</strong> Bugs or poor isolation can show one user's conversation or documents to another. Even one case can damage trust in the whole product.</li></ul>"
+      },
+      {
+        "id": "sub_13_3_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Minimize data.</strong> Only give the model and retrieval system the data they truly need. Data that is not there cannot leak.</li><li><strong>Sanitize before training and indexing.</strong> Remove or mask personal data and secrets before using data for training, fine-tuning or retrieval. Automated detection tools can help find them.</li><li><strong>Enforce access control at retrieval.</strong> Check the current user's permissions before fetching any document, and never rely on the model to decide who may see what. Security decisions belong in code.</li><li><strong>Filter outputs.</strong> Scan responses for patterns like card numbers, ID numbers and keys, and block or mask them. This catches leaks that slip past earlier controls.</li><li><strong>Clear usage policies.</strong> Tell staff what data may go into which AI tools and provide approved, enterprise-grade options. Review providers' data retention and training terms.</li></ul>"
+      },
+      {
+        "id": "sub_13_3_worked-example-the-assistant-that-knew-e",
+        "title": "Worked example: The assistant that knew everyone's salary",
+        "body": "__RICH_HTML__:<p>A company launches an internal AI assistant that can search the shared drive to answer questions. An employee asks, 'What is the typical salary range for my role?' The assistant searches broadly and quotes figures from a spreadsheet in the HR folder, including named individuals' pay. The HR files were indexed because the indexing service account had read access to everything. The company pauses the assistant, re-indexes with permissions attached to each document, filters retrieval by the asking user's access rights, and adds an output filter that flags salary and ID data.</p><p><strong>Lesson:</strong> An LLM will happily share whatever it can reach. The safest design ensures it can only reach what the current user is already allowed to see, enforced by code rather than by asking the model to be discreet.</p>"
+      },
+      {
+        "id": "sub_13_3_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Sensitive information</strong></td><td>Data that could cause harm if exposed, such as personal details, credentials or business secrets.</td></tr><tr><td><strong>Personally identifiable information (PII)</strong></td><td>Information that can identify a specific person, such as a name, address or ID number.</td></tr><tr><td><strong>Memorization</strong></td><td>When a model stores and can reproduce exact pieces of its training data.</td></tr><tr><td><strong>Data minimization</strong></td><td>The practice of collecting and using only the data that is truly needed.</td></tr><tr><td><strong>Access control</strong></td><td>Rules and mechanisms that decide who is allowed to see or change which data.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_13_3_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>Sensitive information disclosure was LLM06 in OWASP 2023 and moved up to LLM02 in 2025.</li><li>Leaks can come from memorized training data, retrieval without permission checks, cross-user bugs or staff input.</li><li>The model has no sense of confidentiality, so access control must be enforced in code outside the model.</li><li>Minimize and sanitize data before training or indexing, and filter outputs as a final safety net.</li><li>Clear policies help prevent staff from sending confidential data to unapproved AI tools.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: Which of these is personally identifiable information (PII)?",
+        [
+          "A customer's home address",
+          "A public product price list",
+          "The company's office opening hours",
+          "A blog post about the weather"
+        ],
+        "PII is information that can identify a specific person, such as a name, address or ID number. Price lists and opening hours are public business facts that identify nobody. Revisit: Key terms"
+      ],
+      [
+        "E",
+        "Analogy: The lesson compares an LLM with broad data access to a helpful receptionist. What is the receptionist's problem?",
+        [
+          "They share details from files you should not see",
+          "They refuse to answer most visitors' questions",
+          "They deliberately sell secrets to competitors",
+          "They forget everything they read in the files"
+        ],
+        "The receptionist is not malicious, just indiscreet, sharing whatever they remember in order to help. An LLM behaves similarly unless access is locked down and the asker is checked. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Framework map: Sensitive Information Disclosure moved between OWASP LLM editions. Where was it in 2023, and where is it in 2025?",
+        [
+          "LLM06 in 2023, LLM02 in 2025",
+          "LLM02 in 2023, LLM06 in 2025",
+          "LLM06 in both editions",
+          "LLM02 in 2023, LLM05 in 2025"
+        ],
+        "It was LLM06 in 2023 and moved up to LLM02 in 2025, reflecting how often real deployments ran into leaks. LLM02 in 2023 meant Insecure Output Handling, which is now LLM05. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: Staff ask an internal assistant about salary ranges, and it quotes named colleagues' pay from an HR spreadsheet. The indexing account could read every folder. What is the root cause?",
+        [
+          "Retrieval ignored each user's own access rights",
+          "The model was too small to understand the question",
+          "The HR spreadsheet used an unusual file format",
+          "Employees asked the question in the wrong words"
+        ],
+        "The assistant could reach every document, so it shared what it found regardless of who asked. Retrieval must filter by the asking user's permissions, enforced in code. Revisit: Worked example"
+      ],
+      [
+        "M",
+        "Defender's choice: Which control most reliably stops an enterprise assistant from showing a user documents they are not allowed to read?",
+        [
+          "Check the user's permissions in code before retrieval",
+          "Tell the model in its prompt to keep secrets private",
+          "Ask users to promise they will only view their files",
+          "Add a disclaimer that answers may contain private data"
+        ],
+        "The model has no sense of confidentiality, so security decisions must be enforced in code before documents are fetched. A prompt asking for discretion can be bypassed or simply ignored. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Spot the flaw: A team fine-tunes a support model on five years of raw chat transcripts, unchanged, to 'keep all the useful detail'. What is the weakness?",
+        [
+          "Unmasked personal data may be memorized and repeated",
+          "Five years of chats is too little data for fine-tuning",
+          "Raw transcripts make the model answer more slowly",
+          "Fine-tuning removes the model's ability to use tools"
+        ],
+        "Models can memorize training data and reproduce it, so personal details should be removed or masked before training. Extra detail is not worth leaking customers' phone numbers or IDs. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Attacker's view: An attacker can chat freely with a public assistant that was trained on huge amounts of scraped text. What would they most likely try next?",
+        [
+          "Probe with prompts that coax out memorized passages",
+          "Ask for a summary of the company's public website",
+          "Send one message, then wait a week for a reply",
+          "Delete their own account to clear the training data"
+        ],
+        "Research has shown large models can sometimes reproduce exact training passages, including personal details, when prompted cleverly. Asking for public summaries gains the attacker nothing private. Revisit: What it is"
+      ],
+      [
+        "H",
+        "Defender's choice: A bank has minimized data and enforced access control, but still worries about rare leaks of card numbers in replies. What adds the best final safety net?",
+        [
+          "Scan outputs for card and ID patterns and mask them",
+          "Train the model longer so it learns to keep secrets",
+          "Remove access control, since the filter will catch leaks",
+          "Only let customers chat during business hours"
+        ],
+        "Output filtering catches leaks that slip past earlier controls, which is why the lesson calls it a final safety net. It complements access control and must never replace it. Revisit: How to defend it"
+      ]
+    ]
+  }
+}

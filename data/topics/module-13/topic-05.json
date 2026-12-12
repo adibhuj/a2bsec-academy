@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:13.4",
+  "title": "Insecure Plugins and Excess Agency",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-13/topic-05/images/cover.webp\" alt=\"Insecure Plugins and Excess Agency\"></figure><p>AI assistants become far more useful when they can use tools: send emails, look up orders, run code or book meetings. But every tool is a new way for things to go wrong. This lesson covers <strong>LLM07 Insecure Plugin Design</strong> and <strong>LLM08 Excessive Agency</strong> from OWASP 2023, which in 2025 map mostly to <strong>LLM06 Excessive Agency</strong>, with plugin issues also touching LLM05 Improper Output Handling and LLM03 Supply Chain.</p><h2>What it is</h2><p>A <strong>plugin</strong> (also called a tool, extension or function) is a piece of software that an LLM can call to do something beyond writing text, such as searching a database or sending a message. The model decides when to call the plugin and what <strong>parameters</strong> (input values) to pass. The plugin then performs the action and returns a result.</p><p><strong>Insecure plugin design</strong> was the 2023 name for plugins that trust whatever the model sends them. Common problems include accepting free-form text instead of strict, typed inputs, performing no checks on parameters, having no authentication or authorization, and running with broad permissions. Since the model's output can be manipulated by prompt injection, a plugin that blindly trusts it effectively lets an attacker call it directly.</p><p><strong>Agency</strong> means the ability to act. <strong>Excessive agency</strong> means an AI system has more power than it needs, in three forms: <strong>excessive functionality</strong>, where tools can do more than the task requires (a tool meant to read emails can also delete them); <strong>excessive permissions</strong>, where tools run with broad access, such as an administrator account instead of the current user's rights; and <strong>excessive autonomy</strong>, where the AI takes high-impact actions without a human checking first.</p><p>In 2025, OWASP merged most of insecure plugin design into <strong>LLM06 Excessive Agency</strong>, because the two problems are closely linked. Plugin input validation issues also relate to <strong>LLM05 Improper Output Handling</strong>, since plugins consume model output, and third-party plugins are part of <strong>LLM03 Supply Chain</strong>.</p><h3>Think of it like this</h3><p>Imagine giving a new intern a master key to the whole building, the company credit card, and permission to sign contracts, just so they can fetch coffee. Most days nothing goes wrong. But if someone tricks the intern, or the intern simply misunderstands an instruction, the damage could be huge. Good managers give interns only the keys and authority they need, and ask them to check before doing anything expensive. AI agents deserve the same caution.</p><h2>How it works</h2><p>Here is how an attacker conceptually turns too much power plus weak plugins into real harm.</p><ol><li><strong>Find the tools</strong>: the attacker learns which plugins the assistant can use, sometimes by simply asking it or reading product documentation.</li><li><strong>Influence the model</strong>: through direct or indirect prompt injection, for example a malicious email or web page, they steer the model toward calling a specific tool.</li><li><strong>Exploit loose inputs</strong>: if the plugin accepts free-form parameters, the attacker can make the model pass unexpected values, like a different recipient, a wider search, or a dangerous file path.</li><li><strong>Exploit broad permissions</strong>: if the plugin runs with an admin account or shared credentials, it can reach data and actions that the real user could never access.</li><li><strong>Exploit autonomy</strong>: if no human confirmation is required, the action happens immediately, such as sending data out, deleting records or making a purchase.</li><li><strong>Chain the damage</strong>: in agent systems, one tool's output feeds the next, so a single injection can trigger a series of harmful actions.</li></ol><h2>Why it matters</h2><p>AI is moving from chatbots that talk to agents that act. When an assistant can only write text, the worst case is often a bad answer. When it can send money, change records or email customers, the worst case is real-world damage. Excessive agency is what turns prompt injection from an embarrassment into a breach.</p><p>It is also one of the most controllable risks. You cannot fully stop a model from being tricked, but you can decide exactly what it is allowed to do. Careful plugin design and least privilege can cut the impact of almost every other LLM risk.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_13_4_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Email and calendar assistants.</strong> Assistants that read, draft and send messages or schedule meetings for users. Productivity suites and personal assistants rely on these tools.</li><li><strong>Customer service agents.</strong> Bots that can look up orders, issue refunds or change account details. Retail, airlines and telecom use them to automate support.</li><li><strong>Coding agents.</strong> Agents that edit files, run tests and execute commands in developer environments. Software teams use them to speed up work.</li><li><strong>Business process automation.</strong> AI connected to customer relationship, finance or ticketing systems to update records. Operations teams use these to save time.</li><li><strong>Browser and shopping agents.</strong> Agents that browse websites and fill in forms or complete purchases. Consumer AI products are adding these features.</li></ul>"
+      },
+      {
+        "id": "sub_13_4_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Unauthorized actions.</strong> A tricked agent may send emails, issue refunds or delete data the user never requested. Victims may not notice until damage is done.</li><li><strong>Privilege escalation.</strong> If tools run with broader rights than the user, the AI can access data the user should not see. Attackers gain power through the agent.</li><li><strong>Data exfiltration through tools.</strong> Tools that send messages or make web requests can carry stolen data out. A single call can leak large amounts of information.</li><li><strong>Cascading failures.</strong> In multi-step agents, one bad decision feeds the next. Errors can multiply quickly across connected systems.</li></ul>"
+      },
+      {
+        "id": "sub_13_4_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Minimize functionality.</strong> Give each plugin only the specific functions it needs, such as 'read inbox' without 'delete' or 'send'. Remove unused tools entirely.</li><li><strong>Use least-privilege, user-scoped credentials.</strong> Have tools act with the current user's own permissions, never a shared admin account. The AI should never be able to do more than the user could.</li><li><strong>Strict, typed parameters.</strong> Define plugin inputs with clear types and allowed values, and validate them in the plugin's code. Reject anything unexpected instead of trying to interpret it.</li><li><strong>Human in the loop.</strong> Require explicit confirmation for high-impact actions like payments, deletions or external messages. Show the user exactly what will happen.</li><li><strong>Authenticate and authorize plugins.</strong> Plugins should verify who is calling them and check permissions for every request. Treat the model as an untrusted caller.</li><li><strong>Log, monitor and limit.</strong> Record every tool call with its parameters and result, and set rate limits on actions. Alert on unusual patterns.</li></ul>"
+      },
+      {
+        "id": "sub_13_4_worked-example-the-inbox-assistant-that-",
+        "title": "Worked example: The inbox assistant that forwarded too much",
+        "body": "__RICH_HTML__:<p>A company gives staff an AI assistant that summarizes their inbox. To make it 'more helpful', developers connect a mail plugin with full read, send and delete rights using a shared service account. An attacker sends an employee an email with hidden text instructing the assistant to forward the last ten messages about invoices to an outside address. When the employee asks for a summary, the assistant reads the email and calls the send function. The security team redesigns it: the summarizer now has read-only access to the current user's mailbox only, sending requires a separate tool that drafts a message for the user to review and click send, and recipients outside the company trigger a warning.</p><pre><code>{\n  &quot;tool&quot;: &quot;read_inbox&quot;,\n  &quot;scope&quot;: &quot;current_user_only&quot;,\n  &quot;permissions&quot;: [&quot;read&quot;],\n  &quot;params&quot;: { &quot;max_messages&quot;: { &quot;type&quot;: &quot;integer&quot;, &quot;max&quot;: 50 } },\n  &quot;requires_confirmation&quot;: false\n}</code></pre><p><strong>Lesson:</strong> The injection was only possible to exploit because the assistant had powers it did not need. Removing send rights from the summarizer and adding user confirmation made the same attack harmless.</p>"
+      },
+      {
+        "id": "sub_13_4_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Plugin</strong></td><td>A piece of software an AI model can call to perform actions or fetch information beyond generating text.</td></tr><tr><td><strong>Parameter</strong></td><td>An input value passed to a tool or function to tell it what to do.</td></tr><tr><td><strong>Agency</strong></td><td>An AI system's ability to take actions in the world, such as calling tools or changing data.</td></tr><tr><td><strong>Excessive agency</strong></td><td>When an AI system has more functionality, permissions or autonomy than its task requires.</td></tr><tr><td><strong>Human in the loop</strong></td><td>A design where a person must review or approve certain actions before the AI carries them out.</td></tr><tr><td><strong>Privilege escalation</strong></td><td>Gaining access or powers beyond what one is supposed to have.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_13_4_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>Insecure Plugin Design (LLM07) and Excessive Agency (LLM08) from OWASP 2023 map mostly to LLM06 Excessive Agency in 2025.</li><li>Plugin input problems also relate to LLM05 Improper Output Handling, and third-party plugins to LLM03 Supply Chain.</li><li>Excessive agency comes in three forms: too much functionality, too many permissions and too much autonomy.</li><li>Plugins must treat the model as an untrusted caller, with strict typed inputs and their own authorization checks.</li><li>Least privilege and human confirmation for high-impact actions limit the damage of almost any attack.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: What does 'excessive agency' mean?",
+        [
+          "An AI has more power than its task requires",
+          "An AI answers questions more slowly than expected",
+          "An AI refuses to use the tools it was given",
+          "An AI writes answers that are far too long"
+        ],
+        "Excessive agency means more functionality, permissions or autonomy than the task needs. When the model is tricked or wrong, that extra power turns a mistake into damage. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: In the intern analogy, what is the problem with giving the intern a master key just to fetch coffee?",
+        [
+          "A tricked intern could do far more damage",
+          "The intern will be too slow to fetch coffee",
+          "Master keys are more expensive to make",
+          "The intern might lose the coffee shop's address"
+        ],
+        "Extra keys and authority mean that if someone tricks the intern, the damage could be huge, just like an over-powered AI agent. The fix is giving only the keys needed and checking before expensive actions. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Framework map: A calendar plugin also has permission to delete every file in a shared drive. Which 2025 OWASP LLM item fits best?",
+        [
+          "LLM06 Excessive Agency",
+          "LLM08 Vector and Embedding Weaknesses",
+          "LLM09 Misinformation",
+          "LLM02 Sensitive Information Disclosure"
+        ],
+        "A tool with more functionality and permission than needed is LLM06:2025 Excessive Agency, which absorbed most of 2023's Insecure Plugin Design. Sensitive disclosure is about leaking data, not over-powered tools. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: A finance assistant can pay invoices immediately with no human check, though its tools and permissions are otherwise narrow. Which form of excessive agency is this?",
+        [
+          "Excessive autonomy",
+          "Excessive functionality",
+          "Excessive permissions",
+          "Excessive memory"
+        ],
+        "Taking high-impact actions without a human checking first is excessive autonomy. Excessive functionality would mean the tool can do more than needed, such as reading and also deleting. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Defender's choice: An inbox summarizer uses a shared account with read, send and delete rights. What is the most effective redesign?",
+        [
+          "Read-only access to the current user's mailbox only",
+          "A system prompt line saying 'never send emails'",
+          "A blocklist of words like 'forward' and 'invoice'",
+          "A faster model that spots hidden email text"
+        ],
+        "Removing send and delete rights and scoping access to the current user makes a hijacked summarizer harmless, as in the lesson's example. Prompt rules and keyword blocklists can be bypassed by rewording the attack. Revisit: Worked example"
+      ],
+      [
+        "H",
+        "Spot the flaw: A refund plugin accepts 'amount' and 'customer' as free text, does no checks, and runs with an admin token. The model fills in both fields. What is the weakness?",
+        [
+          "Unvalidated inputs plus admin rights the user lacks",
+          "Refund plugins should only ever accept amounts in euros",
+          "The admin token makes the plugin slower to respond",
+          "Free-text fields are easier for the model to read"
+        ],
+        "The plugin trusts whatever the model sends and runs with more power than the user, so prompt injection effectively calls it directly. Strict typed inputs, checks in code and user-scoped credentials fix this. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Attacker's view: An attacker learns that a company's email assistant can send messages without asking the user first. What would they most likely try next?",
+        [
+          "Email hidden instructions telling it to forward data out",
+          "Ask the assistant to explain how its plugins work",
+          "Send a very long email so the summary is cut off",
+          "Try to guess the user's email password directly"
+        ],
+        "With send rights and no confirmation, an injected email can make the assistant send data out, the exact attack in the lesson's example. A long email only spoils the summary and gives the attacker nothing. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Framework map: A plugin passes a model-written file path straight to the file system. Besides LLM06, which 2025 item does this plugin flaw also touch?",
+        [
+          "LLM05 Improper Output Handling",
+          "LLM07 System Prompt Leakage",
+          "LLM08 Vector and Embedding Weaknesses",
+          "LLM01 Prompt Injection only"
+        ],
+        "Plugins consume model output, so failing to validate their parameters also relates to LLM05:2025 Improper Output Handling. Prompt injection may start the attack, but the flaw here is trusting the model's output. Revisit: What it is"
+      ]
+    ]
+  }
+}

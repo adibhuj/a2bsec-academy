@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:3.0",
+  "title": "Model Families and Sizes",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-03/topic-01/images/cover.webp\" alt=\"Model Families and Sizes\"></figure><p>AI models have names like <code>Llama-3.1-8B-Instruct</code> or <code>Mistral-7B-v0.1</code>, and those names are packed with information. This lesson teaches you how to read a model name, what a model family is, and what the famous 'B' number (parameters) really means. Once you can decode a name, you can spot fakes, pick the right size for a job, and estimate what hardware you need.</p><h2>What it is</h2><p>A <strong>large language model</strong> (often shortened to LLM) is a computer program that has learned patterns from huge amounts of text so it can predict and generate text. Inside, a model is mostly a giant list of numbers called <strong>parameters</strong> (also called <strong>weights</strong>). Each parameter is a single number that was adjusted during training. When people say a model is '7B', they mean it has about 7 billion of these numbers.</p><p>A <strong>model family</strong> is a group of related models made by the same organization using a shared design. Well-known families include Llama from Meta, Gemma from Google, Mistral and Mixtral from Mistral AI, Qwen from Alibaba, and Phi from Microsoft. Hosted-only families, such as OpenAI's GPT models and Anthropic's Claude models, follow the same idea, even though you cannot download their weights. Members of one family usually come in several sizes and several versions released over time.</p><p>Most model names follow a loose pattern: <strong>family + version + size + variant</strong>. For example, in <code>Llama-3.1-8B-Instruct</code>, 'Llama' is the family, '3.1' is the version, '8B' is about 8 billion parameters, and 'Instruct' means it was further trained to follow instructions and chat. A <strong>base</strong> model (sometimes with no suffix) has only learned to continue text, while <strong>Instruct</strong> or <strong>Chat</strong> variants have been tuned to answer questions politely and follow rules.</p><p>Some models use a design called <strong>mixture of experts</strong> (MoE). Instead of using every parameter for every word, the model contains several sub-networks called experts and picks only a few for each piece of text. These models list two numbers: <strong>total parameters</strong> (everything stored on disk) and <strong>active parameters</strong> (what is actually used per word). Memory needs follow the total; speed is closer to the active count.</p><h3>Think of it like this</h3><p>Think of model names like car model names. 'Toyota Corolla 2023 Hybrid' tells you the maker (family), the model line, the year (version), and a special variant. Engine size is like parameter count: a bigger engine can usually do more, but it burns more fuel and needs a bigger garage. A base model is like a car straight off the factory line with no driver training, while an Instruct model is the same car with a trained chauffeur who follows your directions. And just as a shady dealer might sell a 'Toyta Corola' that only looks like the real thing, a fake model can hide behind a nearly identical name.</p><h2>How it works</h2><p>Here is how a model family and its names come to exist, and how you can read them in practice.</p><ol><li>An organization designs an <strong>architecture</strong>, which is the blueprint of the model: how many layers it has, how wide each layer is, and how the pieces connect. All members of a family usually share this blueprint with different sizes.</li><li>They train a <strong>base model</strong> on a large text collection. The number of parameters is fixed by the blueprint before training starts, so '8B' describes the size of the container, not how much it learned.</li><li>They often produce an <strong>Instruct</strong> or <strong>Chat</strong> variant by further training the base model on example conversations and human feedback, so it follows instructions and refuses some harmful requests.</li><li>They publish the model under a name that encodes family, version, size and variant, sometimes with extra tags such as context length (for example '128k') or a date.</li><li>Other people then create <strong>derivatives</strong>: fine-tuned versions for medicine or coding, compressed versions, or merged models. These usually keep the original name inside their own name, such as 'SomeLab-Llama-3.1-8B-Medical'.</li><li>To read a name, split it at the dashes, identify each part, then confirm the claims by checking the publisher account, the model card and the configuration file rather than trusting the name alone.</li></ol><h2>Why it matters</h2><p>Parameter count drives cost and capability. As a quick rule, each parameter stored in 16-bit precision takes <strong>2 bytes</strong>, so an 8B model needs roughly 16 GB just to hold its weights. Knowing the size lets you decide whether a model fits on a laptop, a single graphics card or a server, and whether a smaller model might do the job more cheaply and quickly.</p><p>For security, names are a trust signal that attackers can abuse. Public model hubs let anyone upload a model with almost any name, so a look-alike name such as 'Llama-3.1-8B-lnstruct' (with a lowercase L instead of an i) can trick people into downloading something malicious. Knowing the real family, publisher and variant helps you notice when something does not add up. The variant also matters: a base model has no safety tuning, so putting it directly in front of users is risky.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_3_0_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Choosing a model for a laptop app.</strong> A developer building an offline note-summarizing app picks a 3B or 7B instruct model because it fits in consumer hardware memory. Reading parameter counts lets them rule out 70B models before wasting a download.</li><li><strong>Enterprise model selection.</strong> A bank's AI team compares several families at similar sizes to find the best fit for customer support. They choose an Instruct variant because base models do not reliably follow conversation rules.</li><li><strong>Edge and mobile devices.</strong> Phone and smart-device makers use small models, often under 4B parameters, so text features can run on the device without sending data to a server. Size is the main constraint.</li><li><strong>Security inventory.</strong> A security team keeps an inventory of every model used in the company, recording family, version, size and variant. When a weakness is reported in a specific family or version, they can quickly find which systems are affected.</li><li><strong>Cost planning for hosted APIs.</strong> Providers often offer a large flagship model and smaller, cheaper siblings in the same family. A product team routes simple questions to the small model and hard ones to the large model to control cost.</li></ul>"
+      },
+      {
+        "id": "sub_3_0_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Typosquatted model names.</strong> Attackers upload models with names that differ by one character from popular ones. A rushed engineer may download the fake, which can contain hidden malicious code or deliberately altered behavior.</li><li><strong>Misleading derivative names.</strong> A community model may claim to be based on a trusted family while actually being something else, or it may have had safety training removed. The trusted name gives it credibility it has not earned.</li><li><strong>Deploying a base model by mistake.</strong> Base models have not been tuned to refuse harmful requests or follow system rules. Putting one in a customer-facing chatbot can produce offensive or dangerous output and makes the system easier to misuse.</li><li><strong>Undersized model for a sensitive task.</strong> Choosing a very small model only to save money can raise error rates in tasks like classifying phishing emails or summarizing incident reports. Those errors can become security failures.</li></ul>"
+      },
+      {
+        "id": "sub_3_0_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Verify the publisher.</strong> Download models only from the official organization account or an internal mirror you control. Check the account name carefully, not just the model name.</li><li><strong>Cross-check the claims.</strong> Compare the size in the name with the configuration file and the total file size. An '8B' model in 16-bit format should be around 16 GB; a big mismatch is a warning sign.</li><li><strong>Use an approved model list.</strong> Maintain an allowlist of approved families, versions and variants for production. New models go through a review before being added.</li><li><strong>Match variant to purpose.</strong> Use Instruct or Chat variants for user-facing assistants and keep base models for research or further training. Document why each choice was made.</li><li><strong>Track versions in an inventory.</strong> Record the exact model name and version used by each application. This makes it possible to respond quickly when a problem is found in a particular release.</li></ul>"
+      },
+      {
+        "id": "sub_3_0_worked-example-spotting-a-suspicious-dow",
+        "title": "Worked example: Spotting a suspicious download",
+        "body": "__RICH_HTML__:<p>Priya is asked to set up a local assistant using an 8B instruct model. Searching a public model hub, she finds a result named 'meta-llama-official/Llama-3.1-8B-lnstruct' with a convincing description. She pauses and decodes it. The family and version look right, but the account is not the official publisher account, and 'lnstruct' uses a lowercase L. She checks the files: the weights total about 30 GB, which is far more than the roughly 16 GB expected for 8 billion parameters at 2 bytes each, and the repository includes an unexpected Python file. She reports it and downloads the model from the official account instead.</p><pre><code># Quick size sanity check\nparams = 8_000_000_000      # '8B' from the name\nbytes_per_param = 2         # 16-bit weights (FP16 or BF16)\nexpected_gb = params * bytes_per_param / 1e9\nprint(expected_gb)          # about 16 GB</code></pre><p><strong>Lesson:</strong> A model name is a claim, not proof. Decode the name into family, version, size and variant, then confirm each part using the publisher, file sizes and configuration. Simple arithmetic with parameter counts is a surprisingly effective first check.</p>"
+      },
+      {
+        "id": "sub_3_0_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Parameter</strong></td><td>One learned number inside a model; models contain millions or billions of them.</td></tr><tr><td><strong>Model family</strong></td><td>A group of models from the same maker that share a common design and come in different sizes and versions.</td></tr><tr><td><strong>Base model</strong></td><td>A model trained only to continue text, without extra tuning to follow instructions or safety rules.</td></tr><tr><td><strong>Instruct model</strong></td><td>A base model that received further training so it follows instructions and behaves like an assistant.</td></tr><tr><td><strong>Mixture of experts</strong></td><td>A design where only some parts of the model (experts) are used for each word, so active parameters are fewer than total parameters.</td></tr><tr><td><strong>Typosquatting</strong></td><td>Using a name that is almost identical to a trusted one to trick people into downloading something else.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_3_0_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>Model names usually encode family, version, size and variant, such as <code>Llama-3.1-8B-Instruct</code>.</li><li>The 'B' number is billions of parameters, and at 16-bit precision each parameter takes about 2 bytes of memory.</li><li>Base models are not safety-tuned; Instruct or Chat variants are meant for assistants.</li><li>Always verify the publisher and check that file sizes match the claimed parameter count before trusting a model.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: In the model name `Llama-3.1-8B-Instruct`, what does '8B' tell you?",
+        [
+          "It has about 8 billion parameters",
+          "It was trained on 8 billion web pages",
+          "It needs 8 bytes of memory for each word",
+          "It is the eighth build in the model family"
+        ],
+        "The 'B' number is billions of parameters, the learned numbers inside the model. It describes the size of the container, not how much data it saw or which build it is. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: The lesson compares a base model and an Instruct model to cars. What is the Instruct model in that analogy?",
+        [
+          "The same car with a trained chauffeur who follows directions",
+          "A car straight off the factory line with no driver training",
+          "A bigger engine that burns more fuel and needs a larger garage",
+          "A fake 'Toyta Corola' sold by a shady dealer down the road"
+        ],
+        "An Instruct model is the base model plus extra training to follow directions, like adding a chauffeur. The car with no driver training is the base model, which only continues text. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: A developer puts a base model, with no Instruct suffix, straight into a customer-facing chatbot. What is the main risk?",
+        [
+          "It is not tuned to follow rules or refuse harmful requests",
+          "It will be too large to fit on any normal server hardware",
+          "It cannot generate text, since base models only classify",
+          "It will automatically send customer data to its publisher"
+        ],
+        "Base models have only learned to continue text, with no safety tuning, so they can produce harmful output and ignore conversation rules. Size has nothing to do with the suffix. Revisit: What can go wrong"
+      ],
+      [
+        "M",
+        "Scenario: You need to load an 8B model with 16-bit weights. About how much memory do the weights alone need?",
+        [
+          "About 16 GB",
+          "About 8 GB",
+          "About 32 GB",
+          "About 4 GB"
+        ],
+        "Each parameter in 16-bit precision takes 2 bytes, so 8 billion x 2 bytes is about 16 GB. 8 GB would be the 8-bit size, and 32 GB would be 32-bit. Revisit: Why it matters"
+      ],
+      [
+        "M",
+        "Scenario: A mixture-of-experts model lists 40B total parameters and 10B active parameters. Which number should you use to plan memory?",
+        [
+          "The total count, since every expert must be stored",
+          "The active count, since only some experts run per word",
+          "The average of both, since experts take turns in memory",
+          "Neither, since experts load from disk only when needed"
+        ],
+        "Memory needs follow the total, because all experts are stored even though only a few run for each word. Speed is closer to the active count, which is the tempting wrong choice. Revisit: What it is"
+      ],
+      [
+        "H",
+        "Spot the flaw: An engineer downloads 'meta-llama-official/Llama-3.1-8B-lnstruct' because the family and version look right. What did they miss?",
+        [
+          "The account is unofficial and 'lnstruct' uses a lowercase L",
+          "Version 3.1 is too new to be trusted in a production system",
+          "The 8B size means it needs a data-centre GPU to run at all",
+          "Instruct models must always be downloaded as base models first"
+        ],
+        "This is a typosquatted name: an unofficial account plus a one-letter swap that is easy to miss. Always check the publisher account, not just the model name. Revisit: Worked example"
+      ],
+      [
+        "H",
+        "Attacker's view: An attacker wants engineers to download their malicious model from a public hub. What would they most likely try?",
+        [
+          "Upload it under a name one character off a popular model",
+          "Give it a brand-new family name that nobody has heard of",
+          "Offer it only as a hosted API so that nobody can inspect it",
+          "Label it as a base model so that safety teams will ignore it"
+        ],
+        "Hubs let anyone upload under almost any name, so a look-alike of a popular model borrows its trust. A brand-new name gets little attention and few downloads. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Defender's choice: A repository claims an 8B model in 16-bit format, but its weight files total about 30 GB. What is the BEST response?",
+        [
+          "Treat the mismatch as a warning and get the official publisher's copy",
+          "Accept it, since bigger files mean the model learned more in training",
+          "Quantize it to 4-bit so the size problem disappears before deployment",
+          "Rename the files to match the expected size and continue with testing"
+        ],
+        "An 8B model at 2 bytes per parameter should be about 16 GB, so 30 GB suggests extra or altered content. Bigger files do not mean more learning; parameter count fixes the size. Revisit: How to defend it"
+      ]
+    ]
+  }
+}

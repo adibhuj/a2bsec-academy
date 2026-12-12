@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:29.0",
+  "title": "NIST AI RMF",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-29/topic-01/images/cover.webp\" alt=\"NIST AI RMF\"></figure><p>Organizations need a shared, repeatable way to manage the risks of AI, not just a pile of good intentions. The NIST AI Risk Management Framework gives them one, organized around four functions: Govern, Map, Measure and Manage. It is free, voluntary and widely used as a starting point.</p><h2>What it is</h2><p>The <strong>NIST AI Risk Management Framework (AI RMF) 1.0</strong> was published in January 2023 by NIST, the US National Institute of Standards and Technology, a government agency that writes widely used technical standards and guidance. The framework helps any organization that designs, develops, buys or uses AI think about risk in a structured way. It is <strong>voluntary</strong>: no law requires it by itself, but many companies, governments and auditors use it as a common reference.</p><p>The framework describes what <strong>trustworthy AI</strong> looks like through a set of characteristics: valid and reliable, safe, secure and resilient, accountable and transparent, explainable and interpretable, privacy-enhanced, and fair with harmful bias managed. Security is one part of trustworthiness, not the whole of it. A system can be perfectly secure and still be unfair or unreliable.</p><p>The core of the framework is four <strong>functions</strong>. <strong>Govern</strong> sets up the culture, policies, roles and accountability for AI risk, and it applies across everything else. <strong>Map</strong> establishes context: what the system is for, who it affects, what could go wrong and which laws apply. <strong>Measure</strong> uses tests, metrics and evaluations to assess the risks that were mapped. <strong>Manage</strong> decides what to do about those risks, such as fixing, monitoring, accepting or stopping, and responds to incidents. Each function is broken into categories and subcategories that describe specific outcomes.</p><p>NIST also published <strong>NIST AI 600-1, the Generative AI Profile</strong>, in 2024. A <strong>profile</strong> applies the general framework to a particular situation. This one describes risks that are new or made worse by generative AI, such as confabulation (confidently stated false output) and information security risks, and suggests actions mapped to the four functions. NIST also offers a companion Playbook with suggested actions for each subcategory.</p><h3>Think of it like this</h3><p>Think of running a restaurant kitchen safely. Govern is the owner deciding who is in charge of food safety and writing the rules. Map is understanding the menu, the ingredients, who has allergies and which health codes apply. Measure is checking fridge temperatures and testing samples. Manage is throwing out bad stock, fixing the broken fridge and handling a complaint if someone gets sick. Skipping any one of the four leaves the kitchen unsafe.</p><h2>How it works</h2><p>Organizations usually adopt the AI RMF gradually, fitting it into processes they already run. A typical path looks like this:</p><ol><li>Govern: name an executive owner for AI risk, write an AI policy, define roles such as system owner and risk reviewer, and create an inventory of AI systems in use.</li><li>Map: for each AI system, record its purpose, users, affected people, data sources, dependencies such as third-party models, and the legal and business context.</li><li>Map: identify potential harms and threats, using tools such as threat models and impact assessments, and decide which trustworthiness characteristics matter most.</li><li>Measure: choose tests and metrics for those risks, such as accuracy on representative data, bias checks, red team exercises and security testing, and run them before and after release.</li><li>Manage: prioritize risks, apply controls, document accepted risks with owners, set up monitoring in production and define how incidents are reported and handled.</li><li>Repeat the cycle when the system changes, and use a profile such as the Generative AI Profile to tailor actions to the type of AI involved.</li></ol><h2>Why it matters</h2><p>AI risk crosses many teams: data scientists, engineers, legal, security, product and leadership. Without a shared structure, each group handles its piece differently and gaps appear between them. The AI RMF gives everyone a common vocabulary and a checklist of outcomes, which makes coordination much easier.</p><p>It also helps with outside expectations. Regulators, customers and partners increasingly ask how an organization manages AI risk. Pointing to a recognized framework, with evidence for each function, is more convincing than an informal description. Because the framework is voluntary and flexible, it can be scaled to a small startup or a large government agency.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_29_0_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Enterprise AI program.</strong> Large companies use the four functions to structure their AI governance program, with a committee for Govern and review gates for Map, Measure and Manage. This gives each new AI project a predictable path to approval.</li><li><strong>Vendor due diligence.</strong> Procurement teams ask AI vendors to explain how their practices align with the AI RMF. Answers organized by function make vendors easier to compare.</li><li><strong>Generative AI rollout.</strong> Organizations deploying chat assistants use the Generative AI Profile to find risks like confabulation and data leakage. They then add matching tests and usage policies.</li><li><strong>Public sector programs.</strong> Government agencies and their contractors often reference NIST guidance when designing AI oversight, since it comes from a public standards body.</li><li><strong>Mapping to other rules.</strong> Compliance teams use the AI RMF as a hub, linking its outcomes to requirements in standards like ISO/IEC 42001 and laws like the EU AI Act.</li></ul>"
+      },
+      {
+        "id": "sub_29_0_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Checkbox adoption.</strong> Some organizations claim alignment by writing policies but never measuring anything. Risks then exist on paper as managed while real systems go untested.</li><li><strong>Weak governance.</strong> Without a clear owner and authority from Govern, Map and Measure findings have nobody to act on them. Problems are documented but not fixed.</li><li><strong>Missing inventory.</strong> If the organization does not know which AI systems are in use, including third-party tools staff adopt themselves, those systems never enter the cycle.</li><li><strong>One-time effort.</strong> Treating the framework as a project with an end date ignores model updates, new data and new threats. Risk assessments go stale quickly.</li></ul>"
+      },
+      {
+        "id": "sub_29_0_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Start with Govern.</strong> Appoint an accountable owner, publish a policy and build an AI inventory first. Everything else depends on this foundation.</li><li><strong>Measure for real.</strong> Use concrete tests, red teaming and monitoring rather than only questionnaires. Record results as evidence.</li><li><strong>Use profiles.</strong> Apply the Generative AI Profile or build your own profile for your sector so actions fit your actual systems.</li><li><strong>Tie to lifecycle gates.</strong> Build Map and Measure checks into design reviews and release approvals so they happen automatically, not as afterthoughts.</li><li><strong>Review regularly.</strong> Revisit risks on a schedule and whenever models, data or uses change. Update the inventory each time.</li></ul>"
+      },
+      {
+        "id": "sub_29_0_worked-example-applying-the-ai-rmf-to-an",
+        "title": "Worked example: Applying the AI RMF to an HR screening tool",
+        "body": "__RICH_HTML__:<p>A company wants to use an AI tool to rank job applicants. Under Govern, the HR director is named system owner and the AI committee must approve the tool. Under Map, the team notes that it affects job seekers, uses CV data, comes from a vendor and is likely to be regulated because it influences hiring. They identify harms like unfair ranking of certain groups and leaking applicant data. Under Measure, they test the tool's rankings across demographic groups using historical data and run a security review of the vendor integration. The tests show uneven results for one group. Under Manage, they require human review of every rejection, ask the vendor to fix the issue, and schedule quarterly re-testing.</p><p><strong>Lesson:</strong> Each function produced something concrete: an owner, a risk map, test results and actions. The framework did not dictate the exact tests but made sure the right questions were asked. Without the Measure step, the uneven results would have reached real applicants.</p>"
+      },
+      {
+        "id": "sub_29_0_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>NIST</strong></td><td>The US National Institute of Standards and Technology, a government agency that publishes technical standards and guidance.</td></tr><tr><td><strong>AI RMF</strong></td><td>The NIST AI Risk Management Framework, a voluntary guide for managing AI risks through four functions.</td></tr><tr><td><strong>Govern function</strong></td><td>The part of the framework that sets policies, roles and accountability for AI risk across the organization.</td></tr><tr><td><strong>Profile</strong></td><td>A tailored version of a framework that applies it to a specific technology, sector or use.</td></tr><tr><td><strong>Confabulation</strong></td><td>When an AI system confidently produces false or made-up information.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_29_0_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>The NIST AI RMF 1.0 (January 2023) is a voluntary framework with four functions: Govern, Map, Measure and Manage.</li><li>Govern is cross-cutting and provides the accountability the other functions rely on.</li><li>NIST AI 600-1 (2024) tailors the framework to generative AI risks.</li><li>The framework works only when it produces real tests, decisions and ongoing reviews.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: What are the four functions of the NIST AI Risk Management Framework?",
+        [
+          "Govern, Map, Measure and Manage",
+          "Identify, Protect, Detect and Respond",
+          "Plan, Do, Check and Act",
+          "Assess, Build, Deploy and Retire"
+        ],
+        "The AI RMF core is Govern, Map, Measure and Manage, with Govern applying across the others. Identify, Protect, Detect and Respond sounds familiar from other security frameworks, but it is not the AI RMF. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: In the restaurant kitchen comparison, throwing out bad stock, fixing the broken fridge and handling a complaint match which function?",
+        [
+          "Manage",
+          "Measure",
+          "Govern",
+          "Map"
+        ],
+        "Manage decides what to do about risks, such as fixing, accepting or stopping, and responds to incidents. Checking fridge temperatures would be Measure, which assesses risk rather than acting on it. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: An HR team records an AI screening tool's purpose, the job seekers it affects, its vendor and the laws likely to apply. Which AI RMF function is this?",
+        [
+          "Map",
+          "Govern",
+          "Measure",
+          "Manage"
+        ],
+        "Map establishes context: purpose, affected people, data sources, dependencies and legal context. Govern is tempting, but it sets organization-wide policy and accountability rather than describing one system. Revisit: How it works"
+      ],
+      [
+        "M",
+        "Scenario: A company says it 'aligns with the AI RMF' because it wrote an AI policy, but it has never tested any of its AI systems. What is the problem?",
+        [
+          "Checkbox adoption: risks look managed on paper but go untested",
+          "Nothing, since writing a policy completes all four functions",
+          "The framework is a law, so the company now faces large fines",
+          "Policies belong to Manage, so the Govern function was skipped"
+        ],
+        "Writing policies without measuring anything leaves risks managed on paper while real systems go untested. The AI RMF is voluntary, not a law, so the issue is weak practice rather than fines. Revisit: What can go wrong"
+      ],
+      [
+        "M",
+        "Defender's choice: An organization is starting AI risk management from scratch. What should it do first?",
+        [
+          "Start with Govern: name an owner, write a policy, build an inventory",
+          "Start with Measure: run bias tests on whichever system is nearest",
+          "Start with Manage: write incident plans before anything else exists",
+          "Buy a guardrail product and treat it as the whole risk program"
+        ],
+        "Govern provides the accountability, policy and inventory that the other functions rely on. Jumping straight to tests is tempting, but findings with no owner are documented and never fixed. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Spot the flaw: 'Our AI RMF review covers every system on our list.' The list leaves out chatbots and AI tools that staff adopted on their own. What is the weakness?",
+        [
+          "Missing inventory: unlisted systems never enter the risk cycle",
+          "Staff tools are exempt, since the framework covers only vendors",
+          "The list is too long, so reviews will never finish on time",
+          "Unlisted tools are covered automatically by the Measure function"
+        ],
+        "If the organization does not know which AI systems are in use, including tools staff adopt themselves, those systems never get mapped, measured or managed. Nothing in the framework exempts them. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Spot the flaw: A team says, 'Our model passed every security test, so it is trustworthy under the AI RMF.' What does this claim miss?",
+        [
+          "Security is one trait; it can still be unfair or unreliable",
+          "Security tests belong to Govern, so they do not count here",
+          "Trustworthy under the RMF means only being explainable",
+          "The RMF ignores security, so these tests prove nothing"
+        ],
+        "Trustworthy AI includes being valid and reliable, safe, secure, accountable, explainable, privacy-enhanced and fair. A system can be perfectly secure and still be unfair or unreliable. Security is part of the RMF, not ignored. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: A company rolling out a chat assistant worries about confabulation and data leakage. Which NIST document tailors the AI RMF to these risks?",
+        [
+          "NIST AI 600-1, the Generative AI Profile",
+          "NIST AI 100-2, the attack taxonomy report",
+          "ISO/IEC 42001, the AI management standard",
+          "SP 800-207, the Zero Trust Architecture"
+        ],
+        "NIST AI 600-1 is a profile that applies the AI RMF to generative AI risks such as confabulation and information security. NIST AI 100-2 names attacks, but it is not a profile of the RMF. Revisit: What it is"
+      ]
+    ]
+  }
+}

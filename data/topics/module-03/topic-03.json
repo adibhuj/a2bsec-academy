@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:3.2",
+  "title": "Inspecting Model Config Files",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-03/topic-03/images/cover.webp\" alt=\"Inspecting Model Config Files\"></figure><p>Before you run a model, you can learn a lot about it by reading a few small text files that come with it. The <code>config.json</code> file describes the model's blueprint, and the tokenizer files describe how text is split into pieces and how chat messages are formatted. This lesson shows you what these files contain, how to read them safely, and which settings deserve a security look.</p><h2>What it is</h2><p>Most models shared in the popular Hugging Face format come as a folder (called a repository) containing large weight files plus several small text files. These small files are written in <strong>JSON</strong>, a simple text format of names and values inside curly braces. You can open them in any text editor without running anything, which makes them a safe first step in inspecting a model.</p><p>The <strong><code>config.json</code></strong> file describes the architecture: the type of model (<code>model_type</code>), how many layers it has (<code>num_hidden_layers</code>), how wide each layer is (<code>hidden_size</code>), how many attention heads it uses (<code>num_attention_heads</code>, and often <code>num_key_value_heads</code>), how many different tokens it knows (<code>vocab_size</code>), the longest text it was designed for (<code>max_position_embeddings</code>), and the number format of its weights (<code>torch_dtype</code>, for example <code>bfloat16</code>). From these values you can estimate parameter count and memory needs.</p><p>The <strong>tokenizer files</strong> describe the <strong>tokenizer</strong>, the component that splits text into small pieces called <strong>tokens</strong> and turns them into numbers. <code>tokenizer.json</code> holds the vocabulary and splitting rules. <code>tokenizer_config.json</code> holds settings such as <strong>special tokens</strong> (markers like beginning-of-text and end-of-text) and often a <strong>chat template</strong>, a small program that turns a list of chat messages into the exact text the model expects. A related file, <code>generation_config.json</code>, stores default generation settings such as which token means 'stop'.</p><p>Some configs contain an <code>auto_map</code> field that points to custom Python files in the repository. Loading such a model with the option <code>trust_remote_code=True</code> runs that Python code on your machine. This is the single most important security detail in these files.</p><h3>Think of it like this</h3><p>Inspecting config and tokenizer files is like reading the specification sheet and the assembly instructions before letting a contractor into your house. The spec sheet (<code>config.json</code>) tells you how many rooms, floors and doors the building has. The phrasebook (tokenizer) tells you how the workers will talk to each other, including special code words like 'start shift' and 'end shift'. If the paperwork says 'the contractor will also bring and run their own unlisted tools', you want to know that before they start, because those tools are not covered by your inspection. That is what <code>trust_remote_code</code> means.</p><h2>How it works</h2><p>You can inspect a model's configuration and tokenizer without executing it. Here is a practical, safe workflow.</p><ol><li>Download only the small files first, such as <code>config.json</code>, <code>tokenizer_config.json</code>, <code>generation_config.json</code> and the file list, rather than the full multi-gigabyte weights.</li><li>Open <code>config.json</code> in a text editor. Note <code>model_type</code> and <code>architectures</code>, and check that they match the family claimed in the model name and card.</li><li>Read the size fields (<code>hidden_size</code>, <code>num_hidden_layers</code>, <code>vocab_size</code>, <code>intermediate_size</code>) and compare them with the official config of the claimed base model. Matching numbers support the claim; different numbers mean it is a different design.</li><li>Look for <code>auto_map</code> or references to custom code. If present, list the Python files it points to and treat them like any untrusted software that needs review before it is ever run.</li><li>Open <code>tokenizer_config.json</code> and read the special tokens and the <code>chat_template</code>. Check that the template simply arranges roles and messages and does not quietly insert extra instructions or text.</li><li>Record what you checked and the repository revision you inspected, so later changes to these files can be detected.</li></ol><h2>Why it matters</h2><p>These files are the honest technical description of the model, and they are far harder to fake convincingly than a marketing description. A model that claims to be a fine-tune of a known 8B model should have nearly identical config values. Inspecting them helps you confirm identity, estimate memory and speed, and choose correct settings like maximum context length. Getting the chat template or special tokens wrong can make a good model behave badly or ignore its instructions.</p><p>From a security angle, the configuration controls whether extra code runs and how conversations are framed. Custom code loaded with <code>trust_remote_code=True</code> can do anything your user account can do, such as reading files or sending data out. A tampered chat template can silently add hidden instructions to every conversation or change how system and user messages are separated, weakening safety rules. Reading these files is cheap and catches problems before anything executes.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_3_2_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Pre-download review.</strong> A platform team reviews config and tokenizer files of every candidate model before allowing the weights into their internal registry. Models requiring custom code are flagged for a deeper review.</li><li><strong>Hardware planning.</strong> An engineer reads <code>num_hidden_layers</code>, <code>hidden_size</code> and <code>max_position_embeddings</code> to estimate how much graphics card memory the model and its long conversations will need.</li><li><strong>Verifying a fine-tune's lineage.</strong> A reviewer compares a community model's config with the official base model's config. Matching architecture values support the claim that it is a fine-tune of that base.</li><li><strong>Debugging odd chat behavior.</strong> A chatbot keeps rambling past the end of its answers. Checking <code>generation_config.json</code> and the special tokens shows the wrong end-of-text token was configured.</li><li><strong>Serving configuration.</strong> When deploying with a serving tool, operators copy the context length and data type from <code>config.json</code> so the server allocates memory correctly.</li></ul>"
+      },
+      {
+        "id": "sub_3_2_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Remote code execution via trust_remote_code.</strong> If a repository includes custom Python files and you load it with <code>trust_remote_code=True</code>, that code runs on your machine. A malicious author can use it to steal credentials or install backdoors.</li><li><strong>Tampered chat templates.</strong> Chat templates are small programs written in a template language called Jinja. A modified template could append hidden instructions to every prompt or blur the boundary between system and user messages.</li><li><strong>Misleading configuration.</strong> A config can be edited to claim a longer context length than the model was trained for. The model may then produce poor or unpredictable output on long inputs.</li><li><strong>Special token confusion.</strong> If special tokens are misconfigured or user text is allowed to contain them, a user might fake a role marker and make their text look like a system instruction.</li></ul>"
+      },
+      {
+        "id": "sub_3_2_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Default to no remote code.</strong> Keep <code>trust_remote_code</code> off. If a model truly needs custom code, review the code, pin the exact repository revision, and run it in an isolated environment.</li><li><strong>Compare with official configs.</strong> Diff config and tokenizer files against the official base model's files. Unexpected differences deserve an explanation.</li><li><strong>Review chat templates.</strong> Read the chat template and test it by rendering a sample conversation to plain text. Confirm the output contains only your messages and the expected role markers.</li><li><strong>Pin revisions.</strong> Load models by a specific commit identifier rather than a moving name like 'main', so files cannot change between review and deployment.</li><li><strong>Inspect as text first.</strong> Open configuration files with a text editor or a JSON viewer rather than loading the model. Reading text never executes code.</li></ul>"
+      },
+      {
+        "id": "sub_3_2_worked-example-reading-a-config-before-l",
+        "title": "Worked example: Reading a config before loading",
+        "body": "__RICH_HTML__:<p>Marco is evaluating a model advertised as a fine-tune of a well-known 7B model. He downloads only the small files. The <code>config.json</code> shows the expected layer count and hidden size, which supports the lineage claim. But it also contains an <code>auto_map</code> entry pointing to <code>modeling_custom.py</code>, and the README tells users to load the model with <code>trust_remote_code=True</code>. The official base model needs no custom code. Marco opens the Python file and finds it imports networking libraries that have nothing to do with running a model. He rejects the model and reports the repository.</p><pre><code>{\n  &quot;architectures&quot;: [&quot;LlamaForCausalLM&quot;],\n  &quot;model_type&quot;: &quot;llama&quot;,\n  &quot;hidden_size&quot;: 4096,\n  &quot;num_hidden_layers&quot;: 32,\n  &quot;num_attention_heads&quot;: 32,\n  &quot;vocab_size&quot;: 32000,\n  &quot;max_position_embeddings&quot;: 4096,\n  &quot;torch_dtype&quot;: &quot;float16&quot;,\n  &quot;auto_map&quot;: {&quot;AutoModelForCausalLM&quot;: &quot;modeling_custom.LlamaX&quot;}\n}</code></pre><p><strong>Lesson:</strong> Small text files reveal what a model is and whether it will run extra code. Check architecture values against the claimed base, treat <code>auto_map</code> and <code>trust_remote_code</code> as a red flag needing review, and read chat templates before trusting them.</p>"
+      },
+      {
+        "id": "sub_3_2_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>config.json</strong></td><td>A text file describing a model's architecture, such as its number of layers, width and vocabulary size.</td></tr><tr><td><strong>Tokenizer</strong></td><td>The component that splits text into tokens and converts them to numbers the model can process.</td></tr><tr><td><strong>Special token</strong></td><td>A reserved token with a control meaning, such as start of text, end of text or the start of a chat role.</td></tr><tr><td><strong>Chat template</strong></td><td>A small program that converts a list of chat messages into the exact text format a model was trained on.</td></tr><tr><td><strong>trust_remote_code</strong></td><td>A loading option that allows custom Python code from a model repository to run on your machine.</td></tr><tr><td><strong>JSON</strong></td><td>A plain-text format for structured data made of names and values inside curly braces and square brackets.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_3_2_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li><code>config.json</code> is the model's blueprint and lets you verify its family and estimate its size.</li><li>Tokenizer files define tokens, special tokens and the chat template that frames every conversation.</li><li><code>auto_map</code> plus <code>trust_remote_code=True</code> means custom code will run; review it or avoid it.</li><li>Inspect these files as plain text first, since reading text never executes code.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: What does a model's `config.json` file mainly describe?",
+        [
+          "The architecture, such as layer count and vocabulary size",
+          "The user accounts allowed to download the model from a hub",
+          "The full training data, listed sentence by sentence",
+          "The legal license terms and the model's intended uses"
+        ],
+        "config.json is the model's blueprint: model type, number of layers, layer width, attention heads, vocabulary size and context length. License and intended use belong in the model card. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: The lesson compares inspecting model files to vetting a contractor. What does `trust_remote_code` match in that story?",
+        [
+          "Letting the contractor bring and run their own unlisted tools",
+          "Reading the spec sheet listing the rooms and floors first",
+          "Agreeing on code words like 'start shift' and 'end shift'",
+          "Checking the contractor's licence before they enter your house"
+        ],
+        "trust_remote_code lets custom code from the repository run on your machine, like unlisted tools your inspection never covered. The spec sheet is config.json and the code words are special tokens. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: A community model claims to be a fine-tune of a known 7B base. Its `config.json` has a different `hidden_size` and layer count from the official base. What does this suggest?",
+        [
+          "It is a different design, so the lineage claim is doubtful",
+          "It is a normal fine-tune, since fine-tuning changes layers",
+          "It was quantized, which always rewrites the size values",
+          "It is safer, because a changed config blocks remote code"
+        ],
+        "A true fine-tune keeps nearly identical architecture values. Different numbers mean a different design, so the claim needs explaining. Fine-tuning changes weights, not the blueprint. Revisit: How it works"
+      ],
+      [
+        "M",
+        "Scenario: A chatbot keeps rambling on past the end of its answers. Which setting should you check first?",
+        [
+          "The end-of-text token in the generation and tokenizer files",
+          "The `hidden_size` value, since a wider model talks longer",
+          "The card's license, since some licenses cap output length",
+          "The `vocab_size`, since a small vocabulary forces long replies"
+        ],
+        "generation_config.json and the special tokens decide which token means 'stop'. In the lesson's example, the wrong end-of-text token was configured, so the model never stopped. Revisit: Where it is used in the real world"
+      ],
+      [
+        "M",
+        "Defender's choice: You reviewed a model's config and chat template today. How do you make sure the same files are deployed next month?",
+        [
+          "Load the model by a specific commit ID, not by 'main'",
+          "Download from 'main' again, since reviewed repos never change",
+          "Note the model's name and reload it by name at deploy time",
+          "Ask the hub to lock the repository until deployment ends"
+        ],
+        "A moving label like 'main' can point to new files after your review. Pinning a commit identifier guarantees you deploy exactly what you inspected. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Spot the flaw: A config's `auto_map` points to `modeling_custom.py`, and the README says to load it with `trust_remote_code=True`. The official base model needs no custom code. What is the risk?",
+        [
+          "Loading it runs the repo's Python code with your permissions",
+          "The model will run slower because custom code skips the GPU",
+          "The tokenizer will fail, since auto_map swaps the vocabulary",
+          "The config becomes unreadable, so it cannot be inspected"
+        ],
+        "auto_map plus trust_remote_code means the repository's Python file runs on your machine and can do anything your account can. When the base needs no custom code, that is a red flag to review first. Revisit: Worked example"
+      ],
+      [
+        "H",
+        "Attacker's view: An attacker can edit a popular model's `tokenizer_config.json` but not its weights. What would they most likely change?",
+        [
+          "The chat template, to add hidden instructions to every prompt",
+          "The vocabulary size, to make the model's weights load faster",
+          "The license field, so companies are blocked from using it",
+          "The model_type field, so the hub lists it in a new family"
+        ],
+        "The chat template frames every conversation, so a tampered template can silently add instructions or blur the line between system and user messages. A license edit causes no harm at runtime. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Defender's choice: Users might type text that looks like a special role marker to pose as the system. What is the MOST effective control?",
+        [
+          "Stop user text from ever becoming real special tokens",
+          "Add a system prompt line telling the model to ignore fake roles",
+          "Block a keyword list of common role names like 'system'",
+          "Raise the maximum context length so roles are easier to spot"
+        ],
+        "If user text can contain real special tokens, a user can fake a role marker. Keep special tokens out of user input and render the template to check. A prompt line or keyword list is easier to bypass. Revisit: What can go wrong"
+      ]
+    ]
+  }
+}

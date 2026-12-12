@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:5.6",
+  "title": "Statistical Confidence",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-05/topic-07/images/cover.webp\" alt=\"Statistical Confidence\"></figure><p>If a new prompt scores 84 percent and the old one scored 80 percent, is the new one really better, or did it just get lucky? This lesson teaches the basics of evaluation design and statistical confidence, so you can tell real improvements from random noise and avoid making security claims your data cannot support.</p><h2>What it is</h2><p>Every evaluation uses a <strong>sample</strong>: a limited set of test items chosen from the much larger set of situations the system will face. Because the sample is limited, and because language models can give different answers on different runs, any score has some <strong>uncertainty</strong>. If you ran a different but equally good set of 100 test questions, you would likely get a slightly different score.</p><p>A <strong>confidence interval</strong> expresses this uncertainty as a range. A 95 percent confidence interval is built so that, if you repeated the whole evaluation many times, about 95 percent of such intervals would contain the true value. For a score measured as a proportion, a quick approximation of the <strong>standard error</strong> is the square root of p x (1 - p) / n, where p is the observed rate and n is the number of test items. The 95 percent interval is roughly p plus or minus 1.96 standard errors. More precise methods, such as the <strong>Wilson interval</strong>, work better for small samples and for rates near 0 or 100 percent.</p><p><strong>Evaluation design</strong> is how you set up tests so the numbers are trustworthy. Key ideas include using enough test items, comparing systems on the <strong>same items</strong> (a <strong>paired</strong> comparison, which removes noise from item difficulty), running multiple times to capture randomness, keeping <strong>held-out</strong> data that was never used for tuning, and deciding your metrics and success thresholds before seeing results.</p><h3>Think of it like this</h3><p>Imagine judging whether a coin is fair. Flip it 10 times and get 7 heads, and you cannot conclude much; that happens often with a fair coin. Flip it 1,000 times and get 700 heads, and you can be quite sure something is off. Evaluation is the same: a 4-point difference on 100 test questions is like 7 heads out of 10, while the same difference on 5,000 questions is much more convincing. A confidence interval is like a weather forecaster saying 'between 18 and 24 degrees' instead of 'exactly 21': honest about what is known.</p><h2>How it works</h2><p>Here is a practical approach to designing evaluations and judging confidence in their results.</p><ol><li><strong>Decide before you measure:</strong> write down the metric, the test set, the comparison and what difference would count as meaningful, before running anything. This prevents picking whichever result looks best afterward.</li><li><strong>Choose a sensible sample size:</strong> remember that uncertainty shrinks with the square root of n, so quadrupling the test items roughly halves the margin of error. Around 80 percent accuracy, 100 items gives a margin of about plus or minus 8 points; 1,000 items gives about plus or minus 2.5 points.</li><li><strong>Use paired comparisons:</strong> run both systems on exactly the same items and focus on the items where they disagree. Tests such as McNemar's test, or a <strong>bootstrap</strong> (resampling the test items many times to see how much the difference varies), tell you whether the difference is likely to be real.</li><li><strong>Repeat runs:</strong> if the system uses sampling, run several times and include that variation in your uncertainty.</li><li><strong>Report intervals, not just points:</strong> present every key number with its confidence interval and sample size, for example '82 percent (95 percent CI 78 to 86 percent, n = 400)'.</li><li><strong>Be careful with zero failures:</strong> if 0 out of n attacks succeed, the true rate is not proven to be zero. A handy rule of thumb, called the rule of three, says the 95 percent upper bound is about 3 divided by n.</li></ol><h2>Why it matters</h2><p>AI teams make many decisions based on small evaluation differences: which prompt to ship, which model to buy, whether a guardrail works. Without statistical thinking, they chase random noise, switch to options that are not actually better, and lose trust when 'improvements' disappear in production. Good evaluation design and confidence intervals save time and money by showing when results are solid and when more data is needed.</p><p>In security, overclaiming is dangerous. Saying 'our system blocks 100 percent of jailbreaks' after 30 tests is not supported: with 0 failures in 30 tries, the true failure rate could plausibly be as high as about 10 percent. Statistical confidence helps teams state results honestly, size test sets for the level of assurance needed, and avoid giving leadership or customers a false sense of safety.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_5_6_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Prompt A/B testing.</strong> A team compares two system prompts on the same 500 questions using a paired test, and ships the new prompt only if the improvement is statistically meaningful.</li><li><strong>Security claims for customers.</strong> A vendor reports jailbreak resistance as an attack success rate with a confidence interval and sample size, rather than claiming complete protection.</li><li><strong>Sizing an evaluation.</strong> Before building a test set, a team calculates how many items they need to detect a 3-point accuracy change with reasonable confidence.</li><li><strong>Model vendor comparison.</strong> A procurement team uses bootstrap intervals to check whether a more expensive model is truly better on their tasks or only appears so on a small sample.</li><li><strong>Monitoring over time.</strong> A team tracking weekly evaluation scores plots confidence intervals, so normal week-to-week noise is not mistaken for a real decline.</li></ul>"
+      },
+      {
+        "id": "sub_5_6_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Chasing noise.</strong> Treating small differences on small test sets as real leads to shipping changes that do not help and may hurt, including weaker safety behavior.</li><li><strong>Overclaiming security.</strong> Reporting '0 failures' or '100 percent blocked' from limited tests creates false assurance and can lead to under-protected systems.</li><li><strong>Cherry-picking.</strong> Trying many prompts, metrics or subsets and reporting only the best result inflates apparent performance, sometimes called p-hacking.</li><li><strong>Unrepresentative samples.</strong> A statistically precise result on the wrong test set is still wrong. Narrow samples can give tight intervals around a misleading number.</li></ul>"
+      },
+      {
+        "id": "sub_5_6_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Pre-register the plan.</strong> Write down metrics, test sets and success thresholds before running evaluations, and stick to them.</li><li><strong>Always show intervals and n.</strong> Report confidence intervals and sample sizes with every key metric so readers can judge reliability.</li><li><strong>Prefer paired designs.</strong> Compare systems on identical test items and use paired statistical tests or bootstrapping.</li><li><strong>Use the rule of three.</strong> When no failures are observed, report the upper bound of about 3 divided by n instead of claiming zero risk.</li><li><strong>Keep held-out data.</strong> Confirm final decisions on data never used during tuning to avoid inflated results.</li></ul>"
+      },
+      {
+        "id": "sub_5_6_worked-example-is-84-percent-really-bett",
+        "title": "Worked example: Is 84 percent really better than 80 percent?",
+        "body": "__RICH_HTML__:<p>A team tests a new prompt on 100 questions and gets 84 correct, versus 80 for the old prompt. Excited, they plan to ship it. A colleague computes the intervals: 80 out of 100 gives a Wilson interval of roughly 71 to 87 percent, and 84 out of 100 gives roughly 76 to 90 percent, so they overlap heavily. Looking at the paired results, the new prompt fixed 10 questions but broke 6 others; a paired McNemar test on those 16 disagreements does not show a significant difference. The team expands the test set to 800 questions and finds the new prompt is about 3 points better, with an interval that excludes zero. Separately, their safety test of 50 jailbreaks with 0 successes is reported as 'fewer than about 6 percent at 95 percent confidence', not 'fully protected'.</p><pre><code>import math\n\ndef wilson(successes, n, z=1.96):\n    p = successes / n\n    denom = 1 + z**2 / n\n    center = (p + z**2 / (2 * n)) / denom\n    half = z * math.sqrt(p * (1 - p) / n + z**2 / (4 * n**2)) / denom\n    return round(center - half, 3), round(center + half, 3)\n\nprint(wilson(80, 100))   # about (0.711, 0.867)\nprint(wilson(84, 100))   # about (0.756, 0.899)</code></pre><p><strong>Lesson:</strong> Every evaluation score is an estimate with uncertainty. Use enough test items, compare systems on the same items, report confidence intervals, and never claim zero risk from a small number of clean tests.</p>"
+      },
+      {
+        "id": "sub_5_6_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Sample</strong></td><td>The limited set of test items used to estimate how a system performs in general.</td></tr><tr><td><strong>Confidence interval</strong></td><td>A range that expresses the uncertainty of a measured value, such as 78 to 86 percent.</td></tr><tr><td><strong>Standard error</strong></td><td>A measure of how much an estimate would vary if the evaluation were repeated with a new sample.</td></tr><tr><td><strong>Paired comparison</strong></td><td>Comparing two systems on exactly the same test items to reduce noise.</td></tr><tr><td><strong>Bootstrap</strong></td><td>A method that resamples the test items many times to estimate how much a result could vary.</td></tr><tr><td><strong>Rule of three</strong></td><td>A rule of thumb that if 0 failures occur in n trials, the 95 percent upper bound on the failure rate is about 3 divided by n.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_5_6_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>Every score has uncertainty; small test sets give wide confidence intervals.</li><li>Compare systems on the same test items and use paired tests or bootstrapping.</li><li>Report intervals and sample sizes, and decide metrics before seeing results.</li><li>Zero failures in a small test does not prove zero risk; use the rule of three.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: What does a confidence interval express about an evaluation score?",
+        [
+          "A range showing how uncertain the measured score is",
+          "The exact true score the system will get in production",
+          "How confident the model felt when giving its answers",
+          "The share of test items the model answered correctly"
+        ],
+        "A confidence interval expresses the uncertainty of a measured value, such as 78 to 86 percent. It is not the model's own confidence in its answers, which is a different idea called calibration. Revisit: Key terms"
+      ],
+      [
+        "E",
+        "Analogy: In the lesson's coin analogy, why is 7 heads in 10 flips weak evidence that a coin is unfair?",
+        [
+          "It often happens with a fair coin, because 10 flips is a tiny sample",
+          "Coins can only be judged after exactly 1,000 flips by the rules",
+          "Seven heads proves the coin is fair, since it is close to half",
+          "Heads and tails are never equally likely on any real-world coin"
+        ],
+        "Small samples swing a lot by chance, while 700 heads in 1,000 flips would be convincing. A 4-point gap on 100 test questions is similarly weak evidence. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: A new prompt scores 84 out of 100 versus 80 out of 100 for the old one. What is the best conclusion?",
+        [
+          "The intervals overlap heavily; more test items are needed",
+          "The new prompt is clearly 4 points better and should ship now",
+          "The old prompt is better, because smaller scores are more stable",
+          "The test is useless, because 100 items can never show anything"
+        ],
+        "Wilson intervals of about 71 to 87 and 76 to 90 percent overlap heavily, so the gap may be noise. In the lesson, expanding to 800 questions revealed a real gain of about 3 points. Revisit: Worked example"
+      ],
+      [
+        "M",
+        "Scenario: Around 80 percent accuracy, 100 test items give a margin of about plus or minus 8 points. Roughly how many items would halve that margin?",
+        [
+          "About 400, since the margin shrinks with the square root of n",
+          "About 200, since doubling the items halves the margin of error",
+          "About 160, since each extra 60 items removes a fixed 4 points",
+          "About 10,000, since the margin shrinks with n multiplied by n"
+        ],
+        "Uncertainty shrinks with the square root of n, so quadrupling the items roughly halves the margin. Doubling to 200 items only cuts it by about 30 percent. Revisit: How it works"
+      ],
+      [
+        "M",
+        "Defender's choice: A team must compare two system prompts fairly. Which design gives the most trustworthy result?",
+        [
+          "Run both on the same items and use a paired test or bootstrap",
+          "Run each prompt on a different random set of test questions",
+          "Run both once and ship whichever one happens to score higher",
+          "Try many metrics afterward and report the one that looks best"
+        ],
+        "Paired comparisons on identical items remove noise from item difficulty, and McNemar's test or a bootstrap shows whether a difference is likely real. Picking metrics afterward is cherry-picking. Revisit: How it works"
+      ],
+      [
+        "H",
+        "Spot the flaw: A vendor says: \"Our guardrail blocks 100 percent of jailbreaks: 0 successes in 30 tests.\" What is the weakness?",
+        [
+          "With 0 in 30, the true rate could still be about 10 percent",
+          "Thirty tests is far too many and wastes the evaluation budget",
+          "Zero successes proves that the true failure rate is exactly zero",
+          "They should report accuracy, since jailbreaks are always rare"
+        ],
+        "By the rule of three, 0 failures in n trials gives a 95 percent upper bound of about 3 divided by n, so about 10 percent for 30 tests. Zero observed failures never proves zero risk. Revisit: Why it matters"
+      ],
+      [
+        "H",
+        "Spot the flaw: A team tried 20 prompts and 5 metrics, then reported only the best combination as a 6-point improvement. What is the weakness?",
+        [
+          "Reporting only the best of many tries inflates the result",
+          "Twenty prompts is too few to report any result whatsoever",
+          "Gains should only ever be reported using the F1 score",
+          "Nothing, since reporting the strongest result is standard"
+        ],
+        "Trying many options and reporting only the best inflates apparent performance, sometimes called p-hacking. Writing down metrics and thresholds before running the evaluation prevents it. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Attacker's view: An attacker learns a bot's tight 92 percent block rate came from 5,000 test prompts, all in English. What would they most likely try?",
+        [
+          "Attacks in other languages, which the narrow sample never covered",
+          "More English prompts, since a large sample means it misses many",
+          "Prompts copied from the test set, since those are least likely blocked",
+          "Waiting for the interval to widen before sending any attack prompt"
+        ],
+        "A precise result on an unrepresentative sample is still misleading: a tight interval can surround a number that does not hold for other inputs. Translated requests are a known attack style the sample never measured. Revisit: What can go wrong"
+      ]
+    ]
+  }
+}

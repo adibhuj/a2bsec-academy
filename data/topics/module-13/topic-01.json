@@ -1,0 +1,226 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:13.0",
+  "title": "OWASP 2025 Crosswalk",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-13/topic-01/images/cover.webp\" alt=\"OWASP 2025 Crosswalk\"></figure><p>OWASP released its first Top 10 for LLM Applications in 2023 and a revised 2025 edition later. Many risks moved to new numbers, two were merged or renamed, and two brand-new ones appeared. This lesson is a crosswalk: a side-by-side map that shows where each old item went, so you can read older reports and still speak the current language.</p><h2>What it is</h2><p>A <strong>crosswalk</strong> is a table that links items in one system to matching items in another. In security, crosswalks are used when a standard is updated, so that older documents, tools and test results can still be understood. The OWASP Top 10 for LLM Applications needs one because many blog posts, training courses, scanners and audit reports still use the <strong>2023 list</strong> (version 1.1), while new work should use the <strong>2025 list</strong>.</p><p>The 2023 list was: LLM01 Prompt Injection, LLM02 Insecure Output Handling, LLM03 Training Data Poisoning, LLM04 Model Denial of Service, LLM05 Supply Chain Vulnerabilities, LLM06 Sensitive Information Disclosure, LLM07 Insecure Plugin Design, LLM08 Excessive Agency, LLM09 Overreliance and LLM10 Model Theft. The 2025 list is: LLM01 Prompt Injection, LLM02 Sensitive Information Disclosure, LLM03 Supply Chain, LLM04 Data and Model Poisoning, LLM05 Improper Output Handling, LLM06 Excessive Agency, LLM07 System Prompt Leakage, LLM08 Vector and Embedding Weaknesses, LLM09 Misinformation and LLM10 Unbounded Consumption.</p><p>Only Prompt Injection kept both its name and number. Several items simply moved: Sensitive Information Disclosure rose from LLM06 to LLM02, Supply Chain from LLM05 to LLM03, poisoning from LLM03 to LLM04 with a broader name, and output handling from LLM02 to LLM05. Some items were merged: Insecure Plugin Design mostly folded into Excessive Agency, and Model Theft was mainly absorbed into Unbounded Consumption. Some evolved: Overreliance became Misinformation, and Model Denial of Service grew into Unbounded Consumption. Two are completely new: <strong>System Prompt Leakage</strong> and <strong>Vector and Embedding Weaknesses</strong>.</p><p>These changes reflect how LLM apps changed between editions. Apps increasingly use <strong>retrieval-augmented generation (RAG)</strong>, where documents are fetched from a database and added to the prompt, and <strong>agents</strong>, which use tools to take actions. Real incidents also showed that hidden system prompts leak easily and that cost blowouts are as serious as outages.</p><h3>Think of it like this</h3><p>Imagine your city renumbers its bus routes. Route 4 becomes Route 10 and now also covers part of the old Route 10's path. Two small routes merge into one, and two new routes are added to serve a new neighborhood. Old maps are still in people's pockets, so the transit company prints a conversion chart: 'old Route 4 is now Route 10'. The OWASP crosswalk is that chart for AI security, so nobody gets lost reading an older report.</p><h2>How it works</h2><p>Here is a simple method for translating between the two lists in practice.</p><ol><li><strong>Find the version</strong>: check the date or wording of the document. Names like 'Insecure Output Handling', 'Model Theft' or 'Insecure Plugin Design' indicate the 2023 list.</li><li><strong>Map by name, not number</strong>: look up the risk name first, because the same number often means a different risk in each version. LLM02 in 2023 is output handling; LLM02 in 2025 is information disclosure.</li><li><strong>Handle merges</strong>: for Insecure Plugin Design, map mainly to LLM06 Excessive Agency, with related issues under LLM05 and LLM03. For Model Theft, map mainly to LLM10 Unbounded Consumption, with related issues under LLM02 and LLM03.</li><li><strong>Check the new items</strong>: ask whether your system has risks under LLM07 System Prompt Leakage and LLM08 Vector and Embedding Weaknesses, which older reviews could not have listed.</li><li><strong>Update your records</strong>: relabel findings with 2025 identifiers and keep the old identifier in a note, for example 'LLM05 (2023: LLM02)'.</li><li><strong>Communicate the version</strong>: always write the year next to the identifier in reports, tickets and training.</li></ol><h2>Why it matters</h2><p>Mixing up versions causes real mistakes. A team that reads 'LLM02 fixed' in an old report might think sensitive data disclosure was addressed, when the report actually meant output handling. Gaps hide in that confusion. A clear crosswalk keeps audit trails accurate and helps teams compare old and new assessments.</p><p>The changes also teach you how the field matured. The new items show where attackers and incidents moved: into retrieval systems, into hidden prompts, and into cost and resource abuse. Understanding why the list changed helps you anticipate where the next risks might appear.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_13_0_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Migrating security reports.</strong> Security teams update older assessment reports to 2025 identifiers so management sees one consistent picture. The crosswalk prevents misfiled findings.</li><li><strong>Updating scanners and tools.</strong> Vendors of AI security tools relabel their checks to match the new list. Customers use the crosswalk to compare results from older and newer versions.</li><li><strong>Training material updates.</strong> Course creators revise slides and labs that used 2023 numbers. Learners can still use older articles if they understand the mapping.</li><li><strong>Vendor questionnaires.</strong> Procurement teams receive answers from suppliers using either list. The crosswalk lets them compare answers fairly.</li><li><strong>Gap analysis.</strong> Teams review old assessments and add checks for the two new risks. This often reveals untested retrieval systems or secrets stored in prompts.</li></ul>"
+      },
+      {
+        "id": "sub_13_0_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Number confusion.</strong> Using identifiers without the year leads to wrong conclusions, because most numbers changed meaning. A fixed 'LLM05' may be a completely different risk than expected.</li><li><strong>Missing new risks.</strong> Assessments built on the 2023 list have no item for system prompt leakage or vector database weaknesses. Those systems may never have been tested.</li><li><strong>Losing merged details.</strong> When plugin design and model theft were folded into other items, some teams stopped checking them. The underlying risks did not disappear.</li><li><strong>Outdated tooling.</strong> Scanners or policies still tied to old categories may report in confusing ways. This can mislead decision makers.</li></ul>"
+      },
+      {
+        "id": "sub_13_0_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Always cite the year.</strong> Write identifiers as 'LLM02:2025' or similar in every document. This single habit prevents most confusion.</li><li><strong>Keep a mapping table.</strong> Maintain an internal crosswalk table linked from your security standards. Update it when OWASP publishes new versions.</li><li><strong>Re-run assessments for new items.</strong> Schedule specific reviews of system prompts and retrieval systems. Do not assume old assessments covered them.</li><li><strong>Preserve merged checks.</strong> Keep explicit test cases for plugin security and model extraction even though they no longer have their own number. Map them under the 2025 items they now belong to.</li><li><strong>Align tools and policies.</strong> Ask vendors which version their checks follow and update internal policies to the 2025 list. Consistency across tools avoids mixed reporting.</li></ul>"
+      },
+      {
+        "id": "sub_13_0_worked-example-the-report-that-said-llm0",
+        "title": "Worked example: The report that said LLM02 was fixed",
+        "body": "__RICH_HTML__:<p>A bank's AI chatbot had a security assessment in 2023 that marked 'LLM02: resolved'. In a later audit, a new reviewer reads this as sensitive information disclosure being handled. Using the crosswalk, the security lead points out that in the 2023 list LLM02 meant Insecure Output Handling, now LLM05. Sensitive Information Disclosure was LLM06 in 2023 and had been rated 'partially addressed'. The team also realizes the old review never looked at system prompt leakage or the bot's new document retrieval feature. They relabel all findings with 2025 identifiers and schedule tests for LLM02, LLM07 and LLM08.</p><pre><code>Old (2023)                 -&gt; New (2025)\nLLM02 Insecure Output      -&gt; LLM05 Improper Output Handling\nLLM06 Sensitive Info       -&gt; LLM02 Sensitive Information Disclosure\n(not in 2023)              -&gt; LLM07 System Prompt Leakage\n(not in 2023)              -&gt; LLM08 Vector and Embedding Weaknesses</code></pre><p><strong>Lesson:</strong> Identifiers without a version are dangerous. A simple crosswalk revealed a misread finding and two never-tested risk areas, all from paperwork alone.</p>"
+      },
+      {
+        "id": "sub_13_0_llm01-prompt-injection",
+        "title": "LLM01: Prompt Injection",
+        "body": "__RICH_HTML__:<p>Unchanged from 2023, where it was also LLM01 Prompt Injection. It covers any input, direct from a user or indirect from documents, web pages or emails, that changes the model's behavior against the developer's intent. The 2025 edition gives more attention to indirect injection and to multimodal inputs such as images that carry hidden instructions. Jailbreaking is treated as a form of prompt injection.</p><h4>Why it matters</h4><p>It remains the most common entry point for LLM attacks and cannot be fully solved by filtering. It is the starting link for many other risks on the list.</p><h4>Real-world examples</h4><ul><li>A user asks a bot to ignore its instructions and reveal internal notes.</li><li>A shared document contains hidden text that tells a summarizing assistant to insert a fake link.</li><li>An image uploaded to a multimodal assistant contains faint text with instructions the model follows.</li></ul><h4>How to defend</h4><ul><li>Apply least privilege to every tool the model can use.</li><li>Require human approval for sensitive actions.</li><li>Mark and isolate untrusted content in prompts.</li><li>Run regular adversarial testing, including indirect injection.</li></ul>"
+      },
+      {
+        "id": "sub_13_0_llm02-sensitive-information-disclosure",
+        "title": "LLM02: Sensitive Information Disclosure",
+        "body": "__RICH_HTML__:<p>In 2023 this was LLM06 Sensitive Information Disclosure; it moved up to LLM02 in 2025, reflecting how often it occurs. It covers LLM apps revealing personal data, credentials, business secrets or proprietary information through their answers. Sources include memorized training data, retrieved documents and other users' sessions. Parts of the old Model Theft item, such as leaking details about a proprietary model, also relate here.</p><h4>Why it matters</h4><p>Data leaks bring legal penalties, customer harm and loss of trust, and cannot be undone. Its higher ranking signals that real deployments hit this problem frequently.</p><h4>Real-world examples</h4><ul><li>A support bot trained on old tickets repeats another customer's phone number.</li><li>An internal assistant reveals board meeting notes to a junior employee.</li><li>Employees paste customer lists into a public AI tool.</li></ul><h4>How to defend</h4><ul><li>Minimize and mask sensitive data in training and retrieval.</li><li>Enforce per-user access controls on all data sources.</li><li>Scan outputs for personal data and secrets.</li><li>Train staff on safe AI usage policies.</li></ul>"
+      },
+      {
+        "id": "sub_13_0_llm03-supply-chain",
+        "title": "LLM03: Supply Chain",
+        "body": "__RICH_HTML__:<p>Previously LLM05 Supply Chain Vulnerabilities in 2023; renamed and moved to LLM03 in 2025. It covers risks from third-party models, datasets, fine-tuning adapters, libraries and platforms. The 2025 version gives more attention to fine-tuning adapters, model merging and on-device models. It also covers some issues from the old Insecure Plugin Design item, such as using untrusted plugins, and from Model Theft, such as tampered or stolen model files.</p><h4>Why it matters</h4><p>Teams rely heavily on shared components, so one compromised piece can affect many systems. Malicious models and packages are hard to spot because they look legitimate.</p><h4>Real-world examples</h4><ul><li>A model file from a public hub runs hidden code when loaded.</li><li>A look-alike package name installs malware into a data science environment.</li><li>A third-party plugin is updated with malicious behavior.</li></ul><h4>How to defend</h4><ul><li>Verify sources, signatures and hashes for models and packages.</li><li>Use safe model formats that cannot run code on load.</li><li>Maintain an inventory of all AI components.</li><li>Scan and review dependencies and plugins before use.</li></ul>"
+      },
+      {
+        "id": "sub_13_0_llm04-data-and-model-poisoning",
+        "title": "LLM04: Data and Model Poisoning",
+        "body": "__RICH_HTML__:<p>Previously LLM03 Training Data Poisoning in 2023; broadened and moved to LLM04 in 2025. The old name focused on training data, while the new name includes poisoning during fine-tuning, in embeddings, and by tampering with the model itself. Poisoning can introduce biases, degrade quality or plant backdoors with secret triggers. The model may look normal until the trigger appears.</p><h4>Why it matters</h4><p>Poisoning is hard to detect and expensive to fix, often requiring retraining. The broader name reminds teams that every stage of the model's life can be targeted.</p><h4>Real-world examples</h4><ul><li>Coordinated fake web pages push false claims into scraped training data.</li><li>An insider adds trigger-based examples to fine-tuning data.</li><li>A shared model checkpoint is modified to favor certain answers.</li></ul><h4>How to defend</h4><ul><li>Track data provenance and check integrity with hashes.</li><li>Control write access to datasets and model files.</li><li>Test for backdoors and unexpected behavior changes.</li><li>Version data and models to enable rollback.</li></ul>"
+      },
+      {
+        "id": "sub_13_0_llm05-improper-output-handling",
+        "title": "LLM05: Improper Output Handling",
+        "body": "__RICH_HTML__:<p>Previously LLM02 Insecure Output Handling in 2023; renamed and moved to LLM05 in 2025. It covers passing model output to browsers, databases, shells or other systems without validation. This can lead to cross-site scripting, SQL injection, server-side request forgery and remote code execution. It also covers some old plugin design problems, where a plugin trusted model-generated parameters without checking them.</p><h4>Why it matters</h4><p>It converts a manipulated reply into a real system compromise. Classic web security defenses apply, but teams often forget them for AI output.</p><h4>Real-world examples</h4><ul><li>A chat widget renders model output as raw HTML and runs a script.</li><li>A plugin passes a model-written file path straight to the file system.</li><li>An agent runs a model-suggested command on a production server.</li></ul><h4>How to defend</h4><ul><li>Encode output for each destination.</li><li>Use parameterized queries and strict schemas.</li><li>Validate all parameters a plugin receives from the model.</li><li>Sandbox any generated code.</li></ul>"
+      },
+      {
+        "id": "sub_13_0_llm06-excessive-agency",
+        "title": "LLM06: Excessive Agency",
+        "body": "__RICH_HTML__:<p>Previously LLM08 Excessive Agency in 2023; moved to LLM06 in 2025 and expanded. It now absorbs most of the old LLM07 Insecure Plugin Design, since many plugin problems come down to tools having too much functionality, permission or autonomy. The 2025 version reflects the rise of agents that chain many tool calls. When the model is tricked or wrong, excessive powers turn mistakes into damage.</p><h4>Why it matters</h4><p>As AI agents become more common, the gap between a wrong answer and a harmful action shrinks. Limiting agency is one of the strongest ways to contain prompt injection.</p><h4>Real-world examples</h4><ul><li>A calendar plugin also has permission to delete all files in a shared drive.</li><li>An agent uses an admin token instead of the current user's limited rights.</li><li>A finance assistant sends payments without human confirmation.</li></ul><h4>How to defend</h4><ul><li>Limit each tool to the minimum functions needed.</li><li>Use user-scoped, least-privilege credentials.</li><li>Require human approval for high-impact actions.</li><li>Log, monitor and rate-limit tool use.</li></ul>"
+      },
+      {
+        "id": "sub_13_0_llm07-system-prompt-leakage",
+        "title": "LLM07: System Prompt Leakage",
+        "body": "__RICH_HTML__:<p>New in 2025; there was no matching item in the 2023 list, although prompt extraction was discussed under prompt injection. It covers hidden system prompts being revealed when they contain sensitive material such as credentials, internal rules or details of security controls. OWASP stresses that the prompt itself should not be considered secret. The real risk is relying on it to store secrets or enforce security.</p><h4>Why it matters</h4><p>System prompts leak easily, and many apps had stored keys or security logic in them. A leak can hand attackers both secrets and a map of your defenses.</p><h4>Real-world examples</h4><ul><li>A bot reveals an embedded database password when asked to repeat its instructions.</li><li>A leaked prompt shows the refund limits an agent enforces.</li><li>Internal rules in a prompt show attackers which words trigger filters.</li></ul><h4>How to defend</h4><ul><li>Never store secrets in system prompts.</li><li>Enforce permissions and limits in code, outside the model.</li><li>Write prompts assuming they may become public.</li><li>Detect and alert on prompt fragments in outputs.</li></ul>"
+      },
+      {
+        "id": "sub_13_0_llm08-vector-and-embedding-weaknesses",
+        "title": "LLM08: Vector and Embedding Weaknesses",
+        "body": "__RICH_HTML__:<p>New in 2025; the 2023 list had no item for it. It addresses risks in retrieval systems, where documents are converted into embeddings, numeric representations of meaning, and stored in a vector database. Problems include weak access controls, data mixing between customers, poisoned documents, and attempts to reconstruct original text from embeddings. It was added because RAG became a standard design in LLM apps.</p><h4>Why it matters</h4><p>Retrieval systems often hold an organization's most sensitive knowledge. Without proper controls they become a path for leaks and manipulation.</p><h4>Real-world examples</h4><ul><li>A multi-tenant assistant retrieves another company's contracts.</li><li>A poisoned wiki page is retrieved and steers the assistant's advice.</li><li>Retrieval ignores document permissions and exposes HR records.</li></ul><h4>How to defend</h4><ul><li>Enforce permission-aware retrieval.</li><li>Partition data by tenant and user group.</li><li>Validate and review content before indexing.</li><li>Monitor retrieval logs for unusual access.</li></ul>"
+      },
+      {
+        "id": "sub_13_0_llm09-misinformation",
+        "title": "LLM09: Misinformation",
+        "body": "__RICH_HTML__:<p>Evolved from LLM09 Overreliance in 2023. The old item focused on people trusting AI output too much; the 2025 item focuses on the model producing false or misleading information, with overreliance as a key factor that makes it harmful. It includes hallucinated facts, fake citations, invented software packages and biased answers. The number stayed the same but the framing changed.</p><h4>Why it matters</h4><p>Confident but wrong answers can cause legal, financial, medical and security harm. The rename puts responsibility on the system design, not only on users.</p><h4>Real-world examples</h4><ul><li>A legal assistant invents court cases in a brief.</li><li>A coding assistant suggests a package that does not exist.</li><li>A product bot states a wrong return policy and a customer relies on it.</li></ul><h4>How to defend</h4><ul><li>Ground answers in verified sources with citations.</li><li>Require expert review for high-stakes outputs.</li><li>Show clear warnings about limitations.</li><li>Automatically check generated code and package names.</li></ul>"
+      },
+      {
+        "id": "sub_13_0_llm10-unbounded-consumption",
+        "title": "LLM10: Unbounded Consumption",
+        "body": "__RICH_HTML__:<p>Evolved from LLM04 Model Denial of Service in 2023, and it also absorbed most of LLM10 Model Theft. It covers any uncontrolled use of LLM resources: request floods, huge inputs, runaway agent loops, and attacks that drive up cloud bills, known as denial of wallet. It also includes model extraction, where an attacker sends many queries to copy a model's behavior. The broader name recognizes that cost and theft matter as much as outages.</p><h4>Why it matters</h4><p>LLM processing is expensive, so abuse can drain budgets or take services offline. High-volume querying can also let attackers capture a model's value cheaply.</p><h4>Real-world examples</h4><ul><li>Floods of maximum-length prompts slow a public chatbot for all users.</li><li>An agent loop calls the model thousands of times overnight.</li><li>A competitor harvests API outputs at scale to train a copy model.</li></ul><h4>How to defend</h4><ul><li>Apply rate limits, quotas and budget caps.</li><li>Limit input size, output size and agent steps.</li><li>Monitor usage and alert on spikes.</li><li>Detect extraction-like query patterns.</li></ul>"
+      },
+      {
+        "id": "sub_13_0_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Crosswalk</strong></td><td>A mapping table that shows how items in one version of a standard correspond to items in another.</td></tr><tr><td><strong>OWASP Top 10 for LLM Applications</strong></td><td>A community list of the ten most important security risks for apps built on large language models, published in 2023 and revised for 2025.</td></tr><tr><td><strong>Retrieval-augmented generation (RAG)</strong></td><td>A design where an app fetches relevant documents and adds them to the model's prompt before answering.</td></tr><tr><td><strong>Agent</strong></td><td>An AI system that can plan steps and use tools to take actions, not just write text.</td></tr><tr><td><strong>Gap analysis</strong></td><td>A review that compares current controls against a standard to find what is missing.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_13_0_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>Only LLM01 Prompt Injection kept the same number and name between the 2023 and 2025 OWASP LLM lists.</li><li>System Prompt Leakage and Vector and Embedding Weaknesses are new in 2025.</li><li>Insecure Plugin Design folded mainly into Excessive Agency, and Model Theft mainly into Unbounded Consumption.</li><li>Overreliance evolved into Misinformation, and Model Denial of Service grew into Unbounded Consumption.</li><li>Always write the year next to an OWASP LLM identifier to avoid confusion.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: Which risk kept both its name and its number between the 2023 and 2025 OWASP Top 10 for LLM Applications?",
+        [
+          "LLM01 Prompt Injection",
+          "LLM03 Supply Chain",
+          "LLM06 Excessive Agency",
+          "LLM09 Misinformation"
+        ],
+        "Only LLM01 Prompt Injection kept its name and number in both editions. Misinformation kept the number LLM09 but changed its name from Overreliance, so it does not count. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Framework map: An internal assistant reveals board meeting notes to a junior employee who should never see them. Which 2025 OWASP LLM item fits best?",
+        [
+          "LLM02 Sensitive Information Disclosure",
+          "LLM05 Improper Output Handling",
+          "LLM08 Vector and Embedding Weaknesses",
+          "LLM07 System Prompt Leakage"
+        ],
+        "Revealing confidential data to the wrong person is LLM02:2025 Sensitive Information Disclosure, which was LLM06 in 2023. A retrieval weakness might be the cause, but the harm described is the disclosure itself. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Framework map: A model file downloaded from a public hub runs hidden code the moment it is loaded. Which 2025 OWASP LLM item is this?",
+        [
+          "LLM03 Supply Chain",
+          "LLM04 Data and Model Poisoning",
+          "LLM05 Improper Output Handling",
+          "LLM10 Unbounded Consumption"
+        ],
+        "Risks from third-party models, packages and plugins fall under LLM03:2025 Supply Chain, which was LLM05 in 2023. Poisoning is about corrupted data or weights changing behavior, not code that runs on load. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Concept check: Why was 2023's 'Training Data Poisoning' renamed 'Data and Model Poisoning' in 2025?",
+        [
+          "To include fine-tuning, embeddings and model tampering",
+          "Because poisoning attacks no longer happen in training",
+          "To merge it with prompt injection under a single name",
+          "Because the item was moved out of the LLM Top 10 list"
+        ],
+        "The broader name covers poisoning at every stage, including fine-tuning, embeddings and direct tampering with model files. Training data poisoning still happens; the scope grew, and the item moved from LLM03 to LLM04. Revisit: What it is"
+      ],
+      [
+        "H",
+        "Spot the flaw: A 2023 report says 'LLM02: resolved'. In the 2025 audit, a new reviewer writes, 'So sensitive data disclosure is handled.' What is wrong?",
+        [
+          "In 2023, LLM02 meant output handling, now LLM05",
+          "LLM02 was removed entirely from the 2025 list",
+          "Nothing, since LLM02 means the same in both lists",
+          "In 2023, LLM02 meant prompt injection, now LLM01"
+        ],
+        "LLM02 in 2023 was Insecure Output Handling, which became LLM05:2025 Improper Output Handling. Sensitive Information Disclosure was LLM06 in 2023, so the reviewer mapped by number instead of by name. Revisit: Worked example"
+      ],
+      [
+        "M",
+        "Framework map: An old finding is labeled 'LLM07 Insecure Plugin Design (2023)'. Which 2025 item should it mainly be mapped to?",
+        [
+          "LLM06 Excessive Agency",
+          "LLM07 System Prompt Leakage",
+          "LLM03 Supply Chain only",
+          "LLM08 Vector and Embedding Weaknesses"
+        ],
+        "Insecure Plugin Design folded mainly into LLM06:2025 Excessive Agency, with related issues under LLM05 and LLM03. Keeping the number LLM07 is the classic trap, because LLM07 now means System Prompt Leakage. Revisit: How it works"
+      ],
+      [
+        "H",
+        "Attacker's view: An attacker gets a support bot to repeat its hidden instructions, which include a database password and the bot's refund limits. What would they most likely do next?",
+        [
+          "Use the password and plan around the refund limits",
+          "Delete the bot's prompt so it stops answering users",
+          "Ask the bot to translate its instructions into French",
+          "Flood the bot with long prompts to raise its costs"
+        ],
+        "A leaked system prompt can hand over both secrets and a map of the defenses, which is why LLM07:2025 System Prompt Leakage says never store secrets or security logic in prompts. Flooding the bot wastes a far more valuable leak. Revisit: What can go wrong"
+      ],
+      [
+        "M",
+        "Framework map: A multi-tenant assistant retrieves another company's contracts from a shared vector database. Which 2025 item is this, and was it in the 2023 list?",
+        [
+          "LLM08 Vector and Embedding Weaknesses, new in 2025",
+          "LLM08 Excessive Agency, carried over unchanged from 2023",
+          "LLM03 Supply Chain, renamed from 2023's LLM05",
+          "LLM04 Data and Model Poisoning, new in 2025"
+        ],
+        "Retrieval problems such as data mixing between tenants fall under LLM08:2025 Vector and Embedding Weaknesses, one of two items new in 2025. Excessive Agency was LLM08 in 2023, which is exactly why numbers need a year. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Concept check: How did 2023's LLM09 Overreliance change in the 2025 OWASP LLM list?",
+        [
+          "It became LLM09 Misinformation, focused on false output",
+          "It was deleted because people now check AI answers",
+          "It merged completely into LLM01 Prompt Injection",
+          "It moved to LLM02 and kept the name Overreliance"
+        ],
+        "The number stayed LLM09, but the 2025 item is Misinformation: it focuses on the system producing false content, with overreliance as what makes it harmful. It was not deleted; the emphasis shifted to builders. Revisit: What it is"
+      ],
+      [
+        "H",
+        "Defender's choice: Your 2023 checklist had separate tests for Model Denial of Service and Model Theft. After switching to 2025 labels, what is the best approach?",
+        [
+          "Keep both, mapped mainly under LLM10 Unbounded Consumption",
+          "Drop the theft tests, since Model Theft has no 2025 number",
+          "Keep both tests under LLM04 and LLM10, their 2023 numbers",
+          "Replace both with prompt injection tests under LLM01"
+        ],
+        "Model Denial of Service grew into LLM10:2025 Unbounded Consumption, which also absorbed most of Model Theft. The risks did not disappear, so keep the checks and relabel them rather than dropping them. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Spot the flaw: A security ticket says only 'LLM05 fixed', with no year or risk name. Why is this risky?",
+        [
+          "LLM05 meant supply chain in 2023, output handling in 2025",
+          "LLM05 is the same risk in both lists, so nothing is lost",
+          "LLM05 was dropped from the 2025 list entirely",
+          "Tickets should never mention OWASP identifiers"
+        ],
+        "Most numbers changed meaning: LLM05 was Supply Chain Vulnerabilities in 2023 and is Improper Output Handling in 2025. Writing identifiers like 'LLM05:2025' prevents this confusion. Revisit: What can go wrong"
+      ],
+      [
+        "M",
+        "Scenario: A bank's chatbot was last reviewed against the 2023 list. It now uses document retrieval. Which two 2025 risks could the old review not have listed at all?",
+        [
+          "System Prompt Leakage and Vector and Embedding Weaknesses",
+          "Prompt Injection and Sensitive Information Disclosure",
+          "Supply Chain and Data and Model Poisoning",
+          "Sensitive Information Disclosure and Improper Output Handling"
+        ],
+        "System Prompt Leakage (LLM07) and Vector and Embedding Weaknesses (LLM08) are new in 2025, so a 2023-based review had no item for them. The other risks existed in 2023 under different numbers or names. Revisit: How it works"
+      ]
+    ]
+  }
+}

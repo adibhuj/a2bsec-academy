@@ -1,0 +1,132 @@
+{
+  "format": "sentinel-topic",
+  "version": 2,
+  "key": "t:12.5",
+  "title": "TextAttack and BackdoorBox",
+  "content": {
+    "desc": "__RICH_HTML__:<figure><img src=\"data/assets/topics/module-12/topic-06/images/cover.webp\" alt=\"TextAttack and BackdoorBox\"></figure><p>To defend AI, researchers need safe ways to test how easily models can be fooled or secretly tampered with. <strong>TextAttack</strong> and <strong>BackdoorBox</strong> are two open-source toolkits built for that purpose. This lesson explains what they do, why defenders use them, and how to use such tools responsibly.</p><h2>What it is</h2><p>An <strong>adversarial example</strong> is an input that has been changed slightly, often in ways a human barely notices, so that an AI model makes a mistake. For text, this might mean swapping a word for a synonym or adding a small typo so that a review classifier flips from 'negative' to 'positive'. Testing a model with adversarial examples is how researchers measure its <strong>robustness</strong>, meaning how well it keeps working when inputs are tricky or hostile.</p><p><strong>TextAttack</strong> is an open-source Python framework for adversarial attacks, data augmentation and adversarial training in <strong>natural language processing (NLP)</strong>, the field of AI that deals with human language. It provides ready-made attack 'recipes' based on published research, which combine a way to change text (such as swapping words), rules to keep the meaning similar, and a search method to find changes that fool the model. It can also create extra training examples, called <strong>data augmentation</strong>, and support <strong>adversarial training</strong>, where a model is trained on tricky examples so it becomes harder to fool.</p><p><strong>BackdoorBox</strong> is an open-source Python toolbox for backdoor attacks and defenses, focused mainly on image classification research. A <strong>backdoor attack</strong> plants a hidden trigger into a model during training, as covered in the data poisoning lesson. BackdoorBox gathers implementations of many published backdoor attack methods and defense methods in one place, so researchers can compare them fairly and test whether a defense actually works.</p><p>Both tools are designed for research and defensive testing. They are mostly used on classic classification models rather than on large chatbots, but the ideas they teach, small input changes that fool models and hidden triggers planted in training, apply directly to LLM security.</p><h3>Think of it like this</h3><p>Car manufacturers crash-test their cars using standard test rigs and dummies. They do not wait for real accidents to find out how safe a car is. TextAttack is like a rig that tests whether a car's sensors can be confused by small changes in the road markings. BackdoorBox is like a lab kit for checking whether someone could hide a secret fault in the car during manufacturing, and whether inspectors can find it. Both are tools for making cars safer, even though they simulate harm.</p><h2>How it works</h2><p>Here is how researchers typically use these toolkits in a defensive testing workflow, described conceptually.</p><ol><li><strong>Pick a target model and dataset</strong>: for example, a sentiment classifier that labels movie reviews as positive or negative, or an image classifier for traffic signs.</li><li><strong>Choose an attack recipe</strong>: with TextAttack, select a published method that swaps words for close synonyms or makes small character changes. With BackdoorBox, select a published backdoor method and a matching defense to evaluate.</li><li><strong>Run the evaluation</strong>: TextAttack searches for small changes that flip the model's prediction while keeping the meaning similar. BackdoorBox trains a model with a planted trigger and measures how often the trigger works and how normal the model looks otherwise.</li><li><strong>Measure results</strong>: researchers record how often attacks succeed, how many changes were needed, and how much normal accuracy drops when defenses are added.</li><li><strong>Strengthen the model</strong>: they use adversarial training or data augmentation from TextAttack, or apply and compare detection and removal defenses in BackdoorBox, then test again.</li><li><strong>Report and repeat</strong>: results are documented so others can reproduce them, and testing is repeated whenever the model or data changes.</li></ol><h2>Why it matters</h2><p>You cannot improve what you do not measure. Without standard tools, each team would write its own attack code, results would be hard to compare, and many weaknesses would be missed. TextAttack and BackdoorBox make robustness and backdoor testing repeatable, so organizations can show evidence that their models resist common tricks, rather than just hoping they do.</p><p>These tools also teach important lessons for LLM security. TextAttack shows how fragile language models can be to small wording changes, which is the same weakness that helps some jailbreaks and filter evasions work. BackdoorBox shows how a model can look healthy while hiding a trigger, which is exactly the concern behind data and model poisoning. Understanding them helps defenders recognize these patterns in larger AI systems.</p>",
+    "items": [],
+    "subtopics": [
+      {
+        "id": "sub_12_5_where-it-is-used-in-the-real-world",
+        "title": "Where it is used in the real world",
+        "body": "__RICH_HTML__:<ul><li><strong>Robustness testing before launch.</strong> Teams test text classifiers, such as spam filters or content moderation models, with TextAttack to see how easily small edits can slip past them. This is common in trust and safety and email security.</li><li><strong>Adversarial training.</strong> Developers use generated adversarial examples to retrain models so they become harder to fool. This helps models used in fraud detection or toxic content filtering.</li><li><strong>Backdoor defense research.</strong> Academic and industry researchers use BackdoorBox to compare defenses on equal terms. This helps identify which methods actually detect or remove hidden triggers.</li><li><strong>Security education.</strong> Courses and workshops use these toolkits to show students how adversarial and backdoor attacks work in a controlled lab. Hands-on practice builds intuition faster than theory alone.</li><li><strong>Third-party model evaluation.</strong> Organizations that buy or download models can run standard tests to check robustness. This supports procurement and risk reviews.</li></ul>"
+      },
+      {
+        "id": "sub_12_5_what-can-go-wrong",
+        "title": "What can go wrong",
+        "body": "__RICH_HTML__:<ul><li><strong>Dual use.</strong> The same tools that test defenses can be misused to attack real systems. Responsible use requires permission, clear scope and controlled environments.</li><li><strong>Overconfidence from limited tests.</strong> Passing a set of known attack recipes does not mean a model is safe against new methods. Attackers may use techniques the toolkit does not include.</li><li><strong>Mismatch with LLMs.</strong> Many recipes and defenses were designed for smaller classifiers or images. Results may not transfer directly to large chatbots, so they should not be the only test.</li><li><strong>Handling backdoored models.</strong> Research produces models that contain working backdoors. If they leak or get reused by mistake, they could cause real harm.</li></ul>"
+      },
+      {
+        "id": "sub_12_5_how-to-defend-it",
+        "title": "How to defend it",
+        "body": "__RICH_HTML__:<ul><li><strong>Use tools with authorization.</strong> Only run adversarial or backdoor tests on systems you own or have written permission to test. Define scope and goals before starting.</li><li><strong>Isolate research artifacts.</strong> Keep backdoored models and attack outputs in separate, labeled storage that cannot be deployed to production. Delete them when testing is done.</li><li><strong>Combine with other testing.</strong> Use these toolkits alongside LLM-specific red teaming, prompt injection tests and manual review. Each method finds different weaknesses.</li><li><strong>Feed results into training.</strong> Turn discovered failures into adversarial training data or new detection rules. Testing is only useful if it leads to improvements.</li><li><strong>Track robustness over time.</strong> Record attack success rates for each model version. A rising success rate signals a regression that needs attention.</li></ul>"
+      },
+      {
+        "id": "sub_12_5_worked-example-testing-a-review-moderati",
+        "title": "Worked example: Testing a review moderation model",
+        "body": "__RICH_HTML__:<p>An online marketplace uses a text classifier to flag abusive product reviews. Before a new version goes live, the trust and safety team runs a published TextAttack recipe against it in a test environment. They find that swapping a few words for synonyms lets many abusive reviews pass as acceptable. They use TextAttack's augmentation features to generate thousands of varied examples, retrain the model, and run the same attack again. The attack success rate drops noticeably, and they record both numbers in the model's release notes. Separately, their research group uses BackdoorBox in a lab to evaluate whether a candidate backdoor detection method would catch a planted trigger in an image moderation model.</p><pre><code># Example from TextAttack's documentation style (lab use only)\ntextattack attack --recipe textfooler \\\n  --model bert-base-uncased-imdb --num-examples 10</code></pre><p><strong>Lesson:</strong> Standard toolkits turn vague worries into measurable results. The team found a real weakness, fixed it, and proved the fix worked with the same test, which is exactly how defensive security testing should operate.</p>"
+      },
+      {
+        "id": "sub_12_5_key-terms",
+        "title": "Key terms",
+        "body": "__RICH_HTML__:<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Adversarial example</strong></td><td>An input changed slightly on purpose so that an AI model makes a mistake.</td></tr><tr><td><strong>Robustness</strong></td><td>How well a model keeps working correctly when inputs are noisy, unusual or hostile.</td></tr><tr><td><strong>Natural language processing (NLP)</strong></td><td>The area of AI that deals with understanding and generating human language.</td></tr><tr><td><strong>Data augmentation</strong></td><td>Creating extra training examples by modifying existing ones, to help a model learn more general patterns.</td></tr><tr><td><strong>Adversarial training</strong></td><td>Training a model on adversarial examples so it becomes harder to fool.</td></tr><tr><td><strong>Attack recipe</strong></td><td>In TextAttack, a packaged combination of a text change method, constraints and a search strategy based on published research.</td></tr></tbody></table>"
+      },
+      {
+        "id": "sub_12_5_key-takeaways",
+        "title": "Key takeaways",
+        "body": "__RICH_HTML__:<ul><li>TextAttack is an open-source Python framework for adversarial attacks, data augmentation and adversarial training on language models.</li><li>BackdoorBox is an open-source Python toolbox for backdoor attacks and defenses, mainly in image classification research.</li><li>Both tools make robustness and backdoor testing repeatable and comparable, which is essential for evidence-based defense.</li><li>They are dual-use, so only use them with permission, in isolated environments, and with careful handling of research models.</li><li>Passing known attack recipes is helpful but not proof of safety; combine them with LLM-specific red teaming.</li></ul>"
+      }
+    ],
+    "questions": [
+      [
+        "E",
+        "Concept check: What is an adversarial example?",
+        [
+          "An input changed slightly on purpose so a model makes a mistake",
+          "A training example labeled by two people who disagree",
+          "A sample answer showing the model's best possible output",
+          "A test question that an attacker writes in a rare foreign language"
+        ],
+        "An adversarial example is a slightly altered input, such as a synonym swap, that flips a model's prediction. It is defined by the deliberate small change, not by who wrote it or which language it uses. Revisit: What it is"
+      ],
+      [
+        "E",
+        "Analogy: In the lesson's car crash-test analogy, what does BackdoorBox correspond to?",
+        [
+          "A kit to check for a secret fault hidden during manufacturing",
+          "A rig testing if sensors are confused by changed road markings",
+          "A showroom where customers test-drive the newest car models",
+          "A repair shop that fixes cars after real road accidents"
+        ],
+        "BackdoorBox is like a lab kit for checking whether a hidden fault could be planted at the factory and whether inspectors find it. The road-marking rig is the lesson's picture of TextAttack. Revisit: What it is"
+      ],
+      [
+        "M",
+        "Scenario: A marketplace's abuse filter lets many abusive reviews through after a few words are swapped for synonyms. Which tool from this lesson would the team use to measure and fix this?",
+        [
+          "TextAttack",
+          "BackdoorBox",
+          "A vector database",
+          "A web firewall"
+        ],
+        "TextAttack runs word-swap attack recipes on text models and can generate augmented examples for retraining. BackdoorBox focuses on hidden triggers, mainly in image classifiers, not on synonym swaps. Revisit: Worked example"
+      ],
+      [
+        "M",
+        "Scenario: After retraining with TextAttack-generated examples, the team reruns the same attack recipe and the success rate drops. What should they do with the results?",
+        [
+          "Record both numbers and track them for each model version",
+          "Delete the old results, since only the new model matters now",
+          "Stop testing, since the model is now proven safe from attacks",
+          "Switch to BackdoorBox, since TextAttack has done its job"
+        ],
+        "Tracking attack success rates per version shows progress and catches regressions later. Passing known recipes is not proof of safety, because attackers may use methods the toolkit does not include. Revisit: How to defend it"
+      ],
+      [
+        "M",
+        "Defender's choice: Your research group finished BackdoorBox experiments that produced models with working backdoors. What should happen to those models?",
+        [
+          "Keep them in separate labeled storage that cannot reach production",
+          "Share them publicly so other researchers can reuse them",
+          "Deploy the best one, since its normal accuracy was the highest",
+          "Keep them on the shared drive next to production model files"
+        ],
+        "Backdoored research models should be isolated, labeled and deleted after testing so they are never deployed by mistake. Sharing them publicly risks them being reused and causing real harm. Revisit: How to defend it"
+      ],
+      [
+        "H",
+        "Spot the flaw: A vendor's report says: 'Our chatbot passed every TextAttack recipe, so it is fully safe against jailbreaks and injection.' What is wrong?",
+        [
+          "Known recipes miss new tricks, and results may not transfer to LLMs",
+          "TextAttack only works on image classifiers, so the whole test was invalid",
+          "Passing recipes means the model is overfitted and unsafe",
+          "Jailbreaks cannot be tested on models of any size"
+        ],
+        "Passing known recipes is not proof of safety, and many recipes were built for smaller classifiers, so results may not carry over to chatbots. TextAttack is for text, so saying it only works on images is wrong. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Attacker's view: A criminal downloads TextAttack. A bank uses a text classifier to flag scam messages. What would the criminal most likely try?",
+        [
+          "Search for small word changes that make scam texts look safe",
+          "Plant a hidden trigger in the bank's own training data using it",
+          "Use it to train a large chatbot across many cloud GPUs",
+          "Scan the bank's servers for outdated software packages"
+        ],
+        "TextAttack searches for small text changes that flip a classifier's decision, which is exactly what filter evasion needs; this dual-use risk is why permission matters. Planting triggers would need access to training data the criminal lacks. Revisit: What can go wrong"
+      ],
+      [
+        "H",
+        "Defender's choice: A team has only run TextAttack recipes on their new LLM customer assistant. What should they add before launch?",
+        [
+          "LLM-specific red teaming and prompt injection tests",
+          "More TextAttack recipes until every one passes",
+          "A BackdoorBox run, since it covers chatbots fully",
+          "Nothing further, since one toolkit is enough"
+        ],
+        "The lesson says to combine these toolkits with LLM-specific red teaming, injection tests and manual review, since each finds different weaknesses. BackdoorBox focuses mainly on image classification, not chatbots. Revisit: How to defend it"
+      ]
+    ]
+  }
+}
